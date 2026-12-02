@@ -1,14 +1,52 @@
 <?php
-// NPC 商店：商品列表（npc=旧商店ID，或 n+npc_def.id）
-include_once("./wp/item_view.php");
-require_once __DIR__ . '/../../lib/NpcFunc.php';
-$shop = NpcFunc::shopKeyFromNpc($npcc);
-if (!empty($ivTopMsg)) echo $ivTopMsg;
-list($bagCap) = iv_bag_cap($wjid);
-echo "你身上有银两:" . iv_money(iv_silver($wjid)) . "<br/>";
-echo "负重:" . ItemDb::weight($wjid, 'bag') . "/" . $bagCap . "<br/>";
-echo "请选择你要购买的物品：<br/>";
-$list = NpcFunc::shopGoods($shop);
-foreach ($list as $i => $s) echo iv_link(($i + 1) . '.' . iv_name($s, false) . '(' . fmt_silver($s['price']) . ')', 737, $shop . '_' . $s['item_id']) . "<br/>";
-if (!$list) echo "这里暂时没有东西卖<br/>";
-echo "----------<br/>" . iv_link('返回游戏', 2, 0, '', '0') . "<br/>";
+
+$ye = \Hxxy\Player\BagService::kai()->dian((int) $wjid, (string) $npcc);
+if (!function_exists('cmd_link')) {
+    require_once __DIR__ . '/../core/helpers.php';
+}
+if (!function_exists('fmt_silver')) {
+    require_once __DIR__ . '/../core/helpers.php';
+}
+
+$lian = static function (string $wen, int $yehao, string $npc): string {
+    global $wjid, $a1;
+    $hao = cmd_link($yehao, $npc);
+    $di = htmlspecialchars((string) $wjid, ENT_QUOTES, 'UTF-8');
+    $hui = htmlspecialchars((string) $a1, ENT_QUOTES, 'UTF-8');
+
+    return "<a href='xy.php?uid={$di}&&cmd={$hao}&&sid={$hui}'>{$wen}</a>";
+};
+
+if (!empty($ivTopMsg)) {
+    echo $ivTopMsg;
+}
+echo '你身上有银两:' . fmt_silver($ye->silver) . '<br/>';
+echo '负重:' . htmlspecialchars($ye->used, ENT_QUOTES, 'UTF-8') . '/' . htmlspecialchars($ye->cap, ENT_QUOTES, 'UTF-8') . '<br/>';
+if ($ye->mode === 'sell') {
+    echo '请选择你要卖出的物品：<br/>';
+} else {
+    echo '请选择你要购买的物品：<br/>';
+}
+$hao = 0;
+foreach ($ye->rows as $hang) {
+    $hao++;
+    $wen = $hao . '.' . $hang['nameHtml'];
+    if ($hang['qty'] !== '') {
+        $wen .= 'x' . htmlspecialchars($hang['qty'], ENT_QUOTES, 'UTF-8');
+    }
+    $wen .= '(' . fmt_silver($hang['price']) . ')';
+    echo $lian($wen, 737, $hang['npc']) . '<br/>';
+}
+if ($ye->empty !== '') {
+    echo $ye->empty;
+}
+echo '----------<br/>';
+if ($ye->shopKey !== '') {
+    if ($ye->mode === 'sell') {
+        echo $lian('返回购买', 736, $ye->shopKey) . '<br/>';
+    } else {
+        echo $lian('卖出物品', 736, 'mai_' . $ye->shopKey) . '<br/>';
+        echo $lian('回购', 739, $ye->shopKey) . '<br/>';
+    }
+}
+echo $lian('返回游戏', 2, '0') . '<br/>';

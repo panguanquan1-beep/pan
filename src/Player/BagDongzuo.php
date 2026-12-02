@@ -991,7 +991,7 @@ trait BagDongzuo
     }
 
     /** @return 'ok'|'man'|'wu' */
-    private function faWu(int $playerId, int $itemId, string $n, string $reason): string
+    protected function faWu(int $playerId, int $itemId, string $n, string $reason): string
     {
         $n = $this->shu($n);
         if ($this->bi($n, '1') < 0) {
@@ -1038,7 +1038,7 @@ trait BagDongzuo
     }
 
     /** @return string|false 剩下的数量；扣不动返回 false */
-    private function kou(int $playerId, int $rowId, string $n, string $reason): string|false
+    protected function kou(int $playerId, int $rowId, string $n, string $reason): string|false
     {
         $n = $this->shu($n);
         if ($this->bi($n, '1') < 0) {
@@ -1064,7 +1064,7 @@ trait BagDongzuo
         return $sheng;
     }
 
-    private function gaiYinliang(int $playerId, string $delta): bool
+    protected function gaiYinliang(int $playerId, string $delta): bool
     {
         $delta = trim($delta);
         $fu = isset($delta[0]) && $delta[0] === '-';
@@ -1442,7 +1442,7 @@ trait BagDongzuo
     }
 
     /** @return array<string,mixed>|null */
-    private function hang(int $playerId, int $rowId, bool $suo): ?array
+    protected function hang(int $playerId, int $rowId, bool $suo): ?array
     {
         $wei = $suo ? ' FOR UPDATE' : '';
         $cha = $this->youxi->prepare(
@@ -1453,7 +1453,7 @@ trait BagDongzuo
                     d.gem_target, d.bind_type, d.max_use, d.daily_max, d.grade_text, d.extra_lines,
                     d.set_id, d.punch_holes, d.use_effect, d.effect_x, d.effect_y, d.effect_value,
                     d.description, d.extra_desc, d.image, d.type_text, d.sub_type, d.req_class,
-                    d.max_stack, d.base_holes, d.enabled, d.grade, s.name AS slot_name
+                    d.max_stack, d.base_holes, d.enabled, d.grade, d.sell_price, s.name AS slot_name
              FROM player_item p
              JOIN item_def d ON d.id = p.item_id
              LEFT JOIN equip_slot s ON s.id = d.slot_id
@@ -1466,7 +1466,7 @@ trait BagDongzuo
     }
 
     /** @param list<array{n:int,html:string,gemItemId:int,id:int}> $gems */
-    private function shuXingWen(array $hang, array $gems): string
+    protected function shuXingWen(array $hang, array $gems): string
     {
         $a = [];
         foreach ($this->shuXing((int) $hang['item_id']) as $k => $v) {
@@ -1555,7 +1555,7 @@ trait BagDongzuo
     }
 
     /** @return list<array{n:int,html:string,gemItemId:int,id:int}> */
-    private function baoShi(int $rowId): array
+    protected function baoShi(int $rowId): array
     {
         $cha = $this->youxi->prepare(
             'SELECT g.id, g.gem_item_id, d.name, d.color
@@ -1596,7 +1596,7 @@ trait BagDongzuo
     }
 
     /** @param array<string,mixed> $hang */
-    private function leiWen(array $hang): string
+    protected function leiWen(array $hang): string
     {
         if ((string) ($hang['type_text'] ?? '') !== '') {
             return (string) $hang['type_text'];
@@ -1615,7 +1615,7 @@ trait BagDongzuo
     }
 
     /** @param array<string,mixed> $hang */
-    private function bangQian(array $hang): string
+    protected function bangQian(array $hang): string
     {
         $b = (int) ($hang['bind_type'] ?? 0);
         $s = '';
@@ -1633,7 +1633,7 @@ trait BagDongzuo
     }
 
     /** @param array<string,mixed> $hang */
-    private function mingHtml(array $hang): string
+    protected function mingHtml(array $hang): string
     {
         $name = htmlspecialchars((string) ($hang['name'] ?? ''), ENT_QUOTES, 'UTF-8');
         if ((string) ($hang['color'] ?? '') !== '') {
@@ -1950,13 +1950,13 @@ trait BagDongzuo
         }
     }
 
-    private function jiLu(int $playerId, int $itemId, int $rowId, string $loc, string $delta, string $after, string $reason): void
+    protected function jiLu(int $playerId, int $itemId, int $rowId, string $loc, string $delta, string $after, string $reason): void
     {
         $cha = $this->youxi->prepare('INSERT INTO item_log (player_id, item_id, player_item_id, location, delta, qty_after, reason, operator) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
         $cha->execute([$playerId, $itemId, $rowId, $loc, $this->shuDai($delta), $this->shu($after), $reason, '']);
     }
 
-    private function suo(int $playerId): bool
+    protected function suo(int $playerId): bool
     {
         $cha = $this->youxi->prepare('SELECT GET_LOCK(?, 5)');
         $cha->execute(['hxbag' . $playerId]);
@@ -1964,23 +1964,23 @@ trait BagDongzuo
         return (int) $cha->fetchColumn() === 1;
     }
 
-    private function jiesuo(int $playerId): void
+    protected function jiesuo(int $playerId): void
     {
         $cha = $this->youxi->prepare('SELECT RELEASE_LOCK(?)');
         $cha->execute(['hxbag' . $playerId]);
     }
 
-    private function shu(string $v): string
+    protected function shu(string $v): string
     {
         return self::shuJing($v);
     }
 
-    private function jia(string $a, string $b): string
+    protected function jia(string $a, string $b): string
     {
         return self::jiaJing($a, $b);
     }
 
-    private function jian(string $a, string $b): string
+    protected function jian(string $a, string $b): string
     {
         $a = $this->shu($a);
         $b = $this->shu($b);
@@ -2005,7 +2005,7 @@ trait BagDongzuo
         return $this->shu($out);
     }
 
-    private function bi(string $a, string $b): int
+    protected function bi(string $a, string $b): int
     {
         return self::biJing($a, $b);
     }

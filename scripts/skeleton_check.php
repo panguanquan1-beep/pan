@@ -14,6 +14,7 @@ use Hxxy\Auth\AuthService;
 use Hxxy\Player\BagService;
 use Hxxy\Player\IdService;
 use Hxxy\Player\PlayerItem;
+use Hxxy\Player\ShopConfig;
 use Hxxy\Module\Combat\BattlePage;
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
@@ -122,6 +123,24 @@ foreach (['xy702.php', 'xy703.php', 'xy704.php', 'xy705.php'] as $yeMing) {
     $wen = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/' . $yeMing);
     expect(!str_contains($wen, 'mysql_query'), $yeMing . ' 不再写 mysql_query');
     expect(!str_contains($wen, '10000000'), $yeMing . ' 不再判断一千万');
+}
+$mai = ShopConfig::fen('2_10078_5');
+expect($mai !== null && $mai['mai'] === false && $mai['shop'] === '2' && $mai['arg'] === 10078 && $mai['qty'] === 5, '买入参数拆成商店、物品、数量');
+$nMai = ShopConfig::fen('n1128');
+expect($nMai !== null && $nMai['kind'] === 'func' && $nMai['id'] === 1128 && $nMai['shop'] === 'n1128', 'n 开头是这个 NPC 自己的货架');
+$chu = ShopConfig::fen('mai_n1128_9_0');
+expect($chu !== null && $chu['mai'] === true && $chu['shop'] === 'n1128' && $chu['arg'] === 9 && $chu['qty'] === 0, '卖出参数带 mai_，数量 0 留给表单');
+expect(ShopConfig::fen('0') === null && ShopConfig::fen('mai_') === null && ShopConfig::fen('') === null, '空的商店参数不认');
+expect(ShopConfig::qian('100000.00') === '100000', '价钱去掉小数尾，不当成多出来的零');
+expect(method_exists(BagService::class, 'maiRu') && method_exists(BagService::class, 'maiChu') && method_exists(BagService::class, 'huiGou'), '商店买入、卖出、回购都在 BagService');
+foreach (['xy736.php', 'xy737.php', 'xy738.php', 'xy739.php'] as $yeMing) {
+    $wen = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/' . $yeMing);
+    expect(!str_contains($wen, 'mysql_query'), $yeMing . ' 不再写 mysql_query');
+    expect(!str_contains($wen, '10000000'), $yeMing . ' 不再判断一千万');
+    expect(!str_contains($wen, 'CurrencyDb'), $yeMing . ' 不再调用 CurrencyDb');
+    expect(!str_contains($wen, 'ItemDb'), $yeMing . ' 不再调用 ItemDb');
+    expect(!str_contains($wen, 'buy_price'), $yeMing . ' 不再读 buy_price');
+    expect(!str_contains($wen, 'iv_silver'), $yeMing . ' 不再用旧的银两读写');
 }
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');

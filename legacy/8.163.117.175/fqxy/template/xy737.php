@@ -1,20 +1,64 @@
 <?php
-// NPC 商店：物品详情 + [购买+5][购买+10][购买+20] + 数量输入（npc=商店_物品）
-include_once("./wp/item_view.php");
-require_once __DIR__ . '/../../lib/NpcFunc.php';
-$p = explode('_', (string)$npcc);
-$shop = NpcFunc::shopKeyFromNpc($npcc);
-$iid = isset($p[1]) ? (int)$p[1] : 0;
-$s = NpcFunc::shopGood($shop, $iid);
-if (!$s) { echo "没有这个商品！<br/>" . iv_link('返回游戏', 2, 0) . "<br/>"; return; }
-$d = ItemDb::def($iid);
-echo iv_name($d, false) . "<br/>";
-echo "道具类别:" . iv_h(ItemDb::typeText($d)) . "<br/>" . iv_bind_prefix($d) . iv_h($d['description']) . "<br/>";
-if ($d['extra_desc'] !== '') echo nl2br(iv_h($d['extra_desc'])) . "<br/>";
-echo iv_attr_lines($iid);
-if ((int)$d['level_req'] > 1 || (int)$d['category_id'] === 1) echo "需要等级" . (int)$d['level_req'] . "级<br/>";
-echo "重量:" . (int)$d['weight'] . "<br/>价格:" . fmt_silver($s['price']) . "<br/>";
-echo iv_link('购买+5', 738, $shop . '_' . $iid . '_5') . ' ' . iv_link('购买+10', 738, $shop . '_' . $iid . '_10') . ' ' . iv_link('购买+20', 738, $shop . '_' . $iid . '_20') . "<br/>";
-$fid = cmd_link(738, $shop . '_' . $iid . '_0');
-echo "<form action='xy.php?uid=$wjid&&cmd=$fid&&sid=$a1' method='post'><input name='count' type='text' value='1'/><br/><input name='submit' type='submit' value='购买'/></form>";
-echo "----------<br/>" . iv_link('返回商店', 736, $shop) . "<br/>" . iv_link('返回游戏', 2, 0, '', '0') . "<br/>";
+
+$ye = \Hxxy\Player\BagService::kai()->pin((int) $wjid, (string) $npcc);
+if (!function_exists('cmd_link')) {
+    require_once __DIR__ . '/../core/helpers.php';
+}
+if (!function_exists('fmt_silver')) {
+    require_once __DIR__ . '/../core/helpers.php';
+}
+
+$lian = static function (string $wen, int $yehao, string $npc): string {
+    global $wjid, $a1;
+    $hao = cmd_link($yehao, $npc);
+    $di = htmlspecialchars((string) $wjid, ENT_QUOTES, 'UTF-8');
+    $hui = htmlspecialchars((string) $a1, ENT_QUOTES, 'UTF-8');
+
+    return "<a href='xy.php?uid={$di}&&cmd={$hao}&&sid={$hui}'>{$wen}</a>";
+};
+
+if (!$ye->found) {
+    echo ($ye->sell ? '没有这件东西！' : '没有这个商品！') . '<br/>';
+    if ($ye->shopKey !== '') {
+        echo $lian('返回商店', 736, $ye->sell ? 'mai_' . $ye->shopKey : $ye->shopKey) . '<br/>';
+    }
+    echo $lian('返回游戏', 2, '0') . '<br/>';
+    return;
+}
+
+echo $ye->nameHtml . '<br/>';
+echo '道具类别:' . htmlspecialchars($ye->typeText, ENT_QUOTES, 'UTF-8') . '<br/>';
+echo $ye->bindPrefix . htmlspecialchars($ye->description, ENT_QUOTES, 'UTF-8') . '<br/>';
+if ($ye->extraDesc !== '') {
+    echo nl2br(htmlspecialchars($ye->extraDesc, ENT_QUOTES, 'UTF-8')) . '<br/>';
+}
+if ($ye->attrHtml !== '') {
+    echo $ye->attrHtml;
+}
+if ($ye->levelReq > 1 || $ye->categoryId === 1) {
+    echo '需要等级' . $ye->levelReq . '级<br/>';
+}
+echo '重量:' . $ye->weight . '<br/>';
+if ($ye->reason !== '') {
+    echo $ye->reason;
+} else {
+    echo ($ye->sell ? '卖店价:' : '价格:') . fmt_silver($ye->price) . '<br/>';
+    if ($ye->sell) {
+        if ($ye->allNpc !== '') {
+            echo $lian('全部卖出', 738, $ye->allNpc) . '<br/>';
+        }
+        $anniu = '卖出';
+    } else {
+        echo $lian('购买+5', 738, $ye->quickBase . '_5') . ' '
+            . $lian('购买+10', 738, $ye->quickBase . '_10') . ' '
+            . $lian('购买+20', 738, $ye->quickBase . '_20') . '<br/>';
+        $anniu = '购买';
+    }
+    $fid = cmd_link(738, $ye->formNpc);
+    $di = htmlspecialchars((string) $wjid, ENT_QUOTES, 'UTF-8');
+    $hui = htmlspecialchars((string) $a1, ENT_QUOTES, 'UTF-8');
+    echo "<form action='xy.php?uid={$di}&&cmd={$fid}&&sid={$hui}' method='post'><input name='count' type='text' value='1'/><br/><input name='submit' type='submit' value='{$anniu}'/></form>";
+}
+echo '----------<br/>';
+echo $lian('返回商店', 736, $ye->sell ? 'mai_' . $ye->shopKey : $ye->shopKey) . '<br/>';
+echo $lian('返回游戏', 2, '0') . '<br/>';
