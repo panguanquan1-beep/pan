@@ -475,6 +475,16 @@ expect(strpos($jieYin, 'camp_gate.php') !== false && strpos($jieYin, 'camp_gate.
 $daShi = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/StreetFeat.php');
 $daShiPian = substr($daShi, (int) strpos($daShi, 'function guojiaDashi'), 400);
 expect(str_contains($daShiPian, 'country.php') && !str_contains($daShiPian, 'CountrySystem'), '玄武大街的国家大使只打开新国家页');
+expect(\Hxxy\Module\Faction\CountryStore::xiuFei(0, 1) === 10 && \Hxxy\Module\Faction\CountryStore::xiuFei(0, 2) === 21 && \Hxxy\Module\Faction\CountryStore::xiuYiHua(2) === 21, '修炼声望按原公式累加');
+expect(\Hxxy\Module\Faction\CountryStore::yinYi(100) === '10000000000' && \Hxxy\Module\Faction\CountryStore::SHE['flag'][1]['wood'] === 30 && \Hxxy\Module\Faction\CountryStore::SHEN_LING === 5, '战旗第一级费用和攻城令牌保持原数');
+$shi = strtotime('2026-06-16 12:00:00');
+expect(is_int($shi) && \Hxxy\Module\Faction\CountryStore::zhanTai(2, $shi) === 'apply' && \Hxxy\Module\Faction\CountryStore::zhanTai(3, $shi) === 'idle', '周二中午可以申请攻城');
+$dongFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CountryDong.php');
+expect(str_contains($dongFu, 'kouWuPin') && str_contains($dongFu, 'faYinLiang') && str_contains($dongFu, 'faDaoJu') && str_contains($dongFu, 'tiJiaoWu') && str_contains($dongFu, 'FOR UPDATE') && !str_contains($dongFu, 'ItemDb') && !str_contains($dongFu, 'CountrySystem'), '设施、修炼、耀石和攻城申请在同一笔事务里');
+$guoYe = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/pages/country.php');
+expect(str_contains($guoYe, 'shengJi') && str_contains($guoYe, 'xiuLian') && str_contains($guoYe, 'yaoShi') && str_contains($guoYe, 'shenQing') && str_contains($guoYe, 'country_panel.php'), '国家入口把升级、修炼、耀石和申请交给仓库');
+$mianFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/views/country_panel.php');
+expect($mianFu !== '' && !str_contains($mianFu, 'SELECT') && !str_contains($mianFu, 'CountrySystem') && !str_contains($mianFu, 'ItemDb') && !str_contains($mianFu, 'FactionCamp'), '国家面板只负责画');
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";

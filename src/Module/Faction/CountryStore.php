@@ -27,6 +27,16 @@ final class CountryStore
 
     public const JIAN_GUO_LING = 50;
 
+    public const JIN_LONG = 9540;
+
+    public const HEI_LONG = 535421;
+
+    public const TIE_YAO = 10212;
+
+    public const SHEN_LING = 5;
+
+    use CountryDong;
+
     /**
      * 捐献材料和每件换来的声望。键就是 country_nation 上的列名。
      *

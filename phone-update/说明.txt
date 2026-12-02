@@ -4,6 +4,7 @@ ALTER TABLE country_claim ADD COLUMN qty INT NOT NULL DEFAULT 0;
 ALTER TABLE country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT '';
 
 把本压缩包解到站点根目录，覆盖同名文件。
-建国、加入、捐献、任命、入营、退营走新的 CampStore 和 CountryStore。
-重名建国不会扣玄铁令。捐献没写成时，物资留在背包里。
-接引殿的商店、传送、指南仍在原处。设施升级、修炼、耀石兑换、申请攻城这一轮不扣东西。
+建国、加入、捐献、任命、设施升级、修炼、耀石兑换、申请攻城、入营、退营走新的 CampStore 和 CountryStore。
+这些操作都在背包锁里的同一笔事务里。失败时物品、银两和国家状态一起回到原来的样子。
+重名建国不会扣玄铁令。国家面板在 src/Module/Faction/views/country_panel.php，只负责把结果画出来。
+接引殿的商店、传送、指南，以及攻城战斗挂钩，这一轮仍在原处。
