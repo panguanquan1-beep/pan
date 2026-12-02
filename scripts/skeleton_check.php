@@ -55,6 +55,12 @@ expect(PageRouter::resolve(319)['action'] === 'house_off', '319 仍是停用的�
 expect(PageRouter::resolve(607)['action'] === 'activity_off', '天降秘宝页已关闭');
 expect(!is_file($fqxy . '/template/xy607.php'), '天降秘宝模板已移出活目录');
 expect(is_file($fqxy . '/template/_archive/xy607.php'), '天降秘宝模板在归档目录');
+expect(!is_file($root . '/lib/Dongtian.php'), '洞天旧类已删除');
+expect(!is_file($root . '/lib/FeatQuest.php'), '多目标任务旧类已删除');
+$__dong = file_get_contents(dirname(__DIR__) . '/src/Module/Dongtian/DongtianStore.php');
+expect(is_string($__dong) && !str_contains($__dong, 'legacyRoot') && !str_contains($__dong, '/lib/'), '洞天仓库不再引用旧库');
+$__zai = file_get_contents(dirname(__DIR__) . '/src/autoload.php');
+expect(is_string($__zai) && str_contains($__zai, "\$class === 'Dongtian'") && str_contains($__zai, "\$class === 'FeatQuest'"), '自动加载不再去旧库找这两个类');
 expect(PageRouter::resolve(2105)['template'] === 'template/xy787.php', '2101–2122 转到 xy787');
 expect(PageRouter::resolve(1)['template'] === 'template/xy001.php', '页号 1 仍是 xy001');
 expect(str_ends_with((string) PageRouter::resolve(32000)['template'], 'src/Module/Faction/pages/hall.php'), '32000 直接打开国家页');

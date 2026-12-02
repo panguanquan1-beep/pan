@@ -22,3 +22,5 @@ ALTER TABLE country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT '
 房屋管家、打造、摆放和房屋管理员走 HouseStore，画面在 src/Module/House/views/。打造和摆放仍按原来的 HouseButler。洞天福地的祝福、进层和小兽爪从街上进 DongtianStore，费用仍按原来的规则，连点交给全站两秒刷新校验，不再另加锁。NPC 页号 7 打开 src/Module/Npc/pages/talk.php，对白表仍是 npc/npc.php。任务列表的接和交在 QuestBoard。先解压本包，再执行 php scripts/delete_shell_templates.php --yes。这次会多删掉 xy007、xy156 到 xy166、xy169、xy174、xy765。xy007_quest.php、xy750.php 和地图模板还在。维护步骤写在 docs/小白维护与部署指南.md。
 
 财神、天降秘宝、大富翁、国庆挖宝、农场、采花、万象阵已永久关闭。地图上不再画这些入口。人如果已经站在百花秘境或万象阵里，会被送回上一地点，并看到「该活动已永久关闭」。武财神试炼还在。解压后执行 php scripts/archive_closed_activities.php，把旧模板移进 template/_archive/。解压本身不会搬走已经在服务器上的旧文件，这一步要单独跑。
+
+洞天的进层、买爪、升级，以及多目标任务的进度和交任务活跃度，已经收进 DongtianStore 和 QuestService。解压后执行 php scripts/drop_lib_knife1.php，删掉 lib/Dongtian.php 和 lib/FeatQuest.php。解压不会自动删服务器上的旧文件。

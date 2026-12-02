@@ -438,8 +438,8 @@ class QuestDb
     /** 需要完成的目标数量。对话任务填 0 视为谈一次即可完成；击杀/物品填 0 也按 1 处理，避免未做就交。 */
     public static function needQty($q)
     {
-        require_once __DIR__ . '/FeatQuest.php';
-        if (FeatQuest::isMulti($q)) return FeatQuest::needSum($q);
+        $fu = \Hxxy\Module\Quest\QuestService::kai();
+        if ($fu->shiDuo($q)) return $fu->xuYao($q);
         $n = (int)$q['goal_qty'];
         if ($q['goal_type'] === 'none') return $n < 0 ? 0 : $n;
         return $n < 1 ? 1 : $n;
@@ -447,8 +447,8 @@ class QuestDb
 
     public static function progress($pid, $q)
     {
-        require_once __DIR__ . '/FeatQuest.php';
-        if (FeatQuest::isMulti($q)) return FeatQuest::progressSum($pid, $q);
+        $fu = \Hxxy\Module\Quest\QuestService::kai();
+        if ($fu->shiDuo($q)) return $fu->jinDuHe($pid, $q);
         if ($q['goal_type'] === 'item') {
             $goals = self::itemGoals($q);
             if (count($goals) > 1) {
@@ -503,8 +503,7 @@ class QuestDb
                     WHERE p.player_id=? AND p.state='active' AND q.goal_type='kill'
                     AND q.goal_ref NOT LIKE '%:%'
                     AND FIND_IN_SET(?, REPLACE(REPLACE(q.goal_ref,' ',''),';',','))>0", 'is', array($pid, (string)$monsterId));
-        require_once __DIR__ . '/FeatQuest.php';
-        FeatQuest::onKill($pid, $monsterId);
+        \Hxxy\Module\Quest\QuestService::kai()->jiSha($pid, $monsterId);
         foreach (self::active($pid) as $q) {
             if ($q['goal_type'] !== 'kill' || !in_array($monsterId, self::goalRefs($q), true)) continue;
             if (self::progress($pid, $q) < self::needQty($q)) continue;
@@ -524,8 +523,8 @@ class QuestDb
     {
         $q = self::def($qid); $s = self::state($pid, $qid);
         if (!$q || !$s || $s['state'] !== 'active' || self::progress($pid, $q) < self::needQty($q)) return false;
-        require_once __DIR__ . '/FeatQuest.php';
-        if (FeatQuest::isMulti($q) && !FeatQuest::allDone($pid, $q)) return false;
+        $fu = \Hxxy\Module\Quest\QuestService::kai();
+        if ($fu->shiDuo($q) && !$fu->quanBu($pid, $q)) return false;
         if (!empty($q['done_level']) && self::level($pid) < (int)$q['done_level']) return false;
         if ((int)$qid === 1103) { require_once __DIR__ . '/QuestCargoChest.php'; QuestCargoChest::clear($pid); }
         $out = self::grantPendingAccept($pid, $q); // yucun-chuanpiao：自动接取没发的接取奖励，交任务时补上（如 1007 船票/村长的信/经验）
@@ -546,7 +545,7 @@ class QuestDb
             self::rows("UPDATE player_quest SET state='done', done_at=NOW() WHERE player_id=? AND quest_id=?", 'ii', array((int)$pid, (int)$qid));
             $out = array_merge($out, self::giveExp($pid, (int)$q['reward_exp']));
             if ((int)$q['reward_silver'] > 0) { require_once __DIR__ . '/PlayerDb.php'; PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
-            require_once __DIR__ . '/FeatQuest.php'; FeatQuest::onComplete($pid, $q);
+            \Hxxy\Module\Quest\QuestService::kai()->jiHuo($pid, $q);
             if (isset($q['kind']) && $q['kind'] === '赏金') $out[] = '【活跃度】+5';
             if ($loseLines) $out = array_merge($out, $loseLines);
             $out = array_merge($out, self::giveList($pid, $q['reward_items'], 'quest:' . $qid));
@@ -559,7 +558,7 @@ class QuestDb
         if ((int)$q['reward_silver'] > 0) { PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
         if ($q['reward_item']) { $__iq = (int)$q['reward_item_qty']; if ($__iq < 1) $__iq = 1; ItemDb::give($pid, (int)$q['reward_item'], $__iq, 'quest', 'quest:' . $qid); $d = ItemDb::def($q['reward_item']); $out[] = "得到" . $d['name'] . "x" . $__iq; }
         if ($q['kind'] === '阵营') { require_once __DIR__ . '/AchieveDb.php'; AchieveDb::addCampGx($pid, 10); $out[] = "阵营贡献+10"; }
-        require_once __DIR__ . '/FeatQuest.php'; FeatQuest::onComplete($pid, $q);
+        \Hxxy\Module\Quest\QuestService::kai()->jiHuo($pid, $q);
         self::acceptNextMainline($pid, $q);
         return $out;
     }

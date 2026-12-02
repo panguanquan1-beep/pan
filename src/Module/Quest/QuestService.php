@@ -463,13 +463,260 @@ final class QuestService
                 \QuestCargoChest::clear($playerId);
             }
         }
-        $wen = \Hxxy\Config\AppConfig::legacyRoot() . '/lib/FeatQuest.php';
-        if (is_file($wen)) {
-            require_once $wen;
-            if (class_exists('FeatQuest', false)) {
-                \FeatQuest::onComplete($playerId, $q);
+        $this->jiHuo($playerId, $q);
+    }
+
+    /** goal_ref 里带冒号的，是多个目标拼在一起的每日或赏金。 */
+    public function shiDuo(array $q): bool
+    {
+        return str_contains((string) ($q['goal_ref'] ?? ''), ':');
+    }
+
+    /** @param array<string,mixed> $q */
+    public function xuYao(array $q): int
+    {
+        $n = 0;
+        foreach ($this->muBiao($q) as $g) {
+            $n += $g['qty'];
+        }
+
+        return $n;
+    }
+
+    /** @param array<string,mixed> $q */
+    public function jinDuHe(int $playerId, array $q): int
+    {
+        $n = 0;
+        foreach ($this->jiShu($playerId, $q) as $c) {
+            $n += $c['wan'];
+        }
+
+        return $n;
+    }
+
+    /** @param array<string,mixed> $q */
+    public function quanBu(int $playerId, array $q): bool
+    {
+        $mu = $this->muBiao($q);
+        if ($mu === []) {
+            return false;
+        }
+        foreach ($this->jiShu($playerId, $q) as $c) {
+            if ($c['wan'] < $c['qty']) {
+                return false;
             }
         }
+
+        return true;
+    }
+
+    /** @param array<string,mixed> $q */
+    public function duoWen(int $playerId, array $q): string
+    {
+        $wen = '';
+        foreach ($this->jiShu($playerId, $q) as $c) {
+            $wen .= $c['ming'] . 'x' . $c['qty'] . ',已完成x' . $c['wan'] . ';';
+        }
+
+        return $wen;
+    }
+
+    public function jiSha(int $playerId, int $monsterId): void
+    {
+        $db = $this->bao->lianJie();
+        $ming = $this->guaiMing($db, $monsterId);
+        $cha = $db->prepare(
+            "SELECT q.*, p.progress_json FROM player_quest p JOIN quest_def q ON q.id = p.quest_id
+             WHERE p.player_id = ? AND p.state = 'active'"
+        );
+        $cha->execute([$playerId]);
+        foreach ($cha->fetchAll() as $q) {
+            if (!is_array($q) || (string) ($q['goal_type'] ?? '') !== 'kill' || !$this->shiDuo($q)) {
+                continue;
+            }
+            $js = json_decode((string) ($q['progress_json'] ?? ''), true);
+            if (!is_array($js)) {
+                $js = [];
+            }
+            $gai = false;
+            foreach ($this->muBiao($q) as $g) {
+                $zhong = $g['id'] === $monsterId;
+                if (!$zhong && $ming !== '' && $ming !== '怪物' && $g['ming'] === $ming) {
+                    $zhong = true;
+                }
+                if (!$zhong && $g['ming'] === '' && $this->muMing($db, $q, $g['id']) === $ming && $ming !== '怪物') {
+                    $zhong = true;
+                }
+                if (!$zhong) {
+                    continue;
+                }
+                $k = (string) $g['id'];
+                $you = (int) ($js[$k] ?? 0);
+                if ($you < $g['qty']) {
+                    $js[$k] = $you + 1;
+                    $gai = true;
+                }
+            }
+            if ($gai) {
+                $this->cunJin($db, $playerId, (int) $q['id'], $js);
+            }
+        }
+    }
+
+    /** @param array<string,mixed> $q */
+    public function jiHuo(int $playerId, array $q): void
+    {
+        $lei = (string) ($q['kind'] ?? '');
+        if ($lei === '每日') {
+            $this->jiaLai($playerId, 'daily', 5);
+        }
+        if ($lei === '赏金') {
+            $this->jiaDian($playerId, 5);
+        }
+        if ((string) ($q['tag'] ?? '') === '洞天') {
+            $this->jiaLai($playerId, 'dongtian', 10);
+        }
+    }
+
+    /**
+     * @param array<string,mixed> $q
+     * @return list<array{id:int,qty:int,ming:string,wan:int}>
+     */
+    private function jiShu(int $playerId, array $q): array
+    {
+        $db = $this->bao->lianJie();
+        $js = $this->duJin($db, $playerId, (int) ($q['id'] ?? 0));
+        $lie = [];
+        foreach ($this->muBiao($q) as $g) {
+            if ((string) ($q['goal_type'] ?? '') === 'item') {
+                $wan = (int) $this->baoShuQuan($db, $playerId, $g['id']);
+            } else {
+                $wan = (int) ($js[(string) $g['id']] ?? 0);
+                if (isset($js[$g['id']])) {
+                    $wan = max($wan, (int) $js[$g['id']]);
+                }
+            }
+            if ($wan > $g['qty']) {
+                $wan = $g['qty'];
+            }
+            $ming = $g['ming'] !== '' ? $g['ming'] : $this->muMing($db, $q, $g['id']);
+            $lie[] = ['id' => $g['id'], 'qty' => $g['qty'], 'ming' => $ming, 'wan' => $wan];
+        }
+
+        return $lie;
+    }
+
+    /** @return array<string|int,mixed> */
+    private function duJin(PDO $db, int $playerId, int $questId): array
+    {
+        if ($questId <= 0) {
+            return [];
+        }
+        $cha = $db->prepare('SELECT progress_json FROM player_quest WHERE player_id = ? AND quest_id = ? LIMIT 1');
+        $cha->execute([$playerId, $questId]);
+        $raw = $cha->fetchColumn();
+        if (!is_string($raw) || $raw === '') {
+            return [];
+        }
+        $j = json_decode($raw, true);
+
+        return is_array($j) ? $j : [];
+    }
+
+    /** @param array<string|int,mixed> $js */
+    private function cunJin(PDO $db, int $playerId, int $questId, array $js): void
+    {
+        $he = 0;
+        foreach ($js as $v) {
+            $he += (int) $v;
+        }
+        $db->prepare('UPDATE player_quest SET progress = ?, progress_json = ? WHERE player_id = ? AND quest_id = ?')
+            ->execute([$he, json_encode($js), $playerId, $questId]);
+    }
+
+    /** @param array<string,mixed> $q */
+    private function muMing(PDO $db, array $q, int $id): string
+    {
+        $lei = (string) ($q['goal_type'] ?? '');
+        if ($lei === 'item') {
+            return $this->wuMing($id);
+        }
+        if ($lei === 'kill') {
+            $ming = $this->guaiMing($db, $id);
+            if ($ming !== '怪物') {
+                return $ming;
+            }
+            $cha = $db->prepare('SELECT name FROM npc_def WHERE legacy_id = ? LIMIT 1');
+            $cha->execute([$id]);
+            $v = $cha->fetchColumn();
+            if (is_string($v) && $v !== '') {
+                return $v;
+            }
+
+            return '怪物';
+        }
+
+        return '目标';
+    }
+
+    private function baoShuQuan(PDO $db, int $playerId, int $itemId): string
+    {
+        $cha = $db->prepare(
+            "SELECT CAST(COALESCE(SUM(qty),0) AS CHAR) FROM player_item WHERE player_id = ? AND location = 'bag' AND item_id = ?"
+        );
+        $cha->execute([$playerId, $itemId]);
+        $v = $cha->fetchColumn();
+
+        return $v === false || $v === null ? '0' : (string) $v;
+    }
+
+    private function jiaLai(int $playerId, string $jian, int $dian): void
+    {
+        $this->queBaoRi($playerId);
+        $you = $this->kv($playerId, 'fuli_src');
+        $lie = $you === '' ? [] : explode(',', $you);
+        if (in_array($jian, $lie, true)) {
+            return;
+        }
+        $lie[] = $jian;
+        $this->kvXie($playerId, 'fuli_src', implode(',', $lie));
+        $this->kvXie($playerId, 'fuli_pts', (string) ((int) $this->kv($playerId, 'fuli_pts') + $dian));
+    }
+
+    private function jiaDian(int $playerId, int $dian): void
+    {
+        if ($dian <= 0) {
+            return;
+        }
+        $this->queBaoRi($playerId);
+        $this->kvXie($playerId, 'fuli_pts', (string) ((int) $this->kv($playerId, 'fuli_pts') + $dian));
+    }
+
+    private function queBaoRi(int $playerId): void
+    {
+        if ($this->kv($playerId, 'fuli_day') === date('Y-m-d')) {
+            return;
+        }
+        $this->kvXie($playerId, 'fuli_day', date('Y-m-d'));
+        $this->kvXie($playerId, 'fuli_pts', '0');
+        $this->kvXie($playerId, 'fuli_src', '');
+        $this->kvXie($playerId, 'fuli_claimed', '');
+    }
+
+    private function kv(int $playerId, string $jian): string
+    {
+        $cha = $this->bao->lianJie()->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1');
+        $cha->execute([$playerId, $jian]);
+        $v = $cha->fetchColumn();
+
+        return $v === false || $v === null ? '' : (string) $v;
+    }
+
+    private function kvXie(int $playerId, string $jian, string $zhi): void
+    {
+        $this->bao->lianJie()->prepare(
+            'INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)'
+        )->execute([$playerId, $jian, $zhi]);
     }
 
     private function jieXia(int $playerId, int $questId, int $shen): string

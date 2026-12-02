@@ -5,11 +5,9 @@
  */
 require_once __DIR__ . '/FuliActive.php';
 require_once __DIR__ . '/TianlaoLock.php';
-require_once __DIR__ . '/FeatQuest.php';
 require_once __DIR__ . '/QuestDb.php';
 require_once __DIR__ . '/ItemDb.php';
 require_once __DIR__ . '/PlayerDb.php';
-require_once __DIR__ . '/Dongtian.php';
 require_once __DIR__ . '/Lunhui.php';
 require_once __DIR__ . '/WucaiTrial.php';
 require_once __DIR__ . '/HouseDb.php';
@@ -234,7 +232,8 @@ class StreetFeat
             $q = QuestDb::def($qid);
             $s = QuestDb::state($wjid, $qid);
             if (!$q || !$s || $s['state'] !== 'active') continue;
-            $ready = FeatQuest::isMulti($q) ? FeatQuest::allDone($wjid, $q) : (QuestDb::progress($wjid, $q) >= QuestDb::needQty($q));
+            $fu = \Hxxy\Module\Quest\QuestService::kai();
+            $ready = $fu->shiDuo($q) ? $fu->quanBu($wjid, $q) : (QuestDb::progress($wjid, $q) >= QuestDb::needQty($q));
             if ($ready) {
                 echo self::a('交任务：' . QuestDb::title($q), 763, 'qturn_' . $qid, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
             }
@@ -265,7 +264,7 @@ class StreetFeat
         echo "朱雀大街<br/>";
         echo "一位神秘的道人，好像很有法力的样子<br/>";
         for ($i = 1; $i <= 6; $i++) {
-            echo self::a(Dongtian::blessLinkText($i), 763, 'dtfd_bless_' . $i, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+            echo self::a(\Hxxy\Module\Dongtian\DongtianStore::zhuFuWen($i), 763, 'dtfd_bless_' . $i, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
         }
         echo self::a('【每日】洞天福地冒险', 763, 'qaccept_2106', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
         echo self::a('【每日】再探洞天福地', 763, 'qaccept_2107', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -274,7 +273,7 @@ class StreetFeat
         echo "多宝道人:洞天福地不是说去就去的！<br/>";
         echo "要移动到那个区域？<br/>";
         for ($i = 1; $i <= 6; $i++) {
-            echo self::a(Dongtian::floorLinkText($i), 763, 'dtfd_go_' . $i, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+            echo self::a(\Hxxy\Module\Dongtian\DongtianStore::cengWen($i), 763, 'dtfd_go_' . $i, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
         }
         echo "=====================<br/>";
         echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -399,7 +398,7 @@ class StreetFeat
         }
         if (strpos($arg, 'dtfd_bless_') === 0) {
             $f = (int)substr($arg, 11);
-            $r = Dongtian::bless($wjid, $f);
+            $r = \Hxxy\Module\Dongtian\DongtianStore::kai()->ling($wjid, $f);
             if ($r === 'ok') echo "你已经领取了20分钟洞天福地祝福！<br/>";
             else echo "领取失败！<br/>";
             echo self::a('返回上一级', 7, 31008, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -408,7 +407,7 @@ class StreetFeat
         }
         if (strpos($arg, 'dtfd_go_') === 0) {
             $f = (int)substr($arg, 8);
-            $er = Dongtian::enter($wjid, $f);
+            $er = \Hxxy\Module\Dongtian\DongtianStore::kai()->jin($wjid, $f);
             if ($er === 'ok' || $er === true) {
                 return self::goScene($wjid, $a1, $cmid, $cdid, $clj, $npc);
             }
@@ -419,7 +418,7 @@ class StreetFeat
             return;
         }
         if ($arg === 'dtfd_buyclaw') {
-            $r = Dongtian::buyClaw($wjid);
+            $r = \Hxxy\Module\Dongtian\DongtianStore::kai()->maiZhua($wjid);
             if ($r === 'need') echo "购买需要1亿银两和【宝物碎片】x100<br/>";
             else echo "你购买了【小兽爪】！<br/>";
             echo self::a('返回上一级', 7, 31008, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -427,7 +426,7 @@ class StreetFeat
             return;
         }
         if ($arg === 'dtfd_upclaw') {
-            $r = Dongtian::upClaw($wjid);
+            $r = \Hxxy\Module\Dongtian\DongtianStore::kai()->shengZhua($wjid);
             if ($r === 'need') echo "购买需要30亿银两和【宝物碎片】x500<br/>";
             else echo "【小兽爪】升级成功！<br/>";
             echo self::a('返回上一级', 7, 31008, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -732,7 +731,8 @@ class StreetFeat
         $already = $s && $s['state'] === 'active';
         $out = array();
         if ($already && in_array($qid, self::xiyuQuestIds(), true)) {
-            $ready = FeatQuest::isMulti($q) ? FeatQuest::allDone($pid, $q) : (QuestDb::progress($pid, $q) >= QuestDb::needQty($q));
+            $fu = \Hxxy\Module\Quest\QuestService::kai();
+            $ready = $fu->shiDuo($q) ? $fu->quanBu($pid, $q) : (QuestDb::progress($pid, $q) >= QuestDb::needQty($q));
             if ($ready) {
                 $r = QuestDb::complete($pid, $qid);
                 if ($r !== false) {

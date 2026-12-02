@@ -223,10 +223,10 @@ final class QuestBoard
                     }
                 } else {
                     echo iv_h(\QuestDb::title($q)) . '<br/>' . ($q['area'] !== '' ? iv_h($q['area']) . '<br/>' : '') . $qh($q['descr']) . '<br/>';
-                    require_once AppConfig::legacyRoot() . '/lib/FeatQuest.php';
+                    $ren = QuestService::kai();
                     $n = \QuestDb::progress($wjid, $q);
-                    if (\FeatQuest::isMulti($q)) {
-                        echo iv_h(\FeatQuest::progressText($wjid, $q)) . '<br/>';
+                    if ($ren->shiDuo($q)) {
+                        echo iv_h($ren->duoWen((int) $wjid, $q)) . '<br/>';
                     } elseif (!in_array($q['goal_type'], ['none', 'skill'], true)) {
                         echo iv_h(\QuestDb::goalName($q)) . 'x' . (int) $q['goal_qty'] . ',已完成x' . $n . ';<br/>';
                     }
