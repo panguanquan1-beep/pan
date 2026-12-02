@@ -11,6 +11,8 @@ final class AppConfig
 {
     private static bool $loaded = false;
 
+    private static ?string $legacyRoot = null;
+
     /** @var array{host:string,port:int,user:string,pass:string,game_db:string,account_db:string} */
     private static array $db = [
         'host' => '127.0.0.1',
@@ -44,9 +46,21 @@ final class AppConfig
         return dirname(__DIR__, 2);
     }
 
-    /** 解压后的 PHP 5.6 站点根，路径键仍相对这个目录。 */
+    /**
+     * 旧站根目录，里面有 fqxy、css、images。
+     * 电脑上是项目里的 legacy/8.163.117.175。
+     * 手机上若把网站根指到这一层，入口会把实际目录传进来，路径键仍和旧存档一致。
+     */
+    public static function setLegacyRoot(string $root): void
+    {
+        self::$legacyRoot = rtrim(str_replace('\\', '/', $root), '/');
+    }
+
     public static function legacyRoot(): string
     {
+        if (self::$legacyRoot !== null && self::$legacyRoot !== '') {
+            return self::$legacyRoot;
+        }
         return self::projectRoot() . '/legacy/8.163.117.175';
     }
 

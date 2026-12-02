@@ -41,7 +41,21 @@ cp .env.example .env
 
 旧页面若 `include config/app.php`，读到的也是这几项环境变量。
 
-## 在本机跑起来
+## 在安卓 KSWEB 上跑
+
+手机上不用电脑。KSWEB 4 里可以选择 PHP 8.5。网站默认从 `http://localhost:8080/` 打开，端口以 KSWEB 主页上 Lighttpd 那一行为准。
+
+1. 用文件管理器把整个项目拷进内部存储，例如 `/mnt/sdcard/htdocs/hxxy`。这一层里要同时看得到 `src`、`.env.example` 和 `legacy`。
+2. 把 `.env.example` 复制成 `.env`，放在 `src` 旁边。用 KSWEB 自带的编辑器打开，填 MySQL。主机写 `127.0.0.1`，端口 `3306`，用户 `root`。密码按你在 KSWEB 的 MySQL 里设的填，默认常常是空的。游戏库、账号库如果手机上的旧站已经在用，名字多半就是 `hxxy` 和 `xxjyuser`，不用重新建。
+3. 打开 KSWEB，进 Lighttpd，把根目录从 `/mnt/sdcard/htdocs` 改成项目里含有 `fqxy`、`css`、`images` 的那一层，也就是 `.../hxxy/legacy/8.163.117.175`。这样图片还在原来的位置，`.env` 也不会被浏览器直接下载。
+4. 打开 PHP 那一页，版本选 **8.5**。还停在 5.6 或 7 的话，页面会提示你改版本。改完后把 PHP 关掉再打开。
+5. 打开 Lighttpd、PHP、MySQL 三个开关。手机浏览器访问 `http://localhost:8080/`，点「进入游戏」。
+
+登录页地址是 `http://localhost:8080/fqxy/login.php`。选区之后进入 `fqxy/xy.php`。账号不存在时回到登录。
+
+若页面写「找不到 src 目录」，到 KSWEB → PHP → 配置，把 `open_basedir` 改成 `/mnt/sdcard`，保存后重启 PHP。
+
+## 在电脑上跑起来
 
 文档根必须是 `public`。在项目根目录执行：
 
@@ -61,13 +75,15 @@ php scripts/skeleton_check.php
 
 ## 和旧站的对应关系
 
-| 旧地址 | 现在 |
-| --- | --- |
-| 站点首页 | `public/index.php` |
-| `fqxy/login.php` | `public/login.php` |
-| `fqxy/index.php` 选区 | `public/zone.php` |
-| `fqxy/xyy.php` 进区 | `public/enter.php` |
-| `fqxy/xy.php` | `public/xy.php` |
+手机上的地址仍是原来的 `fqxy/login.php`、`fqxy/index.php`、`fqxy/xyy.php`、`fqxy/xy.php`。电脑上同一套页面在 `public/`。
+
+| 旧地址 | 电脑上 | 手机 KSWEB |
+| --- | --- | --- |
+| 站点首页 | `public/index.php` | 网站根目录的 `index.php` |
+| `fqxy/login.php` | `public/login.php` | `fqxy/login.php` |
+| `fqxy/index.php` 选区 | `public/zone.php` | `fqxy/index.php` 或 `fqxy/zone.php` |
+| `fqxy/xyy.php` 进区 | `public/enter.php` | `fqxy/xyy.php` 或 `fqxy/enter.php` |
+| `fqxy/xy.php` | `public/xy.php` | `fqxy/xy.php` |
 
 游戏里的图片、样式从 `public` 下的链接指回旧目录，页面文件没有搬。
 

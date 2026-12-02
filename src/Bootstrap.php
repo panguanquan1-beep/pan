@@ -12,9 +12,12 @@ use Hxxy\Infrastructure\Legacy\LegacySource;
  */
 final class Bootstrap
 {
-    public static function init(): void
+    public static function init(?string $legacyRoot = null): void
     {
         AppConfig::boot(AppConfig::projectRoot());
+        if ($legacyRoot !== null && $legacyRoot !== '') {
+            AppConfig::setLegacyRoot($legacyRoot);
+        }
         if (class_exists('DbIniStore', false)) {
             \DbIniStore::setRoot(AppConfig::legacyRoot());
         }
