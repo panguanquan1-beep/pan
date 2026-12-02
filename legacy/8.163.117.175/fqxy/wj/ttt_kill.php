@@ -1042,16 +1042,13 @@ $hdid=54;
 
 }
 
-include("./sql/mysql.php");//调用数据库连接 
+if (isset($hdid) && (int)$hdid > 0) {
+$__ci = \Hxxy\Module\Dungeon\EdgePay::kai()->jiaCi((int)$wjid, (int)$hdid);
+if ($__ci->ok) {
 include("./ini/hd_ini.php");
-$hdcs=($iniFile->getItem('活动次数',$hdid));
-
-$hdcs=$hdcs+1;
-$q2="hd".$wjid;
-$strsql = "update $q2 set hdcs=$hdcs where hdid=$hdid";//物品id号必改值
-$result = PlayerSqlCompat::query($strsql);
-include("./ini/hd_ini.php");
-$iniFile->updItem('活动次数', [$hdid => $hdcs]);	
+$iniFile->updItem('活动次数', [$hdid => $__ci->hang[0]]);
+}
+}	
 
 
 

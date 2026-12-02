@@ -997,9 +997,8 @@ class FubenAlign
         $mid = (int)$mid;
         if (!in_array($mid, array(90161, 90163, 90165, 90167, 90169), true)) return '';
         if (!self::active($pid, 'bjd_h') || self::claimed($pid, 'bjd_h')) return '';
-        if (self::qtyNamed($pid, '芭蕉骨') < 15) return '';
-        if (!self::consumeNamed($pid, '芭蕉骨', 15, 'fuben', 'fb:bjd_h:bone:' . $mid)) return '';
-        return '失去芭蕉骨x15';
+        $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->guGu($pid, $mid);
+        return $jie->ma === 'ok' ? '失去芭蕉骨x15' : '';
     }
 
     public static function panchiAlive($pid)
@@ -1062,16 +1061,11 @@ class FubenAlign
     {
         $pid = (int)$pid;
         self::sync($pid, 'ljl_h');
-        if (self::qtyNamed($pid, '〖金豆〗') < 1) {
-            return array('error', '你没有〖金豆〗x1！');
+        $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->chongLu($pid);
+        if (!$jie->ok) {
+            return array('error', isset($jie->hang[0]) ? $jie->hang[0] : '你没有〖金豆〗x1！');
         }
-        if (!self::consumeNamed($pid, '〖金豆〗', 1, 'fuben', 'fb:ljl_h:reset')) {
-            return array('error', '你没有〖金豆〗x1！');
-        }
-        PlayerDb::set($pid, self::pkey('ljl_h', 'active'), '0');
-        PlayerDb::set($pid, self::pkey('ljl_h', 'killed'), '');
-        PlayerDb::set($pid, self::pkey('ljl_h', 'claimed'), '');
-        return array('ok', array('失去〖金豆〗x1'));
+        return array('ok', $jie->hang);
     }
 
     public static function gridDty($x, $y)
@@ -5186,52 +5180,67 @@ class FubenAlign
         $pid = (int)$pid;
         $monsterId = (int)$monsterId;
         $out = array('task' => array(), 'drops' => array());
-        self::emgcSyncDay($pid);
         $xy = self::gridWideXY((int)$dty);
         $x = $xy[0];
         $y = $xy[1];
-        $one = array(
-            self::EMGC_LANTERN_B_ID => '【千年灯笼怪】',
-            self::EMGC_CANDLE_B_ID => '【千年蜡烛妖】',
-            self::EMGC_ZIZHU_ID => '【千年紫竹妖王】',
-            self::EMGC_HUWANG_ID => '【千年鬼面虎王】',
-            self::EMGC_BOAR_KING_ID => '【千年山猪王】',
-        );
-        $fifteen = array(
-            self::EMGC_LANTERN_ID => '千年灯笼怪',
-            self::EMGC_CANDLE_ID => '千年蜡烛妖',
-            self::EMGC_SNAKE_ID => '千年青蛇妖',
-            self::EMGC_DIAO_ID => '千年闪电貂',
-        );
-        if (isset($one[$monsterId])) {
-            $key = 'fb_emgc_one_' . $monsterId;
-            $done = PlayerDb::get($pid, $key, '') === '1';
-            if (!$done) {
-                PlayerDb::set($pid, $key, '1');
-                $out['task'][] = '任务:' . $one[$monsterId] . '(1/1)';
-            }
-            PlayerDb::set($pid, 'fb_emgc_gone_' . $monsterId . '_' . $x . '_' . $y, self::emgcWindowTag());
-        } elseif (isset($fifteen[$monsterId])) {
-            $key = 'fb_emgc_n_' . $monsterId;
-            $n = (int)PlayerDb::get($pid, $key, '0') + 1;
-            if ($n > 15) $n = 15;
-            PlayerDb::set($pid, $key, (string)$n);
-            $out['task'][] = '任务:' . $fifteen[$monsterId] . '(' . $n . '/15)';
-        }
         $lvNow = self::emgcLv($pid);
-        if (in_array($monsterId, array(self::EMGC_XIONG_KING_ID, self::EMGC_LINGYANG_KING_ID, self::EMGC_HUYAO_KING_ID), true)) {
-            PlayerDb::set($pid, 'fb_emgc_gone_' . $monsterId . '_' . $x . '_' . $y, self::emgcWindowTag());
-        }
-        if ($lvNow >= 135) PlayerDb::set($pid, 'fb_emgc_chain', '1');
-        foreach (self::emgcRollDrops($monsterId, $lvNow) as $d) {
-            if (self::giveNamed($pid, $d[0], $d[1], 'fuben', 'npc:' . $monsterId)) {
-                $out['drops'][] = '得到' . $d[0] . 'x' . $d[1];
-            }
-        }
+        $drops = self::emgcRollDrops($monsterId, $lvNow);
         $silver = self::emgcSilver($monsterId);
-        if ($silver > 0) {
-            PlayerDb::addSilver($pid, $silver);
-            $out['drops'][] = '银两' . $silver . '两';
+        $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->zhiXing($pid, function ($p) use ($pid, $monsterId, $x, $y, $lvNow, $drops, $silver) {
+            if ($p->zhi($pid, 'fb_emgc_day') !== $p->jin()) {
+                $p->xie($pid, 'fb_emgc_day', $p->jin());
+                foreach (array(self::EMGC_LANTERN_B_ID, self::EMGC_CANDLE_B_ID, self::EMGC_ZIZHU_ID, self::EMGC_HUWANG_ID, self::EMGC_BOAR_KING_ID, self::EMGC_LANTERN_ID, self::EMGC_CANDLE_ID, self::EMGC_SNAKE_ID, self::EMGC_DIAO_ID) as $mid) {
+                    $p->xie($pid, 'fb_emgc_one_' . $mid, '0');
+                    $p->xie($pid, 'fb_emgc_n_' . $mid, '0');
+                }
+            }
+            $one = array(
+                self::EMGC_LANTERN_B_ID => '【千年灯笼怪】',
+                self::EMGC_CANDLE_B_ID => '【千年蜡烛妖】',
+                self::EMGC_ZIZHU_ID => '【千年紫竹妖王】',
+                self::EMGC_HUWANG_ID => '【千年鬼面虎王】',
+                self::EMGC_BOAR_KING_ID => '【千年山猪王】',
+            );
+            $fifteen = array(
+                self::EMGC_LANTERN_ID => '千年灯笼怪',
+                self::EMGC_CANDLE_ID => '千年蜡烛妖',
+                self::EMGC_SNAKE_ID => '千年青蛇妖',
+                self::EMGC_DIAO_ID => '千年闪电貂',
+            );
+            $hang = array();
+            if (isset($one[$monsterId])) {
+                $key = 'fb_emgc_one_' . $monsterId;
+                if ($p->zhi($pid, $key) !== '1') {
+                    $p->xie($pid, $key, '1');
+                    $hang[] = '任务:' . $one[$monsterId] . '(1/1)';
+                }
+                $p->xie($pid, 'fb_emgc_gone_' . $monsterId . '_' . $x . '_' . $y, self::emgcWindowTag());
+            } elseif (isset($fifteen[$monsterId])) {
+                $key = 'fb_emgc_n_' . $monsterId;
+                $n = (int)$p->zhi($pid, $key) + 1;
+                if ($n > 15) $n = 15;
+                $p->xie($pid, $key, (string)$n);
+                $hang[] = '任务:' . $fifteen[$monsterId] . '(' . $n . '/15)';
+            }
+            if (in_array($monsterId, array(self::EMGC_XIONG_KING_ID, self::EMGC_LINGYANG_KING_ID, self::EMGC_HUYAO_KING_ID), true)) {
+                $p->xie($pid, 'fb_emgc_gone_' . $monsterId . '_' . $x . '_' . $y, self::emgcWindowTag());
+            }
+            if ($lvNow >= 135) $p->xie($pid, 'fb_emgc_chain', '1');
+            foreach ($drops as $d) {
+                $gei = $p->faMing($pid, $d[0], (int)$d[1], true);
+                if (!$gei->ok) return $gei;
+                foreach ($gei->hang as $line) $hang[] = $line;
+            }
+            if ($silver > 0) {
+                $yin = $p->faYin($pid, (int)$silver);
+                if (!$yin->ok) return $yin;
+                $hang[] = '银两' . (int)$silver . '两';
+            }
+            return $p->cheng('ok', $hang);
+        });
+        foreach ($jie->hang as $line) {
+            if (strpos($line, '任务') === 0) $out['task'][] = $line;
+            else $out['drops'][] = $line;
         }
         return $out;
     }

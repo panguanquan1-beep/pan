@@ -146,6 +146,16 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
     private static function silver($pid, $n) { PlayerDb::addSilver($pid, $n); return '银两+' . (int)$n . "<br/>"; }
     private static function give($pid, $item, $n) { ItemDb::give($pid, $item, $n, 'quest', 'zz39'); return '得到' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
     private static function lose($pid, $item, $n) { ItemDb::consume($pid, $item, $n, 'quest', 'zz39'); return '失去' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
+    private static function jiang($jie)
+    {
+        $s = '';
+        foreach ($jie->hang as $line) $s .= htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '<br/>';
+        return $s;
+    }
+    private static function bu($pid, $yuan, $xin, $jing = 0, $yin = 0, $gei = array(), $kou = array())
+    {
+        return \Hxxy\Module\Job\ZhuanzhiStore::kai()->tuiJin((int)$pid, 'zz39', (int)$yuan, (int)$xin, (int)$jing, (int)$yin, $gei, $kou);
+    }
     private static function npcFull($legacy, $npcDefId) { return QuestDb::rows2name($npcDefId); }
 
     private static function questOn($pid)
@@ -178,20 +188,21 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
         switch ($legacy) {
         case self::N_YUAN:
             if ($s !== 1) return null;
-            self::setStage($pid, 2);
+            $jie = self::bu($pid, 1, 2, 800);
+            if (!$jie->ok) return self::jiang($jie) . self::game();
             return self::h('袁天罡：你就是{name}？你师傅既然然我来考验你，哪我不会客气的！{name}:麻烦袁天师了，不知如何试验？袁天罡：我测出东海有异样可是考验你的好机会，你去龙宫找龟八斗便知！', $pid) . "<br/>"
                 . "（PS：可以在师门师傅处使用金豆快捷完成39级转职任务！<br/>（龙宫：紫云公主，将军府：秦安，方寸山：云阳真人）<br/>）<br/>"
-                . self::exp($pid, 800) . self::quick(500) . $foot;
+                . self::jiang($jie) . self::quick(500) . $foot;
         case self::N_GUI:
-            if ($s === 2) { self::setStage($pid, 3);
+            if ($s === 2) { $jie = self::bu($pid, 2, 3, 1200, 800); if (!$jie->ok) return self::jiang($jie) . self::game();
                 return self::h('军师龟八斗：来者何人?{name}：小子是袁天师让我来接受考验的，打扰军师休息还望见谅！龟八斗：额，原来是袁天师让你来的!', $pid) . "<br/>"
-                    . self::exp($pid, 1200) . self::silver($pid, 800) . self::cont($legacy); }
-            if ($s === 3) { self::setStage($pid, 4);
+                    . self::jiang($jie) . self::cont($legacy); }
+            if ($s === 3) { $jie = self::bu($pid, 3, 4, 1300); if (!$jie->ok) return self::jiang($jie) . self::game();
                 return "【在莽林（4.1）调查】<br/>军师龟八斗：最近东海莽林出现了很多异样，哪里的水族说是龙族作怪，我东海龙族哪儿会伤害我水族呢？你去调查下<br/>"
-                    . self::exp($pid, 1300) . self::quick(500) . $foot; }
-            if ($s === 11) { self::setStage($pid, 12);
+                    . self::jiang($jie) . self::quick(500) . $foot; }
+            if ($s === 11) { $jie = self::bu($pid, 11, 12, 1500, 0, array(array(self::I_STONE, 4, '〖妖气石〗'))); if (!$jie->ok) return self::jiang($jie) . self::game();
                 return self::h('军师龟八斗：你可回来了，进展怎样？我正找你呢！{name}：军师，在下已经查明，莽林的异物是一个叫做【双头海龙】的怪物！', $pid) . "<br/>"
-                    . self::exp($pid, 1500) . self::give($pid, self::I_STONE, 4) . self::cont($legacy); }
+                    . self::jiang($jie) . self::cont($legacy); }
             if ($s === 12) { self::setStage($pid, 13); PlayerDb::set($pid, 'zz39_src', '0');
                 return "【使用〖妖气石〗到被污染的水源收集妖气结晶x4给东海龙宫慎言堂军师龟八斗】<br/>"
                     . self::h('军师龟八斗：是他？{name}：军师可曾认识？军师龟八斗：这可是我龙族的一段不堪回首的记忆啊！这个待会再说，莽林的四处水源已经被妖气的结晶污染你去你先去取回4个妖气的结晶来', $pid) . "<br/>"
@@ -199,30 +210,32 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
                     . self::go(); }
             if ($s === 14) {
                 if (ItemDb::qty($pid, self::I_CRYSTAL) < 4) return null;
-                self::setStage($pid, 15);
+                $jie = self::bu($pid, 14, 15, 0, 0, array(), array(array(self::I_CRYSTAL, 4, '妖气的结晶')));
+                if (!$jie->ok) return self::jiang($jie) . self::game();
                 return self::h('军师龟八斗：天下龙族本为一源！哪双头海龙只因当年大禹治水时兴风作浪，犯下天条早该被永远封印在莽林深处，无奈天下风云变幻，哪斯怕是也想乘机解除封印！{name}：军师这可如何是好？', $pid) . "<br/>"
-                    . self::lose($pid, self::I_CRYSTAL, 4) . self::cont($legacy); }
-            if ($s === 15) { self::setStage($pid, 16);
+                    . self::jiang($jie) . self::cont($legacy); }
+            if ($s === 15) { $jie = self::bu($pid, 15, 16, 0, 0, array(array(self::I_APPLE, 3, QuestDb::itemName(self::I_APPLE)))); if (!$jie->ok) return self::jiang($jie) . self::game();
                 $t = self::h('【莽林深处3.1与双头海龙对话】军师龟八斗：刚才我让你去取走妖气的结晶，便是中断了它力量的来源，现在定然虚弱，你去会会他吧！{name}：遵命！', $pid) . "<br/>";
-                return $t . self::give($pid, self::I_APPLE, 3) . $t . self::go(); }
-            if ($s === 19) { self::setStage($pid, 20);
+                return $t . self::jiang($jie) . $t . self::go(); }
+            if ($s === 19) { $jie = self::bu($pid, 19, 20, 0, 0, array(array(self::I_RED_APPLE, 1, QuestDb::itemName(self::I_RED_APPLE)))); if (!$jie->ok) return self::jiang($jie) . self::game();
                 $o = "【回师门找师傅说话】军师龟八斗：好样的，你的本事的确不凡，日后必然飞升天道！袁天师让我告诉你，你回到师门找你师傅去吧！<br/>"
                     . "（龙宫：公主绣房&nbsp;-紫云公主<br/>将军府：将军府-&nbsp;秦安<br/>方寸山：讲经堂-云阳真人）<br/>"
-                    . self::give($pid, self::I_RED_APPLE, 1);
+                    . self::jiang($jie);
                 foreach (self::allDefs() as $d) if ($d['go_label'] !== '') $o .= self::L(iv_h($d['go_label']), 313, 'zz39_m' . (int)$d['mp']) . "<br/>";
                 return $o; }
             return null;
         case self::N_YILEI:
             if ($s !== 4) return null;
-            self::setStage($pid, 5);
-            return "你远远的望见一个奇异的身影在莽林里翻腾而去<br/>" . self::silver($pid, 500) . self::game() . self::scene();
+            $jie = self::bu($pid, 4, 5, 0, 500);
+            if (!$jie->ok) return self::jiang($jie) . self::game();
+            return "你远远的望见一个奇异的身影在莽林里翻腾而去<br/>" . self::jiang($jie) . self::game() . self::scene();
         case self::N_CHUANLING:
             if ($s === 5) { self::setStage($pid, 6);
                 return self::h('【在海底莾林(4，1)打败传令官】传令官：你看什么看，小心把你眼睛挖出来！{name}：什么？找打！', $pid) . "<br/>（组队更好打！）<br/>" . self::game() . self::scene(); }
             if ($s === 6) return self::h('【在海底莾林(4，1)打败传令官】传令官：你看什么看，小心把你眼睛挖出来！{name}：什么？找打！', $pid) . "<br/>（组队更好打！）<br/>" . self::game() . self::scene();
             if ($s === 7) { self::setStage($pid, 8); return "传令官：饶命啊大侠！<br/>" . self::game() . self::scene(); }
-            if ($s === 8) { self::setStage($pid, 9);
-                return self::h('{name}:快说你是干嘛的，刚才那是谁？吧你知道的全说出来！传令官:真的要全部说出来吗？', $pid) . "<br/>" . self::exp($pid, 800) . self::cont($legacy); }
+            if ($s === 8) { $jie = self::bu($pid, 8, 9, 800); if (!$jie->ok) return self::jiang($jie) . self::game();
+                return self::h('{name}:快说你是干嘛的，刚才那是谁？吧你知道的全说出来！传令官:真的要全部说出来吗？', $pid) . "<br/>" . self::jiang($jie) . self::cont($legacy); }
             if ($s === 9) { self::setStage($pid, 10);
                 return self::h('【返回回龙宫慎言堂找龟八斗】传令官：其实我只是来打酱油的，顺便传下令而已，刚才那个是莽林的大王【双头海龙】，他一直很恨龙宫的龙族....（此处略去一万字）{name}："额，原来是这样,看来还是先去报告军师才是上策”（龟八斗在龙宫【慎言堂】）', $pid) . "<br/>" . self::go(); }
             return null;
@@ -234,16 +247,15 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
             $mask = (int)PlayerDb::get($pid, 'zz39_src', '0');
             if ($mask & self::$SOURCES[$k]) return null;
             if (ItemDb::qty($pid, self::I_STONE) < 1) return "你身上没有〖妖气石〗！<br/>" . self::game() . self::scene();
-            $mask |= self::$SOURCES[$k]; PlayerDb::set($pid, 'zz39_src', (string)$mask); PlayerDb::set($pid, 'zz39_wsc', '1');
-            $o = "你放入了〖妖气石〗～<br/>" . self::lose($pid, self::I_STONE, 1) . self::give($pid, self::I_CRYSTAL, 1);
-            if ($mask === 15) { self::setStage($pid, 14); PlayerDb::set($pid, 'zz39_jdy', '1'); return $o . self::L('继续', 7, self::N_WUSHUI) . "<br/>"; }
-            return $o . self::L('继续', 7, self::N_WUSHUI) . "<br/>";
+            $jie = \Hxxy\Module\Job\ZhuanzhiStore::kai()->quShui((int)$pid, (int)self::$SOURCES[$k]);
+            if (!$jie->ok) return self::jiang($jie) . self::game() . self::scene();
+            return "你放入了〖妖气石〗～<br/>" . self::jiang($jie) . self::L('继续', 7, self::N_WUSHUI) . "<br/>";
         case self::N_HAILONG:
             if ($s === 16) { self::setStage($pid, 17);
                 return self::h('【在海底深处（3，1）杀掉虚弱的双头海龙】{name}：这就是双头海龙？长得挺奇葩的！看我不了结了你！', $pid) . "<br/>(记得先带上足够的药品与双头海龙决一死战)<br/>" . self::game() . self::scene(); }
             if ($s === 17) return self::h('【在海底深处（3，1）杀掉虚弱的双头海龙】{name}：这就是双头海龙？长得挺奇葩的！看我不了结了你！', $pid) . "<br/>(记得先带上足够的药品与双头海龙决一死战)<br/>" . self::game() . self::scene();
-            if ($s === 18) { self::setStage($pid, 19);
-                return self::h('{name}：你死了没？又踢上几脚，看来真的死了，我还是去找军师吧！', $pid) . "<br/>" . self::exp($pid, 2800) . self::go(); }
+            if ($s === 18) { $jie = self::bu($pid, 18, 19, 2800); if (!$jie->ok) return self::jiang($jie) . self::game();
+                return self::h('{name}：你死了没？又踢上几脚，看来真的死了，我还是去找军师吧！', $pid) . "<br/>" . self::jiang($jie) . self::go(); }
             return null;
         }
         return null;

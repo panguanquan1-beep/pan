@@ -329,6 +329,22 @@ function fb_zhiLing($pid, $id)
     fb_xian($jie);
     return array('claimed', array());
 }
+function fb_chuan($pid, $yin, $biao)
+{
+    $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->kouChuan((int)$pid, (string)$yin, (string)$biao);
+    if (!$jie->ok) {
+        foreach ($jie->hang as $line) {
+            echo '<font color=red>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
+        }
+        return false;
+    }
+    if ($jie->ma !== 'already') {
+        foreach ($jie->hang as $line) {
+            echo '<font color=black>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
+        }
+    }
+    return true;
+}
 }
 if (!function_exists('ljl_back')) {
 function ljl_back($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $withUp)
@@ -456,13 +472,10 @@ if ($__id === 'ljl_h_reset') {
 }
 
 if ($__id === 'ljl_kou') {
-    require_once __DIR__ . '/../../lib/CurrencyDb.php';
-    if (!CurrencyDb::adjust($wjid, '-100000', 'bag')) {
-        echo '<font color=black>银两不足！</font><br/>';
+    if (!fb_chuan($wjid, '100000', 'ljl_kou')) {
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
     }
-    echo '<font color=black>银两-100000</font><br/>';
     // 官方：扣费后直接落炉口场景，无 772 确认页。必须改当前 $iniFile 句柄。
     $__kx = FubenAlign::LJK_DTX;
     $__ky = FubenAlign::LJK_DTY;
@@ -515,13 +528,10 @@ if ($__id === 'wsc_duanming_atk') {
 }
 
 if ($__id === 'wsc_enter') {
-    require_once __DIR__ . '/../../lib/CurrencyDb.php';
-    if (!CurrencyDb::adjust($wjid, '-100000', 'bag')) {
-        echo '<font color=black>银两不足！</font><br/>';
+    if (!fb_chuan($wjid, '100000', 'wsc_enter')) {
         fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
         return;
     }
-    echo '<font color=black>银两-100000</font><br/>';
     if (!isset($iniFile) || !is_object($iniFile)) {
         $iniFile = new iniFile('ache/' . $wjid . '/user.ini');
     }
@@ -680,14 +690,10 @@ if ($__id === 'qlwrf') {
 }
 
 if ($__id === 'ql_bridge') {
-    require_once __DIR__ . '/../../lib/CurrencyDb.php';
-    if (!CurrencyDb::adjust($wjid, '-20000', 'bag')) {
-        echo '<font color=black>银两不足！</font><br/>';
+    if (!fb_chuan($wjid, '20000', 'ql_bridge')) {
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
     }
-    // 官方：无确认页，「银两-20000」后直接落【双龙桥】场景
-    echo '<font color=black>银两-20000</font><br/>';
     if (!isset($iniFile) || !is_object($iniFile)) {
         $iniFile = new iniFile('ache/' . $wjid . '/user.ini');
     }
@@ -704,13 +710,10 @@ if ($__id === 'ql_bridge') {
 }
 
 if ($__id === 'ql_difu') {
-    require_once __DIR__ . '/../../lib/CurrencyDb.php';
-    if (!CurrencyDb::adjust($wjid, '-20000', 'bag')) {
-        echo '<font color=black>银两不足！</font><br/>';
+    if (!fb_chuan($wjid, '20000', 'ql_difu')) {
         fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
         return;
     }
-    echo '<font color=black>银两-20000</font><br/>';
     fb_warp($wjid, 22, 2);
     echo '<font color=black>这里便是鬼门关了。来来往往都是数不尽的鬼魂</font><br/>';
     echo FubenAlign::plainLink('继续', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";

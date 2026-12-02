@@ -284,11 +284,15 @@ class TttOfficial
     {
         $pid = (int)$pid;
         $info = self::midInfo($mid);
-        if (!$info || $pid <= 0 || !class_exists('PlayerDb', false)) return;
+        if (!$info || $pid <= 0) return;
+        self::sync($pid);
         $need = isset($info['count']) ? (int)$info['count'] : 1;
-        $cur = self::killCount($pid, $mid);
-        if ($cur >= $need) return;
-        PlayerDb::set($pid, self::killKey($mid), (string)($cur + 1));
+        \Hxxy\Module\Dungeon\EdgePay::kai()->zhiXing($pid, function ($p) use ($pid, $mid, $need) {
+            $cur = (int)$p->zhi($pid, self::killKey($mid));
+            if ($cur >= $need) return $p->cheng('already', array());
+            $p->xie($pid, self::killKey($mid), (string)($cur + 1));
+            return $p->cheng('ok', array());
+        });
     }
 
     public static function bossDead($pid, $n, $row = null)

@@ -588,138 +588,87 @@ class EmsyAbyss
     }
 
     public static function onKill($pid, $monsterId, $dtx, $dty)
-{
-    $out = array('task' => array(), 'drops' => array());
-    $n = self::midFloor($monsterId);
-    if ($n < 1) return $out;
-    $row = self::row($n);
-    if (!$row) return $out;
-    self::bindItemIds();
-    $already = self::isCleared($pid, $n);
-    self::markCleared($pid, $n);
-    if (!$already) {
-        $got = self::lingqiOfFloor($n);
-        if ($got > 0) {
-            self::addLingqi($pid, $got);
-            $out['drops'][] = '得到' . $got . '点灵气';
-        }
-    }
-    foreach ($row['exp'] as $e) {
-        if (class_exists('PlayerDb', false) && method_exists('PlayerDb', 'addExp')) {
-            PlayerDb::addExp($pid, (int)$e);
-        }
-    }
-    foreach ($row['silver'] as $s) {
-        if (class_exists('PlayerDb', false) && method_exists('PlayerDb', 'addSilver')) {
-            PlayerDb::addSilver($pid, (int)$s);
-        }
-        $out['drops'][] = '得到银两' . (int)$s . '两';
-    }
-
-    // ========== 随机掉落 + 补全同级石头 + VIP分段倍数 ==========
-    $vipLv = 1;
-    if (class_exists('RuyiDb', false) && method_exists('RuyiDb', 'getVipLevel')) {
-        $vipLv = (int)RuyiDb::getVipLevel($pid);
-    }
-    if ($vipLv < 1) {
-        $vipLv = 1;
-    }
-
-    // 根据 VIP 等级确定随机倍数范围
-    if ($vipLv >= 18) {
-        $multMin = 1;
-        $multMax = 5;
-    } elseif ($vipLv >= 13) {
-        $multMin = 1;
-        $multMax = 4;
-    } elseif ($vipLv >= 8) {
-        $multMin = 1;
-        $multMax = 3;
-    } elseif ($vipLv >= 3) {
-        $multMin = 1;
-        $multMax = 2;
-    } else {
-        $multMin = 1;
-        $multMax = 1;
-    }
-
-    // 1. 收集原始掉落
-    $dropMap = array();
-    foreach ($row['drops'] as $d) {
-        $nm = isset($d['name']) ? $d['name'] : '';
-        if ($nm === '') continue;
-        $qty = max(1, (int)(isset($d['qty']) ? $d['qty'] : 1));
-        $dropMap[$nm] = $qty;
-    }
-
-    // 2. 补全同等级石头（红黄蓝水晶/宝石 + 金刚石/佛印石/玄武石）
-    $ids = class_exists('EmsyAbyssData', false) ? EmsyAbyssData::itemIds() : array();
-    $needLevels = array();
-
-    foreach ($dropMap as $nm => $qty) {
-        if (preg_match('/^(红|黄|蓝)(水晶|宝石)([一二三四])$/u', $nm, $m)) {
-            $needLevels[$m[3]] = true;
-        }
-        if (preg_match('/^(金刚石|佛印石|玄武石)([一二三四])$/u', $nm, $m)) {
-            $needLevels[$m[2]] = true;
-        }
-    }
-
-    $colors = array('红', '黄', '蓝');
-    $stoneTypes = array('水晶', '宝石');
-    $specialStones = array('金刚石', '佛印石', '玄武石');
-
-    foreach ($needLevels as $lv => $_) {
-        foreach ($colors as $c) {
-            foreach ($stoneTypes as $t) {
-                $name = $c . $t . $lv;
-                if (!isset($dropMap[$name]) && isset($ids[$name])) {
-                    $dropMap[$name] = 1;
+    {
+        unset($dtx, $dty);
+        $out = array('task' => array(), 'drops' => array());
+        $n = self::midFloor($monsterId);
+        if ($n < 1) return $out;
+        $row = self::row($n);
+        if (!$row) return $out;
+        self::bindItemIds();
+        $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->zhiXing((int)$pid, function ($p) use ($pid, $n, $row) {
+            $raw = $p->zhi((int)$pid, 'fb_emsy_cleared');
+            $have = $raw === '' ? array() : explode(',', $raw);
+            $already = in_array((string)(int)$n, $have, true);
+            $hang = array();
+            if (!$already) {
+                $have[] = (string)(int)$n;
+                $p->xie((int)$pid, 'fb_emsy_cleared', implode(',', $have));
+                $got = self::lingqiOfFloor($n);
+                if ($got > 0) {
+                    $cur = $p->zhi((int)$pid, 'fb_emsy_lingqi');
+                    if ($cur === '') $cur = '0';
+                    $p->xie((int)$pid, 'fb_emsy_lingqi', function_exists('bcadd') ? bcadd($cur, (string)$got, 0) : (string)((int)$cur + $got));
+                    $hang[] = '得到' . $got . '点灵气';
                 }
             }
-        }
-        foreach ($specialStones as $st) {
-            $name = $st . $lv;
-            if (!isset($dropMap[$name]) && isset($ids[$name])) {
-                $dropMap[$name] = 1;
+            foreach ($row['exp'] as $e) {
+                $jing = $p->faJingYan((int)$pid, (int)$e);
+                if (!$jing->ok) return $jing;
+                foreach ($jing->hang as $line) $hang[] = $line;
             }
-        }
+            foreach ($row['silver'] as $s) {
+                $yin = $p->faYin((int)$pid, (int)$s);
+                if (!$yin->ok) return $yin;
+                $hang[] = '得到银两' . (int)$s . '两';
+            }
+            $vipLv = (int)$p->zhi((int)$pid, 'ruyi_vip_lv');
+            if ($vipLv < 1) $vipLv = 1;
+            if ($vipLv >= 18) { $multMin = 1; $multMax = 5; }
+            elseif ($vipLv >= 13) { $multMin = 1; $multMax = 4; }
+            elseif ($vipLv >= 8) { $multMin = 1; $multMax = 3; }
+            elseif ($vipLv >= 3) { $multMin = 1; $multMax = 2; }
+            else { $multMin = 1; $multMax = 1; }
+            $dropMap = array();
+            foreach ($row['drops'] as $d) {
+                $nm = isset($d['name']) ? $d['name'] : '';
+                if ($nm === '') continue;
+                $dropMap[$nm] = max(1, (int)(isset($d['qty']) ? $d['qty'] : 1));
+            }
+            $ids = class_exists('EmsyAbyssData', false) ? EmsyAbyssData::itemIds() : array();
+            $needLevels = array();
+            foreach ($dropMap as $nm => $qty) {
+                unset($qty);
+                if (preg_match('/^(红|黄|蓝)(水晶|宝石)([一二三四])$/u', $nm, $m)) $needLevels[$m[3]] = true;
+                if (preg_match('/^(金刚石|佛印石|玄武石)([一二三四])$/u', $nm, $m)) $needLevels[$m[2]] = true;
+            }
+            foreach ($needLevels as $lv => $_) {
+                foreach (array('红', '黄', '蓝') as $c) {
+                    foreach (array('水晶', '宝石') as $t) {
+                        $name = $c . $t . $lv;
+                        if (!isset($dropMap[$name]) && isset($ids[$name])) $dropMap[$name] = 1;
+                    }
+                }
+                foreach (array('金刚石', '佛印石', '玄武石') as $st) {
+                    $name = $st . $lv;
+                    if (!isset($dropMap[$name]) && isset($ids[$name])) $dropMap[$name] = 1;
+                }
+            }
+            foreach ($dropMap as $nm => $baseQty) {
+                if (mt_rand(1, 100) > 70) continue;
+                $minQ = max(1, (int)floor($baseQty * 0.7));
+                $maxQ = max($minQ, (int)ceil($baseQty * 1.3));
+                $qty = mt_rand($minQ, $maxQ) * mt_rand($multMin, $multMax);
+                if ($qty < 1) $qty = 1;
+                $gei = $p->faMing((int)$pid, $nm, $qty, true);
+                if (!$gei->ok) return $gei;
+                foreach ($gei->hang as $line) $hang[] = $line;
+            }
+            return $p->cheng('ok', $hang);
+        });
+        $out['drops'] = $jie->hang;
+        return $out;
     }
-
-    // 3. 发放：随机物品 + 数量以原值为中心浮动 + VIP分段倍数
-    foreach ($dropMap as $nm => $baseQty) {
-        // 70%概率掉落该物品（想必掉就改成 > 100）
-        if (mt_rand(1, 100) > 70) {
-            continue;
-        }
-
-        // 数量以 baseQty 为中心 ±30%，最少1
-        $minQ = max(1, (int)floor($baseQty * 0.7));
-        $maxQ = max($minQ, (int)ceil($baseQty * 1.3));
-        $qty = mt_rand($minQ, $maxQ);
-
-        // VIP 分段随机倍数
-        $mult = mt_rand($multMin, $multMax);
-        $qty = $qty * $mult;
-        if ($qty < 1) {
-            $qty = 1;
-        }
-
-        if (class_exists('FubenAlign', false) && method_exists('FubenAlign', 'giveNamed')) {
-            if (FubenAlign::giveNamed($pid, $nm, $qty, 'emsy', 'npc:' . (int)$monsterId)) {
-                $out['drops'][] = '得到' . $nm . 'x' . $qty;
-            }
-        } elseif (class_exists('ItemDb', false)) {
-            if (isset($ids[$nm])) {
-                ItemDb::give($pid, $ids[$nm], $qty, 'emsy', 'npc:' . (int)$monsterId);
-                $out['drops'][] = '得到' . $nm . 'x' . $qty;
-            }
-        }
-    }
-    // ========== 结束 ==========
-
-    return $out;
-}
 
     public static function inspectHtml($mid)
     {

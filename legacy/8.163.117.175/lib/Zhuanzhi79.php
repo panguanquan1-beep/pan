@@ -268,8 +268,11 @@ class Zhuanzhi79
             return "【杀掉梦魇X3后发长安城—东营房跟程咬金说话】程咬金:【冰雪妖姬】不知道什么时候勾结【梦魇】祸害长安百姓，一些居民入睡后就再也没有醒来了。这怎么坐视不理？你去干掉他们吧！(梦魇分别在:月宫休息室，月宫卧云轩，冰晶塔黑暗角落)<br/>" . $footUp;
         }
         if ($s === 5) {
-            self::setStage($pid, 6);
-            return "【跟程咬金继续说话】<br/>程咬金:跟我说话！继续任务！<br/>" . self::give($pid, self::I_RED, 1) . $footUp;
+            $jie = \Hxxy\Module\Job\ZhuanzhiStore::kai()->tuiJin((int)$pid, 'zz79', 5, 6, 0, 0, array(array(self::I_RED, 1, QuestDb::itemName(self::I_RED))));
+            $sHang = '';
+            foreach ($jie->hang as $line) $sHang .= htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '<br/>';
+            if (!$jie->ok) return $sHang . $footUp;
+            return "【跟程咬金继续说话】<br/>程咬金:跟我说话！继续任务！<br/>" . $sHang . $footUp;
         }
         if ($s === 6) {
             $asked = (int)self::kv($pid, 'zz79_ice_asked', '0');

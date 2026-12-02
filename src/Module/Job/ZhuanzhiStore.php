@@ -209,6 +209,112 @@ final class ZhuanzhiStore
         return ['level' => $level, 'exp' => $exp, 'bag' => $bag, 'zhuan' => 2];
     }
 
+    /**
+     * 阶段必须还是 $yuan 才发奖并改成 $xin。背包满或物品不够，阶段不动。
+     *
+     * @param list<array{0:int,1:int,2:string}> $gei
+     * @param list<array{0:int,1:int,2:string}> $kou
+     */
+    public function tuiJin(int $playerId, string $jian, int $yuan, int $xin, int $jingYan = 0, int $yin = 0, array $gei = [], array $kou = [], int $renWu = 0): JobJieguo
+    {
+        return $this->suo($playerId, function () use ($playerId, $jian, $yuan, $xin, $jingYan, $yin, $gei, $kou, $renWu): JobJieguo {
+            return $this->wu(function () use ($playerId, $jian, $yuan, $xin, $jingYan, $yin, $gei, $kou, $renWu): JobJieguo {
+                if ((int) $this->zhi($playerId, $jian) !== $yuan) {
+                    return $this->cuo('already', ['这一步已经做过了，奖励没有再发。']);
+                }
+                $hang = [];
+                $hou = null;
+                foreach ($kou as $it) {
+                    if (!$this->dai->kouWuPin($playerId, (int) $it[0], (string) (int) $it[1], 'zhuanzhi')) {
+                        return $this->cuo('error', [$it[2] . '不够，这一步没有完成。']);
+                    }
+                    $hang[] = '失去' . $it[2] . 'x' . (int) $it[1];
+                }
+                if ($jingYan > 0) {
+                    $r = $this->dai->faJingYan($playerId, (string) $jingYan);
+                    if (!$r['ok']) {
+                        return $this->cuo('error', ['经验没有加上，这一步没有完成。']);
+                    }
+                    $hang[] = '经验+' . $jingYan;
+                    if ((int) $r['up'] > 0) {
+                        $hang[] = '恭喜你！升级了（目前等级：' . (int) $r['up'] . '级）';
+                    }
+                    if ((int) $r['level'] > 0) {
+                        $hou = ['level' => (int) $r['level'], 'exp' => (string) $r['exp'], 'bag' => (int) $r['bag'], 'zhuan' => 0];
+                    }
+                }
+                if ($yin > 0 && !$this->dai->faYinLiang($playerId, (string) $yin)) {
+                    return $this->cuo('error', ['银两没有加上，这一步没有完成。']);
+                }
+                if ($yin > 0) {
+                    $hang[] = '银两+' . $yin;
+                }
+                foreach ($gei as $it) {
+                    $fang = $this->faId($playerId, (int) $it[0], (int) $it[1]);
+                    if ($fang !== 'ok') {
+                        return $this->cuo('man', ['背包放不下，' . $it[2] . '没有发放。']);
+                    }
+                    $hang[] = '得到' . $it[2] . 'x' . (int) $it[1];
+                }
+                if ($renWu > 0) {
+                    $this->dai->lianJie()->prepare(
+                        "INSERT INTO player_quest (player_id, quest_id, state, progress, done_at) VALUES (?, ?, 'active', 0, NULL)
+                         ON DUPLICATE KEY UPDATE state = 'active', done_at = NULL"
+                    )->execute([$playerId, $renWu]);
+                }
+                $this->xie($playerId, $jian, (string) $xin);
+
+                return new JobJieguo(true, 'ok', $hang, $hou);
+            });
+        });
+    }
+
+    /** 四处水源。石头和结晶在同一笔里交换，四处集齐才进入下一阶段。 */
+    public function quShui(int $playerId, int $bit): JobJieguo
+    {
+        return $this->suo($playerId, function () use ($playerId, $bit): JobJieguo {
+            return $this->wu(function () use ($playerId, $bit): JobJieguo {
+                if ((int) $this->zhi($playerId, 'zz39') !== 13) {
+                    return $this->cuo('already', ['这一处已经取过了，结晶没有再发。']);
+                }
+                $mask = (int) $this->zhi($playerId, 'zz39_src');
+                if (($mask & $bit) !== 0) {
+                    return $this->cuo('already', ['这一处已经取过了，结晶没有再发。']);
+                }
+                if (!$this->dai->kouWuPin($playerId, 9800, '1', 'zhuanzhi')) {
+                    return $this->cuo('error', ['你身上没有〖妖气石〗！']);
+                }
+                if ($this->faId($playerId, 9801, 1) !== 'ok') {
+                    return $this->cuo('man', ['背包放不下，结晶没有发放。']);
+                }
+                $mask |= $bit;
+                $this->xie($playerId, 'zz39_src', (string) $mask);
+                $this->xie($playerId, 'zz39_wsc', '1');
+                if ($mask === 15) {
+                    $this->xie($playerId, 'zz39', '14');
+                    $this->xie($playerId, 'zz39_jdy', '1');
+                }
+
+                return $this->cheng($mask === 15 ? 'qi' : 'ok', ['失去〖妖气石〗x1', '得到妖气的结晶x1']);
+            });
+        });
+    }
+
+    private function faId(int $playerId, int $itemId, int $shu): string
+    {
+        if ($itemId <= 0 || $shu <= 0) {
+            return 'wu';
+        }
+        $cha = $this->dai->lianJie()->prepare('SELECT weight FROM item_def WHERE id = ?');
+        $cha->execute([$itemId]);
+        $zhong = (int) $cha->fetchColumn();
+        if ($zhong > 0 && $this->dai->fuZhongBuGou($playerId, (string) ($zhong * $shu))) {
+            return 'man';
+        }
+
+        return $this->dai->faDaoJu($playerId, $itemId, (string) $shu, 'zhuanzhi');
+    }
+
     /** @param callable():JobJieguo $ban */
     private function suo(int $playerId, callable $ban): JobJieguo
     {
@@ -257,7 +363,12 @@ final class ZhuanzhiStore
 
     private function xieZhuan(int $playerId, JobJieguo $jie): void
     {
-        if ($jie->hou === null || (int) $jie->hou['zhuan'] <= 0) {
+        if ($jie->hou === null) {
+            return;
+        }
+        $zhuan = (int) $jie->hou['zhuan'];
+        $level = (int) $jie->hou['level'];
+        if ($zhuan <= 0 && $level <= 0) {
             return;
         }
         if (!class_exists('iniFile', false) || !class_exists('DbIniStore', false)) {
@@ -267,9 +378,12 @@ final class ZhuanzhiStore
         if (!\DbIniStore::fileExists($wenjian)) {
             return;
         }
-        $gai = ['转职' => (int) $jie->hou['zhuan']];
-        if ((int) $jie->hou['level'] > 0) {
-            $gai['等级'] = (int) $jie->hou['level'];
+        $gai = [];
+        if ($zhuan > 0) {
+            $gai['转职'] = $zhuan;
+        }
+        if ($level > 0) {
+            $gai['等级'] = $level;
             $gai['经验'] = (string) $jie->hou['exp'];
             $gai['背包容量'] = (int) $jie->hou['bag'];
         }

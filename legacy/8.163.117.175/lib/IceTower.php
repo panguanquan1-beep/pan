@@ -283,25 +283,34 @@ class IceTower
     public static function claim($pid)
     {
         $pid = (int)$pid;
-        if (!self::readyToClaim($pid)) return array();
-
-        require_once __DIR__ . '/FuliActive.php';
-        FuliActive::addPoints($pid, 15);
-        PlayerDb::addExp($pid, 12750000);
-        PlayerDb::addSilver($pid, 550000);
-        self::giveNamed($pid, '【神秘蟠桃】', 3, 'ice_tower', 'fb:bjt');
-        self::giveNamed($pid, '【副本小礼物】', 1, 'ice_tower', 'fb:bjt');
-        PlayerDb::set($pid, 'bjt_claimed', self::today());
-
-        return array(
-            '恭喜你完成了【冰晶塔】副本。',
-            '活跃度+15',
-            '经验+12750000',
-            '银两+550000',
-            '【活跃度】+15',
-            '得到【神秘蟠桃】x3',
-            '得到【副本小礼物】x1',
-        );
+        self::sync($pid);
+        $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->zhiXing($pid, function ($p) use ($pid) {
+            if ((int)$p->zhi($pid, 'bjt_active') !== 1) return $p->cuo('wei', array());
+            if ($p->zhi($pid, 'bjt_claimed') === $p->jin()) return $p->cheng('done', array('今天已经领过了。'));
+            $biao = self::shaBiao($p->zhi($pid, 'bjt_killed'));
+            foreach (self::$BOSSES as $id => $def) {
+                unset($def);
+                if (!in_array('b' . (int)$id, $biao, true)) return $p->cuo('wei', array());
+            }
+            $p->jiaHuo($pid, 15);
+            $jing = $p->faJingYan($pid, 12750000);
+            if (!$jing->ok) return $jing;
+            $yin = $p->faYin($pid, 550000);
+            if (!$yin->ok) return $yin;
+            $tao = $p->faMing($pid, '【神秘蟠桃】', 3, false);
+            if (!$tao->ok) return $tao;
+            $li = $p->faMing($pid, '【副本小礼物】', 1, false);
+            if (!$li->ok) return $li;
+            $p->xie($pid, 'bjt_claimed', $p->jin());
+            $hang = array('恭喜你完成了【冰晶塔】副本。', '活跃度+15');
+            foreach (array($jing, $yin, $tao, $li) as $yi) {
+                foreach ($yi->hang as $line) $hang[] = $line;
+            }
+            $hang[] = '【活跃度】+15';
+            return $p->cheng('ok', $hang);
+        });
+        if ($jie->ma === 'wei') return array();
+        return $jie->hang;
     }
 
     public static function onKill($pid, $monsterId, $dtx, $dty)
@@ -310,37 +319,64 @@ class IceTower
         $monsterId = (int)$monsterId;
         $dtx = (int)$dtx;
         $dty = (int)$dty;
-        $out = array('task' => array(), 'drops' => array());
-        if ($pid <= 0 || $dtx !== self::DTX) return $out;
-        self::clearCd($pid);
-
-        if (self::isBoss($monsterId)) {
-            if (self::bossDone($pid, $monsterId)) return $out;
-            self::markKilled($pid, 'b' . $monsterId);
-            self::markKilled($pid, 'r' . $dty);
-            $out['task'][] = '任务：' . self::bossName($monsterId) . '(1/1)';
-
-            // 用户 2026-11-23 定的规则：必掉【冰晶】，再随机 1–3 种各色水晶/宝石，每种 1–5 个。
-            // 【冰晶】数量 1–2：参考号两次实测都出现过。
-            foreach (self::rollBossDrops() as $it) {
-                if (self::giveNamed($pid, $it[0], (int)$it[1], 'ice_tower', 'npc:' . $monsterId)) {
-                    $out['drops'][] = '得到' . $it[0] . 'x' . (int)$it[1];
+        $kong = array('task' => array(), 'drops' => array());
+        if ($pid <= 0 || $dtx !== self::DTX) return $kong;
+        self::sync($pid);
+        $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->zhiXing($pid, function ($p) use ($pid, $monsterId, $dty) {
+            $p->xie($pid, 'bjt_cd_room', '-1');
+            $p->xie($pid, 'bjt_cd_start', '0');
+            if (self::isBoss($monsterId)) {
+                $biao = self::shaBiao($p->zhi($pid, 'bjt_killed'));
+                if (in_array('b' . $monsterId, $biao, true)) return $p->cheng('already', array());
+                $s = self::jiaBiao($p->zhi($pid, 'bjt_killed'), 'b' . $monsterId);
+                $s = self::jiaBiao($s, 'r' . $dty);
+                $p->xie($pid, 'bjt_killed', $s);
+                $hang = array('任务：' . self::bossName($monsterId) . '(1/1)');
+                foreach (self::rollBossDrops() as $it) {
+                    $gei = $p->faMing($pid, $it[0], (int)$it[1], true);
+                    if (!$gei->ok) return $gei;
+                    foreach ($gei->hang as $line) $hang[] = $line;
                 }
+                return $p->cheng('ok', $hang);
             }
-            return $out;
-        }
+            $biao = self::shaBiao($p->zhi($pid, 'bjt_killed'));
+            if (in_array('r' . $dty, $biao, true)) return $p->cheng('already', array());
+            $need = self::roomNeed($dty);
+            if ($need > 0) {
+                $count = (int)$p->zhi($pid, 'bjt_r' . $dty) + 1;
+                $p->xie($pid, 'bjt_r' . $dty, (string)$count);
+                if ($count >= $need) {
+                    $p->xie($pid, 'bjt_killed', self::jiaBiao($p->zhi($pid, 'bjt_killed'), 'r' . $dty));
+                }
+                return $p->cheng('ok', array());
+            }
+            $p->xie($pid, 'bjt_killed', self::jiaBiao($p->zhi($pid, 'bjt_killed'), 'r' . $dty));
+            return $p->cheng('ok', array());
+        });
+        return self::chai($jie);
+    }
 
-        if (self::roomClear($pid, $dty)) return $out;
-        $need = self::roomNeed($dty);
-        if ($need > 0) {
-            $count = self::roomKillCount($pid, $dty) + 1;
-            PlayerDb::set($pid, 'bjt_r' . $dty, (string)$count);
-            if ($count >= $need) {
-                self::markKilled($pid, 'r' . $dty);
-            }
-            return $out;
+    private static function shaBiao($s)
+    {
+        $s = trim((string)$s, '|');
+        return $s === '' ? array() : explode('|', $s);
+    }
+
+    private static function jiaBiao($s, $key)
+    {
+        $have = self::shaBiao($s);
+        if (in_array((string)$key, $have, true)) return (string)$s;
+        $s = trim((string)$s, '|');
+        return $s === '' ? $key . '|' : $s . '|' . $key . '|';
+    }
+
+    private static function chai($jie)
+    {
+        $out = array('task' => array(), 'drops' => array());
+        foreach ($jie->hang as $line) {
+            if (strpos($line, '任务') === 0) $out['task'][] = $line;
+            else $out['drops'][] = $line;
         }
-        self::markKilled($pid, 'r' . $dty);
         return $out;
     }
 

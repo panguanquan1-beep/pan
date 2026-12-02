@@ -83,19 +83,12 @@ if ($zsspd == 1) {
         if ($fee <= 0 || !QuestTravel::locationExists($destX, $destY)) {
             echo "<font color=red>快速任务目标地点不存在，未扣除银两。</font><br/>";
         } else {
-            include("./ini/yl_ini.php");
-            require_once __DIR__ . '/../../lib/CurrencyDb.php';
-            $bagSilver = CurrencyDb::balance($wjid, 'bag');
-
-            if ($bagSilver >= $fee) {
-                if (!isset($conn)) include("./sql/mysql.php");
-                $wpkc = $fee;
-                $yl = $wpkc;
-                include("./pz/ylts.php");
-                if (!empty($travel['zz'])) echo "银两-" . $fee . "<br/>"; // 参考服格式
-                else echo "<font color=black>失去：" . $ylxx . "银两</font><br/>";
-                $kcyl01 = $wpkc;
-                include("./pz/ini_pzz012.php");
+            $jieChuan = \Hxxy\Module\Dungeon\EdgePay::kai()->kouChuan((int)$wjid, (string)$fee, 'q_' . $destX . '_' . $destY);
+            if ($jieChuan->ok) {
+                if ($jieChuan->ma !== 'already') {
+                    if (!empty($travel['zz'])) echo "银两-" . $fee . "<br/>";
+                    else echo "<font color=black>失去：" . $fee . "银两</font><br/>";
+                }
 
                 // 只改变玩家位置，不修改任务进度、任务状态或奖励。
                 $ininame = 'ache/' . $wjid . '/user.ini';

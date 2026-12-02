@@ -1,9 +1,9 @@
 <?php
 
 include("./wj/fbmz.php");//调用ini缓存位置
-echo "<font color=black>恭喜你！完成了".$fbmz."</font>"."<br>";
-
 $inina1=$inina;
+echo "<font color=black>这套旧副本完成奖已经关闭，经验和物品不再发放。</font>"."<br>";
+return;
 
 ////////////////完成副本奖励//////////////////
 

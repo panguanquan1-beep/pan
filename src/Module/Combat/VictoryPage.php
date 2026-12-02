@@ -23,9 +23,14 @@ final class VictoryPage
         $__zhanLingRaw = $iniFile->getItem('战斗令牌', '值');
         $__zhanLing = is_string($__zhanLingRaw) ? $__zhanLingRaw : '';
         if ($__zhanLing === '') {
-            $__zhanLing = $__zhan->faLing((int) $wjid);
-            include("./ini/npc_ini.php");
-            $iniFile->updItem('战斗令牌', ['值' => $__zhanLing]);
+            echo '这场战斗已经结算过了。<br/>';
+            $cmid = $cmid + 1;
+            $cdid[] = $cmid;
+            $clj[] = 2;
+            $npc[] = 0;
+            echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='0'>返回游戏</a><br/>";
+
+            return;
         }
         $__zhanYi = $__zhan->yiJing((int) $wjid, $__zhanLing);
         if ($__zhanYi !== null) {
@@ -91,8 +96,7 @@ final class VictoryPage
         }
 
         //宠物加时间
-        //副本boss
-        include("./wj/fbboss.php");
+        // 旧副本怪物标记和完成奖已关闭，不再写入 fbboss。
 
 
 

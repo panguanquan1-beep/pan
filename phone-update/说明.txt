@@ -16,3 +16,5 @@ ALTER TABLE country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT '
 副本扣费、次数、掉落和领奖走 DungeonStore。转职扣冰晶和加属性走 ZhuanzhiStore。两笔都在背包锁里。背包满或物品没扣成，整笔回到原来的样子。
 上古墓地点任务不再发 200 亿。两只都打死后再点才领，并且只领一次。斩妖台开战失败不再连算四只幽魂，真正打死才算一次。
 结果句子在 src/Module/Dungeon/views/dungeon_result.php 和 src/Module/Job/views/zhuanzhi_note.php。xy772.php 只负责走路和把结果交给这两个画面。
+
+这一轮把剩下的奖励口子也收进背包锁。胜利页没有令牌就不再发经验。wj/fbboss.php 和 wj/fbwc.php 的旧副本完成奖不再发放。恶魔广场、深渊、通天塔、冰塔的击杀和领奖，背包满就整笔退回。炉口、枉死城、双龙桥、地府和任务快传，两秒内连点同一地点只扣一次银两，钱没扣成不会传送。39 级和 79 级对话的经验、银两和物品跟阶段写在同一笔里。芭蕉骨两秒内不会被连点扣两次。老君炉困难用金豆只重置进度，不再清掉已领取。

@@ -547,6 +547,16 @@ foreach ([
     expect($wen !== '' && !str_contains($wen, 'SELECT') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'FubenAlign'), $hua . ' 只负责画');
 }
 expect(!str_contains($qiMen, 'forceGrant') && !str_contains($qiMen, 'giveNamed') && !str_contains($qiMen, 'consumeNamed') && !str_contains($qiMen, 'zytOnYouhunKill'), '副本页不再直接发奖、扣物品或连算四只幽魂');
+expect(!str_contains($shengLi, 'faLing') && !str_contains($shengLi, 'fbboss.php'), '胜利页不再重发令牌，也不再写旧副本标记');
+$jiuJiang = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/fbwc.php');
+expect(str_contains($jiuJiang, '已经关闭') && strpos($jiuJiang, 'return;') !== false && strpos($jiuJiang, 'return;') < strpos($jiuJiang, 'ini_pzz023.php'), '旧副本完成奖在发经验和英雄牌之前返回');
+$bian = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Dungeon/EdgePay.php');
+expect(str_contains($bian, 'suoWan') && str_contains($bian, 'kaiShiWu') && str_contains($bian, 'cheHuiWu') && str_contains($bian, 'FOR UPDATE') && !str_contains($bian, 'ItemDb') && !str_contains($bian, 'PlayerDb') && !str_contains($bian, 'FubenAlign'), '边缘击杀和传送在背包锁里入账');
+expect(str_contains($qiMen, 'kouChuan') && str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy313.php'), 'kouChuan'), '炉口、枉死城、双龙桥、地府和任务传送先扣钱再走');
+$zhuanDui = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Job/ZhuanzhiStore.php');
+expect(str_contains($zhuanDui, 'function tuiJin') && str_contains($zhuanDui, 'function quShui') && str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/Zhuanzhi39.php'), 'tuiJin'), '转职中途经验和物品跟阶段在同一笔里');
+$chong = substr((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/FubenAlign.php'), (int) strpos((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/FubenAlign.php'), 'function resetLjlHard'), 500);
+expect(str_contains($chong, 'chongLu') && !str_contains($chong, 'claimed'), '老君炉重置不再清掉已领取');
 expect(!is_file(dirname(__DIR__) . '/legacy/8.163.117.175/lib/Marriage.php'), '旧婚姻类已从仓库删掉');
 
 if ($failed > 0) {
