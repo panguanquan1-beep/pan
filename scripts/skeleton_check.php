@@ -12,6 +12,7 @@ require dirname(__DIR__) . '/src/autoload.php';
 use Hxxy\Auth\AccountService;
 use Hxxy\Auth\AuthService;
 use Hxxy\Player\IdService;
+use Hxxy\Player\PlayerItem;
 use Hxxy\Module\Combat\BattlePage;
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
@@ -92,6 +93,21 @@ expect(IdService::playerId(IdService::START_UID) === IdService::START_PLAYER_ID,
 expect(IdService::uidFromPlayerId(IdService::START_PLAYER_ID) === IdService::START_UID, '角色号能换回账号');
 expect(IdService::isValidPlayerId(IdService::START_PLAYER_ID), '起始角色号合法');
 expect(!IdService::isValidPlayerId(IdService::START_PLAYER_ID - 1), '比起始号小的不是角色');
+$wu = PlayerItem::fromRow([
+    'id' => 7,
+    'player_id' => 10000,
+    'item_id' => 3,
+    'name' => '蟹钳',
+    'color' => 'red',
+    'qty' => '2',
+    'location' => 'listing',
+    'enhance_lv' => 3,
+]);
+expect($wu->onSale(), '挂牌中的物品标记为在售');
+expect($wu->label() === '+3<font color="red">蟹钳</font>', '背包名字带强化和颜色');
+expect($wu->qtyText() === '2', '数量按原数字显示');
+expect(!str_contains(file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), 'mysql_query'), '背包页不再写 mysql_query');
+expect(!str_contains(file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), '10000000'), '背包页不再判断一千万');
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
