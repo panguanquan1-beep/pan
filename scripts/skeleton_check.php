@@ -70,6 +70,14 @@ $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $r
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
 $kept = LegacySource::quoteBareKeys('<?php $mode = $row[MYSQL_ASSOC];');
 expect(str_contains($kept, '$row[MYSQL_ASSOC]'), '全大写常量名保持原样');
+$asString = LegacySource::quoteBareKeys('<?php $bag = ["dcmid值" => a5];');
+expect(str_contains($asString, "=> 'a5'"), '未定义常量按 PHP 5 变成同名字符串');
+$typed = LegacySource::quoteBareKeys('<?php function foo(Bar $b) {}');
+expect(str_contains($typed, 'Bar $b'), '参数类型不被改成字符串');
+$classRef = LegacySource::quoteBareKeys('<?php $a = Foo::bar();');
+expect(str_contains($classRef, 'Foo::bar'), '类名保持原样');
+$inString = LegacySource::quoteBareKeys('<?php echo "$row[wjid]";');
+expect(str_contains($inString, '{$row[\'wjid\']}'), '双引号里的数组键改成花括号写法');
 
 $bare = $root . '/_skel_bare.php';
 file_put_contents($bare, "<?php\n\$row = ['ip' => 'ok'];\n\$got = \$row[ip];\n");
@@ -78,6 +86,11 @@ include $bare;
 $fromInclude = ob_get_clean();
 @unlink($bare);
 expect($got === 'ok', 'legacy 目录里的旧写法能被 include');
+$constFile = $root . '/_skel_const.php';
+file_put_contents($constFile, "<?php\n\$bag = ['dcmid值' => a5];\n");
+include $constFile;
+@unlink($constFile);
+expect(($bag['dcmid值'] ?? null) === 'a5', '未定义常量在运行时是它的名字');
 $pz01 = file_get_contents($fqxy . '/pz/pz01.php');
 expect(is_string($pz01) && str_contains($pz01, "'dcmid值' => \$a5"), '开局页保存链接编号时使用变量 $a5');
 
