@@ -1,15 +1,72 @@
-# 幻想西游 · PHP 8.5 运行骨架
+# 幻想西游 · 维护指南
 
-这是《幻想西游》从 PHP 5.6 迁到 PHP 8.5 的第一层：入口、选区、进游戏、页号分发、配置和数据库连接。背包、战斗、任务这些玩法仍用原来的页面，页号没有改。
+这是《幻想西游》的游戏站。玩家看到的页面大多还在旧目录里，按页号打开。登录、背包、商店、战斗结算、任务、穿脱装备已经改成 `src/` 里的服务。新功能写在 `src/`，旧页面只负责把结果打出来。
 
-本机用 PHP 8.3 做了语法和骨架检查。代码没有使用 8.5 才有的写法，可以在 8.3 和 8.5 上跑。
+本机用 PHP 8.3 做过语法检查。代码没有用只有 8.5 才有的写法，8.3 和 8.5 都能跑。手机上的 KSWEB 请选 PHP 8.5。
 
-## 目录
+## src 目录
 
-- `public/` 网站根目录。玩家从这里进。
-- `src/` 新代码。配置、连接、登录、进游戏、页号门闩。
-- `legacy/8.163.117.175/` 原来的 PHP 5.6 站点。730 个页面还在 `fqxy/template/`。
-- `.env.example` 数据库口令的样例。复制成 `.env` 再填，`.env` 不要提交。
+```
+src/
+├── autoload.php              类自动加载。Hxxy\ 对应 src/ 下的路径
+├── Bootstrap.php             启动：读 .env、时区、状态库根目录。这里不连数据库
+├── Auth/                     账号、密码、进游戏
+│   ├── AccountService.php    注册、登录、改密
+│   ├── AuthService.php       校验账号格式和口令
+│   ├── EnterService.php      选区之后创建这一次的游戏会话
+│   └── ZhangHao.php          账号在页面上要显示的结果
+├── Config/
+│   └── AppConfig.php         读 .env。数据库名、二区地址、GM 口令都从这里拿
+├── Http/                     一次点击怎么进来
+│   ├── LoginController.php   登录页提交
+│   ├── PageRouter.php        页号对应哪个旧模板。页号不要改
+│   ├── Site.php              网站根、游戏页入口文件的位置
+│   ├── Clock.php             维护时间、发呆下线
+│   ├── LinkBook.php          页面上的链接编号
+│   └── game_front.php        进游戏后的门闩：会话、点太快、再按页号打开模板
+├── Infrastructure/           底层，一般不用在这里写玩法
+│   ├── Db/                   PDO 连接。游戏库和账号库各一条，请求结束就断开
+│   ├── Legacy/               旧页面还能跑的垫片：mysql_*、未加引号的数组键、iniFile
+│   └── State/                玩家状态。路径仍像 ache/角色号/zt.ini，实际写在数据库
+├── Module/                   新玩法放这里。一个功能一个目录
+│   ├── Combat/               普通怪这一场：令牌、结算、出手页、胜利页、死亡页
+│   ├── Equip/                玩家自己穿上、卸下。宝石和装备在同一笔事务里
+│   └── Quest/                普通任务的接取、进度、对话、交任务
+├── Player/                   角色和背包，很多模块都会用到
+│   ├── IdService.php         账号号和角色号
+│   ├── BagService.php        背包、使用、丢弃、银两商店。外面只调用这个类
+│   ├── BagDongzuo.php        背包的具体动作，给 BagService 用
+│   ├── ShopDongzuo.php       买入、卖出、回购
+│   └── ShopConfig.php        商店链接上的参数
+└── View/                     登录页、首页、选区页的 HTML
+```
+
+`Player/` 里还有几份只装结果的小类：`PlayerItem`（背包里的一格）、`ItemXiang`（物品详情）、`UseJieguo`（使用结果）、`DropJieguo`（丢弃结果）、`BagYe`（背包翻页）、`ShopJieguo`、`ShopMian`、`ShopPin`。它们不写数据库。
+
+## 以后新功能写在哪
+
+1. 在 `src/Module/` 下新建一个目录，例如 `src/Module/Marriage/MarriageService.php`。类名用 `Hxxy\Module\Marriage\MarriageService`。`autoload.php` 会按这个名字找到文件，不用再写 require。
+2. 要动背包、银两、经验时，调用 `BagService`，并先拿它的锁（方法名是 `suoWan`）。同一笔事务里要么全部成功，要么全部取消。不要在新代码里调用 `ItemDb`、`PlayerDb`、`CurrencyDb`。
+3. 页号保持不变。找到原来的 `legacy/8.163.117.175/fqxy/template/xy页号.php`，改成调用你的服务，再把返回的文字打出来。
+4. 登录、会话、页号分发放在 `src/Auth` 和 `src/Http`。新的数据库连接方式放在 `src/Infrastructure/Db`。不要再写一套 ini 读写。
+5. 改完在项目根目录执行 `php scripts/skeleton_check.php`。它不连数据库，用来确认页号和关键入口没有被改丢。
+
+玩家属性（攻、防、血、蓝）仍由旧的 `fqxy/wj/ztt.php` 在打开状态或进入战斗时现算。穿脱装备只改装备放在哪，并清掉属性缓存。
+
+## 旧目录还在干什么
+
+`legacy/8.163.117.175/` 是原来的网站。手机上 KSWEB 的网站根就指到这里，图片和页面才能对上。
+
+| 位置 | 作用 |
+| --- | --- |
+| `fqxy/template/xyNNN.php` | 一个页号一份页面。新服务从这里被调用 |
+| `fqxy/wj/` | 战斗公式、属性重算。伤害计算还在这里 |
+| `fqxy/map/`、`fqxy/npc/`、`fqxy/rwmap/` | 地图、NPC、任务场景 |
+| `lib/` | 旧的业务类。模板写 `ItemDb::` 时，由 `src/autoload.php` 去 `lib/类名.php` 加载 |
+| `fqxy/class/iniclass.php` | 旧页面里的 `iniFile`。新入口会先加载 `src` 里的那份，这份只在还没加载时补上 |
+| `public/` | 在电脑上用 PHP 自带服务器时的入口。手机不走这里 |
+
+带 `.bak` 的文件是编辑器留下的备份，游戏不会加载它们。确认之后可以整批删掉。正在被页面调用的类不要删，清单以当次扫描为准。
 
 ## 玩家怎么走
 
@@ -22,13 +79,13 @@
 
 ## 准备数据库
 
-游戏要连两个库，名字默认是 `hxxy`（游戏）和 `xxjyuser`（账号）。这套源码包里的 SQL 不完整，早期建表脚本没有打进来，所以不能单靠包里的文件建出空库来开档。把你现在正在跑的这两个库导入到本机 MySQL，再把连接写进 `.env`。
+游戏要连两个库，名字默认是 `hxxy`（游戏）和 `xxjyuser`（账号）。这套源码包里的 SQL 不完整，不能单靠包里的文件建出空库。把你现在正在跑的这两个库导入到本机 MySQL，再把连接写进 `.env`。
 
 ```bash
 cp .env.example .env
 ```
 
-`.env` 里要填的是：
+`.env` 放在项目根，和 `src` 同一层。不要提交 `.env`。
 
 | 变量 | 作用 |
 | --- | --- |
@@ -43,15 +100,13 @@ cp .env.example .env
 
 ## 在安卓 KSWEB 上跑
 
-手机上不用电脑。KSWEB 4 里可以选择 PHP 8.5。网站默认从 `http://localhost:8080/` 打开，端口以 KSWEB 主页上 Lighttpd 那一行为准。
+1. 用文件管理器把整个项目拷进内部存储，例如 `/mnt/sdcard/htdocs/hxxy`。这一层里要同时看得到 `src`、`.env` 和 `legacy`。
+2. 打开 `.env`，主机写 `127.0.0.1`，端口 `3306`，用户 `root`。密码按 KSWEB 里 MySQL 的设置填。库名多半是 `hxxy` 和 `xxjyuser`。
+3. 打开 KSWEB，进 Lighttpd，把根目录改成 `.../hxxy/legacy/8.163.117.175`。这一层里有 `fqxy`、`css`、`images`。`.env` 不在网站根下，浏览器下载不到。
+4. PHP 版本选 **8.5**。改完后把 PHP 关掉再打开。
+5. 打开 Lighttpd、PHP、MySQL。手机浏览器访问 `http://localhost:8080/`，点进入游戏。端口以 KSWEB 主页上 Lighttpd 那一行为准。
 
-1. 用文件管理器把整个项目拷进内部存储，例如 `/mnt/sdcard/htdocs/hxxy`。这一层里要同时看得到 `src`、`.env.example` 和 `legacy`。
-2. 把 `.env.example` 复制成 `.env`，放在 `src` 旁边。用 KSWEB 自带的编辑器打开，填 MySQL。主机写 `127.0.0.1`，端口 `3306`，用户 `root`。密码按你在 KSWEB 的 MySQL 里设的填，默认常常是空的。游戏库、账号库如果手机上的旧站已经在用，名字多半就是 `hxxy` 和 `xxjyuser`，不用重新建。
-3. 打开 KSWEB，进 Lighttpd，把根目录从 `/mnt/sdcard/htdocs` 改成项目里含有 `fqxy`、`css`、`images` 的那一层，也就是 `.../hxxy/legacy/8.163.117.175`。这样图片还在原来的位置，`.env` 也不会被浏览器直接下载。
-4. 打开 PHP 那一页，版本选 **8.5**。还停在 5.6 或 7 的话，页面会提示你改版本。改完后把 PHP 关掉再打开。
-5. 打开 Lighttpd、PHP、MySQL 三个开关。手机浏览器访问 `http://localhost:8080/`，点「进入游戏」。
-
-登录页地址是 `http://localhost:8080/fqxy/login.php`。选区之后进入 `fqxy/xy.php`。账号不存在时回到登录。
+登录页是 `http://localhost:8080/fqxy/login.php`。选区之后进入 `fqxy/xy.php`。
 
 若页面写「找不到 src 目录」，到 KSWEB → PHP → 配置，把 `open_basedir` 改成 `/mnt/sdcard`，保存后重启 PHP。
 
@@ -65,7 +120,7 @@ php -S 127.0.0.1:8765 -t public
 
 浏览器打开 `http://127.0.0.1:8765/`。
 
-不连数据库时可以看首页和登录页。点登录、选区、进入游戏会提示「数据库连接失败，请检查环境变量」。库导入并且 `.env` 填好之后，用一个已有账号登录，选一区，应进入 `xy.php`，并且 `cmd=1`。
+不连数据库时可以看首页和登录页。库导入并且 `.env` 填好之后，用一个已有账号登录，选一区，应进入 `xy.php`，并且 `cmd=1`。
 
 只核对不连库也能确定的规则：
 
@@ -73,25 +128,14 @@ php -S 127.0.0.1:8765 -t public
 php scripts/skeleton_check.php
 ```
 
-## 和旧站的对应关系
-
-手机上的地址仍是原来的 `fqxy/login.php`、`fqxy/index.php`、`fqxy/xyy.php`、`fqxy/xy.php`。电脑上同一套页面在 `public/`。
+## 和旧地址的对应
 
 | 旧地址 | 电脑上 | 手机 KSWEB |
 | --- | --- | --- |
 | 站点首页 | `public/index.php` | 网站根目录的 `index.php` |
 | `fqxy/login.php` | `public/login.php` | `fqxy/login.php` |
-| `fqxy/index.php` 选区 | `public/zone.php` | `fqxy/index.php` 或 `fqxy/zone.php` |
-| `fqxy/xyy.php` 进区 | `public/enter.php` | `fqxy/xyy.php` 或 `fqxy/enter.php` |
+| `fqxy/index.php` 选区 | `public/zone.php` | `fqxy/index.php` |
+| `fqxy/xyy.php` 进区 | `public/enter.php` | `fqxy/xyy.php` |
 | `fqxy/xy.php` | `public/xy.php` | `fqxy/xy.php` |
 
-游戏里的图片、样式从 `public` 下的链接指回旧目录，页面文件没有搬。
-
-会话仍放在网址的 `sid` 上，没有开 PHP Session。登录凭证和游戏会话是两条记录：`ache/{玩家号}/user.ini` 与 `fqxy/ache/{玩家号}/user.ini`。
-
-## 这层还没做的
-
-- 背包、战斗、任务、门派等页面逻辑没有改。
-- 旧页面里的 SQL 仍是原来的拼接。新的登录和注册用的是预处理语句。
-- `fqxy/template/xy369.php` 有未闭合的括号，`fqxy/wj/pk.php` 有一处 `break` 不在循环里。这两处在 PHP 8 下打不开，留到对应玩法再处理。
-- 没有连接池。每个请求游戏库一条 mysqli，账号库一条 PDO，请求结束就断开。
+会话仍放在网址的 `sid` 上。登录凭证和游戏会话是两条记录：`ache/{玩家号}/user.ini` 与 `fqxy/ache/{玩家号}/user.ini`。这两条路径现在是数据库里的键，不是手机上的文件。
