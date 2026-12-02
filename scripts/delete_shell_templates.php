@@ -12,7 +12,8 @@
  *   php scripts/delete_shell_templates.php --yes
  */
 
-$gen = dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/';
+$genGen = dirname(__DIR__) . '/legacy/8.163.117.175/';
+$gen = $genGen . 'fqxy/template/';
 $ke = [
     'xy011.php', 'xy012.php', 'xy187.php', 'xy307.php', 'xy411.php',
     'xy701.php', 'xy702.php', 'xy709.php',
@@ -21,9 +22,36 @@ $ke = [
     'xy212.php', 'xy214.php', 'xy215.php', 'xy216.php', 'xy217.php', 'xy32000.php',
     'xy615.php',
 ];
+$si = [
+    'lib/Marriage.php',
+    'fqxy/wj/fb5jbs-1.php',
+    'fqxy/wj/fb5jbs-3.php',
+    'fqxy/wj/fbjy.php',
+    'fqxy/wj/pk.php',
+    'fqxy/wj/shxxx02.php',
+    'fqxy/wj/tzmz.php',
+    'fqxy/wj/wjjy.php',
+    'fqxy/wj/wjxljy.php',
+];
 $zhen = in_array('--yes', $argv, true);
 foreach ($ke as $ming) {
     $lu = $gen . $ming;
+    if (!is_file($lu)) {
+        echo "没有 " . $ming . "\n";
+        continue;
+    }
+    if (!$zhen) {
+        echo "将删除 " . $ming . "\n";
+        continue;
+    }
+    if (unlink($lu)) {
+        echo "已删除 " . $ming . "\n";
+    } else {
+        echo "删不掉 " . $ming . "\n";
+    }
+}
+foreach ($si as $ming) {
+    $lu = $genGen . $ming;
     if (!is_file($lu)) {
         echo "没有 " . $ming . "\n";
         continue;

@@ -606,6 +606,7 @@ class FubenAlign
             if (!empty($tt['drops'])) $out['drops'] = array_merge($out['drops'], $tt['drops']);
             if (!empty($tt['task'])) $out['task'] = array_merge($out['task'], $tt['task']);
         }
+        // 掉落、击杀勾和领奖次数改由 DungeonStore 在背包锁里写。这里只留走路和进门进度。
         if ($monsterId === 90157) {
             self::markPanchiDeadOnTile($pid, $dty);
         }
@@ -626,127 +627,12 @@ class FubenAlign
         }
         if ($monsterId === self::SLX_TUJING_ID) {
             self::gateEnterOnKill($pid, 'slx_mys', 2);
-            if (self::giveNamed($pid, '野兔骨', 2, 'fuben', 'npc:' . $monsterId)) {
-                $out['drops'][] = '得到野兔骨x2';
-            }
-        }
-        if ($monsterId === self::CBD_DULING_ID || $monsterId === self::CBD_DULING_H_ID) {
-            $fid = ($monsterId === self::CBD_DULING_H_ID) ? 'cbd_h' : 'cbd';
-            self::sync($pid, $fid);
-            if (self::active($pid, $fid) && !self::claimed($pid, $fid)) {
-                $n = (int)PlayerDb::get($pid, self::pkey($fid, 'kills'), '0') + 1;
-                if ($n > 5) $n = 5;
-                PlayerDb::set($pid, self::pkey($fid, 'kills'), (string)$n);
-                PlayerDb::set($pid, self::pkey($fid, 'tile'), '0');
-                $stones = ($fid === 'cbd_h') ? array(5, 4, 2, 3, 3) : array(1, 3, 3, 3, 2);
-                $qty = (int)$stones[$n - 1];
-                if (self::giveNamed($pid, '〖大渡灵宝箱〗', 1, 'fuben', 'npc:' . $monsterId)) {
-                    $out['drops'][] = '得到〖大渡灵宝箱〗x1';
-                }
-                if (self::giveNamed($pid, '〖因果石〗', $qty, 'fuben', 'npc:' . $monsterId)) {
-                    $out['drops'][] = '得到〖因果石〗x' . $qty;
-                }
-                $tn = ($fid === 'cbd_h') ? '*【渡灵】(困难)' : '*【渡灵】';
-                $out['task'][] = '任务:' . $tn . '(' . $n . '/5)';
-            }
-            return $out;
         }
         if ($monsterId === self::YLGC_HUANWU_ID) {
             self::gateEnterOnKill($pid, 'gsw', 1);
         }
-        if ($monsterId === self::PLZZ_LONG_ID || $monsterId === self::SMGD_ZUOSHOU_ID) {
-            return $out;
-        }
-        if ($monsterId === self::ZDZY_XIANGLIU_ID || $monsterId === self::ZDZY_SHEZU_ID) {
-            return $out;
-        }
-        if ($monsterId === self::ANKU_WEI_ID) {
-            if (PlayerDb::get($pid, 'fb_anku_wei_exp', '') !== '1') {
-                PlayerDb::set($pid, 'fb_anku_wei_exp', '1');
-                PlayerDb::addExp($pid, 267200);
-                $out['drops'][] = '经验+267200';
-            }
-            return $out;
-        }
         if ($dtx === self::EMGC_DTX) {
             return self::emgcOnKill($pid, $monsterId, $dty);
-        }
-        if ($monsterId === self::YLGC_KUANGGONG_ID) {
-            $n = (int)PlayerDb::get($pid, 'fb_ylgc_kuang', '0');
-            if ($n < 3) PlayerDb::set($pid, 'fb_ylgc_kuang', (string)($n + 1));
-            return $out;
-        }
-        if ($monsterId === self::YLGC_HEIYI_ID) {
-            $n = (int)PlayerDb::get($pid, 'fb_ylgc_heiyi', '0');
-            if ($n < 2) {
-                $n++;
-                PlayerDb::set($pid, 'fb_ylgc_heiyi', (string)$n);
-                $qty = ($n === 1) ? 14 : 7;
-                if (self::giveNamed($pid, '古树精气（碎片）', $qty, 'fuben', 'npc:' . $monsterId)) {
-                    $out['drops'][] = '得到古树精气（碎片）x' . $qty;
-                }
-                $out['task'][] = '任务:浊气黑衣贼(' . $n . '/4)';
-            }
-            return $out;
-        }
-        if ($monsterId === 90180 && self::active($pid, 'psd_h') && self::psdHardStage($pid) === 1) {
-            $n = (int)PlayerDb::get($pid, self::pkey('psd_h', 'r1'), '0') + 1;
-            PlayerDb::set($pid, self::pkey('psd_h', 'r1'), (string)$n);
-        }
-        if ($monsterId === 90181 && self::active($pid, 'psd_h') && self::psdHardStage($pid) === 1) {
-            $n = (int)PlayerDb::get($pid, self::pkey('psd_h', 'r2'), '0') + 1;
-            PlayerDb::set($pid, self::pkey('psd_h', 'r2'), (string)$n);
-        }
-        foreach (self::instances() as $id => $row) {
-            if ((int)$row['dtx'] !== $dtx) continue;
-            self::sync($pid, $id);
-            $bdef = null;
-            if (isset($row['bosses'][$monsterId])) $bdef = $row['bosses'][$monsterId];
-            elseif (isset($row['optional_bosses'][$monsterId])) $bdef = $row['optional_bosses'][$monsterId];
-            if ($bdef) {
-                $store = self::killStore($id);
-                self::sync($pid, $store);
-                if (self::bossDone($pid, $store, $monsterId)) continue;
-                self::markKilled($pid, $store, 'b' . $monsterId);
-                self::markKilled($pid, $store, 'r' . $dty);
-                $bn = $bdef[1];
-                if (empty($row['no_task_bosses'][$monsterId])) {
-                    $out['task'][] = '任务：' . $bn . '(1/1)';
-                }
-                $drops = array();
-                if (!empty($row['boss_drops'][$monsterId])) $drops = $row['boss_drops'][$monsterId];
-                if (!empty($row['boss_drops_roll'][$monsterId])) {
-                    $drops = array_merge($drops, self::rollDrops($row['boss_drops_roll'][$monsterId]));
-                }
-                foreach ($drops as $it) {
-                    if (self::giveNamed($pid, $it[0], (int)$it[1], 'fuben', 'npc:' . $monsterId)) {
-                        $out['drops'][] = '得到' . $it[0] . 'x' . (int)$it[1];
-                    }
-                }
-                if ($monsterId === 90140) {
-                    $ok = false;
-                    if (!class_exists('HunyuanBless', false) && is_file(__DIR__ . '/HunyuanBless.php')) {
-                        require_once __DIR__ . '/HunyuanBless.php';
-                    }
-                    if (class_exists('HunyuanBless') && method_exists('HunyuanBless', 'prestigeAdd')) {
-                        HunyuanBless::prestigeAdd($pid, 14, 200000, '车迟国声望');
-                        $ok = true;
-                    } elseif (class_exists('XianhunUpgrade') && method_exists('XianhunUpgrade', 'prestigeAdd')) {
-                        XianhunUpgrade::prestigeAdd($pid, 14, 200000, '车迟国声望');
-                        $ok = true;
-                    }
-                    if ($ok) $out['drops'][] = '车迟国声望+200000';
-                }
-                continue;
-            }
-            if (empty($row['mobs'][$dty])) continue;
-            if (self::hasKilled($pid, $id, 'r' . $dty)) continue;
-            $need = (int)$row['mobs'][$dty][1];
-            $mid = (int)$row['mobs'][$dty][0];
-            if ($mid !== $monsterId) continue;
-            $count = (int)PlayerDb::get($pid, self::pkey($id, 'r' . $dty), '0') + 1;
-            PlayerDb::set($pid, self::pkey($id, 'r' . $dty), (string)$count);
-            if ($count >= $need) self::markKilled($pid, $id, 'r' . $dty);
         }
         return $out;
     }

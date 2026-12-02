@@ -169,20 +169,8 @@ if ($__id === 'zyt_enter') {
             return;
         }
     }
-    // 开战未打出时直接落到 (4，0)，仍不编进入确认页
-    FubenAlign::zytOnYouhunKill($wjid);
-    FubenAlign::zytOnYouhunKill($wjid);
-    FubenAlign::zytOnYouhunKill($wjid);
-    FubenAlign::zytOnYouhunKill($wjid);
-    if (isset($iniFile) && is_object($iniFile)) {
-        $iniFile->updItem('地图坐标', array('x' => 33, 'y' => 4));
-        $iniFile->updItem('验证信息', array('cmid值' => 2));
-        $iniFile->updItem('最后页面id', array('页面id' => 2, 'npcid' => 0));
-    }
-    $dtx = 33; $dty = 4; $ydtx = 33; $ydty = 4; $cmdd = 2; $npcc = 0;
-    $GLOBALS['dtx'] = 33; $GLOBALS['dty'] = 4; $GLOBALS['ydtx'] = 33; $GLOBALS['ydty'] = 4;
-    $GLOBALS['cmdd'] = 2; $GLOBALS['npcc'] = 0;
-    include 'template/xy002.php';
+    fb_xian(new \Hxxy\Module\Dungeon\DungeonJieguo(false, 'error', array('没能开战，幽魂还在，次数没有动。')));
+    FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
     return;
 }
 
@@ -301,9 +289,45 @@ function ljl_ok_lines($row)
 if (!function_exists('ljl_echo_ok')) {
 function ljl_echo_ok($row)
 {
+    if (!empty($GLOBALS['fb_hua'])) return;
     foreach (ljl_ok_lines($row) as $__line) {
         echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
     }
+}
+}
+if (!function_exists('fb_xian')) {
+function fb_xian($jie)
+{
+    $GLOBALS['fb_hua'] = 1;
+    \Hxxy\Module\Dungeon\DungeonPage::xian($jie);
+}
+function fb_xing($jie)
+{
+    $ma = $jie->ma;
+    if ($ma === 'claimed') return array('claimed', array());
+    if ($ma === 'ok_cost') return array('ok_cost', '', array());
+    if ($ma === 'error' || $ma === 'man' || $ma === 'mang') return array('error', '');
+    return $ma;
+}
+function fb_kai($pid, $id)
+{
+    $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->kaiQi((int)$pid, (string)$id);
+    fb_xian($jie);
+    return fb_xing($jie);
+}
+function fb_ling($pid, $id)
+{
+    $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->lingJiang((int)$pid, (string)$id);
+    if ($jie->ma === 'wei') return array();
+    fb_xian($jie);
+    return array();
+}
+function fb_zhiLing($pid, $id)
+{
+    $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->lingJiang((int)$pid, (string)$id);
+    if ($jie->ma !== 'claimed') return false;
+    fb_xian($jie);
+    return array('claimed', array());
 }
 }
 if (!function_exists('ljl_back')) {
@@ -330,35 +354,8 @@ if ($__id === 'ljl_laojun') {
 }
 
 if ($__id === 'ljl_n') {
-    $row = FubenAlign::inst('ljl');
-    $r = FubenAlign::activateReadyOnly($wjid, 'ljl');
-    if (is_array($r) && isset($r[0]) && $r[0] === 'claimed') {
-        foreach ($r[1] as $line) {
-            echo '<font color=black>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-        ljl_back($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
-        return;
-    }
-    FubenAlign::sync($wjid, 'ljl');
-    if (FubenAlign::claimed($wjid, 'ljl') || (FubenAlign::qtyNamed($wjid, '【副本通行证】') < 1 && !FubenAlign::active($wjid, 'ljl'))) {
-        echo '<font color=black>挑战需要【副本通行证】x1或者你已经完成了【老君炉(普通)】副本！</font><br/>';
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
-    if (FubenAlign::active($wjid, 'ljl')) {
-        // 已激活再点：同一段成功文案，不扣通行证，只有返回游戏
-        ljl_echo_ok($row);
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
-    if (!FubenAlign::consumeNamed($wjid, '【副本通行证】', 1, 'fuben', 'fb:ljl:pass')) {
-        echo '<font color=black>挑战需要【副本通行证】x1或者你已经完成了【老君炉(普通)】副本！</font><br/>';
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
-    FubenAlign::forceActivate($wjid, 'ljl');
-    ljl_echo_ok($row);
-    echo '<font color=black>失去【副本通行证】x1</font><br/>';
+    $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->yongZheng($wjid, 'ljl', '【副本通行证】', 1);
+    fb_xian($jie);
     ljl_back($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
     return;
 }
@@ -677,18 +674,7 @@ if ($__id === 'qlwrf') {
         echo FubenAlign::plainLink('返回游戏', 772, 'ql_xian', $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";
         return;
     }
-    $__r = FubenAlign::activate($wjid, 'qlwrf');
-    $row = FubenAlign::inst('qlwrf');
-    if (is_array($__r) && isset($__r[0]) && $__r[0] === 'claimed') {
-        foreach ($__r[1] as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-    } else {
-        // 新激活与已激活未打完同一段文字（后者官方未测，按激活文显示）
-        foreach (explode(' / ', $row['ok_text']) as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-    }
+    fb_kai($wjid, 'qlwrf');
     echo FubenAlign::plainLink('返回上一级', 772, 'ql_xian', $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";
     return;
 }
@@ -756,37 +742,17 @@ if ($__id === 'psd_chu' || $__id === 'psd_ban') {
 if ($__id === 'psd_h') {
     $row = FubenAlign::inst('psd_h');
     if (FubenAlign::active($wjid, 'psd_h') && FubenAlign::psdStage1Done($wjid) && !FubenAlign::psdMidClaimed($wjid)) {
-        PlayerDb::addExp($wjid, 350000000);
-        PlayerDb::addSilver($wjid, 350000000);
-        if (!class_exists('HunyuanBless', false) && is_file(__DIR__ . '/../../lib/HunyuanBless.php')) {
-            require_once __DIR__ . '/../../lib/HunyuanBless.php';
-        }
-        if (class_exists('HunyuanBless') && method_exists('HunyuanBless', 'prestigeAdd')) {
-            HunyuanBless::prestigeAdd($wjid, 17, 1000, '朱紫国声望');
-        } elseif (class_exists('XianhunUpgrade') && method_exists('XianhunUpgrade', 'prestigeAdd')) {
-            XianhunUpgrade::prestigeAdd($wjid, 17, 1000, '朱紫国声望');
-        }
-        FubenAlign::markPsdMid($wjid);
-        FubenAlign::setPsdHardStage($wjid, 2);
-        echo '<font color=black>【在洞口进行下一阶段任务】</font><br/>';
-        echo '<font color=black>朱紫国声望+1000</font><br/>';
-        echo '<font color=black>银两+350000000</font><br/>';
-        echo '<font color=black>经验+350000000</font><br/>';
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->panSi($wjid, 1));
         fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
         return;
     }
-    $__r = FubenAlign::activate($wjid, 'psd_h');
-    if (is_array($__r) && isset($__r[0]) && $__r[0] === 'error') {
-        echo '<font color=black>' . htmlspecialchars($__r[1], ENT_QUOTES, 'UTF-8') . '</font><br/>';
-    } elseif ($__r === 'done') {
-        echo '<font color=black>' . htmlspecialchars($row['done_text'], ENT_QUOTES, 'UTF-8') . '</font><br/>';
+    $__r = fb_kai($wjid, 'psd_h');
+    if ($__r === 'done') {
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
-    } elseif ($__r === 'already') {
-        ljl_echo_ok($row);
-    } else {
-        FubenAlign::setPsdHardStage($wjid, 1);
-        ljl_echo_ok($row);
+    }
+    if ($__r !== 'already' && !(is_array($__r) && isset($__r[0]) && $__r[0] === 'error')) {
+        \Hxxy\Module\Dungeon\DungeonStore::kai()->kaiDuan($wjid, 'psd_h', 'fb_psd_h_stage', '1');
     }
     fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
     return;
@@ -800,23 +766,7 @@ if ($__id === 'psd_h2') {
     }
     $row = FubenAlign::inst('psd_h2');
     if (FubenAlign::psdHardStage($wjid) === 3 && FubenAlign::psdHardSpidersDone($wjid) && !FubenAlign::psdMid2Claimed($wjid)) {
-        PlayerDb::addExp($wjid, 350000000);
-        PlayerDb::addSilver($wjid, 350000000);
-        if (!class_exists('HunyuanBless', false) && is_file(__DIR__ . '/../../lib/HunyuanBless.php')) {
-            require_once __DIR__ . '/../../lib/HunyuanBless.php';
-        }
-        if (class_exists('HunyuanBless') && method_exists('HunyuanBless', 'prestigeAdd')) {
-            HunyuanBless::prestigeAdd($wjid, 17, 1000, '朱紫国声望');
-        } elseif (class_exists('XianhunUpgrade') && method_exists('XianhunUpgrade', 'prestigeAdd')) {
-            XianhunUpgrade::prestigeAdd($wjid, 17, 1000, '朱紫国声望');
-        }
-        FubenAlign::markPsdMid2($wjid);
-        FubenAlign::setPsdHardStage($wjid, 4);
-        echo '<font color=black>【在石室查看情况】</font><br/>';
-        echo '<font color=black>第二阶段已经完成！请到副本石室查看情况！</font><br/>';
-        echo '<font color=black>朱紫国声望+1000</font><br/>';
-        echo '<font color=black>银两+350000000</font><br/>';
-        echo '<font color=black>经验+350000000</font><br/>';
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->panSi($wjid, 2));
         echo FubenAlign::link('继续', 772, 'psd_h2_go', $wjid, $a1, $cmid, $cdid, $clj, $npc, 'blue') . "<br/>";
         return;
     }
@@ -825,8 +775,7 @@ if ($__id === 'psd_h2') {
         fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
         return;
     }
-    FubenAlign::setPsdHardStage($wjid, 3);
-    FubenAlign::forceActivate($wjid, 'psd_h');
+    \Hxxy\Module\Dungeon\DungeonStore::kai()->kaiDuan($wjid, 'psd_h', 'fb_psd_h_stage', '3');
     ljl_echo_ok($row);
     fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
     return;
@@ -849,30 +798,7 @@ if ($__id === 'psd_look') {
         return;
     }
     if (FubenAlign::bossDone($wjid, 'psd_h', 90177)) {
-        require_once __DIR__ . '/../../lib/FuliActive.php';
-        FuliActive::addPoints($wjid, 10);
-        PlayerDb::addExp($wjid, 550000000);
-        PlayerDb::addSilver($wjid, 550000000);
-        if (!class_exists('HunyuanBless', false) && is_file(__DIR__ . '/../../lib/HunyuanBless.php')) {
-            require_once __DIR__ . '/../../lib/HunyuanBless.php';
-        }
-        if (class_exists('HunyuanBless') && method_exists('HunyuanBless', 'prestigeAdd')) {
-            HunyuanBless::prestigeAdd($wjid, 17, 10000, '朱紫国声望');
-        } elseif (class_exists('XianhunUpgrade') && method_exists('XianhunUpgrade', 'prestigeAdd')) {
-            XianhunUpgrade::prestigeAdd($wjid, 17, 10000, '朱紫国声望');
-        }
-        FubenAlign::giveNamed($wjid, '〖朱紫丸〗', 2, 'fuben', 'fb:psd_h');
-        FubenAlign::giveNamed($wjid, '【盘丝洞宝箱】', 1, 'fuben', 'fb:psd_h');
-        PlayerDb::set($wjid, FubenAlign::pkey('psd_h', 'claimed'), FubenAlign::today());
-        echo '<font color=black>任务完成！</font><br/>';
-        echo '<font color=black>你成功清剿了【盘丝洞】(困难)副本！</font><br/>';
-        echo '<font color=black>朱紫国声望+10000</font><br/>';
-        echo '<font color=black>活跃度+10</font><br/>';
-        echo '<font color=black>银两+550000000</font><br/>';
-        echo '<font color=black>经验+550000000</font><br/>';
-        echo '<font color=black>【活跃度】+10</font><br/>';
-        echo '<font color=black>得到〖朱紫丸〗x2</font><br/>';
-        echo '<font color=black>得到【盘丝洞宝箱】x1</font><br/>';
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->panSi($wjid, 3));
         fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
         return;
     }
@@ -1103,8 +1029,7 @@ if ($__id === 'ywdt_pozhen_lu') {
 
 if ($__id === 'ywdt_diren' || $__id === 'ywdt_bai') {
     $__nm = ($__id === 'ywdt_diren') ? '地稔根' : '山白芷根';
-    FubenAlign::giveNamed($wjid, $__nm, 2, 'fuben', 'fb:ywdt:gather');
-    echo '<font color=black>' . $__nm . 'x2</font><br/>';
+    fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->cai($wjid, $__id));
     FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
     return;
 }
@@ -1122,17 +1047,8 @@ if ($__id === 'ywdt_chest_yang' || $__id === 'ywdt_chest_lu' || $__id === 'ywdt_
         'hu' => array(array('〖武器强化珠〗', 3), array('【1万修炼经验卷轴】', 3), array('〖15万法宝经验卷轴〗', 2)),
     );
     $__need = array('yang' => FubenAlign::YWDT_YANG_ID, 'lu' => FubenAlign::YWDT_LU_ID, 'hu' => FubenAlign::YWDT_HU_ID);
-    if (!FubenAlign::bossDone($wjid, 'ywdt', $__need[$__who]) || FubenAlign::ywdtChestTaken($wjid, $__who)) {
-        echo '<font color=black>没有这个宝物！</font><br/>';
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
-        return;
-    }
-    FubenAlign::ywdtMarkChest($wjid, $__who);
-    echo '<font color=black>' . $__open[$__who] . '</font><br/>';
-    foreach ($__items[$__who] as $__it) {
-        FubenAlign::giveNamed($wjid, $__it[0], $__it[1], 'fuben', 'fb:ywdt:chest:' . $__who);
-        echo '<font color=black>得到' . $__it[0] . 'x' . $__it[1] . '</font><br/>';
-    }
+    unset($__open, $__items, $__need);
+    fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->kaiXiang($wjid, $__who));
     FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
     return;
 }
@@ -1152,29 +1068,16 @@ if ($__id === 'sssx_furen') {
 }
 
 if ($__id === 'sssx_challenge') {
-    $__r = FubenAlign::activate($wjid, 'sssx');
+    $__r = fb_kai($wjid, 'sssx');
     if (is_array($__r) && isset($__r[0]) && $__r[0] === 'claimed') {
-        foreach ($__r[1] as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
         echo FubenAlign::plainLink('返回上一级', 772, 'sssx_furen', $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
     }
-    if ($__r === 'done') {
-        $__row = FubenAlign::inst('sssx');
-        echo '<font color=black>' . htmlspecialchars($__row['done_text'], ENT_QUOTES, 'UTF-8') . '</font><br/>';
+    if ($__r === 'done' || (is_array($__r) && isset($__r[0]) && $__r[0] === 'error')) {
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
     }
-    if (is_array($__r) && isset($__r[0]) && $__r[0] === 'error') {
-        echo '<font color=black>' . htmlspecialchars($__r[1], ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
-    // 激活成功或进行中再点：官方成功页只有「继续」，点后落到【琴】。进行中再点官方未见，不另编失败页。
-    $__row = FubenAlign::inst('sssx');
-    echo '<font color=black>' . htmlspecialchars($__row['ok_text'], ENT_QUOTES, 'UTF-8') . '</font><br/>';
     echo FubenAlign::plainLink('继续', 772, 'sssx_go', $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";
     return;
 }
@@ -1249,13 +1152,8 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
         $ok = false;
         if ($n < 1 && (FubenAlign::active($wjid, 'xyg') || FubenAlign::claimed($wjid, 'xyg'))) $ok = true;
         if ($n === 1 && FubenAlign::active($wjid, 'xyg2') && !FubenAlign::claimed($wjid, 'xyg2')) $ok = true;
-        if ($ok) {
-            FubenAlign::giveNamed($wjid, '山白芷根', 2, 'fuben', 'fb:xyg:herb');
-            PlayerDb::set($wjid, 'fb_xyg_herb', (string)($n + 1));
-            echo '<font color=black>得到山白芷根x2</font><br/>';
-        } else {
-            echo '<font color=black>山白芷根(2)</font><br/>';
-        }
+        unset($n, $ok);
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->cai($wjid, 'xyg'));
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
         return;
     }
@@ -1271,7 +1169,7 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
 
     if ($__id === 'xyg_guard' || $__id === 'xyg_explore') {
         if ($__id === 'xyg_guard' && FubenAlign::readyToClaim($wjid, 'xyg2')) {
-            $lines = FubenAlign::claim($wjid, 'xyg2');
+            $lines = fb_ling($wjid, 'xyg2');
             foreach ($lines as $__line) {
                 echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
             }
@@ -1294,7 +1192,7 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
         }
         if ($__id === 'xyg_explore') {
             if (FubenAlign::readyToClaim($wjid, 'xyg')) {
-                $lines = FubenAlign::claim($wjid, 'xyg');
+                $lines = fb_ling($wjid, 'xyg');
                 foreach ($lines as $__line) {
                     echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
                 }
@@ -1310,15 +1208,7 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
                 FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
                 return;
             }
-            $r = FubenAlign::activate($wjid, 'xyg');
-            $row = FubenAlign::inst('xyg');
-            if ($r === 'ok' || $r === 'already' || $r === 'reclick') {
-                foreach ($row['ok_lines'] as $__line) {
-                    echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-                }
-                FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-                return;
-            }
+            fb_kai($wjid, 'xyg');
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
             return;
         }
@@ -1344,7 +1234,7 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
 
     if ($__id === 'xrg_heart') {
         if (FubenAlign::readyToClaim($wjid, 'xrg')) {
-            $lines = FubenAlign::claim($wjid, 'xrg');
+            $lines = fb_ling($wjid, 'xrg');
             foreach ($lines as $__line) {
                 echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
             }
@@ -1361,11 +1251,7 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
             return;
         }
-        $r = FubenAlign::activate($wjid, 'xrg');
-        $row = FubenAlign::inst('xrg');
-        foreach ($row['ok_lines'] as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
+        fb_kai($wjid, 'xrg');
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
     }
@@ -1396,13 +1282,8 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
     }
     if ($__id === 'xyd_herb') {
         $n = (int)PlayerDb::get($wjid, 'fb_xyd_herb', '0');
-        if ($n < 1) {
-            FubenAlign::giveNamed($wjid, '地稔根', 2, 'fuben', 'fb:xyd:herb');
-            PlayerDb::set($wjid, 'fb_xyd_herb', '1');
-            echo '<font color=black>得到地稔根x2</font><br/>';
-        } else {
-            echo '<font color=black>地稔根(2)</font><br/>';
-        }
+        unset($n);
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->cai($wjid, 'xyd'));
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
         return;
     }
@@ -1527,24 +1408,9 @@ if ($__id === 'slx_mys' || $__id === 'slx_stone' || $__id === 'ly_bell'
         return;
     }
     if ($__id === 'ly_bell') {
-        if (FubenAlign::lyBellCount($wjid) >= 3) {
-            FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
-            return;
-        }
-        if (FubenAlign::qtyNamed($wjid, '〖无字经〗') < 1) {
-            echo '<font color=black>你没有〖无字经〗x1！</font><br/>';
-            FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-            return;
-        }
-        if (!FubenAlign::consumeNamed($wjid, '〖无字经〗', 1, 'fuben', 'fb:ly:bell')) {
-            echo '<font color=black>你没有〖无字经〗x1！</font><br/>';
-            FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-            return;
-        }
-        FubenAlign::lyRingBell($wjid);
-        echo '<font color=black>┗|｀O′|┛' . "\xC2\xA0" . '嗷~~</font><br/>';
-        echo '<font color=black>失去〖无字经〗x1</font><br/>';
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
+        $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->qiaoZhong($wjid);
+        if ($jie->hang !== array()) fb_xian($jie);
+        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, $jie->ok ? 1 : 0);
         return;
     }
     if ($__id === 'qfd_leave') {
@@ -1565,19 +1431,16 @@ if ($__id === 'slx_mys' || $__id === 'slx_stone' || $__id === 'ly_bell'
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
             return;
         }
-        if (FubenAlign::qtyNamed($wjid, '〖无字经〗') < 20) {
-            echo '<font color=black>你没有〖无字经〗x20！</font><br/>';
+        $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->jingJuan($wjid);
+        if ($jie->ma === 'already') {
+            FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
+            return;
+        }
+        fb_xian($jie);
+        if (!$jie->ok) {
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
             return;
         }
-        if (!FubenAlign::consumeNamed($wjid, '〖无字经〗', 20, 'fuben', 'fb:qfd:jing')) {
-            echo '<font color=black>你没有〖无字经〗x20！</font><br/>';
-            FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-            return;
-        }
-        PlayerDb::set($wjid, 'fb_qfd_jing_at', (string)time());
-        echo '<font color=black>佛陀：感谢你为千佛殿的捐赠，大慧力王佛将会在1分钟后在力王殿对你进行考验（存在一分钟）！</font><br/>';
-        echo '<font color=black>失去〖无字经〗x20</font><br/>';
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
         return;
     }
@@ -1789,9 +1652,7 @@ if (is_string($__id) && (strpos($__id, 'anku_') === 0 || strpos($__id, 'zdzy_') 
         return;
     }
     if ($__id === 'emgc_yanfu') {
-        if (FubenAlign::giveNamed($wjid, '盐肤木根', 2, 'fuben', 'emgc_yanfu')) {
-            echo '<font color=black>得到盐肤木根x2</font><br/>';
-        }
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->cai($wjid, 'yanfu'));
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
         return;
     }
@@ -1930,8 +1791,7 @@ if (is_string($__id) && (strpos($__id, 'cbd_') === 0 || strpos($__id, 'plzz_') =
         return;
     }
     if ($__id === 'plzz_quest') {
-        FubenAlign::forceActivate($wjid, 'plzz');
-        PlayerDb::set($wjid, 'fb_plzz_accept', '1');
+        \Hxxy\Module\Dungeon\DungeonStore::kai()->jieRenWu($wjid, 'plzz', 'fb_plzz_accept');
         echo '<font color=black>【压制衔烛之龙·堕世形态】</font><br/>';
         echo '<font color=black>太乙救苦天尊??:小仙卿，可知那盘龙镇柱本是撑天脊骨？昔年共工撞断不周山，柱沉地渊，吾坐骑九灵元圣为镇时空裂隙，化出分身衔烛火守千年……而今浊气泄露，分身遭混沌侵蚀，烛龙堕世，吼声彻九泉，若放任必引三界倾覆，请少侠前往盘龙镇柱·衔烛之渊深处压制衔烛之龙·堕世形态！</font><br/>';
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
@@ -1949,12 +1809,11 @@ if (is_string($__id) && (strpos($__id, 'cbd_') === 0 || strpos($__id, 'plzz_') =
         return;
     }
     if ($__id === 'smgd_quest') {
-        FubenAlign::forceActivate($wjid, 'smgd');
-        if (!FubenAlign::claimed($wjid, 'smgd')) {
-            $lines = FubenAlign::forceGrant($wjid, 'smgd');
-            foreach ($lines as $line) {
-                echo '<font color=black>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-            }
+        $cang = \Hxxy\Module\Dungeon\DungeonStore::kai();
+        $cang->jieRenWu($wjid, 'smgd');
+        $jie = $cang->lingJiang($wjid, 'smgd');
+        if ($jie->ma === 'claimed' || $jie->ma === 'done') {
+            fb_xian($jie);
             echo FubenAlign::plainLink('返回上一级', 772, 'smgd_guard', $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
             return;
@@ -1962,26 +1821,23 @@ if (is_string($__id) && (strpos($__id, 'cbd_') === 0 || strpos($__id, 'plzz_') =
         echo '<font color=black>【副本】异动的墓地</font><br/>';
         echo '<font color=black>天帝的看守:自数万年前天帝成功斩杀刑天后，刑天把胸前两个乳头化为一双眼睛，并将肚脐当成嘴巴，一手执斧一手拿盾，不停挥舞。天帝为了防止再次出现这种问题，于是把他的手脚都斩断，然后分别埋葬。而这墓地之中就埋葬的刑天的左手，可是前段时间浊气爆发，墓地中的守将也被浊气感染了，再不干预恐怕刑天的左手也会被浊气侵蚀，那时候必然生灵涂炭。少侠，你拜托你趁早前往墓地深处，打击以下刑天的左手，防止他被浊气感染。对了开门需要的乾坤钥匙，可以在蓬莱仙岛兑换。</font><br/>';
         $sj = FubenAlign::bossDone($wjid, 'smgd', FubenAlign::SMGD_SHOUJIANG_ID) ? 1 : 0;
-        echo '<font color=black>【刑天的左手】x1,已完成x0;【被浊气侵蚀的墓地守将】x1,已完成x' . $sj . ';</font><br/>';
+        $zs = FubenAlign::bossDone($wjid, 'smgd', FubenAlign::SMGD_ZUOSHOU_ID) ? 1 : 0;
+        echo '<font color=black>【刑天的左手】x1,已完成x' . $zs . ';【被浊气侵蚀的墓地守将】x1,已完成x' . $sj . ';</font><br/>';
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
         return;
     }
     if ($__id === 'smgd_door') {
-        if (!FubenAlign::bossDone($wjid, 'smgd', FubenAlign::SMGD_SHOUJIANG_ID)) {
+        $jie = \Hxxy\Module\Dungeon\DungeonStore::kai()->kouYaoShi($wjid);
+        if ($jie->ma === 'wei') {
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
             return;
         }
-        if (FubenAlign::qtyNamed($wjid, '〖乾坤钥匙〗') < 1) {
-            echo '<font color=black>你没有〖乾坤钥匙〗x1！</font><br/>';
+        if (!$jie->ok) {
+            fb_xian($jie);
             FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
             return;
         }
-        if (!FubenAlign::consumeNamed($wjid, '〖乾坤钥匙〗', 1, 'fuben', 'fb:smgd:door')) {
-            echo '<font color=black>你没有〖乾坤钥匙〗x1！</font><br/>';
-            FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-            return;
-        }
-        echo '<font color=black>失去〖乾坤钥匙〗x1</font><br/>';
+        fb_xian($jie);
         fb_go_scene($wjid, FubenAlign::SMGD_DTX, 7);
         return;
     }
@@ -2001,9 +1857,9 @@ if (is_string($__id) && (strpos($__id, 'cbd_') === 0 || strpos($__id, 'plzz_') =
         return;
     }
     if ($__id === 'ylgc_quest') {
-        FubenAlign::forceActivate($wjid, 'ylgc');
+        \Hxxy\Module\Dungeon\DungeonStore::kai()->jieRenWu($wjid, 'ylgc');
         if (FubenAlign::readyToClaim($wjid, 'ylgc')) {
-            $lines = FubenAlign::claim($wjid, 'ylgc');
+            $lines = fb_ling($wjid, 'ylgc');
             foreach ($lines as $line) {
                 echo '<font color=black>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
             }
@@ -2047,41 +1903,7 @@ if (is_string($__id) && (strpos($__id, 'cbd_') === 0 || strpos($__id, 'plzz_') =
         return;
     }
     if ($__id === 'gsw_water') {
-        $need = array('豆蔻仙子的精气', '茉莉仙子的精气', '月季仙子的精气', '荷花仙子的精气');
-        $ok = true;
-        foreach ($need as $nm) {
-            if (FubenAlign::qtyNamed($wjid, $nm) < 1) {
-                echo '<font color=black>你没有' . $nm . 'x1！</font><br/>';
-                $ok = false;
-                break;
-            }
-        }
-        if ($ok) {
-            $day = PlayerDb::get($wjid, 'fb_gsw_pick_day', '');
-            if ($day !== FubenAlign::today()) {
-                PlayerDb::set($wjid, 'fb_gsw_pick_day', FubenAlign::today());
-                PlayerDb::set($wjid, 'fb_gsw_pick', '0');
-            }
-            $n = (int)PlayerDb::get($wjid, 'fb_gsw_pick', '0');
-            if ($n >= 3) {
-                echo '<font color=black>今天采摘果实次数：3/3</font><br/>';
-            } else {
-                $lost = true;
-                foreach ($need as $nm) {
-                    if (!FubenAlign::consumeNamed($wjid, $nm, 1, 'fuben', 'fb:gsw:water')) $lost = false;
-                }
-                if ($lost) {
-                    FubenAlign::giveNamed($wjid, '【琅玕神树的果实】', 1, 'fuben', 'fb:gsw:water');
-                    $n++;
-                    PlayerDb::set($wjid, 'fb_gsw_pick', (string)$n);
-                    echo '<font color=black>失去豆蔻仙子的精气x1</font><br/>';
-                    echo '<font color=black>失去茉莉仙子的精气x1</font><br/>';
-                    echo '<font color=black>失去月季仙子的精气x1</font><br/>';
-                    echo '<font color=black>失去荷花仙子的精气x1</font><br/>';
-                    echo '<font color=black>得到【琅玕神树的果实】x1</font><br/>';
-                }
-            }
-        }
+        fb_xian(\Hxxy\Module\Dungeon\DungeonStore::kai()->shuiGuo($wjid));
         FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 1);
         return;
     }
@@ -2142,62 +1964,22 @@ if (!$row) {
     return;
 }
 
-$__r = FubenAlign::activate($wjid, $__id);
-if (is_array($__r) && isset($__r[0]) && $__r[0] === 'claimed') {
-    foreach ($__r[1] as $__line) {
-        echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-    }
-} elseif ($__r === 'reclick') {
-    if (!empty($row['reclick_lines']) && is_array($row['reclick_lines'])) {
-        foreach ($row['reclick_lines'] as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-    } else {
-        ljl_echo_ok($row);
-    }
+$__r = fb_kai($wjid, $__id);
+if ($__r === 'reclick') {
     fb_back($wjid, $a1, $cmid, $cdid, $clj, $npc);
     return;
-} elseif (is_array($__r) && isset($__r[0]) && $__r[0] === 'ok_cost') {
-    if (!empty($row['ok_lines']) && is_array($row['ok_lines'])) {
-        ljl_echo_ok($row);
-    } else {
-        $ok = $__r[1];
-        foreach (explode(' / ', $ok) as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-    }
-    if (!empty($__r[2])) {
-        foreach ($__r[2] as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-    }
-} elseif (is_array($__r) && isset($__r[0]) && $__r[0] === 'error') {
-    echo '<font color=black>' . htmlspecialchars($__r[1], ENT_QUOTES, 'UTF-8') . '</font><br/>';
-} elseif ($__r === 'already') {
-    if (!empty($row['already_use_ok'])) {
-        ljl_echo_ok($row);
-    } else {
-        $__already = isset($row['already_text']) ? $row['already_text'] : '';
-        foreach (explode(' / ', $__already) as $__line) {
-            echo '<font color=black>' . htmlspecialchars($__line, ENT_QUOTES, 'UTF-8') . '</font><br/>';
-        }
-    }
-    if (!empty($row['already_only_game'])) {
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
-} elseif ($__r === 'done') {
-    echo '<font color=black>' . htmlspecialchars($row['done_text'], ENT_QUOTES, 'UTF-8') . '</font><br/>';
-    if (!empty($row['done_only_game'])) {
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
-} else {
-    ljl_echo_ok($row);
-    if (!empty($row['ok_only_game']) && $__r === 'ok') {
-        FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
-        return;
-    }
+}
+if ($__r === 'already' && !empty($row['already_only_game'])) {
+    FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
+    return;
+}
+if ($__r === 'done' && !empty($row['done_only_game'])) {
+    FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
+    return;
+}
+if ($__r === 'ok' && !empty($row['ok_only_game'])) {
+    FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
+    return;
 }
 if (is_array($__r) && isset($__r[0]) && $__r[0] === 'claimed' && !empty($row['claim_parent'])) {
     echo FubenAlign::plainLink('返回上一级', 772, $row['claim_parent'], $wjid, $a1, $cmid, $cdid, $clj, $npc, '') . "<br/>";

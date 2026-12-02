@@ -168,44 +168,7 @@ class Zhuanzhi79
 
     public static function onKill($pid, $monsterId, $dtx)
     {
-        $s = self::stage($pid);
-        $m = (int)$monsterId;
-        $dtx = (int)$dtx;
-        $o = array();
-        $nm = self::monName($m);
-
-        if ($s === 2 || $s === 3) {
-            $nm2 = str_replace(array('*', '【', '】'), '', (string)$nm);
-            $isLj = ($m === 414 || $m === 415 || $nm === '雪莲精' || $nm === '【雪莲精】' || $nm2 === '雪莲精');
-            $isSb = ($m === 416 || $nm === '雪豹' || $nm2 === '雪豹');
-            if ($dtx === 44 && $isLj) {
-                $n = min(5, (int)self::kv($pid, 'zz79_lj', '0') + 1);
-                self::setKv($pid, 'zz79_lj', (string)$n);
-                $o[] = '任务:雪莲精(' . $n . '/5)';
-            } elseif ($dtx === 43 && $isSb) {
-                $n = min(5, (int)self::kv($pid, 'zz79_sb', '0') + 1);
-                self::setKv($pid, 'zz79_sb', (string)$n);
-                $o[] = '任务:雪豹(' . $n . '/5)';
-            }
-            if ($s === 2 && (int)self::kv($pid, 'zz79_lj', '0') >= 5 && (int)self::kv($pid, 'zz79_sb', '0') >= 5) {
-                self::setStage($pid, 3);
-            }
-        }
-
-        if ($s === 4) {
-            $bit = self::myBit($m);
-            if ($bit) {
-                $mask = (int)self::kv($pid, 'zz79_my', '0');
-                if (($mask & $bit) === 0) {
-                    $mask |= $bit;
-                    self::setKv($pid, 'zz79_my', (string)$mask);
-                    $label = ($m === self::M_LEI) ? '【梦魇(雷)】' : (($m === self::M_HUO) ? '【梦魇(火)】' : '【梦魇(冰)】');
-                    $o[] = '任务:' . $label . '(1/1)';
-                    if ($mask === self::BIT_ALL) self::setStage($pid, 5);
-                }
-            }
-        }
-        return $o;
+        return \Hxxy\Module\Job\ZhuanzhiStore::kai()->ji79((int)$pid, (int)$monsterId, (int)$dtx)->hang;
     }
 
     /* ---------- 页面小工具 ---------- */
@@ -311,8 +274,13 @@ class Zhuanzhi79
         if ($s === 6) {
             $asked = (int)self::kv($pid, 'zz79_ice_asked', '0');
             if ($asked === 1 && ItemDb::qty($pid, self::I_ICE) >= 2) {
-                $lose = self::lose($pid, self::I_ICE, 2);
-                self::setStage($pid, 7);
+                $jie = \Hxxy\Module\Job\ZhuanzhiStore::kai()->kouBing((int)$pid);
+                ob_start();
+                \Hxxy\Module\Job\JobPage::xian($jie);
+                $lose = ob_get_clean();
+                if (!$jie->ok) {
+                    return $lose . $footUp;
+                }
                 return "【返回师门找师傅说话】<br/>程咬金:感谢少侠的努力！我会等待更加强大的侠士来彻底解决的！<br/>（方寸山-讲经堂：云阳真人<br/>将军府-正厅：秦琼<br/>龙宫-龙宫正厅：鲸无敌）<br/>"
                     . $lose
                     . "【返回师门找师傅说话】<br/>程咬金:感谢少侠的努力！我会等待更加强大的侠士来彻底解决的！（方寸山：云阳真人，将军府：秦琼，龙宫：鲸无敌）<br/>"
@@ -335,16 +303,12 @@ class Zhuanzhi79
     /** 师傅处完成二次转职 */
     private static function finish($pid, $d)
     {
-        self::setStage($pid, 99);
-        PlayerDb::set($pid, 'zhuanzhi', '2');
-        if (class_exists('iniFile')) { $f = new iniFile('ache/' . (int)$pid . '/zt.ini'); $f->updItem('玩家信息', array('转职' => 2)); }
-        foreach (array('hp' => 'bonus_hp', 'atk' => 'bonus_atk', 'def' => 'bonus_def', 'matk' => 'bonus_matk') as $k => $col) {
-            $v = (int)$d[$col];
-            if ($v !== 0) self::exec("INSERT INTO player_stat_bonus (player_id,attr_key,value) VALUES (?,?,?) ON DUPLICATE KEY UPDATE value=value+VALUES(value)", 'isi', array((int)$pid, $k, $v));
-        }
-        self::exec("UPDATE player_quest SET state='done',done_at=NOW() WHERE player_id=? AND quest_id=?", 'ii', array((int)$pid, self::QID));
-        PlayerDb::addLevels($pid, 1);
-        return self::h($d['done_text'], $pid) . "<br/>等级+1<br/>" . self::backUp() . self::game();
+        unset($d);
+        $jie = \Hxxy\Module\Job\ZhuanzhiStore::kai()->wan79((int)$pid);
+        ob_start();
+        \Hxxy\Module\Job\JobPage::xian($jie);
+        $hua = ob_get_clean();
+        return $hua . self::backUp() . self::game();
     }
 
     /**

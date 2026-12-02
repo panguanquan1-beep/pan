@@ -258,12 +258,14 @@ final class VictoryPage
             $__ice = IceTower::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__ice['task'] as $__iceLine) echo htmlspecialchars($__iceLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__ice['drops'] as $__iceLine) $__dropOut .= htmlspecialchars($__iceLine, ENT_QUOTES, "UTF-8") . "<br/>";
+            $__fbJie = \Hxxy\Module\Dungeon\DungeonStore::kai()->jiSha($wjid, (int) $__gbKid, (int) $__gbPos[0], (int) $__gbPos[1]);
+            \Hxxy\Module\Dungeon\DungeonPage::xian($__fbJie);
             require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/FubenAlign.php';
             $__fb = FubenAlign::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__fb['task'] as $__fbLine) echo htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__fb['drops'] as $__fbLine) $__dropOut .= htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
-            foreach (Zhuanzhi39::onKill($wjid, (int)$__gbKid) as $__km) echo htmlspecialchars($__km, ENT_QUOTES, "UTF-8") . "<br/>";
-            foreach (Zhuanzhi79::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0]) as $__km) echo htmlspecialchars($__km, ENT_QUOTES, "UTF-8") . "<br/>";
+            \Hxxy\Module\Job\JobPage::xianHang(Zhuanzhi39::onKill($wjid, (int) $__gbKid));
+            \Hxxy\Module\Job\JobPage::xianHang(Zhuanzhi79::onKill($wjid, (int) $__gbKid, (int) $__gbPos[0]));
         }
         echo $__dropOut;
 

@@ -526,6 +526,28 @@ expect(
     && !str_contains($shangKu, 'ItemDb') && !str_contains($shangKu, 'FactionCampShop'),
     '阵营兑换扣材料和发货在同一笔里，不调用旧商店类'
 );
+$fuBen = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Dungeon/DungeonStore.php');
+expect(
+    str_contains($fuBen, 'suoWan') && str_contains($fuBen, 'kaiShiWu') && str_contains($fuBen, 'tiJiaoWu') && str_contains($fuBen, 'cheHuiWu')
+    && str_contains($fuBen, 'FOR UPDATE') && str_contains($fuBen, 'faJiang')
+    && !str_contains($fuBen, 'ItemDb') && !str_contains($fuBen, 'PlayerDb') && !str_contains($fuBen, 'FubenAlign') && !str_contains($fuBen, 'FuliActive'),
+    '副本扣费、次数、掉落和领奖在背包锁里的同一笔事务'
+);
+$zhuanFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Job/ZhuanzhiStore.php');
+expect(
+    str_contains($zhuanFu, 'suoWan') && str_contains($zhuanFu, 'kaiShiWu') && str_contains($zhuanFu, 'tiJiaoWu') && str_contains($zhuanFu, '9805')
+    && str_contains($zhuanFu, 'FOR UPDATE') && !str_contains($zhuanFu, 'ItemDb') && !str_contains($zhuanFu, 'PlayerDb') && !str_contains($zhuanFu, 'Zhuanzhi39') && !str_contains($zhuanFu, 'Zhuanzhi79'),
+    '转职扣冰晶和加属性在同一笔事务里'
+);
+foreach ([
+    'src/Module/Dungeon/views/dungeon_result.php',
+    'src/Module/Job/views/zhuanzhi_note.php',
+] as $hua) {
+    $wen = (string) file_get_contents(dirname(__DIR__) . '/' . $hua);
+    expect($wen !== '' && !str_contains($wen, 'SELECT') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'FubenAlign'), $hua . ' 只负责画');
+}
+expect(!str_contains($qiMen, 'forceGrant') && !str_contains($qiMen, 'giveNamed') && !str_contains($qiMen, 'consumeNamed') && !str_contains($qiMen, 'zytOnYouhunKill'), '副本页不再直接发奖、扣物品或连算四只幽魂');
+expect(!is_file(dirname(__DIR__) . '/legacy/8.163.117.175/lib/Marriage.php'), '旧婚姻类已从仓库删掉');
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";

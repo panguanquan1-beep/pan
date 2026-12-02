@@ -129,10 +129,7 @@ class Zhuanzhi39
     /* ---------- 击杀 ---------- */
     public static function onKill($pid, $monsterId)
     {
-        $s = self::stage($pid); $m = (int)$monsterId;
-        if ($m === self::M_CHUANLING && $s === 6) { self::setStage($pid, 7); return array('任务:传令官(1/1)'); }
-        if ($m === self::M_HAILONG && $s === 17) { self::setStage($pid, 18); return array('任务:【双头海龙】(虚弱)(1/1)'); }
-        return array();
+        return \Hxxy\Module\Job\ZhuanzhiStore::kai()->ji39((int)$pid, (int)$monsterId)->hang;
     }
 
     /* ---------- 页面小工具 ---------- */
@@ -293,16 +290,12 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
     /** 师傅处完成转职 */
     private static function finish($pid, $d, $full)
     {
-        self::setStage($pid, 99);
-        PlayerDb::set($pid, 'zhuanzhi', '1');
-        // 状态页头衔读 zt 玩家信息.转职（MenpaiGate::touxian 第3参数）
-        if (class_exists('iniFile')) { $f = new iniFile('ache/' . (int)$pid . '/zt.ini'); $f->updItem('玩家信息', array('转职' => 1)); }
-        foreach (array('hp' => 'bonus_hp', 'atk' => 'bonus_atk', 'def' => 'bonus_def', 'matk' => 'bonus_matk') as $k => $col) {
-            $v = (int)$d[$col];
-            if ($v !== 0) self::exec("INSERT INTO player_stat_bonus (player_id,attr_key,value) VALUES (?,?,?) ON DUPLICATE KEY UPDATE value=value+VALUES(value)", 'isi', array((int)$pid, $k, $v));
-        }
-        self::exec("UPDATE player_quest SET state='done',done_at=NOW() WHERE player_id=? AND quest_id=?", 'ii', array((int)$pid, self::QID));
-        return self::h($d['done_text'], $pid) . "<br/>" . self::back($full) . "<br/>" . self::game();
+        unset($d);
+        $jie = \Hxxy\Module\Job\ZhuanzhiStore::kai()->wan39((int)$pid);
+        ob_start();
+        \Hxxy\Module\Job\JobPage::xian($jie);
+        $hua = ob_get_clean();
+        return $hua . self::back($full) . "<br/>" . self::game();
     }
 
     /** 场景顶栏：满 39 级且尚未转职时提示回师门（参考服红字+感叹号+快速开始） */
