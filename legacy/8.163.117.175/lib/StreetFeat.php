@@ -386,7 +386,7 @@ class StreetFeat
         if ($arg === 'ruyi_yilan') {
             $act_type = 'privilege';
             $__fuli_from_dashi = 1;
-            include __DIR__ . '/../fqxy/template/xy307.php';
+            include __DIR__ . '/../../../src/Module/Sign/pages/fuli.php';
             return 'included';
         }
         if (strpos($arg, 'qaccept_') === 0) {

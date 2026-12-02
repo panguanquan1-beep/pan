@@ -4,8 +4,8 @@
  * 删掉已经没有业务的旧模板壳。
  * 默认只列出文件。加上 --yes 才真正删除。
  *
- * 页号路由器仍按 template/xy页号.php 打开页面。
- * 删完之后，这些页号会打不开，直到 PageRouter 改成直接打开 src 里的新页。
+ * 这些页号已经由 PageRouter 直接打开 src。
+ * 先覆盖新代码，再执行 --yes。脚本不会改路由器。
  *
  * 用法：
  *   php scripts/delete_shell_templates.php
@@ -19,6 +19,7 @@ $ke = [
     'xy713.php', 'xy715.php', 'xy716.php', 'xy717.php', 'xy718.php', 'xy719.php',
     'xy723.php', 'xy724.php', 'xy760.php', 'xy763.php', 'xy796.php',
     'xy212.php', 'xy214.php', 'xy215.php', 'xy216.php', 'xy217.php', 'xy32000.php',
+    'xy615.php',
 ];
 $zhen = in_array('--yes', $argv, true);
 foreach ($ke as $ming) {
@@ -38,5 +39,5 @@ foreach ($ke as $ming) {
     }
 }
 if (!$zhen) {
-    echo "这是清单。确认路由器已经改道之后，再执行 php scripts/delete_shell_templates.php --yes\n";
+    echo "这是清单。先解压覆盖包，再执行 php scripts/delete_shell_templates.php --yes\n";
 }

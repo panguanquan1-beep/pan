@@ -61,5 +61,7 @@ $npcc = $jieguo->category;
 if ($jieguo->category > 0) {
     $_GET['bagcat'] = (string) $jieguo->category;
 }
-$xia = $jieguo->next === 709 ? 'xy709.php' : 'xy701.php';
-include __DIR__ . '/' . $xia;
+$xia = $jieguo->next === 709
+    ? dirname(__DIR__, 4) . '/src/Module/Equip/pages/equip_bar.php'
+    : dirname(__DIR__, 4) . '/src/Player/pages/bag_list.php';
+include $xia;

@@ -1,3 +1,3 @@
 <?php
 // 旧装备页（zbb.ini）→ 新装备系统（xy709）
-include(__DIR__ . "/xy709.php");
+require dirname(__DIR__, 4) . '/src/Module/Equip/pages/equip_bar.php';

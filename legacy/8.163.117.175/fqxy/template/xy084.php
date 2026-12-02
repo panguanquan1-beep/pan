@@ -155,15 +155,9 @@ include("./ini/user_ini.php");
 # 获取一个分类下某个子项的值
 $ymid=($iniFile->getItem('最后页面id','页面id'));
 
-if ($ymid==615) {
-include("template/xy615.php");
-//不走xy.php直接调用xy文件需要加pz01配置
-include("./pz/pz01.php");
-}else{
 include("template/xy081.php");
 //不走xy.php直接调用xy文件需要加pz01配置
-include("./pz/pz01.php");
-}	
+include("./pz/pz01.php");	
 
 
 

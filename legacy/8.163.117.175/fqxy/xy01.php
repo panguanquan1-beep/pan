@@ -32,9 +32,9 @@ include("template/xy009.php");//返回游戏
 include("template/xy010.php");//战斗页面
 
 } elseif($cmdd==11){   
-include("template/xy011.php");//状态模板
+require dirname(__DIR__, 3) . '/src/Module/Attribute/pages/status.php';
 } elseif($cmdd==12){   
-include("template/xy012.php");//技能模板
+require dirname(__DIR__, 3) . '/src/Module/Skill/pages/skill_list.php';
 } elseif($cmdd==13){   
 include("template/xy013.php");//技能详情
 } elseif($cmdd==14){   

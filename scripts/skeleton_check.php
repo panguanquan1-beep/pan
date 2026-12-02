@@ -54,7 +54,7 @@ expect($gameKey !== $loginKey, '两套 user.ini 不是同一条记录');
 expect(PageRouter::resolve(319)['action'] === 'house_off', '319 仍是停用的旧房屋页');
 expect(PageRouter::resolve(2105)['template'] === 'template/xy787.php', '2101–2122 转到 xy787');
 expect(PageRouter::resolve(1)['template'] === 'template/xy001.php', '页号 1 仍是 xy001');
-expect(PageRouter::resolve(32000)['template'] === 'template/xy32000.php', '32000 仍按原页号');
+expect(str_ends_with((string) PageRouter::resolve(32000)['template'], 'src/Module/Faction/pages/hall.php'), '32000 直接打开国家页');
 expect(PageRouter::resolve(0)['action'] === 'missing', '页号 0 拦截');
 expect(PageRouter::resolve(10000)['action'] === 'missing', '页号 10000 拦截');
 expect(PageRouter::inRefreshWhitelist(319), '319 仍在非法刷新白名单');
@@ -108,8 +108,9 @@ $wu = PlayerItem::fromRow([
 expect($wu->onSale(), '挂牌中的物品标记为在售');
 expect($wu->label() === '+3<font color="red">蟹钳</font>', '背包名字带强化和颜色');
 expect($wu->qtyText() === '2', '数量按原数字显示');
-expect(!str_contains(file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), 'mysql_query'), '背包页不再写 mysql_query');
-expect(!str_contains(file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), '10000000'), '背包页不再判断一千万');
+$beiBaoYe = (string) file_get_contents(dirname(__DIR__) . '/src/Player/pages/bag_list.php');
+expect(!str_contains($beiBaoYe, 'mysql_query'), '背包页不再写 mysql_query');
+expect(!str_contains($beiBaoYe, '10000000'), '背包页不再判断一千万');
 expect(BagService::huiYichu('99', '2', '100') === true, '超过堆叠上限算溢出');
 expect(BagService::huiYichu('99', '1', '100') === false, '刚好到上限不算溢出');
 expect(BagService::gou('10', '11') === false, '银两不够不能扣');
@@ -120,7 +121,12 @@ expect(BagService::xianciWen(0, 0, 0, 0, 5, 5, 0, 0, '丹') === '〖丹〗系列
 expect(BagService::xianciWen(0, 0, 0, 0, 0, 0, 1, 1, '丹') === '〖丹〗系列道具今日已达使用上限1次！', '系列每日次数挡下');
 expect(BagService::xianciWen(0, 0, 0, 0, 0, 0, 0, 0, '') === '', '没到上限可以用');
 foreach (['xy702.php', 'xy703.php', 'xy704.php', 'xy705.php'] as $yeMing) {
-    $wen = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/' . $yeMing);
+    $lu = dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/' . $yeMing;
+    if ($yeMing === 'xy702.php' && !is_file($lu)) {
+        expect(str_ends_with((string) PageRouter::resolve(702)['template'], 'bag_detail.php'), '物品详情页已改道');
+        continue;
+    }
+    $wen = (string) file_get_contents($lu);
     expect(!str_contains($wen, 'mysql_query'), $yeMing . ' 不再写 mysql_query');
     expect(!str_contains($wen, '10000000'), $yeMing . ' 不再判断一千万');
 }
@@ -184,9 +190,9 @@ $she = $kou->beiLv(101, 1, false);
 expect(is_array($pu) && $pu['mp'] === 0 && $pu['shxs'] === 1.0 && $pu['basic'] === true, '普攻不耗蓝，倍率是 1');
 expect(is_array($hui) && $hui['mp'] === 2 && abs($hui['shxs'] - 1.3) < 0.001 && abs($hui['jnsh'] - 1.1) < 0.001, '挥砍按固定蓝和等级倍率');
 expect(is_array($she) && $she['mp'] === 8 && abs($she['shxs'] - 1.35) < 0.001 && $she['jnsh'] === 1.0, '师门倍率含等级，打怪不算 PK 加成');
-$jiNengYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy012.php');
+$jiNengYe = (string) PageRouter::resolve(12)['template'];
 $jiNengYeXin = file_get_contents(dirname(__DIR__) . '/src/Module/Skill/SkillListPage.php');
-expect(is_string($jiNengYe) && str_contains($jiNengYe, 'skill_list.php') && !str_contains($jiNengYe, 'PlayerDb') && is_string($jiNengYeXin) && str_contains($jiNengYeXin, 'SkillService'), '技能列表走 SkillService，旧页只负责打开新视图');
+expect(str_ends_with($jiNengYe, 'skill_list.php') && is_file($jiNengYe) && is_string($jiNengYeXin) && str_contains($jiNengYeXin, 'SkillService'), '技能列表走 SkillService，页号直接打开新页');
 expect($kou->shuoMing(1) === '对单个目标造成普通伤害' && $kou->shuoMing(3) === '战斗中使用可将对手收为宠物（对玩家无效）', '技能说明仍是原来的句子');
 foreach ([
     'src/Player/views/bag_list.php',
@@ -196,13 +202,13 @@ foreach ([
     $wen = file_get_contents(dirname(__DIR__) . '/' . $shiTu);
     expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'BagService') && !str_contains($wen, 'SkillService'), $shiTu . ' 只负责画，不查库');
 }
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), 'pages/bag_list.php'), '背包列表旧页只打开新视图');
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy702.php'), 'pages/bag_detail.php'), '物品详情旧页只打开新视图');
+expect(str_ends_with((string) PageRouter::resolve(701)['template'], 'pages/bag_list.php'), '背包列表页号直接打开新页');
+expect(str_ends_with((string) PageRouter::resolve(702)['template'], 'pages/bag_detail.php'), '物品详情页号直接打开新页');
 expect(method_exists(\Hxxy\Module\Equip\EquipmentService::class, 'zhuangLan'), '装备栏有只读数组');
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy709.php'), 'pages/equip_bar.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy709.php'), 'ItemDb'), '装备栏旧页只打开新视图');
+expect(str_ends_with((string) PageRouter::resolve(709)['template'], 'pages/equip_bar.php'), '装备栏页号直接打开新页');
 expect(method_exists(\Hxxy\Module\Attribute\StatusPage::class, 'getStatusViewData'), '状态页数据集中在 getStatusViewData');
 expect(\Hxxy\Module\Attribute\StatusPage::chengHaoPai('甲[超级大富豪]乙') === '[超级大富豪]甲乙', '超级大富豪称号排在最前');
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy011.php'), 'pages/status.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy011.php'), 'mysql_query'), '状态页旧页只打开新视图');
+expect(str_ends_with((string) PageRouter::resolve(11)['template'], 'pages/status.php'), '状态页号直接打开新页');
 foreach ([
     'src/Module/Equip/views/equip_bar.php',
     'src/Module/Attribute/views/status.php',
@@ -418,9 +424,9 @@ foreach ([
     $wen = file_get_contents(dirname(__DIR__) . '/' . $shiTu);
     expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'PlayerDb') && !str_contains($wen, 'FuliActive'), $shiTu . ' 只负责画，不查库');
 }
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy307.php'), 'pages/fuli.php'), '福利中心旧页只打开新视图');
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy411.php'), 'pages/sign_tier.php'), '累计签到旧页只打开新领取');
-expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy763.php'), 'pages/street.php'), '福利动作旧页只打开新分发');
+expect(str_ends_with((string) PageRouter::resolve(307)['template'], 'pages/fuli.php'), '福利中心页号直接打开新页');
+expect(str_ends_with((string) PageRouter::resolve(411)['template'], 'pages/sign_tier.php'), '累计签到页号直接打开新领取');
+expect(str_ends_with((string) PageRouter::resolve(763)['template'], 'pages/street.php'), '福利动作页号直接打开新分发');
 expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy302.php'), 'pages/sign_day.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy302.php'), 'qd_pz.php'), '每日签到不再走旧的签到脚本');
 $duanFu = file_get_contents(dirname(__DIR__) . '/src/Module/Forge/ForgeService.php');
 expect(is_string($duanFu) && str_contains($duanFu, 'suoWan') && str_contains($duanFu, 'kaiShiWu') && str_contains($duanFu, 'cheHuiWu') && str_contains($duanFu, 'kouWuPin') && str_contains($duanFu, 'faDaoJu') && str_contains($duanFu, 'FOR UPDATE') && !str_contains($duanFu, 'ItemDb') && !str_contains($duanFu, 'PlayerDb'), '锻造在锁里改孔和扣物品，不调用旧库');
@@ -435,18 +441,18 @@ foreach ([
     expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'PlayerDb'), $shiTu . ' 只负责画，不查库');
 }
 foreach ([
-    '715' => 'pages/punch.php',
-    '716' => 'pages/unsocket.php',
-    '717' => 'pages/gems.php',
-    '718' => 'pages/socket.php',
-    '719' => 'pages/super_punch.php',
-    '713' => 'pages/refine.php',
-    '723' => 'pages/refine_do.php',
-    '724' => 'pages/auto_socket.php',
-    '796' => 'pages/xinfa.php',
+    715 => 'pages/punch.php',
+    716 => 'pages/unsocket.php',
+    717 => 'pages/gems.php',
+    718 => 'pages/socket.php',
+    719 => 'pages/super_punch.php',
+    713 => 'pages/refine.php',
+    723 => 'pages/refine_do.php',
+    724 => 'pages/auto_socket.php',
+    796 => 'pages/xinfa.php',
 ] as $yeHao => $yeWen) {
-    $mo = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy' . $yeHao . '.php');
-    expect(str_contains($mo, $yeWen) && !str_contains($mo, 'ItemDb'), '页 ' . $yeHao . ' 只打开新锻造页');
+    $mo = (string) PageRouter::resolve($yeHao)['template'];
+    expect(str_ends_with($mo, $yeWen) && is_file($mo), '页 ' . $yeHao . ' 直接打开新锻造页');
 }
 expect(\Hxxy\Module\Faction\CampStore::YING === ['阐教', '截教'] && \Hxxy\Module\Faction\CampStore::jingFei(0) === 100 && \Hxxy\Module\Faction\CampStore::jingFei(3) === 400 && \Hxxy\Module\Faction\CampStore::jingFei(4) === 0, '阵营只有阐教截教，精炼贡献按原档');
 expect(\Hxxy\Module\Faction\CountryStore::juanYinShu(1) === '15000000000' && \Hxxy\Module\Faction\CountryStore::juanYinShu(2) === '30000000000' && \Hxxy\Module\Faction\CountryStore::XUAN_TIE === 11104 && \Hxxy\Module\Faction\CountryStore::JIAN_GUO_LING === 50, '建国令牌和捐银数量保持原数');
@@ -463,9 +469,8 @@ foreach ([
     'src/Module/Faction/pages/country.php',
     'src/Module/Faction/pages/camp_gate.php',
     'src/Module/Faction/pages/camp_board.php',
-    'legacy/8.163.117.175/fqxy/template/xy32000.php',
-    'legacy/8.163.117.175/fqxy/template/xy187.php',
-    'legacy/8.163.117.175/fqxy/template/xy760.php',
+    'src/Module/Faction/pages/hall.php',
+    'src/Module/Faction/pages/war.php',
 ] as $men) {
     $wen = (string) file_get_contents(dirname(__DIR__) . '/' . $men);
     expect($wen !== '' && !str_contains($wen, 'CountrySystem') && !str_contains($wen, 'FactionCamp') && !str_contains($wen, 'AchieveDb'), $men . ' 不再调用旧的阵营或国家类');
@@ -502,8 +507,9 @@ $yaoQing = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/
 expect(str_contains($yaoQing, 'MarriageStore') && !str_contains($yaoQing, 'Marriage::'), '首页求婚邀请走新仓库');
 $ztt = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/ztt.php');
 expect(!str_contains($ztt, '星盘') && !str_contains($ztt, 'xpsx.php') && !str_contains($ztt, "'xing'"), '战斗属性不再计算星盘');
-$shiZhuang = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy615.php');
-expect(str_contains($shiZhuang, 'mount.php') && !str_contains($shiZhuang, '翅膀'), '时装页打开坐骑视图，不再画翅膀');
+$shiZhuang = (string) PageRouter::resolve(615)['template'];
+expect(str_ends_with($shiZhuang, 'fashion_off.php') && is_file($shiZhuang) && !is_file(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy615.php'), '时装页已关闭');
+expect(str_ends_with((string) PageRouter::resolve(212)['template'], 'pages/desk.php') && str_ends_with((string) PageRouter::resolve(214)['template'], 'pages/accept.php') && str_ends_with((string) PageRouter::resolve(216)['template'], 'pages/divorce.php'), '婚姻页号直接打开新页');
 $zuoShi = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Equip/views/mount.php');
 expect($zuoShi !== '' && !str_contains($zuoShi, 'SELECT') && str_contains($zuoShi, '穿上') && str_contains($zuoShi, '卸下'), '坐骑视图只负责画穿上和卸下');
 $menYe = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy387.php');
