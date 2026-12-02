@@ -46,7 +46,7 @@ final class Database
             ]);
         } catch (PDOException $e) {
             error_log('PDO 连接失败: ' . $e->getMessage());
-            throw new RuntimeException('数据库连接失败，请检查环境变量');
+            throw new RuntimeException(self::lianJieShiBai($e->getMessage(), $name));
         }
         self::$pdo[$key] = $pdo;
         return $pdo;
@@ -62,10 +62,29 @@ final class Database
         $db = @new mysqli($cfg['host'], $cfg['user'], $cfg['pass'], $cfg['game_db'], $cfg['port']);
         if ($db->connect_errno) {
             error_log('mysqli 连接失败: ' . $db->connect_error);
-            throw new RuntimeException('数据库连接失败，请检查环境变量');
+            throw new RuntimeException(self::lianJieShiBai($db->connect_error, $cfg['game_db']));
         }
         $db->set_charset('utf8mb4');
         self::$gameMysqli = $db;
         return $db;
+    }
+
+    private static function lianJieShiBai(string $raw, string $name): string
+    {
+        $cfg = AppConfig::db();
+        if (str_contains($raw, '1045') || str_contains($raw, 'Access denied')) {
+            $yuan = '账号或密码不对';
+        } elseif (str_contains($raw, '1049') || str_contains($raw, 'Unknown database')) {
+            $yuan = '没有这个库 ' . $name;
+        } elseif (str_contains($raw, '2002') || str_contains($raw, 'Connection refused') || str_contains($raw, 'timed out')) {
+            $yuan = 'MySQL 没开或地址不对';
+        } else {
+            $yuan = '连不上数据库';
+        }
+        $lai = AppConfig::envFile() === ''
+            ? '没有读到 .env，当前用户 ' . $cfg['user'] . '、密码为空'
+            : '已读 .env，用户 ' . $cfg['user'];
+
+        return '数据库连接失败：' . $yuan . '。' . $lai . '。主机 ' . $cfg['host'] . '，库 ' . $name . '。';
     }
 }

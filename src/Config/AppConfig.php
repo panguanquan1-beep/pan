@@ -11,6 +11,11 @@ final class AppConfig
 {
     private static bool $loaded = false;
 
+    private static string $envPath = '';
+
+    /** @var array<string, string> */
+    private static array $fileEnv = [];
+
     private static ?string $legacyRoot = null;
 
     /** @var array{host:string,port:int,user:string,pass:string,game_db:string,account_db:string} */
@@ -28,7 +33,15 @@ final class AppConfig
         if (self::$loaded) {
             return;
         }
-        self::loadEnv($projectRoot . '/.env');
+        foreach ([
+            $projectRoot . '/.env',
+            $projectRoot . '/legacy/8.163.117.175/.env',
+        ] as $envPath) {
+            if (is_file($envPath)) {
+                self::loadEnv($envPath);
+                break;
+            }
+        }
         self::$db = [
             'host' => self::env('DB_HOST', '127.0.0.1'),
             'port' => (int) self::env('DB_PORT', '3306'),
@@ -86,8 +99,19 @@ final class AppConfig
         return self::env('GM_SECRET', '');
     }
 
+    public static function envFile(): string
+    {
+        return self::$envPath;
+    }
+
     public static function env(string $key, string $default = ''): string
     {
+        if (array_key_exists($key, self::$fileEnv)) {
+            return self::$fileEnv[$key];
+        }
+        if (isset($_ENV[$key]) && is_string($_ENV[$key]) && $_ENV[$key] !== '') {
+            return $_ENV[$key];
+        }
         $value = getenv($key);
         if ($value === false || $value === '') {
             return $default;
@@ -124,8 +148,10 @@ final class AppConfig
             ) {
                 $value = substr($value, 1, -1);
             }
-            putenv($key . '=' . $value);
+            self::$fileEnv[$key] = $value;
             $_ENV[$key] = $value;
+            @putenv($key . '=' . $value);
         }
+        self::$envPath = $path;
     }
 }
