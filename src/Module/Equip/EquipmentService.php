@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Hxxy\Module\Equip;
 
+use Hxxy\Config\AppConfig;
 use Hxxy\Player\BagService;
 use Hxxy\Player\IdService;
 use Hxxy\Player\UseJieguo;
@@ -396,6 +397,77 @@ final class EquipmentService
             'INSERT INTO item_log (player_id, item_id, player_item_id, location, delta, qty_after, reason, operator)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         )->execute([$playerId, $itemId, $rowId, $loc, '0', '1', $reason, '']);
+    }
+
+    /**
+     * 装备栏要画的内容。只读，不穿不卸。
+     *
+     * @return array{tiShi:string,hang:list<array{bu:int,ming:string,kong:bool,wuId:int,wen:string}>,tao:list<string>,jing:string}
+     */
+    public function zhuangLan(int $playerId): array
+    {
+        $this->yinJiu();
+        $chuan = class_exists(\ItemDb::class, false) ? \ItemDb::equipped($playerId) : [];
+        $ziLiao = function_exists('pv_info') ? pv_info($playerId) : null;
+        $hun = is_array($ziLiao) && (int) ($ziLiao['配偶id'] ?? 0) > 0;
+        $hang = [];
+        $buWei = class_exists(\ItemDb::class, false) ? \ItemDb::slots() : [];
+        foreach ($buWei as $bu => $ming) {
+            $bu = (int) $bu;
+            if (($bu === 9 || $bu === 10) && !$hun) {
+                continue;
+            }
+            if (isset($chuan[$bu]) && is_array($chuan[$bu])) {
+                $e = $chuan[$bu];
+                $baoShi = (int) ($e['gem_count'] ?? 0);
+                $hang[] = [
+                    'bu' => $bu,
+                    'ming' => (string) $ming,
+                    'kong' => false,
+                    'wuId' => (int) ($e['id'] ?? 0),
+                    'wen' => $this->ming($e) . ($baoShi > 0 ? '(' . $baoShi . ')' : ''),
+                ];
+            } else {
+                $hang[] = ['bu' => $bu, 'ming' => (string) $ming, 'kong' => true, 'wuId' => 0, 'wen' => ''];
+            }
+        }
+        $tao = [];
+        if (class_exists(\ItemDb::class, false)) {
+            foreach (\ItemDb::setStatus($chuan) as $st) {
+                if (is_array($st)) {
+                    $tao[] = (string) \ItemDb::setLine($st);
+                }
+            }
+        }
+        $jing = '';
+        $cheng = AppConfig::legacyRoot() . '/lib/AchieveDb.php';
+        if (is_file($cheng)) {
+            require_once $cheng;
+            $jing = (string) \AchieveDb::campRefineSquares($playerId);
+        }
+
+        return [
+            'tiShi' => isset($GLOBALS['ivTopMsg']) ? (string) $GLOBALS['ivTopMsg'] : '',
+            'hang' => $hang,
+            'tao' => $tao,
+            'jing' => $jing,
+        ];
+    }
+
+    private function yinJiu(): void
+    {
+        $gen = AppConfig::legacyRoot();
+        $wu = $gen . '/fqxy/wp/item_view.php';
+        if (is_file($wu)) {
+            require_once $wu;
+        }
+        $ren = $gen . '/fqxy/wp/player_view.php';
+        if (!function_exists('pv_info') && is_file($ren)) {
+            require_once $ren;
+        }
+        if (!class_exists(\ItemDb::class, false) && is_file($gen . '/lib/ItemDb.php')) {
+            require_once $gen . '/lib/ItemDb.php';
+        }
     }
 
     /** @param array<string,mixed> $hang */

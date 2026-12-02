@@ -198,6 +198,18 @@ foreach ([
 }
 expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), 'pages/bag_list.php'), '背包列表旧页只打开新视图');
 expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy702.php'), 'pages/bag_detail.php'), '物品详情旧页只打开新视图');
+expect(method_exists(\Hxxy\Module\Equip\EquipmentService::class, 'zhuangLan'), '装备栏有只读数组');
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy709.php'), 'pages/equip_bar.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy709.php'), 'ItemDb'), '装备栏旧页只打开新视图');
+expect(method_exists(\Hxxy\Module\Attribute\StatusPage::class, 'getStatusViewData'), '状态页数据集中在 getStatusViewData');
+expect(\Hxxy\Module\Attribute\StatusPage::chengHaoPai('甲[超级大富豪]乙') === '[超级大富豪]甲乙', '超级大富豪称号排在最前');
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy011.php'), 'pages/status.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy011.php'), 'mysql_query'), '状态页旧页只打开新视图');
+foreach ([
+    'src/Module/Equip/views/equip_bar.php',
+    'src/Module/Attribute/views/status.php',
+] as $shiTu) {
+    $wen = file_get_contents(dirname(__DIR__) . '/' . $shiTu);
+    expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'PlayerDb') && !str_contains($wen, 'RuyiDb'), $shiTu . ' 只负责画，不查库');
+}
 expect(is_string($yuGuai) && str_contains($yuGuai, 'faHuiHe'), '战斗页发出回合令牌');
 $kuaiJie = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/jnxx.php');
 expect(is_string($kuaiJie) && str_contains($kuaiJie, 'hlt'), '打怪技能链接带回合令牌');

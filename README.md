@@ -61,6 +61,8 @@ src/
 
 背包列表 701、物品详情 702、技能页 12 也是这样。旧模板只留一行打开页面，画面分别在 `src/Player/views/bag_list.php`、`src/Player/views/bag_detail.php`、`src/Module/Skill/views/skill_list.php`。这三个画面文件不查数据库。
 
+装备栏 709 的名单由 `EquipmentService::zhuangLan` 读出，画面在 `src/Module/Equip/views/equip_bar.php`。角色状态页 11 的 VIP、徽章、称号、配偶和住宅由 `StatusPage::getStatusViewData` 收好，画面在 `src/Module/Attribute/views/status.php`。这两个画面文件也不查数据库。
+
 ## 旧目录还在干什么
 
 `legacy/8.163.117.175/` 是原来的网站。手机上 KSWEB 的网站根就指到这里，图片和页面才能对上。
