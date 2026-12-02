@@ -1,12 +1,18 @@
 <?php
 /** 称号物品（title_def / player_title）：参考状态页称号行；颜色/格式按参考 HTML，加成值见 docs/titles.md */
-require_once __DIR__ . '/ItemDb.php';
-
 class TitleDb
 {
+    private static function ku()
+    {
+        return \Hxxy\Infrastructure\Db\Database::gameMysqli();
+    }
+
     private static function rows($sql, $types = '', $p = array())
     {
-        $st = ItemDb::conn()->prepare($sql);
+        $st = self::ku()->prepare($sql);
+        if (!$st) {
+            return array();
+        }
         if ($types !== '') { $refs = array($types); foreach ($p as $k => $v) $refs[] = &$p[$k]; call_user_func_array(array($st, 'bind_param'), $refs); }
         $st->execute(); $res = $st->get_result(); $o = $res ? $res->fetch_all(MYSQLI_ASSOC) : array(); $st->close();
         return $o;
