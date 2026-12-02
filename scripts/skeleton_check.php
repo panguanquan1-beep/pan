@@ -396,6 +396,17 @@ if ($quiet !== '') {
     expect(xy_quiet_legacy_notice(E_WARNING, 'include(./wj/ztt.php): Failed to open stream: No such file or directory') === false, '文件打不开仍然显示');
 }
 
+$liBao = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/GuardToken.php');
+$liBaoPian = '';
+if (is_string($liBao)) {
+    $qi = strpos($liBao, 'function deliverVipGift');
+    $zhi = strpos($liBao, 'function claimVipGift');
+    if ($qi !== false && $zhi !== false && $zhi > $qi) {
+        $liBaoPian = substr($liBao, $qi, $zhi - $qi);
+    }
+}
+expect(str_contains($liBaoPian, 'suoWan') && str_contains($liBaoPian, 'kaiShiWu') && str_contains($liBaoPian, 'faDaoJu') && str_contains($liBaoPian, 'FOR UPDATE') && !str_contains($liBaoPian, 'ItemDb::give'), 'VIP 礼包在锁里的同一笔事务发货并写标记');
+
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";
     exit(1);

@@ -63,6 +63,8 @@ src/
 
 装备栏 709 的名单由 `EquipmentService::zhuangLan` 读出，画面在 `src/Module/Equip/views/equip_bar.php`。角色状态页 11 的 VIP、徽章、称号、配偶和住宅由 `StatusPage::getStatusViewData` 收好，画面在 `src/Module/Attribute/views/status.php`。这两个画面文件也不查数据库。
 
+VIP3 的【至臻·站岗灵符】在登录时发放。`GuardToken::deliverVipGift` 先拿背包锁，在同一笔事务里占住领取标记、放入背包、再写成已发。背包放不下就整笔取消，下次登录再试。
+
 ## 旧目录还在干什么
 
 `legacy/8.163.117.175/` 是原来的网站。手机上 KSWEB 的网站根就指到这里，图片和页面才能对上。

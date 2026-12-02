@@ -255,6 +255,7 @@ class GuardToken
     /**
      * 登录时发放 VIP≥3 专属【至臻·站岗灵符】x1，并通过系统消息通知。
      * 每个角色只发放一次。返回给登录页的提示文字；无需发放时返回空字符串。
+     * 标记和发货在 hxbag 锁里的同一笔事务：先占住标记行，再发货，最后写成已发。
      */
     public static function deliverVipGift($wjid)
     {
@@ -269,32 +270,83 @@ class GuardToken
         if (self::vipGiftClaimed($wjid)) {
             return '';
         }
-        require_once __DIR__ . '/ItemDb.php';
-        require_once __DIR__ . '/PlayerDb.php';
+        if (!self::yinDaiBao()) {
+            return '';
+        }
+
+        $bao = \Hxxy\Player\BagService::kai();
+        if (!$bao->suoWan($wjid)) {
+            return '';
+        }
+        $cheng = false;
+        try {
+            $bao->kaiShiWu();
+            $db = $bao->lianJie();
+            $jian = self::KV_VIP_GIFT;
+            $db->prepare('INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE v = v')
+                ->execute(array($wjid, $jian, '0'));
+            $cha = $db->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1 FOR UPDATE');
+            $cha->execute(array($wjid, $jian));
+            if ((string)$cha->fetchColumn() === '1') {
+                $bao->tiJiaoWu();
+                return '';
+            }
+            if ($bao->faDaoJu($wjid, self::ZHIZHEN_ITEM_ID, '1', 'vip3_zhizhen') !== 'ok') {
+                $bao->cheHuiWu();
+                return '';
+            }
+            $gai = $db->prepare('UPDATE player_kv SET v = ? WHERE player_id = ? AND k = ? AND v <> ?');
+            $gai->execute(array('1', $wjid, $jian, '1'));
+            if ($gai->rowCount() !== 1) {
+                $bao->cheHuiWu();
+                return '';
+            }
+            $bao->tiJiaoWu();
+            $cheng = true;
+        } catch (\Throwable $e) {
+            $bao->cheHuiWu();
+            return '';
+        } finally {
+            $bao->jieWan($wjid);
+        }
+        if (!$cheng) {
+            return '';
+        }
+
+        return self::gaoZhiLiBao($wjid, $lv);
+    }
+
+    /** 礼包已经提交之后才写留言。写失败也不再发第二次。 */
+    private static function gaoZhiLiBao($wjid, $lv)
+    {
         require_once __DIR__ . '/ChatStore.php';
-
-        $def = ItemDb::def(self::ZHIZHEN_ITEM_ID);
-        if (!$def) {
-            return '';
-        }
-        if (ItemDb::give($wjid, self::ZHIZHEN_ITEM_ID, 1, 'vip3_zhizhen', 'vip3_zhizhen') === false) {
-            return '';
-        }
-        PlayerDb::set($wjid, self::KV_VIP_GIFT, '1');
-
-        $msg = '【系统消息】尊贵的VIP' . $lv . '用户，感谢你的支持！系统已向你发放【至臻·站岗灵符】x1（不可交易，只能使用一次），已放入背包。使用后金甲神组队加成翻倍。';
+        $msg = '【系统消息】尊贵的VIP' . (int)$lv . '用户，感谢你的支持！系统已向你发放【至臻·站岗灵符】x1（不可交易，只能使用一次），已放入背包。使用后金甲神组队加成翻倍。';
         $msg = ChatStore::sanitize($msg);
-        // 系统私信：发件人 id 用 0，留言箱不会出现“回复系统”的错误链接。
         $sent = ChatStore::addToIni(ChatStore::sltFile($wjid), 0, '系统', 0, $msg, false);
         ChatStore::addToIni(ChatStore::slttFile($wjid), 0, '系统', 0, $msg, true);
         if (!$sent) {
-            // 留言箱不可写时退回全服系统频道，保证玩家能看到发放提示。
             $html = '<font color=red>' . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') . '</font>';
             ChatStore::appendSys($html);
             ChatStore::appendQueue($html);
         }
         ChatStore::setPlayerNotice($wjid);
         return $msg;
+    }
+
+    private static function yinDaiBao()
+    {
+        if (class_exists('Hxxy\\Player\\BagService', false)) {
+            return true;
+        }
+        $gen = __DIR__;
+        for ($i = 0; $i < 3; $i++) {
+            $gen = dirname($gen);
+        }
+        $zi = $gen . '/src/autoload.php';
+        if (is_file($zi)) {
+            require_once $zi;
+        }
+        return class_exists('Hxxy\\Player\\BagService', false);
     }
 
     /**
