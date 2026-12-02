@@ -69,7 +69,9 @@ VIP3 的【至臻·站岗灵符】在登录时发放。`GuardToken::deliverVipGi
 
 打孔、镶嵌、卸石、精炼和心法打孔在 `ForgeService`。这些动作先拿背包锁，在同一笔事务里扣打孔器、宝石或精炼材料，再改孔位和镶嵌记录。背包放不下卸下来的宝石时，镶嵌记录保留。画面在 `src/Module/Forge/views/`。
 
-阵营写入在 `CampStore`，国家写入在 `CountryStore`。入营走阵营入口。建国、捐献、设施升级、修炼、耀石兑换和申请攻城从国家面板交到仓库，扣物品和改状态在同一笔事务里。画面在 `src/Module/Faction/views/country_panel.php`。覆盖前先在游戏库执行 `sql_schema/083_country_columns.sql`。阵营商店兑换在 `CampShang`，材料和发货同一笔；画面在 `src/Module/Faction/views/camp_shop.php`。攻城破门和击杀积分由 `CountryStore::poMen`、`jiSha` 写入。星盘属性计算已经去掉。时装页已关闭，坐骑仍按装备部位穿上卸下，加成留在装备合计里。求婚、接受、拒绝、离婚和驸马在 `MarriageStore`，金豆、婚饰和配偶写在同一把背包锁里。这些页号由 `PageRouter` 直接打开 `src/` 里的新页。空壳清单和删除命令写在 `docs/旧模板删除指南.md`。
+阵营写入在 `CampStore`，国家写入在 `CountryStore`。入营走阵营入口。建国、捐献、设施升级、修炼、耀石兑换和申请攻城从国家面板交到仓库，扣物品和改状态在同一笔事务里。画面在 `src/Module/Faction/views/country_panel.php`。覆盖前先在游戏库执行 `sql_schema/083_country_columns.sql`。阵营商店兑换在 `CampShang`，材料和发货同一笔；画面在 `src/Module/Faction/views/camp_shop.php`。攻城破门和击杀积分由 `CountryStore::poMen`、`jiSha` 写入。星盘属性计算已经去掉。时装页已关闭，坐骑仍按装备部位穿上卸下，加成留在装备合计里。求婚、接受、拒绝、离婚和驸马在 `MarriageStore`，金豆、婚饰和配偶写在同一把背包锁里。这些页号由 `PageRouter` 直接打开 `src/` 里的新页。空壳清单和删除命令写在 `docs/旧模板删除指南.md`。给第一次接手的人看的部署步骤在 `docs/小白维护与部署指南.md`。
+
+房屋管家、打造、摆放和房屋管理员走 `HouseStore`，画面在 `src/Module/House/views/`。打造和摆放仍调用原来的 `HouseButler`，购买和转让写在 `HouseStore`。洞天福地的祝福、进层和小兽爪从街上的 `dtfd_` 进 `DongtianStore`，费用仍按 `Dongtian` 原来的规则，连点交给全站两秒刷新校验。NPC 页号 7 打开 `src/Module/Npc/pages/talk.php`，对白表仍是 `npc/npc.php`。任务列表的接和交在 `QuestBoard`，真正改任务状态的仍是 `QuestService`。这些小操作不再各加一把背包锁。
 
 ## 旧目录还在干什么
 

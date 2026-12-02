@@ -9,6 +9,24 @@ $ininalock = $wjid . '_lock' . '.txt';
 include './ini/zsini.php';
 if ($zsspd == 1) {
     $arg = isset($npcc) ? (string) $npcc : '';
+    if (str_starts_with($arg, 'dtfd_')) {
+        $jie = \Hxxy\Module\Dongtian\DongtianStore::kai()->dian((int) $wjid, $arg);
+        if ($jie['qu'] === 'scene') {
+            include './ini/jsini.php';
+            include './ini/user_ini.php';
+            $iniFile->updItem('最后页面id', ['页面id' => 2, 'npcid' => 0]);
+            include './template/xy002.php';
+
+            return;
+        }
+        $wen = $jie['wen'];
+        $lian = new \Hxxy\View\Lian();
+        include dirname(__DIR__, 2) . '/Dongtian/views/note.php';
+        include 'fhgame.php';
+        include './ini/jsini.php';
+
+        return;
+    }
     if (str_starts_with($arg, 'fuli_claim_')) {
         $jie = \Hxxy\Module\Sign\SignInService::kai()->lingHuo((int) $wjid, (int) substr($arg, 11));
         $lian = new \Hxxy\View\Lian();

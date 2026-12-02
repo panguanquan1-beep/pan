@@ -47,8 +47,22 @@ final class PageRouter
      * @var array<int,string>
      */
     private const ZHI = [
+        7 => 'src/Module/Npc/pages/talk.php',
         11 => 'src/Module/Attribute/pages/status.php',
         12 => 'src/Module/Skill/pages/skill_list.php',
+        156 => 'src/Module/House/pages/open.php',
+        157 => 'src/Module/House/pages/open.php',
+        158 => 'src/Module/House/pages/open.php',
+        159 => 'src/Module/House/pages/open.php',
+        160 => 'src/Module/House/pages/open.php',
+        161 => 'src/Module/House/pages/open.php',
+        162 => 'src/Module/House/pages/open.php',
+        163 => 'src/Module/House/pages/open.php',
+        164 => 'src/Module/House/pages/open.php',
+        165 => 'src/Module/House/pages/open.php',
+        166 => 'src/Module/House/pages/open.php',
+        169 => 'src/Module/House/pages/open.php',
+        174 => 'src/Module/House/pages/open.php',
         187 => 'src/Module/Faction/pages/war.php',
         212 => 'src/Module/Marriage/pages/desk.php',
         214 => 'src/Module/Marriage/pages/accept.php',
@@ -71,6 +85,7 @@ final class PageRouter
         724 => 'src/Module/Forge/pages/auto_socket.php',
         760 => 'src/Module/Faction/pages/camp_board.php',
         763 => 'src/Module/Sign/pages/street.php',
+        765 => 'src/Module/House/pages/open.php',
         796 => 'src/Module/Forge/pages/xinfa.php',
         32000 => 'src/Module/Faction/pages/hall.php',
     ];

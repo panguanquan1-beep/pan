@@ -20,8 +20,8 @@ include("template/xy006.php");//游戏左走页面提值
 
 
 
-} elseif($cmdd==7){   
-include("template/xy007.php");//npc页面
+} elseif($cmdd==7){
+require dirname(__DIR__, 3) . '/src/Module/Npc/pages/talk.php';
 
 } elseif($cmdd==8){   
 include("template/xy008.php");//查看地图

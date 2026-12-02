@@ -21,6 +21,10 @@ $ke = [
     'xy723.php', 'xy724.php', 'xy760.php', 'xy763.php', 'xy796.php',
     'xy212.php', 'xy214.php', 'xy215.php', 'xy216.php', 'xy217.php', 'xy32000.php',
     'xy615.php',
+    'xy007.php',
+    'xy156.php', 'xy157.php', 'xy158.php', 'xy159.php', 'xy160.php',
+    'xy161.php', 'xy162.php', 'xy163.php', 'xy164.php', 'xy165.php', 'xy166.php',
+    'xy169.php', 'xy174.php', 'xy765.php',
 ];
 $si = [
     'lib/Marriage.php',

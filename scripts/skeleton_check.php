@@ -162,7 +162,7 @@ expect(is_string($yuGuai) && str_contains($yuGuai, 'faLing'), '新的一场战�
 expect(is_file(dirname(__DIR__) . '/src/Module/Quest/QuestService.php'), '任务结算有 QuestService');
 expect(method_exists(\Hxxy\Module\Quest\QuestService::class, 'jiao') && method_exists(\Hxxy\Module\Quest\QuestService::class, 'jiShaNei'), '交任务和杀怪进度都在 QuestService');
 $jiaoYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy750.php');
-expect(is_string($jiaoYe) && !str_contains($jiaoYe, 'QuestDb::complete') && str_contains($jiaoYe, 'QuestService'), '任务列表的交任务不再走旧的 complete');
+expect(is_string($jiaoYe) && !str_contains($jiaoYe, 'QuestDb::complete') && str_contains($jiaoYe, 'QuestBoard'), '任务列表的接和交走任务板');
 $jieYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy007_quest.php');
 expect(is_string($jieYe) && !str_contains($jieYe, 'QuestDb::complete') && !str_contains($jieYe, 'QuestDb::acceptRef') && str_contains($jieYe, 'QuestService'), 'NPC 对话的接取和交任务走 QuestService');
 $shengLiRen = file_get_contents(dirname(__DIR__) . '/src/Module/Combat/VictoryPage.php');
@@ -510,6 +510,10 @@ expect(!str_contains($ztt, '星盘') && !str_contains($ztt, 'xpsx.php') && !str_
 $shiZhuang = (string) PageRouter::resolve(615)['template'];
 expect(str_ends_with($shiZhuang, 'fashion_off.php') && is_file($shiZhuang) && !is_file(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy615.php'), '时装页已关闭');
 expect(str_ends_with((string) PageRouter::resolve(212)['template'], 'pages/desk.php') && str_ends_with((string) PageRouter::resolve(214)['template'], 'pages/accept.php') && str_ends_with((string) PageRouter::resolve(216)['template'], 'pages/divorce.php'), '婚姻页号直接打开新页');
+expect(str_ends_with((string) PageRouter::resolve(7)['template'], 'Npc/pages/talk.php') && str_ends_with((string) PageRouter::resolve(174)['template'], 'House/pages/open.php') && str_ends_with((string) PageRouter::resolve(156)['template'], 'House/pages/open.php'), 'NPC 和房屋页号直接打开新页');
+$fangShi = (string) file_get_contents(dirname(__DIR__) . '/src/Module/House/views/home.php');
+expect($fangShi !== '' && !str_contains($fangShi, 'SELECT') && !str_contains($fangShi, 'HouseButler'), '房屋画面只负责画');
+expect(!is_file(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy007.php') && !is_file(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy174.php'), 'NPC 和房屋旧模板已从空壳清单删掉');
 $zuoShi = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Equip/views/mount.php');
 expect($zuoShi !== '' && !str_contains($zuoShi, 'SELECT') && str_contains($zuoShi, '穿上') && str_contains($zuoShi, '卸下'), '坐骑视图只负责画穿上和卸下');
 $menYe = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy387.php');
