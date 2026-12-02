@@ -485,6 +485,21 @@ $guoYe = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/page
 expect(str_contains($guoYe, 'shengJi') && str_contains($guoYe, 'xiuLian') && str_contains($guoYe, 'yaoShi') && str_contains($guoYe, 'shenQing') && str_contains($guoYe, 'country_panel.php'), '国家入口把升级、修炼、耀石和申请交给仓库');
 $mianFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/views/country_panel.php');
 expect($mianFu !== '' && !str_contains($mianFu, 'SELECT') && !str_contains($mianFu, 'CountrySystem') && !str_contains($mianFu, 'ItemDb') && !str_contains($mianFu, 'FactionCamp'), '国家面板只负责画');
+$hunFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Marriage/MarriageStore.php');
+expect(\Hxxy\Module\Marriage\MarriageStore::JIN_DOU === 9322 && \Hxxy\Module\Marriage\MarriageStore::FU_MA_DOU === 9 && \Hxxy\Module\Marriage\MarriageStore::GONG_ZHU === 1333 && \Hxxy\Module\Marriage\MarriageStore::HUN_SHI === [9, 10], '驸马金豆和婚饰部位保持原数');
+$fuMa = substr($hunFu, (int) strpos($hunFu, 'function fuMa'), 1600);
+expect(str_contains($fuMa, '金豆没有扣除') && strpos($fuMa, 'spouse_id') < strpos($fuMa, 'kouWuPin') && strpos($fuMa, 'kouWuPin') < strpos($fuMa, 'tiJiaoWu'), '已有配偶时不扣金豆，扣豆和写驸马在同一笔里');
+expect(str_contains($hunFu, 'suoWan') && str_contains($hunFu, 'xieZaiSuo') && str_contains($hunFu, 'FOR UPDATE') && !str_contains($hunFu, 'ItemDb') && !str_contains($hunFu, 'Marriage::'), '婚姻在双方背包锁里改配偶和婚饰');
+foreach ([
+    'src/Module/Marriage/views/marriage_desk.php',
+    'src/Module/Marriage/views/marriage_note.php',
+    'src/Module/Marriage/views/marriage_princess.php',
+] as $hunShi) {
+    $wen = (string) file_get_contents(dirname(__DIR__) . '/' . $hunShi);
+    expect($wen !== '' && !str_contains($wen, 'SELECT') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'Marriage::'), $hunShi . ' 只负责画');
+}
+$yaoQing = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/yq/yq4.php');
+expect(str_contains($yaoQing, 'MarriageStore') && !str_contains($yaoQing, 'Marriage::'), '首页求婚邀请走新仓库');
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";

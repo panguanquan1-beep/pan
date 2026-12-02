@@ -82,6 +82,28 @@ final class EquipmentService
         return $this->luoDi($playerId, fn (): EquipJieguo => $this->chuanNei($playerId, $rowId), '穿戴失败！<br/>');
     }
 
+    /**
+     * 调用方已经拿着 hxbag，并且已经开了这一笔事务。
+     * 离婚收回婚饰走这里，避免再开一笔、把金豆和婚约拆开。
+     */
+    public function xieZaiSuo(int $playerId, int $slot): EquipJieguo
+    {
+        if (!IdService::isValidPlayerId($playerId) || $slot <= 0) {
+            return new EquipJieguo(false, 'wu', '该部位没有装备！<br/>');
+        }
+
+        return $this->xieNei($playerId, $slot);
+    }
+
+    /** 提交之后才清战斗缓存。回滚时不要调用。 */
+    public function qingHuanCun(int $playerId): void
+    {
+        try {
+            $this->qing($playerId);
+        } catch (Throwable) {
+        }
+    }
+
     /** 卸下某个部位。部位号来自装备栏。 */
     public function xie(int $playerId, int $slot): EquipJieguo
     {

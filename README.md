@@ -69,7 +69,7 @@ VIP3 的【至臻·站岗灵符】在登录时发放。`GuardToken::deliverVipGi
 
 打孔、镶嵌、卸石、精炼和心法打孔在 `ForgeService`。这些动作先拿背包锁，在同一笔事务里扣打孔器、宝石或精炼材料，再改孔位和镶嵌记录。背包放不下卸下来的宝石时，镶嵌记录保留。画面在 `src/Module/Forge/views/`。
 
-阵营写入在 `CampStore`，国家写入在 `CountryStore`。入营走阵营入口。建国、捐献、设施升级、修炼、耀石兑换和申请攻城从国家面板交到仓库，扣物品和改状态在同一笔事务里。画面在 `src/Module/Faction/views/country_panel.php`。覆盖前先在游戏库执行 `sql_schema/083_country_columns.sql`。
+阵营写入在 `CampStore`，国家写入在 `CountryStore`。入营走阵营入口。建国、捐献、设施升级、修炼、耀石兑换和申请攻城从国家面板交到仓库，扣物品和改状态在同一笔事务里。画面在 `src/Module/Faction/views/country_panel.php`。覆盖前先在游戏库执行 `sql_schema/083_country_columns.sql`。求婚、接受、拒绝、离婚和驸马在 `MarriageStore`，金豆和婚饰跟婚约同一笔。哪些旧模板已经变成壳，写在 `docs/旧模板删除指南.md`。
 
 ## 旧目录还在干什么
 

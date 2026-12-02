@@ -1,10 +1,9 @@
 <?php
 $blzd4 = 1;
 // 首页结婚邀请提示：直接读取婚姻申请数据库，不再依赖旧 bl3.ini 邀请缓存。
-require_once __DIR__ . '/../../lib/Marriage.php';
 include_once(__DIR__ . '/../core/helpers.php');
 
-$__marriageInvites = Marriage::pendingFor((int)$wjid);
+$__marriageInvites = \Hxxy\Module\Marriage\MarriageStore::kai()->daiJie((int)$wjid);
 if ($__marriageInvites) {
     echo "<font color=black>结婚邀请信息：</font><br>";
     echo "<font color=black>------------------------------</font><br>";

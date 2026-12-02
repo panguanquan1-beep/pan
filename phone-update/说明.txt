@@ -8,3 +8,4 @@ ALTER TABLE country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT '
 这些操作都在背包锁里的同一笔事务里。失败时物品、银两和国家状态一起回到原来的样子。
 重名建国不会扣玄铁令。国家面板在 src/Module/Faction/views/country_panel.php，只负责把结果画出来。
 接引殿的商店、传送、指南，以及攻城战斗挂钩，这一轮仍在原处。
+求婚、接受、拒绝、离婚和申请驸马走 MarriageStore。已有配偶不会扣 9 金豆。婚饰放不进背包时，婚约不会解除。
