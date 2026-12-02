@@ -6,10 +6,10 @@ if($npcc==1){
 } elseif($npcc==504||$npcc==505||$npcc==506||$npcc==507||$npcc==508||$npcc==509||$npcc==510||$npcc==511||$npcc==512||$npcc==513){//【幻想枪ⅠⅠ】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -181,10 +181,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==514||$npcc==515||$npcc==516||$npcc==517||$npcc==518||$npcc==519||$npcc==520||$npcc==521||$npcc==522||$npcc==523){//【幻想枪ⅠⅠ】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -357,10 +357,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==514||$npcc==515||$npcc==516||$npcc==517||$npcc==518||$npcc==519||$npcc==520||$npcc==521||$npcc==522||$npcc==523){//【幻想枪ⅠⅠ】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -535,10 +535,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==524||$npcc==525||$npcc==526||$npcc==527||$npcc==528||$npcc==529||$npcc==530||$npcc==531||$npcc==532||$npcc==533){//【幻想枪ⅠⅠ】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -710,10 +710,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==534||$npcc==535||$npcc==536||$npcc==537||$npcc==538||$npcc==539||$npcc==540||$npcc==541||$npcc==542||$npcc==543){//【幻想枪ⅠⅠ】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -886,10 +886,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -1071,10 +1071,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==554||$npcc==555){//【天作之合】（婚戒）
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 
 //提供需要扣除的物品作为判读依据
@@ -1287,10 +1287,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==556||$npcc==557){//【天赐良缘の婚链】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 
 //提供需要扣除的物品作为判读依据
@@ -1508,10 +1508,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -1702,10 +1702,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -1890,10 +1890,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -2078,10 +2078,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -2264,10 +2264,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -2449,10 +2449,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -2634,10 +2634,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==544||$npcc==545||$npcc==546||$npcc==547||$npcc==548||$npcc==549||$npcc==550||$npcc==551||$npcc==552||$npcc==553){//【噬魂】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -2820,10 +2820,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==558||$npcc==559){//【缘定今生の婚戒】（典藏版）
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖七夕令〗";//名字
@@ -2981,10 +2981,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -3167,10 +3167,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==578||$npcc==579||$npcc==580||$npcc==581||$npcc==582||$npcc==583||$npcc==584||$npcc==585||$npcc==586||$npcc==587){//帝王
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -3358,10 +3358,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==590||$npcc==591){//【天仙之恋の婚戒】
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 
 //提供需要扣除的物品作为判读依据
@@ -3574,10 +3574,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($npcc==588||$npcc==589){//【天尊之恋の婚戒】（典藏版）
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖七夕令〗";//名字
@@ -3735,10 +3735,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖金豆〗";//名字
@@ -3922,10 +3922,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖仙佑石〗";//名字

@@ -9,10 +9,10 @@ if($npcc==1){
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖混沌神佑石〗";//名字
@@ -204,10 +204,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖混沌圣佑石〗";//名字
@@ -404,10 +404,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖鸿蒙天佑石〗";//名字
@@ -603,10 +603,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖鸿蒙神佑石〗";//名字
@@ -800,10 +800,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 	
 	$zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖鸿蒙圣佑石〗";//名字

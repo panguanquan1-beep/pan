@@ -30,10 +30,10 @@ include("./pz/ini_pzz025.php");
 $npcc11=$npcc;//存值
 $pd=0;//初始
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 $wpdz1[]="〖铁魂〗";//名字
 $wpdz2[]=2;//物品分类

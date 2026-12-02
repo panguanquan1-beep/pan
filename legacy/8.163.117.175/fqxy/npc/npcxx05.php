@@ -45,13 +45,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="豹皮";//名字
@@ -110,13 +110,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="猫皮";//名字
@@ -214,13 +214,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="羚羊角";//名字
@@ -277,13 +277,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="花鹿角";//名字
@@ -381,13 +381,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="狐狸皮";//名字
@@ -486,13 +486,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="桃皮";//名字
@@ -550,13 +550,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="桃皮";//名字
@@ -614,13 +614,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="野獾皮";//名字
@@ -717,13 +717,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="雪莲";//名字
@@ -782,13 +782,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="雪莲";//名字
@@ -890,13 +890,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="雪豹肉";//名字
@@ -955,13 +955,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="雪狼肉";//名字
@@ -1060,13 +1060,13 @@ $npjy=550;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="紫竹根";//名字
@@ -1160,13 +1160,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="孤魂魄";//名字
@@ -1224,13 +1224,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="厉鬼魂";//名字
@@ -1287,13 +1287,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 
@@ -1345,13 +1345,13 @@ $npjy=200;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="佛珠";//名字
@@ -1411,13 +1411,13 @@ $npjy=250;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="佛珠";//名字
@@ -1523,13 +1523,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 
@@ -1579,13 +1579,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 
@@ -1634,13 +1634,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 
@@ -1688,13 +1688,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 
@@ -1745,13 +1745,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="牛角";//名字
@@ -1808,13 +1808,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="牛角";//名字
@@ -1871,13 +1871,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="牛角";//名字
@@ -1934,13 +1934,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="牛角";//名字
@@ -2039,13 +2039,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="芭蕉";//名字
@@ -2143,13 +2143,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="蜘蛛网";//名字
@@ -2247,13 +2247,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="麒麟肉";//名字
@@ -2353,13 +2353,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="惨白树皮";//名字
@@ -2417,13 +2417,13 @@ $npjy=600;//经验
 
 
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="疯狂树皮";//名字

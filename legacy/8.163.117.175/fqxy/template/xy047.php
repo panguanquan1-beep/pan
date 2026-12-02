@@ -115,14 +115,14 @@ $rwid="";
 $rwbl="";
 $rwmz="";
 $rwfl="";
-$keyrwid="";
+$keyrwid=array();
 
-$keyrwbl="";
+$keyrwbl=array();
 
 
-$keyrwmz="";
+$keyrwmz=array();
 
-$keyrwfl="";
+$keyrwfl=array();
 
 
 

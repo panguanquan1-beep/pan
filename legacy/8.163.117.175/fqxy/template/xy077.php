@@ -46,10 +46,10 @@ $cgl=100;
 
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 //用幸运草
 if($xyc1!=""&&$cgl1!=100){

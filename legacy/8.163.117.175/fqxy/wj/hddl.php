@@ -17,13 +17,13 @@ $bossdjdv=30;
 	
 	
 }
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 
@@ -112,13 +112,13 @@ $wpdz7[]=40;//	多少爆率
 /*
 //活动掉落
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 $wpdz1[]="【比翼图纸】";//名字
 $wpdz2[]=6;//物品分类
@@ -156,13 +156,13 @@ $wpdz7[]=50;//	多少爆率
 
 //活动掉落
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 
 
 $wpdz1[]="〖万能字〗";//名字
@@ -363,13 +363,13 @@ $wpdz7[]=20;//	多少爆率
 /*
 //活动掉落
 //爆物品
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
-$wpdz6="";//初始
-$wpdz7="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
+$wpdz6=array();//初始
+$wpdz7=array();//初始
 //随机
 $bz= rand(1, 2);
 $wpdz1[]="〖女神同桌〗";//名字

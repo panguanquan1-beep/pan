@@ -6,7 +6,7 @@
 
 $tt[]="";
 $bsmzz[]="";
-$bsmzz="";
+$bsmzz=array();
 
 if($zbkk1>0){
 $bsid=$zbxqq1;
@@ -134,7 +134,7 @@ $xbs=$tt[0].$tt[1].$tt[2].$tt[3].$tt[4];
 $xbs="";
 
 }
-$tt="";
+$tt=array();
 
 
 

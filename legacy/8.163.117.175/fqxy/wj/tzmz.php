@@ -24,7 +24,7 @@ $arr1[]=$tzidd10[0];
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=14;
@@ -82,7 +82,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=400;
@@ -139,7 +139,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=421;
@@ -204,7 +204,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=438;
@@ -263,7 +263,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=453;
@@ -329,7 +329,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=504;
@@ -387,7 +387,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=514;
@@ -444,7 +444,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=524;
@@ -501,7 +501,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=534;
@@ -563,7 +563,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=544;
@@ -637,7 +637,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=578;
@@ -698,7 +698,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=593;
@@ -765,7 +765,7 @@ echo "<font color=black>".$tzms."</font></a>";
 ///////////========================================////////////////////
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=337;
@@ -784,7 +784,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=432;
@@ -802,7 +802,7 @@ echo "<font color=black>".$tzms."</font></a>";
 /////////套装//////////
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=434;
@@ -821,7 +821,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=436;
@@ -840,7 +840,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=337;
@@ -859,7 +859,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=554;
@@ -880,7 +880,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=556;
@@ -900,7 +900,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=558;
@@ -918,7 +918,7 @@ echo "<font color=black>".$tzms."</font></a>";
 /////////套装//////////
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=560;
@@ -937,7 +937,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=588;
@@ -956,7 +956,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=590;
@@ -977,7 +977,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=615;
@@ -997,7 +997,7 @@ echo "<font color=black>".$tzms."</font></a>";
 
 
 /////////套装//////////
-$arr2="";
+$arr2=array();
 $arr3="";
 $tzms="";
 $arr2[]=617;

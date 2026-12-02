@@ -18,7 +18,7 @@ $tzlfp=0;//雷防
 
 //【心心】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=337;
 $arr2[]=338;
@@ -43,7 +43,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【灵犀】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=432;
 $arr2[]=433;
@@ -68,7 +68,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【海誓】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=434;
 $arr2[]=435;
@@ -94,7 +94,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【比翼】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=436;
 $arr2[]=437;
@@ -121,7 +121,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【幻想套（灵级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=14;
 $arr2[]=28;
@@ -216,7 +216,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【幻想套（仙级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=400;
 $arr2[]=412;
@@ -309,7 +309,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【幻想套（神级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=421;
 $arr2[]=422;
@@ -401,7 +401,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【幻想套（圣级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=438;
 $arr2[]=439;
@@ -492,7 +492,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【诛仙】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=453;
 $arr2[]=454;
@@ -583,7 +583,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【圣灵套】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=504;
 $arr2[]=505;
@@ -678,7 +678,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【圣灵套（灵级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=514;
 $arr2[]=515;
@@ -771,7 +771,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【圣灵套（仙级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=524;
 $arr2[]=525;
@@ -863,7 +863,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【圣灵套（神级）】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=534;
 $arr2[]=535;
@@ -954,7 +954,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=544;
 $arr2[]=545;
@@ -1047,7 +1047,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=578;
 $arr2[]=579;
@@ -1140,7 +1140,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=593;
 $arr2[]=594;
@@ -1234,7 +1234,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【海枯】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=554;
 $arr2[]=555;
@@ -1261,7 +1261,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【天作】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=556;
 $arr2[]=557;
@@ -1287,7 +1287,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【一生所爱】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=558;
 $arr2[]=559;
@@ -1313,7 +1313,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【恋人未满】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=560;
 $arr2[]=561;
@@ -1339,7 +1339,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【缘定今生】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=588;
 $arr2[]=589;
@@ -1364,7 +1364,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【天赐良缘】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=590;
 $arr2[]=591;
@@ -1390,7 +1390,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【天仙之恋】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=615;
 $arr2[]=616;
@@ -1415,7 +1415,7 @@ $tzlfp=$tzlfp+$tzlf;//雷防
 
 //【天尊之恋】套
 $arr1="";
-$arr2="";
+$arr2=array();
 $arr3="";
 $arr2[]=617;
 $arr2[]=618;

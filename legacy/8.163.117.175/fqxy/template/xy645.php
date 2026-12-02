@@ -157,11 +157,11 @@ if($ik==1){
 
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -205,11 +205,11 @@ break;
 } elseif($ik==2){   
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -248,11 +248,11 @@ break;
 } elseif($ik==3){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -290,11 +290,11 @@ break;
 } elseif($ik==4){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -324,11 +324,11 @@ break;
 } elseif($ik==5){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -359,11 +359,11 @@ break;
 } elseif($ik==6){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -394,11 +394,11 @@ break;
 } elseif($ik==7){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -429,11 +429,11 @@ break;
 } elseif($ik==8){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -459,11 +459,11 @@ break;
 } elseif($ik==9){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -482,11 +482,11 @@ break;
 } elseif($ik==10){  
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加量
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类

@@ -54,11 +54,11 @@ echo "<font color=red>恭喜你！！兑换".$sdkmz."成功！！</font><br>";
 if($sdk3==1){//宣传
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]="【尊享VIP】（1天）";//名字
 $wpdz2[]=4;//物品分类

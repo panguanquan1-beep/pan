@@ -18,10 +18,10 @@ include("./wp/zbxx.php");//装备信息
 if($xj ==0||$xj ==1||$xj ==2||$xj ==3||$xj ==4||$xj ==5||$xj ==6||$xj ==7||$xj ==8){//铁星
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖铁星升星符〗";//名字
@@ -171,10 +171,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($xj ==9||$xj ==10||$xj ==11||$xj ==12||$xj ==13||$xj ==14||$xj ==15||$xj ==16||$xj ==17){//铜星
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖铜星升星符〗";//名字
@@ -321,10 +321,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($xj ==18||$xj ==19||$xj ==20||$xj ==21||$xj ==22||$xj ==23||$xj ==24||$xj ==25||$xj ==26){//银星
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖银星升星符〗";//名字
@@ -471,10 +471,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($xj ==27||$xj ==28||$xj ==29||$xj ==30||$xj ==31||$xj ==32||$xj ==33||$xj ==34||$xj ==35){//金星
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖金星升星符〗";//名字
@@ -621,10 +621,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($xj ==36||$xj ==37||$xj ==38||$xj ==39||$xj ==40||$xj ==41||$xj ==42||$xj ==43||$xj ==44){//钻星
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖钻星升星符〗";//名字
@@ -771,10 +771,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 } elseif($xj ==45||$xj ==46||$xj ==47||$xj ==48||$xj ==49||$xj ==50||$xj ==51||$xj ==52||$xj ==53){//陨星
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖陨星升星符〗";//名字
@@ -927,10 +927,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖仙の陨升星符〗";//名字
@@ -1085,10 +1085,10 @@ echo "<font color=red>".$bumanzu."</font>"."<br>";
 
 $zbidx=$npcc;//当前装备id赋值
 $wpts="";//初始	
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
 //提供需要扣除的物品作为判读依据
 
 $wpdz1[]="〖神の陨升星符〗";//名字

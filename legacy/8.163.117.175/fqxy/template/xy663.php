@@ -75,11 +75,11 @@ include("./sql/mysql.php");//调用数据库连接
 $wpsl=$zzwpsl*$zzdj*$bz;
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]=$wpmz;//名字
 $wpdz2[]=$wpfl;//物品分类

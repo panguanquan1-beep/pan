@@ -3,11 +3,11 @@
 $dlwpts="";
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 
 
 $uuu=$uuu+1;	

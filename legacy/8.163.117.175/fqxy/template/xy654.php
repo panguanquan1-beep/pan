@@ -15,11 +15,11 @@ $bz= rand(1, 100);
 if($bz >=1&&$bz <=40){
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]="〖金锭〗";//名字
 $wpdz2[]=4;//物品分类
@@ -43,11 +43,11 @@ $bz= rand(1, 100);
 if($bz >=1&&$bz <=40){
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]="〖金豆〗";//名字
 $wpdz2[]=4;//物品分类
@@ -71,11 +71,11 @@ $bz= rand(1, 100);
 if($bz >=1&&$bz <=40){
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]="〖八倍掉宝符〗";//名字
 $wpdz2[]=4;//物品分类
@@ -100,11 +100,11 @@ $bz= rand(1, 100);
 if($bz >=1&&$bz <=40){
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]="【金秋的思念】";//名字
 $wpdz2[]=6;//物品分类
@@ -128,11 +128,11 @@ $bz= rand(1, 100);
 if($bz >=1&&$bz <=40){
 $manzu1="";
 $kcrl="";
-$wpdz1="";//初始
-$wpdz2="";//初始
-$wpdz3="";//初始
-$wpdz4="";//初始
-$wpdz5="";//初始
+$wpdz1=array();//初始
+$wpdz2=array();//初始
+$wpdz3=array();//初始
+$wpdz4=array();//初始
+$wpdz5=array();//初始
 //物品加
 $wpdz1[]="〖帝王石〗";//名字
 $wpdz2[]=2;//物品分类
