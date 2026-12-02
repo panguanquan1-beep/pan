@@ -10,6 +10,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/src/autoload.php';
 
 use Hxxy\Auth\AccountService;
+use Hxxy\Auth\AuthService;
 use Hxxy\Module\Combat\BattlePage;
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
@@ -77,6 +78,14 @@ expect(AccountService::hash('abc') === md5('abcALL_PS'), '密码仍是 md5(明�
 expect(AccountService::validate('ab', '123456', true)['ok'] === false, '注册账号短于 3 位拒绝');
 expect(AccountService::validate('abc', '12345', true)['ok'] === false, '注册密码短于 6 位拒绝');
 expect(AccountService::validate('abc_01', '123456', true)['ok'] === true, '合法注册名通过');
+$hash = AuthService::jm('abc12345');
+expect(AuthService::yz('abc12345', $hash), '新密码能用 password_verify 对上');
+expect(!AuthService::yz('wrong-pass', $hash), '错误密码对不上');
+expect(!str_starts_with($hash, md5('abc12345')), '新密码不再是 md5');
+expect(AuthService::jy('ab', '12345678', true) === '账号只能为3-30位字母、数字或下划线', '新注册拒绝过短账号');
+expect(AuthService::jy('abc', '1234567', true) !== null, '新注册密码短于 8 位拒绝');
+expect(AuthService::jy('abc_01', '12345678', true) === null, '新注册格式通过');
+expect(AuthService::jsh(1) === 10000001, '玩家号仍是 uid 加一千万');
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
