@@ -185,7 +185,19 @@ expect(is_array($pu) && $pu['mp'] === 0 && $pu['shxs'] === 1.0 && $pu['basic'] =
 expect(is_array($hui) && $hui['mp'] === 2 && abs($hui['shxs'] - 1.3) < 0.001 && abs($hui['jnsh'] - 1.1) < 0.001, '挥砍按固定蓝和等级倍率');
 expect(is_array($she) && $she['mp'] === 8 && abs($she['shxs'] - 1.35) < 0.001 && $she['jnsh'] === 1.0, '师门倍率含等级，打怪不算 PK 加成');
 $jiNengYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy012.php');
-expect(is_string($jiNengYe) && str_contains($jiNengYe, 'SkillService') && !str_contains($jiNengYe, 'PlayerDb'), '技能列表走 SkillService');
+$jiNengYeXin = file_get_contents(dirname(__DIR__) . '/src/Module/Skill/SkillListPage.php');
+expect(is_string($jiNengYe) && str_contains($jiNengYe, 'skill_list.php') && !str_contains($jiNengYe, 'PlayerDb') && is_string($jiNengYeXin) && str_contains($jiNengYeXin, 'SkillService'), '技能列表走 SkillService，旧页只负责打开新视图');
+expect($kou->shuoMing(1) === '对单个目标造成普通伤害' && $kou->shuoMing(3) === '战斗中使用可将对手收为宠物（对玩家无效）', '技能说明仍是原来的句子');
+foreach ([
+    'src/Player/views/bag_list.php',
+    'src/Player/views/bag_detail.php',
+    'src/Module/Skill/views/skill_list.php',
+] as $shiTu) {
+    $wen = file_get_contents(dirname(__DIR__) . '/' . $shiTu);
+    expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'BagService') && !str_contains($wen, 'SkillService'), $shiTu . ' 只负责画，不查库');
+}
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), 'pages/bag_list.php'), '背包列表旧页只打开新视图');
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy702.php'), 'pages/bag_detail.php'), '物品详情旧页只打开新视图');
 expect(is_string($yuGuai) && str_contains($yuGuai, 'faHuiHe'), '战斗页发出回合令牌');
 $kuaiJie = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/jnxx.php');
 expect(is_string($kuaiJie) && str_contains($kuaiJie, 'hlt'), '打怪技能链接带回合令牌');

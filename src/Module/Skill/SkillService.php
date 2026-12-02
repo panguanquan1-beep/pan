@@ -313,6 +313,79 @@ final class SkillService
         return $id;
     }
 
+    /**
+     * 技能页要画的内容。点「设为默认」时先记下，再给出当前这门和名单。
+     *
+     * @return array{kong:bool,dang:?array<string,mixed>,lie:list<array{id:int,wen:string}>}
+     */
+    public function yeMian(int $playerId, string $xuan): array
+    {
+        if (str_starts_with($xuan, 'def_')) {
+            $this->sheMoRen($playerId, (int) substr($xuan, 4));
+            $xuan = (string) (int) substr($xuan, 4);
+        }
+        $anId = [];
+        foreach ($this->lieBiao($playerId) as $hang) {
+            $anId[(int) $hang['id']] = $hang;
+        }
+        $def = $this->moRen($playerId);
+        if (!isset($anId[$def])) {
+            $def = 0;
+            foreach ($anId as $id => $hang) {
+                if ($id !== 15 && $id !== 3) {
+                    $def = $id;
+                    break;
+                }
+            }
+        }
+        $sel = (int) $xuan;
+        if (!isset($anId[$sel])) {
+            $sel = $def;
+        }
+        $dang = null;
+        if (isset($anId[$sel])) {
+            $hang = $anId[$sel];
+            $dang = [
+                'id' => $sel,
+                'ming' => (string) $hang['name'],
+                'shuo' => $this->shuoMing($sel),
+                'men' => !empty($hang['sect']),
+                'qun' => !empty($hang['qun']),
+                'bing' => (string) $hang['weapon'],
+                'lan' => (int) $hang['mp'],
+                'bei' => (string) $hang['bei'],
+                'xianDeng' => $sel !== 3 && $sel !== 15,
+                'deng' => (int) $hang['level'],
+                'shu' => (int) $hang['proficiency'],
+                'moRen' => $sel === $def,
+            ];
+        }
+        $lie = [];
+        foreach ($anId as $id => $hang) {
+            $wen = ($id === 3 || $id === 15) ? (string) $hang['name'] : $hang['name'] . '(' . (int) $hang['level'] . ')';
+            if ($id === $def) {
+                $wen .= '(默认)';
+            }
+            $lie[] = ['id' => $id, 'wen' => $wen];
+        }
+
+        return ['kong' => $anId === [], 'dang' => $dang, 'lie' => $lie];
+    }
+
+    /** 技能说明，和原来的技能说明文件同一套句子。 */
+    public function shuoMing(int $skillId): string
+    {
+        $jnidd = $skillId;
+        $jnmz = '';
+        $jnms = '';
+        $wen = AppConfig::legacyRoot() . '/fqxy/wp/jnxx.php';
+        if (is_file($wen)) {
+            include $wen;
+        }
+
+        return (string) $jnms;
+    }
+
     public function sheMoRen(int $playerId, int $skillId): bool
     {
         if (!IdService::isValidPlayerId($playerId) || $this->yiXue($playerId, $skillId) === null) {
