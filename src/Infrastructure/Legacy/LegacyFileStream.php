@@ -49,6 +49,13 @@ final class LegacyFileStream
         }
         $ctx = $this->context;
         $this->fp = self::native(static function () use ($real, $mode, $ctx) {
+            // 旧页面用 fopen 建锁文件，目录不存在时 PHP 8 会把 false 交给 flock，直接中断。
+            if (preg_match('/[waxc]/', $mode) === 1) {
+                $dir = dirname($real);
+                if ($dir !== '' && $dir !== '.' && !is_dir($dir)) {
+                    mkdir($dir, 0755, true);
+                }
+            }
             return $ctx ? fopen($real, $mode, false, $ctx) : fopen($real, $mode);
         });
         return is_resource($this->fp);

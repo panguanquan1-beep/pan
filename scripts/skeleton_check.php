@@ -79,6 +79,43 @@ $fromInclude = ob_get_clean();
 @unlink($bare);
 expect($got === 'ok', 'legacy 目录里的旧写法能被 include');
 
+$lockDir = $fqxy . '/acher/hdjc';
+$lockFile = $lockDir . '/all_ip';
+@unlink($lockFile);
+if (is_dir($lockDir)) {
+    @rmdir($lockDir);
+}
+$acher = $fqxy . '/acher';
+if (is_dir($acher)) {
+    $left = array_diff(scandir($acher) ?: [], ['.', '..']);
+    if ($left === []) {
+        @rmdir($acher);
+    }
+}
+$back = getcwd();
+chdir($fqxy);
+$lock = @fopen('acher/hdjc/all_ip', 'w+');
+$locked = is_resource($lock) && flock($lock, LOCK_EX | LOCK_NB);
+if (is_resource($lock)) {
+    flock($lock, LOCK_UN);
+    fclose($lock);
+}
+$readMissing = @fopen('acher/no_such_read/missing.txt', 'r');
+if (is_resource($readMissing)) {
+    fclose($readMissing);
+}
+chdir($back === false ? $fqxy : $back);
+expect($locked && is_file($lockFile), '缺目录时仍能打开活动锁并加锁');
+expect($readMissing === false && !is_dir($fqxy . '/acher/no_such_read'), '只读打开不会顺手建目录');
+@unlink($lockFile);
+@rmdir($lockDir);
+if (is_dir($acher)) {
+    $left = array_diff(scandir($acher) ?: [], ['.', '..']);
+    if ($left === []) {
+        @rmdir($acher);
+    }
+}
+
 $portal = file_get_contents(dirname(__DIR__) . '/.env.example');
 expect(is_string($portal) && str_contains($portal, 'DB_HOST'), '环境变量样例仍能读到');
 
