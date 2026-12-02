@@ -22,7 +22,7 @@ if ($current_box_id === 9311) {
 ItemDb::consume($wjid, $box_id, 1, 'use_box');
 $def = ItemDb::def($dragon_id);
 $dragon_name = $def ? $def['name'] : '未知金龙';
-ItemDb::give($wjid, $dragon_id, 1, 'use_box');
+\Hxxy\Player\BagService::kai()->legacyGive($wjid, $dragon_id, 1, 'use_box');
 
 // 3. 输出极简提示 (保持纯净，不搞花里胡哨)
 echo "得到" . $dragon_name . " x1<br/>";

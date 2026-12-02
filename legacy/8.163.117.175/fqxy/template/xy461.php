@@ -71,7 +71,7 @@ $qc05=($iniFile->getItem('排行榜值4',$npcc));//玩家编号
 $qc06=($iniFile->getItem('排行榜值6',$npcc));//时间搓
 
 include("./ini/yl_ini.php");
-$cqyl=CurrencyDb::balance($wjid, 'bag');
+$cqyl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 if($cqyl>=$qc03){
 
 

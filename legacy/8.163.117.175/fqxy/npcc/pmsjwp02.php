@@ -33,7 +33,7 @@ $bfb=1;
 $ylsxf=$bfb;
 $ylmm=$ylsxf;
 include("./ini/yl_ini.php");
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 
 
 if($yl>=$ylmm){
@@ -46,7 +46,7 @@ $sql1=PlayerSqlCompat::query("select bbyl from $q2 where wjid=$wjid",$conn);
 $info1=@mysql_fetch_array($sql1);
 $wjyl=$info1[bbyl];
 $wjyll=$wjyl-$ylsxf;
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 //数字转汉字
 $yl=$ylmm;

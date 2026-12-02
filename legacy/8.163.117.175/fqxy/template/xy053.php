@@ -61,7 +61,7 @@ if ($zsspd == 1) {
                 } elseif (!shop_take($wjid, SHOP_BEAN_ID, $peak[$pi][2], 'shop_peak')) {
                     $msg = "您的〖金豆〗不足！<br/>";
                 } else {
-                    ItemDb::give($wjid, $iid, 1, 'shop_peak');
+                    \Hxxy\Player\BagService::kai()->legacyGive($wjid, $iid, 1, 'shop_peak');
                     $msg = "兑换成功！<br/>失去〖金豆〗x" . $peak[$pi][2] . "<br/>得到" . iv_h(shop_item_name($iid, $peak[$pi][1])) . "x1<br/>";
                 }
             }
@@ -103,8 +103,8 @@ if ($zsspd == 1) {
                 $msg = "该物品暂未开放兑换！<br/>";
             } elseif (!shop_take($wjid, SHOP_BEAN_ID, $it[4], 'shop_bean')) {
                 $msg = "您的〖金豆〗不足！<br/>";
-            } elseif (ItemDb::give($wjid, $iid, $it[3], 'shop_bean') === false) {
-                ItemDb::give($wjid, SHOP_BEAN_ID, $it[4], 'shop_bean_refund');
+            } elseif (\Hxxy\Player\BagService::kai()->legacyGive($wjid, $iid, $it[3], 'shop_bean') === false) {
+                \Hxxy\Player\BagService::kai()->legacyGive($wjid, SHOP_BEAN_ID, $it[4], 'shop_bean_refund');
                 $msg = "兑换失败，请稍后再试！<br/>";
             } else {
                 // 参考 248：兑换成功！/失去〖金豆〗xN/得到〖物品〗x1，下面接着显示当前分类

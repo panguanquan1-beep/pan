@@ -341,7 +341,14 @@ final class HouseStore
             return $cuo;
         }
         $this->ji($ku, $playerId, 'house_purchase', $shiLi, $ming . ' / ' . $jia . ' ' . $bi);
-        $ku->commit();
+        if (!$ku->commit()) {
+            $ku->rollback();
+            if ($bi === 'silver') {
+                \Hxxy\Player\BagService::kai()->legacyAdjust($playerId, (string) (int) ceil($jia), 'bag');
+            }
+
+            return '购买失败，银两已退回。';
+        }
         if ($bi === 'goldbean' && class_exists('DbIniStore', false)) {
             \DbIniStore::unlinkPath(AppConfig::fqxyRoot() . '/ache/' . $playerId . '/sc.ini');
         }
@@ -433,7 +440,7 @@ final class HouseStore
             return '';
         }
         if ($bi === 'silver') {
-            return \CurrencyDb::debitWithin($ku, $playerId, $shu) ? '' : '银两不足或扣除失败，需要 ' . $shu . ' 两。';
+            return \Hxxy\Player\BagService::kai()->legacyDebit( $playerId, $shu) ? '' : '银两不足或扣除失败，需要 ' . $shu . ' 两。';
         }
         if ($bi === 'goldbean') {
             if (\ItemDb::qty($playerId, 9322) < $shu) {

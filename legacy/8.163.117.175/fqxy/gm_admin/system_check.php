@@ -25,7 +25,7 @@ $checks[] = array('配置文件', is_file($cfg)?'存在':'不存在', is_file($c
 $mapDir = XYGM_GAME_ROOT.'/map/data';
 $checks[] = array('地图 PHP 资源目录', is_dir($mapDir)?'存在':'不存在', is_dir($mapDir)?'ok':'warn', '本编辑器修改数据库地图配置，不直接改写 map/data/*.php。');
 $bean = gm_table_exists('item_def') ? gm_one('SELECT id,name,enabled FROM item_def WHERE id=9322 LIMIT 1','',array()) : null;
-$checks[] = array('金豆物品定义（ID 9322）', $bean ? ($bean['name'].' / '.((int)$bean['enabled']?'启用':'停用')) : '未找到', $bean && (int)$bean['enabled'] ? 'ok' : 'warn', 'GM 发放金豆将通过统一物品系统 ItemDb::give()，不再写旧 wp玩家ID 表。');
+$checks[] = array('金豆物品定义（ID 9322）', $bean ? ($bean['name'].' / '.((int)$bean['enabled']?'启用':'停用')) : '未找到', $bean && (int)$bean['enabled'] ? 'ok' : 'warn', 'GM 发放金豆走 BagService::legacyGive()，不再写旧 wp玩家ID 表。');
 $dbInfo = gm_one('SELECT DATABASE() AS dbname, VERSION() AS version, @@character_set_database AS charset','',array());
 gm_extra_header('系统体检中心','system_check.php');
 ?>

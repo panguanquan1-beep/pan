@@ -18,7 +18,7 @@ if($bpid==""||$bpid==0){
 
 include("./ini/yl_ini.php");
 # 获取一个分类下多个子项的值
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 include("./ini/sc_ini.php");
 $wpsl=($iniFile->getItem('商城数量','266'));
 

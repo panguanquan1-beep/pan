@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $manzu1 = isset($manzu1) ? $manzu1 : '';
 if (isset($pdmz) && (int)$pdmz === 2 && isset($ylkc) && (int)$ylkc === 2) {
-    $result = CurrencyDb::adjust((int)$wjid, '-' . (string)$kcyl01, 'bag');
+    $result = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . (string)$kcyl01, 'bag');
     if ($result === false) {
         $GLOBALS['__currency_operation_failed'] = true;
         echo "<font color=red>银两扣除失败，请刷新后重试。</font><br>";

@@ -8649,7 +8649,7 @@ function hxxy_mianzui_item_id() {
 }
 
 $mzid=hxxy_mianzui_item_id();
-if (ItemDb::give($wjid, $mzid, 1, 'tianlao_buy', 'xy312')) {
+if (\Hxxy\Player\BagService::kai()->legacyGive($wjid, $mzid, 1, 'tianlao_buy', 'xy312')) {
 echo "<font color=black>获得：〖免罪金牌〗x1</font>"."<br>";
 } else{
 echo "<font color=black>购买失败，请稍后再试</font>"."<br>";

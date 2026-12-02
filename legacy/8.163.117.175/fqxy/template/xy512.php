@@ -45,7 +45,7 @@ if($zsspd2==1){
 
 
 include("./ini/yl_ini.php");
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 
 if($yl>=1000){
 $gmsl=floor($yl/$wpjgg);

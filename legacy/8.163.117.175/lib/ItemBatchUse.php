@@ -310,7 +310,7 @@ class ItemBatchUse
 
         if (!$ok) {
             // 效果没写成功：把物品退回去，保证玩家不白白损失
-            ItemDb::give($pid, $d['id'], $n, 'use_refund');
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $d['id'], $n, 'use_refund');
             $res['n'] = 0;
             if ($res['why'] === '') $res['why'] = '使用失败，物品已退回！';
             return $res;

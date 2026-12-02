@@ -50,7 +50,7 @@ if (!function_exists('hm_h')) {
         $error=''; $pid=(int)$pid; $amount=(int)ceil((float)$amount);
         if ($amount <= 0) return true;
         if ($currency === 'silver') {
-            if (!CurrencyDb::debitWithin($db, $pid, $amount)) { $error='银两不足或扣除失败，需要 '.$amount.' 两。'; return false; }
+            if (!\Hxxy\Player\BagService::kai()->legacyDebit( $pid, $amount)) { $error='银两不足或扣除失败，需要 '.$amount.' 两。'; return false; }
             return true;
         }
         if ($currency === 'goldbean') {
@@ -204,8 +204,12 @@ if (isset($zsspd) && (int)$zsspd===1 && $_SERVER['REQUEST_METHOD']==='POST' && $
         elseif ((int)$item['furniture_level'] >= (int)$item['max_level']) $hm_err='这件家具已经达到最高等级。';
         else {
             $from=(int)$item['furniture_level']; $to=$from+1; $cost=(int)ceil((float)$item['base_price']*$from); $payError='';
-            if (hm_pay($hm_db,$hm_player,(string)$item['currency'],$cost,$payError) && hm_exec($hm_db,'UPDATE xy_player_furniture SET furniture_level=? WHERE id=? AND player_id=? AND furniture_level=?','iiii',array($to,$pfid,$hm_player,$from))) { hm_log($hm_db,$hm_player,'furniture_upgrade',$pfid,$item['name'].' '.$from.'→'.$to.' / '.$cost); $hm_ok=true; $hm_err='升级成功：'.$item['name'].' 已升至 '.$to.' 级。'; }
-            else $hm_err=$payError!==''?$payError:'家具升级失败。';
+            $fuKuan = hm_pay($hm_db,$hm_player,(string)$item['currency'],$cost,$payError);
+            if ($fuKuan && hm_exec($hm_db,'UPDATE xy_player_furniture SET furniture_level=? WHERE id=? AND player_id=? AND furniture_level=?','iiii',array($to,$pfid,$hm_player,$from))) { hm_log($hm_db,$hm_player,'furniture_upgrade',$pfid,$item['name'].' '.$from.'→'.$to.' / '.$cost); $hm_ok=true; $hm_err='升级成功：'.$item['name'].' 已升至 '.$to.' 级。'; }
+            else {
+                if ($fuKuan && (string)$item['currency']==='silver') { \Hxxy\Player\BagService::kai()->legacyAdjust($hm_player,(string)$cost,'bag'); }
+                $hm_err=$payError!==''?$payError:'家具升级失败。';
+            }
         }
     } elseif ($hm_formAction==='place') {
         $pfid=isset($_POST['player_furniture_id'])?(int)$_POST['player_furniture_id']:0; $room=isset($_POST['room_code'])?preg_replace('/[^a-z0-9_]/i','',$_POST['room_code']):''; $slotId=isset($_POST['slot_id'])?(int)$_POST['slot_id']:0;

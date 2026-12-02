@@ -141,8 +141,8 @@ class PlayerGift
         if (ItemDb::consumeRow($giver, $rowId, $qty, 'gift', 'send') === false) {
             return '赠送失败，请稍后再试';
         }
-        if (ItemDb::give($oid, $itemId, $qty, 'gift', 'recv') === false) {
-            ItemDb::give($giver, $itemId, $qty, 'gift', 'rollback');
+        if (\Hxxy\Player\BagService::kai()->legacyGive($oid, $itemId, $qty, 'gift', 'recv') === false) {
+            \Hxxy\Player\BagService::kai()->legacyGive($giver, $itemId, $qty, 'gift', 'rollback');
             return '赠送失败，请稍后再试';
         }
         self::notify($giver, $oid, $name, $qty);

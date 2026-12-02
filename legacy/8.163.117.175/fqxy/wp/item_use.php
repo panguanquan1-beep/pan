@@ -557,5 +557,5 @@ if (!empty($__eff['daily_amount'])) {
         ItemDb::addDailyUse($wjid, $__d['id']);
     }
 }
-if (!$itemUseOk) ItemDb::give($wjid, $__d['id'], 1, 'use_refund');
+if (!$itemUseOk) \Hxxy\Player\BagService::kai()->legacyGive($wjid, $__d['id'], 1, 'use_refund');
 }

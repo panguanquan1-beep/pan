@@ -146,7 +146,7 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
     private static function quick($fee) { return self::L('快速进行任务(' . (int)$fee . '两)', 313, 'zz39') . "<br/>"; }
     private static function exp($pid, $n) { return implode('<br/>', array_map('iv_h', QuestDb::giveExp($pid, $n))) . "<br/>"; }
     private static function silver($pid, $n) { PlayerDb::addSilver($pid, $n); return '银两+' . (int)$n . "<br/>"; }
-    private static function give($pid, $item, $n) { ItemDb::give($pid, $item, $n, 'quest', 'zz39'); return '得到' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
+    private static function give($pid, $item, $n) { \Hxxy\Player\BagService::kai()->legacyGive($pid, $item, $n, 'quest', 'zz39'); return '得到' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
     private static function lose($pid, $item, $n) { ItemDb::consume($pid, $item, $n, 'quest', 'zz39'); return '失去' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
     private static function jiang($jie)
     {

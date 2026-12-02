@@ -61,8 +61,8 @@ class WushengExchange
         }
         $itemId = (int)$hit['item_id'];
         $qty = (int)$hit['qty'] * $n;
-        if (ItemDb::give($pid, $itemId, $qty, 'wcs_exchange', 'npc:' . self::NPC) === false) {
-            ItemDb::give($pid, $token, $costTotal, 'wcs_exchange_refund', 'npc:' . self::NPC);
+        if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $itemId, $qty, 'wcs_exchange', 'npc:' . self::NPC) === false) {
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $token, $costTotal, 'wcs_exchange_refund', 'npc:' . self::NPC);
             return "发放物品失败，兑换凭证已退回。<br/>";
         }
         return "兑换成功：消耗" . $tname . "x" . $costTotal . "，得到" . self::itemName($itemId) . "x" . $qty . "。<br/>";

@@ -492,7 +492,7 @@ class FubenAlign
             $need = (int)$row['need_silver'];
             require_once __DIR__ . '/CurrencyDb.php';
             // 不够则不激活
-            if (!CurrencyDb::adjust($pid, (string)(-$need), 'bag')) {
+            if (!\Hxxy\Player\BagService::kai()->legacyAdjust($pid, (string)(-$need), 'bag')) {
                 $msg = isset($row['need_silver_fail']) ? $row['need_silver_fail'] : '银两不足！';
                 return array('error', $msg);
             }

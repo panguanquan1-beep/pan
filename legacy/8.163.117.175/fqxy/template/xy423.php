@@ -27,8 +27,8 @@ if ($zsspd == 1) {
                 echo "该物品暂未开放兑换！<br/>";
             } elseif ($have < $cost || !shop_take($wjid, $wngId, $cost, 'shop_wng')) {
                 echo "您的" . SHOP_WNG_NAME . "不足！<br/>";
-            } elseif (ItemDb::give($wjid, $iid, $it[3] * $n, 'shop_wng') === false) {
-                ItemDb::give($wjid, $wngId, $cost, 'shop_wng_refund');
+            } elseif (\Hxxy\Player\BagService::kai()->legacyGive($wjid, $iid, $it[3] * $n, 'shop_wng') === false) {
+                \Hxxy\Player\BagService::kai()->legacyGive($wjid, $wngId, $cost, 'shop_wng_refund');
                 echo "兑换失败，请稍后再试！<br/>";
             } else {
                 echo "兑换成功！<br/>失去" . SHOP_WNG_NAME . "x" . $cost . "<br/>得到" . iv_h(shop_item_name($iid, $it[2])) . "x" . ($it[3] * $n) . "<br/>";

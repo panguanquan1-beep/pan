@@ -68,7 +68,7 @@ if($npcc ==0){
 		$gifts = array();
 		// 参考服初始包：饭团x10、清酒x10、短剑x1、鱼巾x1、新手礼包（1级）x1、【小蟠桃】x3。回城卷改由村长第一段对话发放。
 		foreach (array(9406 => 10, 9407 => 10, 34 => 1, 13 => 1, 9430 => 1, 9408 => 3) as $iid => $n) {
-			if (ItemDb::def($iid)) { ItemDb::give($wjid, $iid, $n, 'starter', 'open'); $gifts[] = '得到' . QuestDb::itemName($iid) . 'x' . $n; }
+			if (ItemDb::def($iid)) { \Hxxy\Player\BagService::kai()->legacyGive($wjid, $iid, $n, 'starter', 'open'); $gifts[] = '得到' . QuestDb::itemName($iid) . 'x' . $n; }
 		}
 		// 开局已接「村长的担心」，不发奖励；与村长对话后再给回城卷并进入螃蟹泛滥。
 		if (!QuestDb::state($wjid, 1001)) {

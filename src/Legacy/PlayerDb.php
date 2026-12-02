@@ -730,6 +730,6 @@ class PlayerDb
     public static function addSilver($pid, $n)
     {
         require_once __DIR__ . '/CurrencyDb.php';
-        return CurrencyDb::adjust((int)$pid, (string)$n, 'bag') !== false;
+        return \Hxxy\Player\BagService::kai()->legacyAdjust((int)$pid, (string)$n, 'bag') !== false;
     }
 }

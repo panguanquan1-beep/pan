@@ -7,11 +7,11 @@ if($sl>=1000000){
 if($sl<=10000000000){
 
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 
 
 if($yl>=$sl){
-$__silver_spent = CurrencyDb::adjust((int)$wjid, '-' . (string)$sl, 'bag');
+$__silver_spent = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . (string)$sl, 'bag');
 if ($__silver_spent === false) {
     echo "<font color=red>银两扣除失败，捐赠未完成。</font><br>";
 } else {

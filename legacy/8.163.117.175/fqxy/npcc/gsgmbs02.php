@@ -106,7 +106,7 @@ $wjyll=9999999999999;
 } else{
 
 } 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 
 ///////////////////////////////////////////银两修改////////////////////////////////////
@@ -157,7 +157,7 @@ $wjyll=0;
 
 } 
 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 
 ///////////////////////////////////////////银两修改////////////////////////////////////
@@ -327,7 +327,7 @@ $wjyll=9999999999999;
 
 } 
 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 
 ///////////////////////////////////////////银两修改////////////////////////////////////
@@ -384,7 +384,7 @@ $wjyll=0;
 } else{
 
 } 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 
 ///////////////////////////////////////////银两修改////////////////////////////////////

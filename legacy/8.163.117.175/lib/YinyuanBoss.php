@@ -71,7 +71,7 @@ class YinyuanBoss
         if (!$d) return $out;
 
         $qty = mt_rand(self::DROP_MIN, self::DROP_MAX);
-        if (ItemDb::give($pid, self::DROP_ITEM, $qty, 'drop', 'npc:' . $mid) !== false) {
+        if (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::DROP_ITEM, $qty, 'drop', 'npc:' . $mid) !== false) {
             // 发放成功才记“今天已打”，失败则怪还在，可再打
             self::markToday($pid, $mid);
             $out[] = array($d['name'], $qty);

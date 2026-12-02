@@ -153,7 +153,7 @@ function read_player_summary($ache, $wjid) {
         }
     }
     // 银两统一读取 all_yl，不再从 yl.ini / game_state_store 读取缓存。
-    $sum['silver'] = CurrencyDb::balance((int)$wjid, 'bag');
+    $sum['silver'] = \Hxxy\Player\BagService::kai()->legacyBalance((int)$wjid, 'bag');
     // 金豆 商城数量 127
     foreach (array('sc.ini', 'ck.ini') as $fn) {
         $f = $dir . '/' . $fn;

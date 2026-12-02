@@ -281,7 +281,7 @@ class HunyuanBless
         }
         $swid = $shop[0];
         $swName = $shop[1];
-        $silver = CurrencyDb::balance($pid, 'bag');
+        $silver = \Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag');
         $sw = self::prestigeGet($pid, $swid);
         $done = false;
 
@@ -298,13 +298,13 @@ class HunyuanBless
                     echo '你的银两不足！<br/>';
                 } elseif ($sw < $swNeed) {
                     echo '你的师门声望不足！<br/>';
-                } elseif (!CurrencyDb::adjust($pid, '-' . $silverNeed, 'bag')) {
+                } elseif (!\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $silverNeed, 'bag')) {
                     echo '扣除银两失败，请稍后再试！<br/>';
                 } elseif (!self::prestigeAdd($pid, $swid, -$swNeed, $swName)) {
-                    CurrencyDb::adjust($pid, $silverNeed, 'bag');
+                    \Hxxy\Player\BagService::kai()->legacyAdjust($pid, $silverNeed, 'bag');
                     echo '扣除师门声望失败，请稍后再试！<br/>';
-                } elseif (ItemDb::give($pid, self::ITEM_ID, $n, 'shimen_hunyuan') === false) {
-                    CurrencyDb::adjust($pid, $silverNeed, 'bag');
+                } elseif (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_ID, $n, 'shimen_hunyuan') === false) {
+                    \Hxxy\Player\BagService::kai()->legacyAdjust($pid, $silverNeed, 'bag');
                     self::prestigeAdd($pid, $swid, $swNeed, $swName);
                     echo '兑换失败，请稍后再试！<br/>';
                 } else {
@@ -319,7 +319,7 @@ class HunyuanBless
         }
 
         if (!$done) {
-            $silver = CurrencyDb::balance($pid, 'bag');
+            $silver = \Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag');
             $sw = self::prestigeGet($pid, $swid);
             echo '你目前有' . $silver . '银两，' . $sw . '师门声望<br/>';
             echo '兑换一个需要10万两银两，10000师门声望！<br/>';

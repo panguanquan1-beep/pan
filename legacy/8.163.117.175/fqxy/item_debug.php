@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg = '<b style="color:red">CSRF 校验失败</b>';
     } else {
         $pid = (int)$_POST['player_id']; $iid = (int)$_POST['item_id']; $n = (int)$_POST['qty'];
-        $r = ($n >= 0) ? ItemDb::give($pid, $iid, $n, 'debug_give', 'item_debug')
+        $r = ($n >= 0) ? \Hxxy\Player\BagService::kai()->legacyGive($pid, $iid, $n, 'debug_give', 'item_debug')
                        : ItemDb::consume($pid, $iid, -$n, 'debug_take', 'item_debug');
         $msg = $r === false ? '<b style="color:red">失败（物品不存在/数量不足/参数错误）</b>'
                             : '<b style="color:green">成功：玩家 ' . $pid . ' 物品 ' . $iid . ' 现有 ' . $r . '</b>';

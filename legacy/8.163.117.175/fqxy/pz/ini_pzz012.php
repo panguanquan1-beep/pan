@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $__silver_cost = isset($kcyl01) ? preg_replace('/\\D/', '', (string)$kcyl01) : '0';
 if ($__silver_cost === '') $__silver_cost = '0';
-$result = CurrencyDb::adjust((int)$wjid, '-' . $__silver_cost, 'bag');
+$result = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . $__silver_cost, 'bag');
 if ($result === false) {
     $GLOBALS['__currency_operation_failed'] = true;
     error_log('CurrencyDb: legacy silver debit failed for player ' . (int)$wjid);

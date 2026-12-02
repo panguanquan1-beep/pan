@@ -8,7 +8,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif($action==='give_item'||$action==='give_beans'){
   $item=$action==='give_beans'?9322:(int)$_POST['item_id'];$qty=isset($_POST['qty'])?(int)$_POST['qty']:0;
   if($qty<1||$qty>999999)$msg='数量必须在 1 到 999999 之间。';
-  else{require_once XYGM_ROOT.'/lib/ItemDb.php';$result=ItemDb::give($pid,$item,$qty,'GM后台发放',gm_current_user()['username']);$ok=$result!==false;$msg=$ok?'发放成功，当前持有数量：'.$result:'发放失败：请确认物品定义已启用、玩家物品表已初始化。';if($ok)gm_log($action,'玩家 '.$pid,'item='.$item.', qty='.$qty);}
+  else{require_once XYGM_ROOT.'/lib/ItemDb.php';$result=\Hxxy\Player\BagService::kai()->legacyGive($pid,$item,$qty,'GM后台发放',gm_current_user()['username']);$ok=$result!==false;$msg=$ok?'发放成功，当前持有数量：'.$result:'发放失败：请确认物品定义已启用、玩家物品表已初始化。';if($ok)gm_log($action,'玩家 '.$pid,'item='.$item.', qty='.$qty);}
  }
  elseif($action==='remove_item'){
   $rowId=(int)$_POST['row_id'];$qty=(int)$_POST['qty'];

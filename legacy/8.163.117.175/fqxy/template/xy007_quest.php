@@ -432,7 +432,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 }
             }
             if ($__yxg <= 0) $__yxg = 9438;
-            if (ItemDb::give($wjid, $__yxg, 1, 'quest', 'pick_yinxingguo') !== false) {
+            if (\Hxxy\Player\BagService::kai()->legacyGive($wjid, $__yxg, 1, 'quest', 'pick_yinxingguo') !== false) {
                 PlayerDb::set($wjid, 'pick_yinxingguo', '1');
                 echo "你从树上摘下一枚银杏果～<br/>得到银杏果x1<br/>";
             }

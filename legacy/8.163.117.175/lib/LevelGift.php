@@ -238,7 +238,7 @@ class LevelGift
             if ($id <= 0 || $qty <= 0) {
                 continue;
             }
-            if (ItemDb::give($pid, $id, $qty, 'lvgift', 'lvgift:' . $lv) === false) {
+            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $id, $qty, 'lvgift', 'lvgift:' . $lv) === false) {
                 return $out;
             }
             $gains[] = '得到' . $it['gain'];

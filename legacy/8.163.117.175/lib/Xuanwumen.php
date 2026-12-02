@@ -390,7 +390,7 @@ class Xuanwumen
             $c = iv_bag_cap($wjid);
             $cap = isset($c[0]) ? (int)$c[0] : 0;
         }
-        $silver = CurrencyDb::balance($wjid, 'bag');
+        $silver = \Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
         $wt = ItemDb::weight($wjid, 'bag');
         echo "你身上有银两:" . $silver . "两<br/>";
         echo "负重:" . $wt . "/" . $cap . "<br/>";
@@ -447,7 +447,7 @@ class Xuanwumen
                 $msg = "<font color='red'>购买失败：丫币不足！需要 {$cost}，你只有 {$have}。</font><br/><br/>";
             } else {
                 RuyiDb::addXiyouCoin($wjid, -$cost);
-                ItemDb::give($wjid, $it['id'], $qty, 'buy_xuanwumen');
+                \Hxxy\Player\BagService::kai()->legacyGive($wjid, $it['id'], $qty, 'buy_xuanwumen');
                 $msg = "<font color='green'>购买成功！花费 {$cost} 丫币，获得 " . htmlspecialchars($it['name'], ENT_QUOTES, 'UTF-8') . " x{$qty}。</font><br/><br/>";
             }
             echo $msg;
@@ -571,7 +571,7 @@ class Xuanwumen
             ItemDb::consume($wjid, self::idByName($name), $qty, 'xw_ex');
         }
         $tid = self::idByName($to);
-        if ($tid > 0) ItemDb::give($wjid, $tid, 1, 'xw_ex');
+        if ($tid > 0) \Hxxy\Player\BagService::kai()->legacyGive($wjid, $tid, 1, 'xw_ex');
         return "兑换成功！获得" . htmlspecialchars($to, ENT_QUOTES, 'UTF-8') . "x1<br/>";
     }
 
@@ -655,7 +655,7 @@ class Xuanwumen
             }
         }
         $tid = self::idByName($r['to']);
-        if ($tid > 0) ItemDb::give($wjid, $tid, 1, 'xw_up');
+        if ($tid > 0) \Hxxy\Player\BagService::kai()->legacyGive($wjid, $tid, 1, 'xw_up');
         return "升级成功！获得" . htmlspecialchars($r['to'], ENT_QUOTES, 'UTF-8') . "x1<br/>";
     }
 
@@ -687,7 +687,7 @@ class Xuanwumen
                 echo "你的" . htmlspecialchars($ticket, ENT_QUOTES, 'UTF-8') . "不足！<br/>";
             } else {
                 ItemDb::consume($wjid, $tid, 1, 'xw_cs');
-                ItemDb::give($wjid, self::idByName($name), 1, 'xw_cs');
+                \Hxxy\Player\BagService::kai()->legacyGive($wjid, self::idByName($name), 1, 'xw_cs');
                 echo "兑换成功！获得" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "x1<br/>";
             }
         } elseif ($act >= 8 && $act <= 11) {
@@ -713,14 +713,14 @@ class Xuanwumen
                     if ($win) {
                         $okN = ItemDb::consume($wjid, $needId, 1, 'xw_cs');
                         if ($okN === false) {
-                            ItemDb::give($wjid, $tid, 1, 'xw_cs_refund');
+                            \Hxxy\Player\BagService::kai()->legacyGive($wjid, $tid, 1, 'xw_cs_refund');
                             echo "材料扣除失败，已退回兑换券。<br/>";
-                        } elseif ($epicId > 0 && ItemDb::give($wjid, $epicId, 1, 'xw_cs')) {
+                        } elseif ($epicId > 0 && \Hxxy\Player\BagService::kai()->legacyGive($wjid, $epicId, 1, 'xw_cs')) {
                             $flashOnly = true;
                             $continueAct = 20 + ($act - 8);
                         } else {
-                            ItemDb::give($wjid, $needId, 1, 'xw_cs_refund');
-                            ItemDb::give($wjid, $tid, 1, 'xw_cs_refund');
+                            \Hxxy\Player\BagService::kai()->legacyGive($wjid, $needId, 1, 'xw_cs_refund');
+                            \Hxxy\Player\BagService::kai()->legacyGive($wjid, $tid, 1, 'xw_cs_refund');
                             echo "抽取成功，但发放失败，已退还材料，请联系管理员。<br/>";
                         }
                     } else {

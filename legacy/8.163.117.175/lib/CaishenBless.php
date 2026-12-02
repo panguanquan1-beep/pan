@@ -98,7 +98,7 @@ class CaishenBless
                 return "财神点数最多只能有" . self::MAX_POINTS . "点，当前已拥有" . $s['total'] . "点。<br/>";
             }
             $cost = bcmul(self::PRICE_PER_POINT, (string)$n, 0);
-            if (CurrencyDb::adjust($pid, '-' . $cost, 'bag') === false) {
+            if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $cost, 'bag') === false) {
                 return "银两不足！" . self::yi($cost) . "银两才能修炼" . $n . "点。<br/>";
             }
             PlayerDb::set($pid, self::K_TOTAL, $s['total'] + $n);
@@ -110,7 +110,7 @@ class CaishenBless
         if ($act === 'reset') {
             $used = $s['hp'] + $s['def'] + $s['atk'] + $s['mag'];
             if ($used <= 0) return "当前没有已分配的点数，无需重置。<br/>";
-            if (CurrencyDb::adjust($pid, '-' . self::RESET_PRICE, 'bag') === false) {
+            if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . self::RESET_PRICE, 'bag') === false) {
                 return "银两不足！重置需要" . self::yi(self::RESET_PRICE) . "银两。<br/>";
             }
             PlayerDb::set($pid, self::K_HP, 0);

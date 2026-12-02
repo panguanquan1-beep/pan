@@ -103,7 +103,7 @@ class RuyiDb
         
         $msg = array("【领取成功】你获得了：");
         foreach ($rewards[$need]['items'] as $itemId => $qty) {
-            ItemDb::give($pid, (int)$itemId, (int)$qty, 'daily_box_reward', 'box_' . $need);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$itemId, (int)$qty, 'daily_box_reward', 'box_' . $need);
             $d = ItemDb::def((int)$itemId);
             $msg[] = "得到" . $d['name'] . "x" . $qty;
         }
@@ -199,7 +199,7 @@ public static function claim($pid, $level)
     // 发物品
     if (isset($d['reward_item']) && $d['reward_item'] > 0) {
         $qty = isset($d['reward_item_qty']) ? (int)$d['reward_item_qty'] : 1;
-        if (ItemDb::give($pid, $d['reward_item'], $qty, 'ruyi_vip', 'vip_' . $level)) {
+        if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $d['reward_item'], $qty, 'ruyi_vip', 'vip_' . $level)) {
             $item = ItemDb::def($d['reward_item']);
             $reward_msg[] = "得到" . $item['name'] . "x" . $qty;
         }
@@ -320,7 +320,7 @@ public static function claim($pid, $level)
         }
         for ($i = 0; $i < count($pack['items']); $i++) {
             $it = $pack['items'][$i];
-            ItemDb::give($pid, (int)$it['id'], (int)$it['qty'], $reason, $op);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$it['id'], (int)$it['qty'], $reason, $op);
         }
         return self::formatPack($pack);
     }
@@ -363,7 +363,7 @@ public static function claim($pid, $level)
         }
         $ids = self::monthlyItemIds();
         $qty = $lv * 5;
-        ItemDb::give($pid, (int)$ids['sd'], $qty, 'ruyi_sweep', 'sweep_' . $today);
+        \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$ids['sd'], $qty, 'ruyi_sweep', 'sweep_' . $today);
         PlayerDb::set($pid, 'ruyi_daily_sweep', $today);
         return '得到【副本扫荡令】x' . $qty;
     }
@@ -761,7 +761,7 @@ public static function claim($pid, $level)
                 }
                 PetSystem::ensureHundunEgg();
             }
-            ItemDb::give($pid, (int)$it['id'], (int)$it['qty'], $reason, $op);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$it['id'], (int)$it['qty'], $reason, $op);
             if ((int)$it['id'] === 11518) {
                 if (!class_exists('HundunEggNotice', false)) {
                     require_once __DIR__ . '/HundunEggNotice.php';

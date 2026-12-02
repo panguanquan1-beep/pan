@@ -49,7 +49,7 @@ if ($is_logged_in && $action === 'give') {
             $item_id = isset($_POST['item_id']) ? (int)$_POST['item_id'] : 0;
             if ($item_id > 0) {
                 // 调用 ItemDb 发物品
-                $res = ItemDb::give($target_pid, $item_id, $amount, 'gm_give', 'GM后台发放');
+                $res = \Hxxy\Player\BagService::kai()->legacyGive($target_pid, $item_id, $amount, 'gm_give', 'GM后台发放');
                 if ($res !== false) {
                     $msg = "<font color='green'>发放成功！已给玩家 {$target_pid} 发放物品 ID:{$item_id} 数量:{$amount}</font>";
                 } else {

@@ -43,7 +43,7 @@ if($fbb4>=1){
 include("./ini/zt_ini.php");
 $fb1=($iniFile->getItem('玩家信息','修炼经验'));
 include("./ini/yl_ini.php");
-$fb2=CurrencyDb::balance($wjid, 'bag');
+$fb2=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 include("./ini/sw_ini.php");
 $fb3=($iniFile->getItem('声望值','西游声望'));
 include("./ini/sc_ini.php");
@@ -56,7 +56,7 @@ $iniFile->updItem('玩家信息', ['修炼经验' => $fbbb1]);
 include("./ini/yl_ini.php");
 $fbbb2=$fb2-$fbb2;
 $q2="all_yl";  
-$result = CurrencyDb::setBalance((int)$wjid, (string)$fbbb2, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$fbbb2, 'bag') !== false;
 
 include("./ini/sw_ini.php");
 $fbbb3=$fb3-$fbb3;
@@ -125,7 +125,7 @@ echo "<font color=red>需要：".$ms2."</font>"."<br>";
 include("./ini/zt_ini.php");
 $fb1=($iniFile->getItem('玩家信息','修炼经验'));
 include("./ini/yl_ini.php");
-$fb2=CurrencyDb::balance($wjid, 'bag');
+$fb2=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 include("./ini/sw_ini.php");
 $fb3=($iniFile->getItem('声望值','西游声望'));
 
@@ -137,7 +137,7 @@ $iniFile->updItem('玩家信息', ['修炼经验' => $fbbb1]);
 include("./ini/yl_ini.php");
 $fbbb2=$fb2-$fbb2;
 $q2="all_yl";  
-$result = CurrencyDb::setBalance((int)$wjid, (string)$fbbb2, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$fbbb2, 'bag') !== false;
 
 include("./ini/sw_ini.php");
 $fbbb3=$fb3-$fbb3;

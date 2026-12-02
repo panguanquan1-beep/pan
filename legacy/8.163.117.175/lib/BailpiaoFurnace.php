@@ -84,7 +84,7 @@ class BailpiaoFurnace
         PlayerDb::set($pid, self::K_LAST, (string)$now);
 
         $before = (int)ItemDb::qty($pid, self::ITEM_ID, 'bag');
-        $ret    = ItemDb::give($pid, self::ITEM_ID, $qty, '白嫖炼丹炉', '');
+        $ret    = \Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_ID, $qty, '白嫖炼丹炉', '');
         $after  = (int)ItemDb::qty($pid, self::ITEM_ID, 'bag');
 
         if ($ret === false || $after < $before + $qty) {

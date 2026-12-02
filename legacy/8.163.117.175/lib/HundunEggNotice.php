@@ -78,7 +78,7 @@ class HundunEggNotice
         require_once __DIR__ . '/ItemDb.php';
         require_once __DIR__ . '/PetSystem.php';
         PetSystem::ensureHundunEgg();
-        $after = ItemDb::give($pid, self::ITEM_ID, 1, 'ruyi9_hundun_egg', 'notice');
+        $after = \Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_ID, 1, 'ruyi9_hundun_egg', 'notice');
         if ($after === false) {
             return 'fail';
         }

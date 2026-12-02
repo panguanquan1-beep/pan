@@ -181,13 +181,13 @@ if (!function_exists('iv_link')) {
     /** 银两（背包银两，大数字符串） */
     function iv_silver($pid)
     {
-        return CurrencyDb::balance((int)$pid, 'bag');
+        return \Hxxy\Player\BagService::kai()->legacyBalance((int)$pid, 'bag');
     }
 
     /** 银两增减直接写 all_yl；余额不足或数据库操作失败返回 false。 */
     function iv_silver_add($pid, $delta)
     {
-        return CurrencyDb::adjust((int)$pid, (string)$delta, 'bag');
+        return \Hxxy\Player\BagService::kai()->legacyAdjust((int)$pid, (string)$delta, 'bag');
     }
 
     function iv_player_name($pid)

@@ -57,13 +57,13 @@ if (page_lock()) {
         $sl = preg_replace('/\D/', '', $slRaw);
         if ($sl !== '' && preg_match('/^\d+$/', $sl) && yl_cmp($sl, '1') >= 0) {
             if (yl_cmp($sl, $maxYl) <= 0) {
-                $balances = CurrencyDb::balances($wjid);
+                $balances = \Hxxy\Player\BagService::kai()->legacyBalances($wjid);
                 $fromBalance = $balances['warehouse'];
                 $toBalance = $balances['bag'];
                 if (yl_cmp($fromBalance, $sl) >= 0) {
                     $target = yl_add($toBalance, $sl);
                     if (yl_cmp($target, $maxYl) <= 0) {
-                        $done = CurrencyDb::transfer($wjid, 'warehouse', 'bag', $sl, $maxYl);
+                        $done = \Hxxy\Player\BagService::kai()->legacyTransfer($wjid, 'warehouse', 'bag', $sl, $maxYl);
                         if ($done !== false) {
                             echo "<font color=red>恭喜你取出了银两：</font>";
                             $yl = $sl;

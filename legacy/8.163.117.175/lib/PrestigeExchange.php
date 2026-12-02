@@ -230,7 +230,7 @@ class PrestigeExchange
             }
         }
         if (!$ok) {
-            ItemDb::give($pid, self::GOLD_BEAN_ID, $qty, 'prestige_ex_refund', $key);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, self::GOLD_BEAN_ID, $qty, 'prestige_ex_refund', $key);
             return array('ok' => 0, 'msg' => '兑换失败，金豆已退回。');
         }
         return array(

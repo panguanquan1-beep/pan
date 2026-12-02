@@ -1550,7 +1550,7 @@ ON DUPLICATE KEY UPDATE
                 return array('ok' => false, 'msg' => '物品不足');
             }
             if (!self::learnSkill($pid, $petId, $book)) {
-                ItemDb::give($pid, (int)$d['id'], 1, 'pet_use_refund');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$d['id'], 1, 'pet_use_refund');
                 return array('ok' => false, 'msg' => '学习技能失败！');
             }
             return array('ok' => true, 'msg' => $okLine . "<br/>学会了" . self::h($book['name']));
@@ -1588,7 +1588,7 @@ ON DUPLICATE KEY UPDATE
             }
             $gained = self::applyStatMap($pid, $petId, $stats);
             if (!$gained) {
-                ItemDb::give($pid, (int)$d['id'], 1, 'pet_use_refund');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$d['id'], 1, 'pet_use_refund');
                 return array('ok' => false, 'msg' => '该物品暂无使用效果！');
             }
             self::addPetBonus($pid, $petId, 'use_' . (int)$d['id'], 1);

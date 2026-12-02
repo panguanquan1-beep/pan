@@ -27,4 +27,4 @@ ALTER TABLE country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT '
 
 客栈睡觉、NPC 对白和传送、NPC 买东西、进游戏补档、长安门派门槛、房屋管家，以及家具表，已经收进 src。解压后执行 php scripts/drop_lib_knife2.php，删掉 lib/InnSleep.php、lib/NpcFunc.php、lib/NpcBuy.php、lib/PlayerInit.php、lib/MenpaiGate.php、lib/HouseButler.php、lib/HouseFurnitureCatalog.php。解压不会自动删这些旧文件。权杖使用仍在 lib/HouseFurniture.php。
 
-第三刀只脱钩，不删类名。物品、银两、经验、宠物、副本、任务、深渊、转职、切磋、街上功能、聊天、武财神、冰塔、福利、祝福、仙魂、成就、开天门的类本体在 src/Legacy。lib 里同名文件变成几行转发，解压会直接盖掉原来的大文件，不用再跑删除脚本。背包里发物品、扣物品、加减银两，以及加经验，会转到 BagService。银两不够不扣钱，材料不够不扣材料。仓库银两和交易里已经开了事务的扣款仍走原来的语句。请点背包发放和扣除、交易银两、打一场看经验、再看聊天。权杖和没点名的旧类不动。
+物品发放和银两已经改走 BagService。旧页面调用 legacyGive 时，成功看到的是当前数量，失败是 false，不会把没加上的物品当成成功。背包银两走 legacyAdjust 和 legacyDebit，不够不扣。解压会盖掉 lib/ItemDb.php、lib/CurrencyDb.php 以及 src/Legacy 里的同名文件，这两个类不再存在。请点背包发放、商店买卖、钱庄存取、买住宅。其它还在调用 ItemDb 查询或扣物品的页面，如果报找不到类，把页面截图发回来。

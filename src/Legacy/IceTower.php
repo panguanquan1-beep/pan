@@ -242,7 +242,7 @@ class IceTower
         $id = self::itemIdByName($name);
         if ($id <= 0) return false;
         if (!class_exists('BigQty', false)) require_once hxxy_wan() . '/lib/BigQty.php';
-        return ItemDb::give($pid, $id, BigQty::norm($qty), $reason, $op) !== false;
+        return \Hxxy\Player\BagService::kai()->legacyGive($pid, $id, BigQty::norm($qty), $reason, $op) !== false;
     }
 
     /**

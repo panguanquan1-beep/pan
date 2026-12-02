@@ -116,7 +116,7 @@ class FuliActive
             $out[] = '银两+' . $silver;
         }
         if ($peachN > 0 && ItemDb::def($peach)) {
-            ItemDb::give($pid, $peach, $peachN, 'fuli', 'tier:' . $tier);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $peach, $peachN, 'fuli', 'tier:' . $tier);
             $out[] = '得到【小蟠桃】x' . $peachN;
         }
         return $out;
@@ -145,7 +145,7 @@ class FuliActive
             if ($from <= 0 || $to <= 0) return '兑换道具尚未入库！';
             if (ItemDb::qty($pid, $from) < $need) return '你的【活跃达人(碎片)】不足！';
             if (!ItemDb::consume($pid, $from, $need, 'fuli', 'title_shard')) return '扣除失败！';
-            ItemDb::give($pid, $to, 1, 'fuli', 'title_shard');
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $to, 1, 'fuli', 'title_shard');
             return array('失去【活跃达人(碎片)】x1', '得到【活跃达人】x1');
         }
         if ($kind === 'super') {
@@ -154,7 +154,7 @@ class FuliActive
             if ($from <= 0 || $to <= 0) return '兑换道具尚未入库！';
             if (ItemDb::qty($pid, $from) < 10) return '你的【活跃达人】不足！';
             if (!ItemDb::consume($pid, $from, 10, 'fuli', 'title_super')) return '扣除失败！';
-            ItemDb::give($pid, $to, 1, 'fuli', 'title_super');
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $to, 1, 'fuli', 'title_super');
             return array('失去【活跃达人】x10', '得到【超级活跃达人】x1');
         }
         return '无法兑换！';

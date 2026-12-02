@@ -296,16 +296,16 @@ class WucaiTrial
         $pid = (int)$pid;
         $lines = array();
         if (!empty($drops['jindou'])) {
-            if (ItemDb::give($pid, self::ITEM_JINDOU, (int)$drops['jindou'], 'wcs_trial', 'npc:' . self::NPC_ID) !== false)
+            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_JINDOU, (int)$drops['jindou'], 'wcs_trial', 'npc:' . self::NPC_ID) !== false)
                 $lines[] = '得到〖金豆〗x' . (int)$drops['jindou'];
         }
         if (!empty($drops['ci'])) {
-            if (ItemDb::give($pid, self::ITEM_CI, (int)$drops['ci'], 'wcs_trial', 'npc:' . self::NPC_ID) !== false)
+            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_CI, (int)$drops['ci'], 'wcs_trial', 'npc:' . self::NPC_ID) !== false)
                 $lines[] = '得到【关羽的印信】x' . (int)$drops['ci'];
         }
         if (!empty($drops['items'])) {
             foreach ($drops['items'] as $id => $n) {
-                if (ItemDb::give($pid, $id, $n, 'wcs_trial', 'npc:' . self::NPC_ID) !== false)
+                if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $id, $n, 'wcs_trial', 'npc:' . self::NPC_ID) !== false)
                     $lines[] = '得到' . self::itemName($id) . 'x' . $n;
             }
         }

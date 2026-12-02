@@ -51,7 +51,7 @@ public static function value($pid, $type)
 
     switch ($type) {
         case 'level': return (int)$c['level'];
-        case 'silver': return (int)CurrencyDb::balance($pid, 'bag');
+        case 'silver': return (int)\Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag');
         case 'country': return (int)$c['country_id'] > 0 ? 1 : 0;
 
         // 下面原来的 case 全部保留，不要删除

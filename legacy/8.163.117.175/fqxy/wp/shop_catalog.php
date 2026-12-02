@@ -234,7 +234,7 @@ if (!function_exists('shop_tabs')) {
         }
         if ($left > 0) {
             // 未扣够（有上锁的记录等）：把已扣的退回
-            if ($n - $left > 0) ItemDb::give($pid, $itemId, $n - $left, $reason . '_refund');
+            if ($n - $left > 0) \Hxxy\Player\BagService::kai()->legacyGive($pid, $itemId, $n - $left, $reason . '_refund');
             return false;
         }
         return true;

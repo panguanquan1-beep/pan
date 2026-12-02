@@ -638,9 +638,9 @@ class XianhunUpgrade
             if (!self::consumeBag($pid, $beanId, 1, 'xianhun-yj-bean')) {
                 return array('ok' => 0, 'msg' => '扣除金豆失败！');
             }
-            $ok = ItemDb::give($pid, $markId, 5, 'xianhun-yj-bean', 'xianhun-yj-bean', 'bag');
+            $ok = \Hxxy\Player\BagService::kai()->legacyGive($pid, $markId, 5, 'xianhun-yj-bean', 'xianhun-yj-bean', 'bag');
             if ($ok === false) {
-                ItemDb::give($pid, $beanId, 1, 'xianhun-yj-bean-refund', 'xianhun-yj-bean-refund', 'bag');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $beanId, 1, 'xianhun-yj-bean-refund', 'xianhun-yj-bean-refund', 'bag');
                 return array('ok' => 0, 'msg' => '兑换失败，已退还金豆。');
             }
             return array('ok' => 1, 'msg' => '兑换成功！失去『金豆』x1，得到『仙魂印记』x5。');
@@ -655,7 +655,7 @@ class XianhunUpgrade
             if (!self::prestigeAdd($pid, $swid, -$need, '恶魔广场声望')) {
                 return array('ok' => 0, 'msg' => '扣除恶魔广场声望失败！');
             }
-            $ok = ItemDb::give($pid, $markId, 1, 'xianhun-yj-sw', 'xianhun-yj-sw', 'bag');
+            $ok = \Hxxy\Player\BagService::kai()->legacyGive($pid, $markId, 1, 'xianhun-yj-sw', 'xianhun-yj-sw', 'bag');
             if ($ok === false) {
                 self::prestigeAdd($pid, $swid, $need, '恶魔广场声望');
                 return array('ok' => 0, 'msg' => '兑换失败，已退还恶魔广场声望。');
@@ -1028,7 +1028,7 @@ class XianhunUpgrade
         $map = self::prestigeMap();
         foreach ($costs as $c) {
             if ($c[0] === 'silver') {
-                $have = CurrencyDb::balance($pid, 'bag');
+                $have = \Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag');
                 if (self::cmpNum($have, $c[2]) < 0) {
                     return '对不起！升级需要：' . self::costText($costs) . '（银两不足）';
                 }
@@ -1106,7 +1106,7 @@ class XianhunUpgrade
         if ($itemId <= 0) return array('ok' => 0, 'msg' => '本服还没有物品「' . $ex['item'] . '」。', 'lost' => array());
         $payErr = self::payCosts($pid, $costs, 'xianhun-ex');
         if ($payErr !== '') return array('ok' => 0, 'msg' => $payErr, 'lost' => array());
-        $ok = ItemDb::give($pid, $itemId, 1, 'xianhun-ex', 'xianhun-ex', 'bag');
+        $ok = \Hxxy\Player\BagService::kai()->legacyGive($pid, $itemId, 1, 'xianhun-ex', 'xianhun-ex', 'bag');
         if ($ok === false) return array('ok' => 0, 'msg' => '兑换失败，请稍后再试。', 'lost' => array());
         return array('ok' => 1, 'msg' => '', 'lost' => self::costLines($costs));
     }
@@ -1130,7 +1130,7 @@ class XianhunUpgrade
         $map = self::prestigeMap();
         foreach ($costs as $c) {
             if ($c[0] === 'silver') {
-                $r = CurrencyDb::adjust($pid, '-' . (string)((int)$c[2]), 'bag');
+                $r = \Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . (string)((int)$c[2]), 'bag');
                 if ($r === false) return '银两不足！';
             } elseif ($c[0] === 'sw') {
                 if (!self::prestigeAdd($pid, $map[$c[1]], -1 * (int)$c[2], $c[1])) {

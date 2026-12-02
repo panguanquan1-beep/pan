@@ -10,14 +10,14 @@ include("./ini/zt_ini.php");
 $fb1=($iniFile->getItem('玩家信息','法宝经验'));
 $fb2=($iniFile->getItem('玩家信息','修炼经验'));
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
-$fb3=CurrencyDb::balance($wjid, 'bag');
+$fb3=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 if($fb1>=$fbb1&&$fb2>=$fbb2&&$fb3>=$fbb3){
 
 include("./sql/mysql.php");//调用数据库连接 
 include("./ini/zt_ini.php");
 $fbbb1=$fb1-$fbb1;
 $fbbb2=$fb2-$fbb2;
-$fbbb3 = CurrencyDb::adjust((int)$wjid, '-' . (string)$fbb3, 'bag');
+$fbbb3 = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . (string)$fbb3, 'bag');
 if ($fbbb3 === false) {
     echo "<font color=red>银两扣除失败，请刷新后重试。</font><br>";
 } else {

@@ -178,7 +178,7 @@ class Zhuanzhi79
     private static function backUp() { return iv_link('返回上一级', 7, self::$cur, '&&npcplain=1') . "<br/>"; }
     private static function sep() { return "-----------------------------<br/>-----------------------------<br/>"; }
     private static function game() { return self::L('返回游戏', 2, 0, '0') . "<br/>"; }
-    private static function give($pid, $item, $n) { ItemDb::give($pid, $item, $n, 'quest', 'zz79'); return '得到' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
+    private static function give($pid, $item, $n) { \Hxxy\Player\BagService::kai()->legacyGive($pid, $item, $n, 'quest', 'zz79'); return '得到' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
     private static function lose($pid, $item, $n) { ItemDb::consume($pid, $item, $n, 'quest', 'zz79'); return '失去' . iv_h(QuestDb::itemName($item)) . 'x' . (int)$n . "<br/>"; }
     private static function questOn($pid)
     {

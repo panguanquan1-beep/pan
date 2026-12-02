@@ -306,7 +306,7 @@ class StreetFeat
     public static function tiesuanpan($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0)
     {
         $opened = (int)PlayerDb::get($wjid, 'qianzhuang_opened', '0');
-        $ck = CurrencyDb::balance($wjid, 'warehouse');
+        $ck = \Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'warehouse');
         echo "相记银庄<br/>";
         echo "一位精明的老头，人称铁算盘<br/>";
         echo "你现在在钱庄的存款为：" . $ck . "两<br/>";
@@ -511,7 +511,7 @@ class StreetFeat
                 echo "你的〖银锭〗不足！<br/>";
             } else {
                 ItemDb::consume($wjid, $id, 1, 'bank', 'yinding');
-                CurrencyDb::adjust($wjid, '700000000', 'bag');
+                \Hxxy\Player\BagService::kai()->legacyAdjust($wjid, '700000000', 'bag');
                 echo "失去〖银锭〗x1<br/>银两+700000000<br/>";
             }
             echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -535,7 +535,7 @@ class StreetFeat
                 elseif ($iid <= 0) echo "兑换道具尚未入库！<br/>";
                 else {
                     PlayerDb::set($wjid, 'renmai', (string)($pts - $g['cost']));
-                    ItemDb::give($wjid, $iid, $g['qty'], 'invite', 'ex');
+                    \Hxxy\Player\BagService::kai()->legacyGive($wjid, $iid, $g['qty'], 'invite', 'ex');
                     echo "失去【人脉值】x" . $g['cost'] . "<br/>得到" . $g['name'] . "x" . $g['qty'] . "<br/>";
                 }
             }
@@ -550,7 +550,7 @@ class StreetFeat
                 echo "你的〖金豆〗不足！<br/>";
             } else {
                 ItemDb::consume($wjid, $bean, 10, 'ruyi', 'maomao');
-                ItemDb::give($wjid, $mao, 1, 'ruyi', 'maomao');
+                \Hxxy\Player\BagService::kai()->legacyGive($wjid, $mao, 1, 'ruyi', 'maomao');
                 echo "失去〖金豆〗x10<br/>得到〖如意毫毛〗x1<br/>";
             }
             echo self::a('返回上一级', 7, 1331, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -658,7 +658,7 @@ class StreetFeat
             elseif ($id <= 0) echo "道具尚未入库！<br/>";
             else {
                 PlayerDb::set($pid, $k, $day);
-                ItemDb::give($pid, $id, 3, 'ruyi', 'dan_hp');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $id, 3, 'ruyi', 'dan_hp');
                 echo "得到【vip仙丹(血)】x3<br/>";
             }
         } elseif ($act === 'def') {
@@ -668,7 +668,7 @@ class StreetFeat
             elseif ($id <= 0) echo "道具尚未入库！<br/>";
             else {
                 PlayerDb::set($pid, $k, $day);
-                ItemDb::give($pid, $id, 3, 'ruyi', 'dan_def');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $id, 3, 'ruyi', 'dan_def');
                 echo "得到【vip仙丹(防)】x3<br/>";
             }
         } elseif ($act === 'warehouse') {
@@ -686,7 +686,7 @@ class StreetFeat
             if ($mao <= 0 || ItemDb::qty($pid, $mao) < 1 || $juan <= 0) echo "你的〖如意毫毛〗不足！<br/>";
             else {
                 ItemDb::consume($pid, $mao, 1, 'ruyi', 'shjuan');
-                ItemDb::give($pid, $juan, 3, 'ruyi', 'shjuan');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $juan, 3, 'ruyi', 'shjuan');
                 echo "失去〖如意毫毛〗x1<br/>得到〖山河入场券〗x3<br/>";
             }
         } elseif ($act === 'pack') {
@@ -700,7 +700,7 @@ class StreetFeat
                 if ($up) echo "恭喜你！升级了（目前等级：" . $up . "级）<br/>";
                 $peach = 9408;
                 if (ItemDb::def($peach)) {
-                    ItemDb::give($pid, $peach, 10, 'ruyi', 'pack');
+                    \Hxxy\Player\BagService::kai()->legacyGive($pid, $peach, 10, 'ruyi', 'pack');
                     echo "得到【小蟠桃】x10<br/>";
                 }
             }
@@ -711,7 +711,7 @@ class StreetFeat
                 echo "你的条件不足！<br/>";
             } else {
                 ItemDb::consume($pid, $from, 3, 'ruyi', 'piliang');
-                ItemDb::give($pid, $to, 1, 'ruyi', 'piliang');
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $to, 1, 'ruyi', 'piliang');
                 echo "失去【vip仙丹(防)】x3<br/>得到【精致vip仙丹(防)】x1<br/>";
             }
         } else {

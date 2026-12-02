@@ -45,7 +45,7 @@ class DropRoll
             if ($d['qty_max'] !== null && (int)$d['qty_max'] > $qty) {
                 $qty = mt_rand($qty, (int)$d['qty_max']);
             }
-            if (ItemDb::give($pid, (int)$d['item_id'], $qty, 'drop', 'npc:' . $npcId) !== false) {
+            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$d['item_id'], $qty, 'drop', 'npc:' . $npcId) !== false) {
                 $got[] = array($d['name'], $qty);
             }
         }

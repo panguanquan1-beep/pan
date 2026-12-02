@@ -68,7 +68,7 @@ $cqwjmz=($iniFile->getItem('玩家信息','玩家名字'));
 $cqwjvip=($iniFile->getItem('玩家信息','vip等级'));
 //获取个人信息
 include("./ini/yl_ini.php");
-$cqyl=CurrencyDb::balance($wjid, 'bag');
+$cqyl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 if($cqyl>=$sl){
 
 //银两减少

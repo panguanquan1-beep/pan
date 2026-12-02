@@ -23,7 +23,7 @@ if($zsspd==1&&$zsspd2==1){
 	
 $wjid=$wjid1;
 include("./ini/yl_ini.php");
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 $wjid=$ckid;
 include("./ini/gswp_ini.php");
 $wpsl=($iniFile->getItem('物品数量',$npcc));

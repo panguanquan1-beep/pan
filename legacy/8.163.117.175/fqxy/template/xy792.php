@@ -15,7 +15,7 @@ if ($dragon_id <= 0) {
     $dragon_name = $dragon_def ? $dragon_def['name'] : '未知金龙';
     
     // 发放给玩家
-    ItemDb::give($wjid, $dragon_id, 1, 'use_box');
+    \Hxxy\Player\BagService::kai()->legacyGive($wjid, $dragon_id, 1, 'use_box');
     
     // 输出提示（完全遵照你的要求，极简）
     $out .= "得到" . $dragon_name . " x1<br/>";

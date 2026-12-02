@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $__silver_cost = isset($wwpsl) ? preg_replace('/\\D/', '', (string)$wwpsl) : '0';
 if ($__silver_cost === '') $__silver_cost = '0';
-$result = CurrencyDb::adjust((int)$wjid, '-' . $__silver_cost, 'bag');
+$result = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . $__silver_cost, 'bag');
 if ($result === false) {
     $ylmm = 3;
     $GLOBALS['__currency_operation_failed'] = true;

@@ -15,6 +15,7 @@ final class BagService
 {
     use BagDongzuo;
     use ShopDongzuo;
+    use BagJiu;
 
     public const PAGE_SIZE = 20;
 

@@ -313,7 +313,7 @@ class TiangongReward
             $fail('您的条件不符合！');
             return;
         }
-        ItemDb::give($pid, $giveId, $giveQty, 'tg', 'chaixi');
+        \Hxxy\Player\BagService::kai()->legacyGive($pid, $giveId, $giveQty, 'tg', 'chaixi');
         echo '<font color=black>得到' . $giveName . 'x' . $giveQty . '</font><br/>';
         echo self::link('返回上一级', 'tg_chaixi', $wjid, $a1, $cmid, $cdid, $clj, $npc) . '<br/>';
         XianhunUpgrade::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc);
@@ -426,7 +426,7 @@ class TiangongReward
                     TiangongItems::ensure();
                     $gid = TiangongItems::findExact($gn);
                 }
-                if ($gid > 0) ItemDb::give($pid, $gid, $gq, 'tg', 'ex');
+                if ($gid > 0) \Hxxy\Player\BagService::kai()->legacyGive($pid, $gid, $gq, 'tg', 'ex');
                 $msg = '得到' . $gn . 'x' . $gq;
             } else {
                 $msg = '抽取失败';
@@ -522,7 +522,7 @@ class TiangongReward
             return true;
         }
         if (!class_exists('ItemDb', false)) return false;
-        return ItemDb::give((int)$pid, $itemId, $n, $reason, $op);
+        return \Hxxy\Player\BagService::kai()->legacyGive((int)$pid, $itemId, $n, $reason, $op);
     }
 
     public static function qtyCmp($a, $b)

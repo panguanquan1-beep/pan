@@ -50,7 +50,7 @@ $ylsxf=$bfb;
 $ylmm=$zssl+$ylsxf;
 $wjid=$wjid1;
 include("./ini/yl_ini.php");
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 //判断银两是否够
 
 if($yl>=$ylmm){
@@ -70,7 +70,7 @@ $wjyll=9999999999999;
 } else{
 
 } 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 
 ///////////////////////////////////////////银两修改////////////////////////////////////
@@ -91,7 +91,7 @@ $wjyll=0;
 
 } 
 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$wjyll, 'bag') !== false;
 include("./ini/yl_ini.php");
 
 ///////////////////////////////////////////银两修改////////////////////////////////////

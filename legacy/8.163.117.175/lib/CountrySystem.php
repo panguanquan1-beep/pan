@@ -337,13 +337,13 @@ class CountrySystem
         $now = date('Y-m-d H:i:s');
         $ok = self::exec("INSERT INTO country_nation (name,monarch_id,created_at) VALUES (?,?,?)", 'sis', array($name, (int)$pid, $now));
         if (!$ok) {
-            ItemDb::give($pid, self::TOKEN_ID, 50, 'country_found_refund', (string)$pid);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, self::TOKEN_ID, 50, 'country_found_refund', (string)$pid);
             return array(false, '国家建立失败，玄铁令已退回。');
         }
         $cid = (int)self::db()->insert_id;
         if (!self::exec("INSERT INTO country_member (player_id,country_id,role,joined_at) VALUES (?,?,?,?)", 'iiss', array((int)$pid, $cid, 'monarch', $now))) {
             self::exec("DELETE FROM country_nation WHERE id=?", 'i', array($cid));
-            ItemDb::give($pid, self::TOKEN_ID, 50, 'country_found_refund', (string)$pid);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, self::TOKEN_ID, 50, 'country_found_refund', (string)$pid);
             return array(false, '国家成员登记失败，玄铁令已退回。');
         }
         return array(true, '建国成功！国名：' . $name . '。玄武大街已开启【国家领地入口】。');
@@ -410,7 +410,7 @@ class CountrySystem
         if (ItemDb::consume($pid, $m['id'], $n, 'country_donate', (string)$pid) === false) return array(false, '扣除材料失败。');
         $ok = self::exec("UPDATE country_nation SET $key=$key+?, reputation=reputation+? WHERE id=?", 'iii', array($n, $n * (int)$m['rep'], (int)$c['id']));
         if (!$ok) {
-            ItemDb::give($pid, $m['id'], $n, 'country_donate_refund', (string)$pid);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $m['id'], $n, 'country_donate_refund', (string)$pid);
             return array(false, '捐献失败，材料已退回。');
         }
         return array(true, '已捐献' . $m['name'] . ' x' . $n . '，获得国家声望 ' . ($n * (int)$m['rep']) . ' 点。');
@@ -423,12 +423,12 @@ class CountrySystem
         $c = self::myCountry($pid);
         if (!$c) return array(false, '你还没有国家。');
         $amount = self::mulDigits('15000000000', $times);
-        $bal = CurrencyDb::balance($pid, 'bag');
+        $bal = \Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag');
         if (self::cmpDigits($bal, $amount) < 0) return array(false, '背包银两不足，需要 ' . self::fmtSilver($amount) . '。');
-        if (CurrencyDb::adjust($pid, '-' . $amount, 'bag') === false) return array(false, '银两扣除失败。');
+        if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $amount, 'bag') === false) return array(false, '银两扣除失败。');
         $ok = self::exec("UPDATE country_nation SET silver=silver+?, reputation=reputation+? WHERE id=?", 'sii', array($amount, $times, (int)$c['id']));
         if (!$ok) {
-            CurrencyDb::adjust($pid, $amount, 'bag');
+            \Hxxy\Player\BagService::kai()->legacyAdjust($pid, $amount, 'bag');
             return array(false, '捐献失败，银两已退回。');
         }
         return array(true, '已捐献 ' . self::fmtSilver($amount) . '，获得国家声望 ' . $times . ' 点。');
@@ -1071,9 +1071,9 @@ class CountrySystem
         $r = self::one("SELECT claimed FROM country_war_reward WHERE country_id=? AND week_key=?", 'is', array((int)$c['id'], $wk));
         if (!$r) return array(false, '本周没有可领取的城战胜利奖励。');
         if ((int)$r['claimed']) return array(false, '本周城战奖励已经领取过了。');
-        if (ItemDb::give($pid, self::PACK_ID, 20, 'country_war_reward', (string)$pid) === false
-            || ItemDb::give($pid, 10051, 20, 'country_war_reward', (string)$pid) === false
-            || ItemDb::give($pid, self::GOLD_BEAN_ID, 2000, 'country_war_reward', (string)$pid) === false) {
+        if (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::PACK_ID, 20, 'country_war_reward', (string)$pid) === false
+            || \Hxxy\Player\BagService::kai()->legacyGive($pid, 10051, 20, 'country_war_reward', (string)$pid) === false
+            || \Hxxy\Player\BagService::kai()->legacyGive($pid, self::GOLD_BEAN_ID, 2000, 'country_war_reward', (string)$pid) === false) {
             return array(false, '奖励发放失败，请稍后再试。');
         }
         self::exec("UPDATE country_war_reward SET claimed=1 WHERE country_id=? AND week_key=?", 'is', array((int)$c['id'], $wk));
@@ -1156,7 +1156,7 @@ class CountrySystem
         if (ItemDb::consume($pid, self::TOKEN_ID, 5, 'country_war_apply', (string)$pid) === false) return array(false, '玄铁令扣除失败。');
         $ok = self::exec("INSERT INTO country_war_apply (city_id,country_id,side,week_key,created_at) VALUES (?,?,?,?,?)", 'iisss', array($cityId, (int)$c['id'], $side, $wk, date('Y-m-d H:i:s')));
         if (!$ok) {
-            ItemDb::give($pid, self::TOKEN_ID, 5, 'country_war_apply_refund', (string)$pid);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, self::TOKEN_ID, 5, 'country_war_apply_refund', (string)$pid);
             return array(false, '申请失败，玄铁令已退回。');
         }
         return array(true, '已提交【' . $city['name'] . '】' . ($side === 'attack' ? '攻城' : '协助守城') . '申请，消耗玄铁令5个。');
@@ -1191,7 +1191,7 @@ class CountrySystem
         if (!$t) return array(false, '你还没有领取任务。');
         if ((int)$t['claimed'] === 1) return array(false, '任务奖励已经领取过了。');
         if ((int)$t['progress'] < (int)$t['target']) return array(false, '任务尚未完成：' . (int)$t['progress'] . '/' . (int)$t['target'] . '。');
-        if (ItemDb::give($pid, self::GOLD_BEAN_ID, 300, 'country_task_reward', (string)$pid) === false) {
+        if (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::GOLD_BEAN_ID, 300, 'country_task_reward', (string)$pid) === false) {
             return array(false, '奖励发放失败，请稍后再试。');
         }
         self::exec("UPDATE country_task SET claimed=1, updated_at=? WHERE player_id=? AND day=?", 'sis', array(date('Y-m-d H:i:s'), (int)$pid, $t['day']));
@@ -1259,7 +1259,7 @@ class CountrySystem
         if (!self::exec("UPDATE country_nation SET reputation=reputation-300 WHERE id=?", 'i', array((int)$c['id']))) {
             return array(false, '国家声望扣除失败。');
         }
-        if (ItemDb::give($pid, self::DRAGON_ID, 1, 'country_dragon', (string)$pid) === false) {
+        if (\Hxxy\Player\BagService::kai()->legacyGive($pid, self::DRAGON_ID, 1, 'country_dragon', (string)$pid) === false) {
             self::exec("UPDATE country_nation SET reputation=reputation+300 WHERE id=?", 'i', array((int)$c['id']));
             return array(false, '黑龙珠发放失败，声望已退回。');
         }
@@ -1379,7 +1379,7 @@ class CountrySystem
         foreach (self::$mats as $key => $m) {
             $n = mt_rand(0, 5);
             if ($n <= 0) continue;
-            if (ItemDb::give($pid, $m['id'], $n, 'country_resource_pack', (string)$pid) !== false) {
+            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $m['id'], $n, 'country_resource_pack', (string)$pid) !== false) {
                 $lines[] = $m['name'] . ' x' . $n;
             }
         }
@@ -1468,10 +1468,10 @@ class CountrySystem
         }
         if ($cmd === 'wanshou') {
             $need = '1000000';
-            if (self::cmpDigits(CurrencyDb::balance($pid, 'bag'), $need) < 0) {
+            if (self::cmpDigits(\Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag'), $need) < 0) {
                 return array(false, '进入万寿山需要100万两银两。');
             }
-            if (CurrencyDb::adjust($pid, '-' . $need, 'bag') === false) {
+            if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $need, 'bag') === false) {
                 return array(false, '银两扣除失败。');
             }
             self::teleport($pid, 25, 35);
@@ -1527,10 +1527,10 @@ class CountrySystem
                     return array(false, '今日银两兑换上限为VIP等级平方+1，共 ' . $daily['limit'] . ' 个；已兑换 ' . $daily['used'] . ' 个，还可兑换 ' . $daily['remain'] . ' 个。');
                 }
                 $need = self::mulDigits('15000000000', $n);
-                if (self::cmpDigits(CurrencyDb::balance($pid, 'bag'), $need) < 0) return array(false, '银两不足' . self::fmtSilver($need) . '。');
-                if (CurrencyDb::adjust($pid, '-' . $need, 'bag') === false) return array(false, '银两扣除失败。');
-                if (ItemDb::give($pid, $iron, $n, 'country_yaoshi', (string)$pid) === false) {
-                    CurrencyDb::adjust($pid, $need, 'bag');
+                if (self::cmpDigits(\Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag'), $need) < 0) return array(false, '银两不足' . self::fmtSilver($need) . '。');
+                if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $need, 'bag') === false) return array(false, '银两扣除失败。');
+                if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $iron, $n, 'country_yaoshi', (string)$pid) === false) {
+                    \Hxxy\Player\BagService::kai()->legacyAdjust($pid, $need, 'bag');
                     return array(false, '发放失败，银两已退回。');
                 }
                 self::exec("INSERT INTO country_claim (player_id,kind,day,qty) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE qty=qty+VALUES(qty)", 'issi', array((int)$pid, 'yaoshi_silver', $daily['day'], $n));
@@ -1539,8 +1539,8 @@ class CountrySystem
             if ($method === 'bean') {
                 if (ItemDb::qty($pid, self::GOLD_BEAN_ID, 'bag') < $n) return array(false, '金豆不足，需要 ' . $n . ' 个。');
                 if (ItemDb::consume($pid, self::GOLD_BEAN_ID, $n, 'country_yaoshi', (string)$pid) === false) return array(false, '金豆扣除失败。');
-                if (ItemDb::give($pid, $iron, $n, 'country_yaoshi', (string)$pid) === false) {
-                    ItemDb::give($pid, self::GOLD_BEAN_ID, $n, 'country_yaoshi_refund', (string)$pid);
+                if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $iron, $n, 'country_yaoshi', (string)$pid) === false) {
+                    \Hxxy\Player\BagService::kai()->legacyGive($pid, self::GOLD_BEAN_ID, $n, 'country_yaoshi_refund', (string)$pid);
                     return array(false, '发放失败，金豆已退回。');
                 }
                 return array(true, '兑换成功：铁耀石 x' . $n . '。');
@@ -1566,15 +1566,15 @@ class CountrySystem
             $needQty = $cfg[1] * $times;
             $needSilver = self::mulDigits($cfg[2], $times);
             if (ItemDb::qty($pid, $cfg[0], 'bag') < $needQty) return array(false, '需要 ' . $needQty . ' 个前置耀石。');
-            if (self::cmpDigits(CurrencyDb::balance($pid, 'bag'), $needSilver) < 0) return array(false, '银两不足 ' . self::fmtSilver($needSilver) . '。');
+            if (self::cmpDigits(\Hxxy\Player\BagService::kai()->legacyBalance($pid, 'bag'), $needSilver) < 0) return array(false, '银两不足 ' . self::fmtSilver($needSilver) . '。');
             if (!self::consumeAny($pid, $cfg[0], $needQty, 'country_yaoshi_up')) return array(false, '前置耀石扣除失败。');
-            if (CurrencyDb::adjust($pid, '-' . $needSilver, 'bag') === false) {
-                ItemDb::give($pid, $cfg[0], $needQty, 'country_yaoshi_up_refund', (string)$pid);
+            if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $needSilver, 'bag') === false) {
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $cfg[0], $needQty, 'country_yaoshi_up_refund', (string)$pid);
                 return array(false, '银两扣除失败。');
             }
-            if (ItemDb::give($pid, $cfg[3], $times, 'country_yaoshi_up', (string)$pid) === false) {
-                ItemDb::give($pid, $cfg[0], $needQty, 'country_yaoshi_up_refund', (string)$pid);
-                CurrencyDb::adjust($pid, $needSilver, 'bag');
+            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $cfg[3], $times, 'country_yaoshi_up', (string)$pid) === false) {
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $cfg[0], $needQty, 'country_yaoshi_up_refund', (string)$pid);
+                \Hxxy\Player\BagService::kai()->legacyAdjust($pid, $needSilver, 'bag');
                 return array(false, '升级失败，材料已退回。');
             }
             return array(true, '升级成功：获得' . $cfg[4] . ' x' . $times . '。');
@@ -1594,8 +1594,8 @@ class CountrySystem
             $cfg = $map[$parts[2]];
             if (ItemDb::qty($pid, $cfg[0], 'bag') < 1) return array(false, '你没有' . $cfg[2] . '。');
             if (ItemDb::consume($pid, $cfg[0], 1, 'country_yaoshi_recycle', (string)$pid) === false) return array(false, '回收失败。');
-            if (CurrencyDb::adjust($pid, '+' . $cfg[1], 'bag') === false) {
-                ItemDb::give($pid, $cfg[0], 1, 'country_yaoshi_recycle_refund', (string)$pid);
+            if (\Hxxy\Player\BagService::kai()->legacyAdjust($pid, '+' . $cfg[1], 'bag') === false) {
+                \Hxxy\Player\BagService::kai()->legacyGive($pid, $cfg[0], 1, 'country_yaoshi_recycle_refund', (string)$pid);
                 return array(false, '银两发放失败，耀石已退回。');
             }
             return array(true, '已回收' . $cfg[2] . '，获得 ' . self::fmtSilver($cfg[1]) . '。');

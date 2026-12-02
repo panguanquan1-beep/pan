@@ -185,7 +185,7 @@ if ($zsspd == 1) {
             );
             if ($consumeResult === false) {
                 if ($taken > 0) {
-                    ItemDb::give($pid, $itemId, $taken, '金银山兑换', 'jys_exchange');
+                    \Hxxy\Player\BagService::kai()->legacyGive($pid, $itemId, $taken, '金银山兑换', 'jys_exchange');
                 }
                 return false;
             }
@@ -197,7 +197,7 @@ if ($zsspd == 1) {
         }
 
         if ($taken > 0) {
-            ItemDb::give($pid, $itemId, $taken, '金银山兑换', 'jys_exchange');
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $itemId, $taken, '金银山兑换', 'jys_exchange');
         }
         return false;
     };
@@ -207,7 +207,7 @@ if ($zsspd == 1) {
             $rid = (int)$it[0];
             $rqty = (int)$it[1];
             if ($rid > 0 && $rqty > 0) {
-                $ok = ItemDb::give($pid, $rid, $rqty, '金银山兑换', 'jys_exchange');
+                $ok = \Hxxy\Player\BagService::kai()->legacyGive($pid, $rid, $rqty, '金银山兑换', 'jys_exchange');
                 if ($ok === false) {
                     error_log('金银山兑换退还失败：wjid=' . (int)$pid . ', item_id=' . $rid . ', qty=' . $rqty);
                 }
@@ -374,7 +374,7 @@ if ($zsspd == 1) {
             $jys['幸运值'] = $luckHave - $totalLuck;
         }
 
-        $giveResult = ItemDb::give($wjid, $rewardId, $rewardQty, '金银山兑换', 'jys_exchange');
+        $giveResult = \Hxxy\Player\BagService::kai()->legacyGive($wjid, $rewardId, $rewardQty, '金银山兑换', 'jys_exchange');
         if ($giveResult === false) {
             $jys['幸运值'] = $oldLuck;
             $jysRefundItems($wjid, $consumed);
@@ -561,7 +561,7 @@ if ($zsspd == 1) {
                         $itemName = (string)$p['name'];
 
                         // 只有成功发放的物品才发送全服公告
-                        $giveResult = ItemDb::give(
+                        $giveResult = \Hxxy\Player\BagService::kai()->legacyGive(
                             $wjid,
                             $itemId,
                             $itemQty,

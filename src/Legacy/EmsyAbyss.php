@@ -717,7 +717,7 @@ class EmsyAbyss
     {
         $n = (int)$n;
         if (class_exists('CurrencyDb', false) && method_exists('CurrencyDb', 'adjust')) {
-            return CurrencyDb::adjust($pid, '-' . $n, 'bag');
+            return \Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $n, 'bag');
         }
         if (class_exists('PlayerDb', false) && isset(PlayerDb::$silver)) {
             if (PlayerDb::$silver < $n) return false;
@@ -761,7 +761,7 @@ class EmsyAbyss
         }
         $ids = EmsyAbyssData::itemIds();
         if (class_exists('ItemDb', false) && isset($ids[$name])) {
-            return ItemDb::give($pid, $ids[$name], BigQty::norm($qty), 'emsy', 'exchange');
+            return \Hxxy\Player\BagService::kai()->legacyGive($pid, $ids[$name], BigQty::norm($qty), 'emsy', 'exchange');
         }
         return false;
     }

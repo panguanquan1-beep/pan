@@ -558,7 +558,7 @@ class QuestDb
         require_once __DIR__ . '/PlayerDb.php';
         if ((int)$q['reward_exp'] > 0) { $__up = PlayerDb::addExp($pid, $q['reward_exp']); $out[] = "经验+" . $q['reward_exp']; if ($__up) $out[] = "恭喜你！升级了（目前等级：" . $__up . "级）"; }
         if ((int)$q['reward_silver'] > 0) { PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
-        if ($q['reward_item']) { $__iq = (int)$q['reward_item_qty']; if ($__iq < 1) $__iq = 1; ItemDb::give($pid, (int)$q['reward_item'], $__iq, 'quest', 'quest:' . $qid); $d = ItemDb::def($q['reward_item']); $out[] = "得到" . $d['name'] . "x" . $__iq; }
+        if ($q['reward_item']) { $__iq = (int)$q['reward_item_qty']; if ($__iq < 1) $__iq = 1; \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$q['reward_item'], $__iq, 'quest', 'quest:' . $qid); $d = ItemDb::def($q['reward_item']); $out[] = "得到" . $d['name'] . "x" . $__iq; }
         if ($q['kind'] === '阵营') { require_once __DIR__ . '/AchieveDb.php'; AchieveDb::addCampGx($pid, 10); $out[] = "阵营贡献+10"; }
         \Hxxy\Module\Quest\QuestService::kai()->jiHuo($pid, $q);
         self::acceptNextMainline($pid, $q);
@@ -671,7 +671,7 @@ class QuestDb
         foreach (array_filter(explode(',', (string)$list)) as $pr) {
             $a = explode(':', $pr); $id = (int)$a[0]; $n = isset($a[1]) ? (int)$a[1] : 1;
             if ($id <= 0 || $n <= 0) continue;
-            ItemDb::give($pid, $id, $n, 'quest', $op);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $id, $n, 'quest', $op);
             $out[] = '得到' . self::itemName($id) . 'x' . $n;
         }
         return $out;

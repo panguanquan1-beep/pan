@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $item = (int)(isset($_POST['item_id']) ? $_POST['item_id'] : 0);
             $qty = gm_safe_int(isset($_POST['qty']) ? $_POST['qty'] : 1, 1, 999999, 1);
             require_once XYGM_ROOT . '/lib/ItemDb.php';
-            $result = ItemDb::give($pid, $item, $qty, 'GM后台发放', $user['username']);
+            $result = \Hxxy\Player\BagService::kai()->legacyGive($pid, $item, $qty, 'GM后台发放', $user['username']);
             $ok = $result !== false;
             $message = $ok ? '物品已发放到玩家背包。' : '发放失败：请确认物品定义、玩家物品表和背包数据均已初始化。';
             $logDetail = 'player=' . $pid . ', item=' . $item . ', qty=' . $qty;

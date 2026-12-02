@@ -4,7 +4,7 @@ require_once(__DIR__."/../../lib/ItemDb.php");
 $wpid=(int)$wpid; $wpsl=(int)$wpsl; $wjid=(int)$wjid;
 $__def=ItemDb::def($wpid);
 if($__def && $wpsl>=1 && $wpsl<=5000000 && $wjid>=10000001 && $wjid<=20000000){
-    $__after=ItemDb::give($wjid,$wpid,$wpsl,'gm_give','gm:'.$wjiddd);
+    $__after=\Hxxy\Player\BagService::kai()->legacyGive($wjid,$wpid,$wpsl,'gm_give','gm:'.$wjiddd);
     if($__after!==false){
         echo "<font color=red>【发放成功通知】</font><br>";
         echo "已向玩家（".$wjid."）发放".htmlspecialchars($__def['name'])."x".$wpsl."，当前背包数量".$__after."<br>";

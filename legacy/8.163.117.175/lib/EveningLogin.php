@@ -71,7 +71,7 @@ class EveningLogin
             return 'fail';
         }
         PlayerDb::set($pid, self::KV, date('Y-m-d'));
-        ItemDb::give($pid, $id, 1, 'evening', 'claim');
+        \Hxxy\Player\BagService::kai()->legacyGive($pid, $id, 1, 'evening', 'claim');
         return 'ok';
     }
 

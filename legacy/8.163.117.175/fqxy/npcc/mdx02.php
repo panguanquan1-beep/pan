@@ -11,7 +11,7 @@ if($sl>=1&&$sl<=1000){
 $wp3pd=$gmjg*$sl;
 
 include("./ini/yl_ini.php");
-$yl=CurrencyDb::balance($wjid, 'bag');
+$yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 if($wp3pd<=$yl){
 include("./ini/bbrl_ini.php");
 $bbrla=($iniFile->getItem('背包已用容量','容量'));
@@ -27,7 +27,7 @@ include("./ini/yl_ini.php");
 $yll=$yl-$wp3pd;
 include("./sql/mysql.php");//调用数据库连接 
 $q2="all_yl"; //数据库位置 
-$result = CurrencyDb::setBalance((int)$wjid, (string)$yll, 'bag') !== false;
+$result = \Hxxy\Player\BagService::kai()->legacySetBalance((int)$wjid, (string)$yll, 'bag') !== false;
 include("./ini/yl_ini.php");
 //缓存修改
 

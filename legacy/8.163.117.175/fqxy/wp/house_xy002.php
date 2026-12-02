@@ -124,7 +124,7 @@ if (!function_exists('xy2h_h')) {
         $amount = (int)ceil((float)$amount);
         if ($amount <= 0) return true;
         if ($currency === 'silver') {
-            if (!CurrencyDb::debitWithin($db, $pid, $amount)) { $error = '银两不足或扣除失败，需要 ' . $amount . ' 两。'; return false; }
+            if (!\Hxxy\Player\BagService::kai()->legacyDebit( $pid, $amount)) { $error = '银两不足或扣除失败，需要 ' . $amount . ' 两。'; return false; }
             return true;
         }
         if ($currency === 'goldbean') {
@@ -273,12 +273,18 @@ if (!HouseDb::schemaReady()) {
                     } else {
                         $payError = '';
                         $cost = (int)ceil((float)$def['base_price']);
-                        if (xy2h_pay($xy2h_db, $xy2h_pid, (string)$def['currency'], $cost, $payError) && xy2h_exec($xy2h_db, "INSERT INTO xy_player_furniture (player_id,furniture_id,furniture_level,item_status,acquired_at) VALUES (?,?,1,'inventory',NOW())", 'ii', array($xy2h_pid, $xy2h_object))) {
+                        $fuKuan = xy2h_pay($xy2h_db, $xy2h_pid, (string)$def['currency'], $cost, $payError);
+                        if ($fuKuan && xy2h_exec($xy2h_db, "INSERT INTO xy_player_furniture (player_id,furniture_id,furniture_level,item_status,acquired_at) VALUES (?,?,1,'inventory',NOW())", 'ii', array($xy2h_pid, $xy2h_object))) {
                             $newId = (int)$xy2h_db->insert_id;
                             xy2h_log($xy2h_db, $xy2h_pid, 'furniture_buy', $newId, $def['name'] . ' / ' . $cost . ' ' . $def['currency']);
                             $xy2h_ok = true;
                             $xy2h_err = '购买成功！' . $def['name'] . ' 已放入家具列表。';
-                        } else $xy2h_err = $payError !== '' ? $payError : '购买家具失败。';
+                        } else {
+                            if ($fuKuan && (string)$def['currency'] === 'silver') {
+                                \Hxxy\Player\BagService::kai()->legacyAdjust($xy2h_pid, (string)$cost, 'bag');
+                            }
+                            $xy2h_err = $payError !== '' ? $payError : '购买家具失败。';
+                        }
                     }
                 } elseif ($xy2h_action === 'upgrade') {
                     $item = xy2h_one($xy2h_db, "SELECT pf.id,pf.furniture_level,fd.id AS furniture_id,fd.code,fd.name,fd.base_price,fd.currency,fd.max_level FROM xy_player_furniture pf JOIN xy_furniture_def fd ON fd.id=pf.furniture_id WHERE pf.id=? AND pf.player_id=? AND pf.item_status IN ('inventory','placed') AND fd.enabled=1 LIMIT 1 FOR UPDATE", 'ii', array($xy2h_object, $xy2h_pid));
@@ -291,10 +297,16 @@ if (!HouseDb::schemaReady()) {
                     else {
                         $from = (int)$item['furniture_level']; $to = $from + 1;
                         $cost = (int)ceil((float)$item['base_price'] * $from); $payError = '';
-                        if (xy2h_pay($xy2h_db, $xy2h_pid, (string)$item['currency'], $cost, $payError) && xy2h_exec_affected($xy2h_db, 'UPDATE xy_player_furniture SET furniture_level=? WHERE id=? AND player_id=? AND furniture_level=?', 'iiii', array($to, $xy2h_object, $xy2h_pid, $from)) === 1) {
+                        $fuKuan = xy2h_pay($xy2h_db, $xy2h_pid, (string)$item['currency'], $cost, $payError);
+                        if ($fuKuan && xy2h_exec_affected($xy2h_db, 'UPDATE xy_player_furniture SET furniture_level=? WHERE id=? AND player_id=? AND furniture_level=?', 'iiii', array($to, $xy2h_object, $xy2h_pid, $from)) === 1) {
                             xy2h_log($xy2h_db, $xy2h_pid, 'furniture_upgrade', $xy2h_object, $item['name'] . ' ' . $from . '→' . $to . ' / ' . $cost);
                             $xy2h_ok = true; $xy2h_err = '升级成功！' . $item['name'] . ' 已升至 ' . $to . ' 级。';
-                        } else $xy2h_err = $payError !== '' ? $payError : '家具升级失败。';
+                        } else {
+                            if ($fuKuan && (string)$item['currency'] === 'silver') {
+                                \Hxxy\Player\BagService::kai()->legacyAdjust($xy2h_pid, (string)$cost, 'bag');
+                            }
+                            $xy2h_err = $payError !== '' ? $payError : '家具升级失败。';
+                        }
                     }
                 } elseif ($xy2h_action === 'place') {
                     $placeParts = explode(':', $xy2h_arg, 2);
