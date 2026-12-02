@@ -52,7 +52,10 @@ expect(PageRouter::resolve(32000)['template'] === 'template/xy32000.php', '32000
 expect(PageRouter::resolve(0)['action'] === 'missing', '页号 0 拦截');
 expect(PageRouter::resolve(10000)['action'] === 'missing', '页号 10000 拦截');
 expect(PageRouter::inRefreshWhitelist(319), '319 仍在非法刷新白名单');
+expect(PageRouter::inRefreshWhitelist(701), '背包页仍允许停在原地');
+expect(!PageRouter::inRefreshWhitelist(703), '使用物品不是可重放的停留页');
 expect(!PageRouter::inRefreshWhitelist(2), '页号 2 不在白名单');
+expect(class_exists('CurrencyDb'), '银两类可以按名字加载');
 
 expect(Clock::isMaintenanceWindow(23, 50, 10000002), '23:50 维护');
 expect(!Clock::isMaintenanceWindow(23, 49, 10000002), '23:49 不维护');

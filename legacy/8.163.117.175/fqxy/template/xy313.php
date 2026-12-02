@@ -84,6 +84,7 @@ if ($zsspd == 1) {
             echo "<font color=red>快速任务目标地点不存在，未扣除银两。</font><br/>";
         } else {
             include("./ini/yl_ini.php");
+            require_once __DIR__ . '/../../lib/CurrencyDb.php';
             $bagSilver = CurrencyDb::balance($wjid, 'bag');
 
             if ($bagSilver >= $fee) {

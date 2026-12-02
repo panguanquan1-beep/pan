@@ -34,9 +34,13 @@ include_once(__DIR__ . "/../core/helpers.php");
 
 if (!function_exists('iv_link')) {
     /** 生成游戏内链接；$extra 为附加 GET 参数（如 '&&pg=2'） */
-    function iv_link($text, $page, $npcId = 0, $extra = '', $accesskey = '')
+    function iv_link($text, $page = null, $npcId = 0, $extra = '', $accesskey = '')
     {
         global $wjid, $a1;
+        // 旧背包末尾写了 iv_link('Y币赞助<br/>')，没有页号。PHP 8 会中断，后面的使用链接就存不进去。
+        if ($page === null || $page === '') {
+            return (string) $text;
+        }
         $id = cmd_link($page, $npcId);
         $ak = $accesskey !== '' ? " accesskey='$accesskey'" : '';
         return "<a href='xy.php?uid={$wjid}&&cmd={$id}&&sid={$a1}{$extra}'{$ak}>{$text}</a>";

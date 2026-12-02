@@ -355,12 +355,18 @@ if (DbIniStore::fileExists($file)) {
             echo '当前的页面ID(cmdd)是: ' . $cmdd . '<br>';
             exit;
         }
+        $__pageThrew = null;
         if ($route['action'] === 'house_off') {
             echo '<font color="red">房屋系统正在重构，旧住宅、官宅及家具功能已全部停用。</font><br/>';
             echo '<font color="black">后续将通过新的数据库系统重新开放。</font><br/>';
             echo "<a href='xy.php?uid=" . (int) $wjid . "&&cmd=" . (int) $cmid . "&&sid=" . htmlspecialchars((string) $a1, ENT_QUOTES, 'UTF-8') . "'><font color='blue'>返回游戏</font></a><br/>";
         } elseif (DbIniStore::isFile($route['template'])) {
-            include $route['template'];
+            try {
+                include $route['template'];
+            } catch (Throwable $e) {
+                // 页面中途中断时也要把已经画出来的链接写回去，否则下一次点击会被判非法刷新。
+                $__pageThrew = $e;
+            }
         }
 
         $path = 'ache/' . $wjid;
@@ -370,6 +376,9 @@ if (DbIniStore::fileExists($file)) {
         $iniFile->addCategory('验证信息', ['xcmid值' => $a4, 'dcmid值' => $a5]);
         $iniFile->updItem('验证信息', ['xcmid值' => $a4, 'dcmid值' => $a5]);
         xy_write_cmd_links($iniFile, $a4, $a5, $cdid, $clj, $npc);
+        if ($__pageThrew instanceof Throwable) {
+            throw $__pageThrew;
+        }
         $etime = microtime(true);
         $total = substr((string) ($etime - $stime), 0, 5) * 1000;
     } else {
