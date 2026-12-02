@@ -422,6 +422,32 @@ expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163
 expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy411.php'), 'pages/sign_tier.php'), '累计签到旧页只打开新领取');
 expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy763.php'), 'pages/street.php'), '福利动作旧页只打开新分发');
 expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy302.php'), 'pages/sign_day.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy302.php'), 'qd_pz.php'), '每日签到不再走旧的签到脚本');
+$duanFu = file_get_contents(dirname(__DIR__) . '/src/Module/Forge/ForgeService.php');
+expect(is_string($duanFu) && str_contains($duanFu, 'suoWan') && str_contains($duanFu, 'kaiShiWu') && str_contains($duanFu, 'cheHuiWu') && str_contains($duanFu, 'kouWuPin') && str_contains($duanFu, 'faDaoJu') && str_contains($duanFu, 'FOR UPDATE') && !str_contains($duanFu, 'ItemDb') && !str_contains($duanFu, 'PlayerDb'), '锻造在锁里改孔和扣物品，不调用旧库');
+expect(\Hxxy\Module\Forge\ForgeService::DA_KONG === [8, 10, 11, 12] && \Hxxy\Module\Forge\ForgeService::MEI_DANG === 2 && \Hxxy\Module\Forge\ForgeService::CHAO_KONG === 3 && \Hxxy\Module\Forge\ForgeService::JING_DING === 20 && \Hxxy\Module\Forge\ForgeService::XIN_FA_KONG === 20 && \Hxxy\Module\Forge\ForgeService::XIN_FA_YIN === '10000000', '打孔档位、精炼上限和心法费用保持原数');
+foreach ([
+    'src/Module/Forge/views/gem_list.php',
+    'src/Module/Forge/views/refine.php',
+    'src/Module/Forge/views/forge_result.php',
+    'src/Module/Forge/views/xinfa_result.php',
+] as $shiTu) {
+    $wen = file_get_contents(dirname(__DIR__) . '/' . $shiTu);
+    expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'PlayerDb'), $shiTu . ' 只负责画，不查库');
+}
+foreach ([
+    '715' => 'pages/punch.php',
+    '716' => 'pages/unsocket.php',
+    '717' => 'pages/gems.php',
+    '718' => 'pages/socket.php',
+    '719' => 'pages/super_punch.php',
+    '713' => 'pages/refine.php',
+    '723' => 'pages/refine_do.php',
+    '724' => 'pages/auto_socket.php',
+    '796' => 'pages/xinfa.php',
+] as $yeHao => $yeWen) {
+    $mo = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy' . $yeHao . '.php');
+    expect(str_contains($mo, $yeWen) && !str_contains($mo, 'ItemDb'), '页 ' . $yeHao . ' 只打开新锻造页');
+}
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";
