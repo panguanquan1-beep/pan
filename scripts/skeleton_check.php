@@ -448,6 +448,15 @@ foreach ([
     $mo = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy' . $yeHao . '.php');
     expect(str_contains($mo, $yeWen) && !str_contains($mo, 'ItemDb'), '页 ' . $yeHao . ' 只打开新锻造页');
 }
+expect(\Hxxy\Module\Faction\CampStore::YING === ['阐教', '截教'] && \Hxxy\Module\Faction\CampStore::jingFei(0) === 100 && \Hxxy\Module\Faction\CampStore::jingFei(3) === 400 && \Hxxy\Module\Faction\CampStore::jingFei(4) === 0, '阵营只有阐教截教，精炼贡献按原档');
+expect(\Hxxy\Module\Faction\CountryStore::juanYinShu(1) === '15000000000' && \Hxxy\Module\Faction\CountryStore::juanYinShu(2) === '30000000000' && \Hxxy\Module\Faction\CountryStore::XUAN_TIE === 11104 && \Hxxy\Module\Faction\CountryStore::JIAN_GUO_LING === 50, '建国令牌和捐银数量保持原数');
+expect(preg_match('/^\d{4}-\d{2}$/', \Hxxy\Module\Faction\CountryStore::zhouJian(gmmktime(12, 0, 0, 6, 15, 2026))) === 1, '城战周键是年加周序号');
+$yingFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CampStore.php');
+$guoFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CountryStore.php');
+$lieFu = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/sql_schema/083_country_columns.sql');
+expect(str_contains($yingFu, 'suoWan') && str_contains($yingFu, 'kaiShiWu') && str_contains($yingFu, 'cheHuiWu') && str_contains($yingFu, 'FOR UPDATE') && !str_contains($yingFu, 'ItemDb') && !str_contains($yingFu, 'PlayerDb'), '阵营在背包锁里改身份和贡献');
+expect(str_contains($guoFu, 'suoWan') && str_contains($guoFu, 'kaiShiWu') && str_contains($guoFu, 'cheHuiWu') && str_contains($guoFu, 'kouWuPin') && str_contains($guoFu, 'faYinLiang') && str_contains($guoFu, 'faDaoJu') && str_contains($guoFu, 'FOR UPDATE') && !str_contains($guoFu, 'ItemDb') && !str_contains($guoFu, 'PlayerDb'), '国家扣物品、银两和改状态在同一笔事务');
+expect(str_contains($lieFu, 'country_claim ADD COLUMN qty INT NOT NULL DEFAULT 0') && str_contains($lieFu, 'country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT'), '国家表补上数量和结算周');
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";
