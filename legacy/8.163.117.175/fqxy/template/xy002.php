@@ -227,14 +227,13 @@ if (!empty($__gnPage) && $__gnShown < $__gnLimit) {
     chat_scene_public_nation((int)$wjid, $__gnSt, $__gnLimit, $__gnShown);
 }
 
-//系统动态msg / 静态msg（受 页面聊天 + 游戏公告(场景中) + 显示信息条数 控制）
+//系统动态msg（受 页面聊天 + 游戏公告(场景中) + 显示信息条数 控制）
 if (!empty($__gnAnn) && $__gnShown < $__gnLimit) {
     $__gnM = $__gnLimit - $__gnShown;
     if (isset($m)) { $__gnOldM = $m; }
     $m = $__gnM;
     ob_start();
     include("./msg/msgg01.php");
-    include("./msg/msgg03.php");
     $__gnHtml = ob_get_clean();
     if (isset($__gnOldM)) { $m = $__gnOldM; }
     if ($__gnHtml !== '') {

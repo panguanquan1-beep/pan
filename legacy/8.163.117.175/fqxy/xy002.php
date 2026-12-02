@@ -165,8 +165,6 @@ $iniFile->delItem('玩家发言', $ltmax1);
 
 //系统动态msg
 include("./msg/msgg01.php");
-//系统静态msg
-include("./msg/msgg03.php");
 
 ///玩家操作造成的msg
 include("./ini/msg_ini.php");
