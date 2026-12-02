@@ -154,11 +154,7 @@ final class AccountService
 
     private static function account(): PDO
     {
-        try {
-            return Database::pdo(ConnectionKind::Account);
-        } catch (RuntimeException $e) {
-            throw new RuntimeException('数据库连接失败，请检查环境变量');
-        }
+        return Database::pdo(ConnectionKind::Account);
     }
 
     private static function nextUid(PDO $pdo): int

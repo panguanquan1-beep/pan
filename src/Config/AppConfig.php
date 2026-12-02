@@ -33,10 +33,7 @@ final class AppConfig
         if (self::$loaded) {
             return;
         }
-        foreach ([
-            $projectRoot . '/.env',
-            $projectRoot . '/legacy/8.163.117.175/.env',
-        ] as $envPath) {
+        foreach (self::envCandidates($projectRoot) as $envPath) {
             if (is_file($envPath)) {
                 self::loadEnv($envPath);
                 break;
@@ -99,9 +96,47 @@ final class AppConfig
         return self::env('GM_SECRET', '');
     }
 
+    public static function booted(): bool
+    {
+        return self::$loaded;
+    }
+
     public static function envFile(): string
     {
         return self::$envPath;
+    }
+
+    /**
+     * 没读到 .env 时告诉页面该把文件放哪。
+     *
+     * @return list<string>
+     */
+    public static function envCandidates(string $projectRoot): array
+    {
+        $list = [
+            $projectRoot . '/.env',
+            $projectRoot . '/legacy/8.163.117.175/.env',
+        ];
+        $script = (string) ($_SERVER['SCRIPT_FILENAME'] ?? '');
+        if ($script !== '') {
+            $dir = dirname($script);
+            for ($i = 0; $i < 8; $i++) {
+                $list[] = $dir . '/.env';
+                $parent = dirname($dir);
+                if ($parent === $dir) {
+                    break;
+                }
+                $dir = $parent;
+            }
+        }
+        $out = [];
+        foreach ($list as $path) {
+            $path = str_replace('\\', '/', $path);
+            if (!in_array($path, $out, true)) {
+                $out[] = $path;
+            }
+        }
+        return $out;
     }
 
     public static function env(string $key, string $default = ''): string
@@ -139,7 +174,8 @@ final class AppConfig
             }
             $key = trim(substr($line, 0, $eq));
             $value = trim(substr($line, $eq + 1));
-            if ($key === '' || getenv($key) !== false) {
+            $already = getenv($key);
+            if ($key === '' || ($already !== false && $already !== '')) {
                 continue;
             }
             if (

@@ -27,7 +27,7 @@ final class Database
         if (isset(self::$pdo[$key])) {
             return self::$pdo[$key];
         }
-        $cfg = AppConfig::db();
+        $cfg = self::pei();
         $name = match ($kind) {
             ConnectionKind::Game => $cfg['game_db'],
             ConnectionKind::Account => $cfg['account_db'],
@@ -57,7 +57,7 @@ final class Database
         if (self::$gameMysqli instanceof mysqli) {
             return self::$gameMysqli;
         }
-        $cfg = AppConfig::db();
+        $cfg = self::pei();
         mysqli_report(MYSQLI_REPORT_OFF);
         $db = @new mysqli($cfg['host'], $cfg['user'], $cfg['pass'], $cfg['game_db'], $cfg['port']);
         if ($db->connect_errno) {
@@ -67,6 +67,16 @@ final class Database
         $db->set_charset('utf8mb4');
         self::$gameMysqli = $db;
         return $db;
+    }
+
+    /** @return array{host:string,port:int,user:string,pass:string,game_db:string,account_db:string} */
+    private static function pei(): array
+    {
+        if (!AppConfig::booted()) {
+            AppConfig::boot(AppConfig::projectRoot());
+        }
+
+        return AppConfig::db();
     }
 
     private static function lianJieShiBai(string $raw, string $name): string
@@ -82,7 +92,7 @@ final class Database
             $yuan = '连不上数据库';
         }
         $lai = AppConfig::envFile() === ''
-            ? '没有读到 .env，当前用户 ' . $cfg['user'] . '、密码为空'
+            ? '没有读到 .env，请放到 ' . AppConfig::projectRoot() . '/.env'
             : '已读 .env，用户 ' . $cfg['user'];
 
         return '数据库连接失败：' . $yuan . '。' . $lai . '。主机 ' . $cfg['host'] . '，库 ' . $name . '。';

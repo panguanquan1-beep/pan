@@ -30,4 +30,5 @@ if ($autoload === '') {
 }
 
 require $autoload;
+\Hxxy\Bootstrap::init(dirname(__DIR__));
 \Hxxy\Http\LoginController::kai();

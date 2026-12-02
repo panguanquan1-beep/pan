@@ -36,7 +36,7 @@ class DbIniStore
                 self::$db = \Hxxy\Infrastructure\Db\Database::gameMysqli();
             } catch (Throwable $e) {
                 error_log($e->getMessage());
-                die('数据库连接失败，请检查环境变量');
+                die($e->getMessage());
             }
         }
         return self::$db;
