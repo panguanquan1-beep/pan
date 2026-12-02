@@ -13,14 +13,6 @@ if (!class_exists('EmsyAbyss', false)) {
     $__emsy = dirname(__FILE__) . '/../../lib/EmsyAbyss.php';
     if (is_file($__emsy)) require_once $__emsy;
 }
-if (!class_exists('FactionCamp', false)) {
-    $__fc = dirname(__FILE__) . '/../../lib/FactionCamp.php';
-    if (is_file($__fc)) require_once $__fc;
-}
-if (!class_exists('FactionCampShop', false)) {
-    $__fcs = dirname(__FILE__) . '/../../lib/FactionCampShop.php';
-    if (is_file($__fcs)) require_once $__fcs;
-}
 if (!function_exists('fb_back')) {
 function fb_back($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
 {
@@ -86,6 +78,18 @@ function fb_go_scene($wjid, $dtx, $dty)
 if (!class_exists('FubenAutoAtk', false)) {
     $__aa = dirname(__FILE__) . '/../../lib/FubenAutoAtk.php';
     if (is_file($__aa)) require_once $__aa;
+}
+$__campMen = dirname(__DIR__, 4) . '/src/Module/Faction/pages/camp_gate.php';
+if (is_file($__campMen) && include $__campMen) {
+    return;
+}
+if (!class_exists('FactionCamp', false)) {
+    $__fc = dirname(__FILE__) . '/../../lib/FactionCamp.php';
+    if (is_file($__fc)) require_once $__fc;
+}
+if (!class_exists('FactionCampShop', false)) {
+    $__fcs = dirname(__FILE__) . '/../../lib/FactionCampShop.php';
+    if (is_file($__fcs)) require_once $__fcs;
 }
 if (class_exists('FactionCamp', false)) {
     $__campOut = FactionCamp::handle772($__id, $wjid, $wjid, $a1, $cmid, $cdid, $clj, $npc);

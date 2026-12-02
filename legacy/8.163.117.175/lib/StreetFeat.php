@@ -146,73 +146,9 @@ class StreetFeat
 
     public static function guojiaDashi($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0)
     {
-        require_once __DIR__ . '/CountrySystem.php';
-        $pid = (int)$wjid;
-        $act = isset($_GET['nact']) ? trim((string)$_GET['nact']) : '';
-        if ($act !== '') {
-            $__res = CountrySystem::handleAction($pid, $act);
-            if (is_array($__res)) {
-                echo ($__res[0] ? "<font color=green>" : "<font color=red>") . htmlspecialchars($__res[1], ENT_QUOTES, 'UTF-8') . "</font><br/>";
-            }
-        }
-
-        echo "国家大使(国家领地开通)<br/>";
-        echo "申请建立国家、加入已有国家，或进入本国领地。<br/>";
-
-        $__mk = function ($text, $action = '') use (&$cmid, &$cdid, &$clj, &$npc, $pid, $a1) {
-            $cmid++;
-            $cdid[] = $cmid;
-            $clj[] = 7;
-            $npc[] = 1332;
-            $url = "xy.php?uid={$pid}&&cmd={$cmid}&&sid={$a1}";
-            if ($action !== '') $url .= "&nact=" . urlencode($action);
-            return "<a href='" . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . "'><font color=blue>" . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . "</font></a>";
-        };
-
-        $me = CountrySystem::myCountry($pid);
-
-        if ($act === 'enter' && $me) {
-            echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-            return;
-        }
-
-        if (!$me) {
-            $tokens = ItemDb::qty($pid, CountrySystem::TOKEN_ID, 'bag');
-            echo "<b>建立国家</b><br/>";
-            echo "建国任务：向国家大使递交 <b>50 个玄铁令</b>，即可建立自己的国家。<br/>";
-            echo "玄铁令来源：兵马俑坑(4,4)【兵马大元帅】10%概率掉落。<br/>";
-            echo "你当前持有玄铁令：<b>" . (int)$tokens . "</b> / 50<br/>";
-            if ($tokens >= 50) {
-                $cmid++;
-                $cdid[] = $cmid;
-                $clj[] = 7;
-                $npc[] = 1332;
-                echo "<form method='get' action='xy.php' style='margin:6px 0;'>";
-                echo "<input type='hidden' name='uid' value='" . $pid . "'/>";
-                echo "<input type='hidden' name='cmd' value='" . (int)$cmid . "'/>";
-                echo "<input type='hidden' name='sid' value='" . htmlspecialchars($a1, ENT_QUOTES, 'UTF-8') . "'/>";
-                echo "<input type='hidden' name='nact' value='found'/>";
-                echo "国名：<input type='text' name='cname' maxlength='12' placeholder='可留空，默认角色名+国' style='width:180px;'/> ";
-                echo "<input type='submit' value='递交50个玄铁令，建立国家'/>";
-                echo "</form>";
-            } else {
-                echo "<font color=#a40000>玄铁令不足，先去兵马俑坑击杀【兵马大元帅】收集。</font><br/>";
-            }
-
-            $list = CountrySystem::countries();
-            if ($list) {
-                echo "<b>加入已有国家</b><br/>";
-                foreach ($list as $c) {
-                    echo "【" . htmlspecialchars($c['name'], ENT_QUOTES, 'UTF-8') . "】 Lv." . (int)$c['level'] . "　国民 " . CountrySystem::memberCount((int)$c['id']) . " 人　" . $__mk('申请加入', 'join:' . (int)$c['id']) . "<br/>";
-                }
-            }
-        } else {
-            echo "你当前属于【<b>" . htmlspecialchars($me['name'], ENT_QUOTES, 'UTF-8') . "</b>】，职位：<b>" . CountrySystem::roleName($me['role']) . "</b><br/>";
-            echo CountrySystem::countryResourceLine($me) . "<br/>";
-            echo $__mk('进入国家领地', 'enter') . "<br/>";
-        }
-
-        echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+        $moShi = 'street';
+        $npcc = 1332;
+        require dirname(__DIR__, 3) . '/src/Module/Faction/pages/country.php';
     }
 
     public static function levelGift($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0)

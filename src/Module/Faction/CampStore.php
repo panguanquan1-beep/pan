@@ -37,6 +37,40 @@ final class CampStore
         return 100 * ($dang + 1);
     }
 
+    public function duGong(int $playerId): string
+    {
+        $cha = $this->dai->lianJie()->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ?');
+        $cha->execute([$playerId, 'camp_gx']);
+        $v = $cha->fetchColumn();
+        $s = ltrim(preg_replace('/\D/', '', is_string($v) ? $v : '') ?? '', '0');
+
+        return $s === '' ? '0' : $s;
+    }
+
+    /** @return array<int,int> */
+    public function duLian(int $playerId): array
+    {
+        $chu = [];
+        $cha = $this->dai->lianJie()->prepare('SELECT k, v FROM player_kv WHERE player_id = ? AND k IN (?, ?, ?, ?)');
+        $cha->execute([$playerId, 'camp_ref1', 'camp_ref2', 'camp_ref3', 'camp_ref4']);
+        foreach ($cha->fetchAll() as $hang) {
+            if (!is_array($hang)) {
+                continue;
+            }
+            $ge = (int) substr((string) $hang['k'], -1);
+            if ($ge >= 1 && $ge <= 4) {
+                $chu[$ge] = max(0, min(4, (int) $hang['v']));
+            }
+        }
+        for ($i = 1; $i <= 4; $i++) {
+            if (!isset($chu[$i])) {
+                $chu[$i] = 0;
+            }
+        }
+
+        return $chu;
+    }
+
     public function duYing(int $playerId): string
     {
         $cha = $this->dai->lianJie()->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ?');

@@ -93,8 +93,14 @@ final class CountryStore
                     return $this->jie(false, 'you', '你已经有国家了。');
                 }
                 $ming = $this->guoMing($db, $playerId, $ming);
+                if ($ming === null) {
+                    return $this->jie(false, 'chong', '这个国名已经有人用了，玄铁令没有扣除。');
+                }
+                if ($this->shuWuNei($db, $playerId, self::XUAN_TIE) < self::JIAN_GUO_LING) {
+                    return $this->jie(false, 'shao', '建立国家需要递交50个玄铁令，令牌没有扣除。');
+                }
                 if (!$dai->kouWuPin($playerId, self::XUAN_TIE, (string) self::JIAN_GUO_LING, 'country_found')) {
-                    return $this->jie(false, 'shao', '建立国家需要递交50个玄铁令。');
+                    return $this->jie(false, 'shao', '玄铁令扣除失败，国家没有建立。');
                 }
                 $now = date('Y-m-d H:i:s');
                 $db->prepare('INSERT INTO country_nation (name, monarch_id, created_at) VALUES (?, ?, ?)')
@@ -166,13 +172,13 @@ final class CountryStore
                 return $this->jie(false, 'wu', '你还没有国家。');
             }
             if (!$dai->kouWuPin($playerId, $liao['id'], (string) $n, 'country_donate')) {
-                return $this->jie(false, 'shao', '背包中的' . $liao['ming'] . '不足。');
+                return $this->jie(false, 'shao', '背包中的' . $liao['ming'] . '不足，物资没有被扣掉。');
             }
             $sheng = $n * $liao['sheng'];
             $geng = $db->prepare("UPDATE country_nation SET {$cai} = {$cai} + ?, reputation = reputation + ? WHERE id = ?");
             $geng->execute([$n, $sheng, $cheng['id']]);
             if ($geng->rowCount() !== 1) {
-                return $this->jie(false, 'mang', '捐献失败。');
+                return $this->jie(false, 'mang', '捐献没有写成，物资还在背包里。');
             }
             $dai->tiJiaoWu();
 
@@ -194,12 +200,12 @@ final class CountryStore
                 return $this->jie(false, 'wu', '你还没有国家。');
             }
             if (!$dai->faYinLiang($playerId, '-' . $e)) {
-                return $this->jie(false, 'shao', '背包银两不足。');
+                return $this->jie(false, 'shao', '背包银两不足，银两没有被扣掉。');
             }
             $geng = $db->prepare('UPDATE country_nation SET silver = silver + ?, reputation = reputation + ? WHERE id = ?');
             $geng->execute([$e, $ci, $cheng['id']]);
             if ($geng->rowCount() !== 1) {
-                return $this->jie(false, 'mang', '捐献失败。');
+                return $this->jie(false, 'mang', '捐献没有写成，银两还在背包里。');
             }
             $dai->tiJiaoWu();
 
@@ -426,7 +432,8 @@ final class CountryStore
         return is_array($hang) ? $hang : null;
     }
 
-    private function guoMing(PDO $db, int $playerId, string $ming): string
+    /** 整理国名。已经有同名国家时返回 null，调用方不得扣令牌。 */
+    private function guoMing(PDO $db, int $playerId, string $ming): ?string
     {
         $ming = trim($ming);
         if ($ming === '') {
@@ -441,21 +448,129 @@ final class CountryStore
         } elseif (strlen($ming) > 32) {
             $ming = substr($ming, 0, 32);
         }
-        $di = $ming;
-        $n = 1;
         $cha = $db->prepare('SELECT id FROM country_nation WHERE name = ?');
-        while ($n <= 100) {
-            $cha->execute([$ming]);
-            $you = $cha->fetchColumn();
-            $cha->closeCursor();
-            if ($you === false) {
-                return $ming;
-            }
-            $n++;
-            $ming = $di . $n;
+        $cha->execute([$ming]);
+        if ($cha->fetchColumn() !== false) {
+            return null;
         }
 
-        return $di . $n;
+        return $ming;
+    }
+
+    public static function jueSe(string $role): string
+    {
+        if ($role === 'monarch') {
+            return '君主';
+        }
+        if ($role === 'vice') {
+            return '副君主';
+        }
+        if ($role === 'legion') {
+            return '军团长';
+        }
+
+        return '国民';
+    }
+
+    /** @return array<string,mixed>|null */
+    public function kan(int $playerId): ?array
+    {
+        $cha = $this->dai->lianJie()->prepare(
+            'SELECT n.*, m.role FROM country_member m INNER JOIN country_nation n ON n.id = m.country_id WHERE m.player_id = ?'
+        );
+        $cha->execute([$playerId]);
+        $hang = $cha->fetch();
+
+        return is_array($hang) ? $hang : null;
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function lieBiao(): array
+    {
+        $cha = $this->dai->lianJie()->query(
+            'SELECT n.id, n.name, n.level, COUNT(m.player_id) AS ren
+             FROM country_nation n LEFT JOIN country_member m ON m.country_id = n.id
+             GROUP BY n.id, n.name, n.level ORDER BY n.id'
+        );
+        if ($cha === false) {
+            return [];
+        }
+        $lie = [];
+        foreach ($cha->fetchAll() as $hang) {
+            if (is_array($hang)) {
+                $lie[] = $hang;
+            }
+        }
+
+        return $lie;
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function chengYuanMen(int $guoId): array
+    {
+        $cha = $this->dai->lianJie()->prepare(
+            'SELECT m.player_id, m.role, p.name, p.level
+             FROM country_member m LEFT JOIN player_char p ON p.player_id = m.player_id
+             WHERE m.country_id = ? ORDER BY m.joined_at'
+        );
+        $cha->execute([$guoId]);
+        $lie = [];
+        foreach ($cha->fetchAll() as $hang) {
+            if (is_array($hang)) {
+                $lie[] = $hang;
+            }
+        }
+
+        return $lie;
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function chengChi(): array
+    {
+        $cha = $this->dai->lianJie()->query(
+            'SELECT c.id, c.name, c.weekday, c.owner_country_id, c.last_week, n.name AS owner_name
+             FROM country_war_city c LEFT JOIN country_nation n ON n.id = c.owner_country_id
+             ORDER BY c.id'
+        );
+        if ($cha === false) {
+            return [];
+        }
+        $lie = [];
+        foreach ($cha->fetchAll() as $hang) {
+            if (is_array($hang)) {
+                $lie[] = $hang;
+            }
+        }
+
+        return $lie;
+    }
+
+    public function shuWu(int $playerId, int $itemId): int
+    {
+        return $this->shuWuNei($this->dai->lianJie(), $playerId, $itemId);
+    }
+
+    public function yinLiang(int $playerId): string
+    {
+        $cha = $this->dai->lianJie()->prepare('SELECT bbyl FROM all_yl WHERE wjid = ?');
+        $cha->execute([$playerId]);
+        $v = $cha->fetchColumn();
+        if (!is_string($v) && !is_numeric($v)) {
+            return '0';
+        }
+        $s = ltrim(preg_replace('/\D/', '', (string) $v) ?? '', '0');
+
+        return $s === '' ? '0' : $s;
+    }
+
+    private function shuWuNei(PDO $db, int $playerId, int $itemId): int
+    {
+        $cha = $db->prepare(
+            "SELECT COALESCE(SUM(qty), 0) FROM player_item WHERE player_id = ? AND location = 'bag' AND item_id = ? AND locked = 0"
+        );
+        $cha->execute([$playerId, $itemId]);
+
+        return (int) $cha->fetchColumn();
     }
 
     private function wanJiaMing(PDO $db, int $playerId): string

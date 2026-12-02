@@ -55,8 +55,7 @@ echo  "祭赛国声望：".$sw[祭赛国声望]."<br>";
 echo  "朱紫国声望：".$sw[朱紫国声望]."<br>";
 echo  "比丘国声望：".$sw[比丘国声望]."<br>";
 echo  "天法国声望：".$sw[天法国声望]."<br>";
-require_once(__DIR__ . "/../../lib/PlayerDb.php");
-echo  "阵营贡献值：".(int)PlayerDb::get($wjid, 'camp_gx', '0')."<br>";
+echo  "阵营贡献值：".htmlspecialchars(\Hxxy\Module\Faction\CampStore::kai()->duGong((int)$wjid), ENT_QUOTES, 'UTF-8')."<br>";
 
 //cmd及超链接值
 $cmid=$cmid+1;

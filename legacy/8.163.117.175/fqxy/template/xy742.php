@@ -12,10 +12,8 @@ $xb = ((int)$p['性别'] == 1) ? '男' : (((int)$p['性别'] == 2) ? '女' : '�
 $g = function ($k, $d = '') use ($p) { return (isset($p[$k]) && $p[$k] !== '') ? $p[$k] : $d; };
 // 可用功能直接接入现有页面，不再跳转到无关的 746 占位页面。
 // ID 后面括号改为所属阵营（阐教/截教），未入营不加括号；头衔行仍用门派。
-if (!class_exists('FactionCamp', false)) {
-    require_once __DIR__ . '/../../lib/FactionCamp.php';
-}
-$__idCamp = class_exists('FactionCamp', false) ? FactionCamp::idCampSuffix(FactionCamp::campOf((int)$oid)) : '';
+$__ying = \Hxxy\Module\Faction\CampStore::kai()->duYing((int)$oid);
+$__idCamp = ($__ying === '阐教' || $__ying === '截教') ? '(' . $__ying . ')' : '';
 require_once(__DIR__ . "/../../lib/RuyiDb.php");
 $vip = RuyiDb::getVipLevel($oid);
 // 逐行对照参考 257_a2_player1 / 310_zl_player

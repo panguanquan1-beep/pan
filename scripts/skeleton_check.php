@@ -457,6 +457,24 @@ $lieFu = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/sq
 expect(str_contains($yingFu, 'suoWan') && str_contains($yingFu, 'kaiShiWu') && str_contains($yingFu, 'cheHuiWu') && str_contains($yingFu, 'FOR UPDATE') && !str_contains($yingFu, 'ItemDb') && !str_contains($yingFu, 'PlayerDb'), '阵营在背包锁里改身份和贡献');
 expect(str_contains($guoFu, 'suoWan') && str_contains($guoFu, 'kaiShiWu') && str_contains($guoFu, 'cheHuiWu') && str_contains($guoFu, 'kouWuPin') && str_contains($guoFu, 'faYinLiang') && str_contains($guoFu, 'faDaoJu') && str_contains($guoFu, 'FOR UPDATE') && !str_contains($guoFu, 'ItemDb') && !str_contains($guoFu, 'PlayerDb'), '国家扣物品、银两和改状态在同一笔事务');
 expect(str_contains($lieFu, 'country_claim ADD COLUMN qty INT NOT NULL DEFAULT 0') && str_contains($lieFu, 'country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT'), '国家表补上数量和结算周');
+$jianGuo = substr($guoFu, (int) strpos($guoFu, 'function jianGuo'), 1200);
+expect(str_contains($jianGuo, '这个国名已经有人用了，玄铁令没有扣除。') && strpos($jianGuo, '这个国名已经有人用了') < strpos($jianGuo, 'kouWuPin'), '重名建国在扣令牌之前返回');
+foreach ([
+    'src/Module/Faction/pages/country.php',
+    'src/Module/Faction/pages/camp_gate.php',
+    'src/Module/Faction/pages/camp_board.php',
+    'legacy/8.163.117.175/fqxy/template/xy32000.php',
+    'legacy/8.163.117.175/fqxy/template/xy187.php',
+    'legacy/8.163.117.175/fqxy/template/xy760.php',
+] as $men) {
+    $wen = (string) file_get_contents(dirname(__DIR__) . '/' . $men);
+    expect($wen !== '' && !str_contains($wen, 'CountrySystem') && !str_contains($wen, 'FactionCamp') && !str_contains($wen, 'AchieveDb'), $men . ' 不再调用旧的阵营或国家类');
+}
+$jieYin = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy772.php');
+expect(strpos($jieYin, 'camp_gate.php') !== false && strpos($jieYin, 'camp_gate.php') < strpos($jieYin, 'FactionCamp.php'), '入营退营在加载旧阵营类之前接手');
+$daShi = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/StreetFeat.php');
+$daShiPian = substr($daShi, (int) strpos($daShi, 'function guojiaDashi'), 400);
+expect(str_contains($daShiPian, 'country.php') && !str_contains($daShiPian, 'CountrySystem'), '玄武大街的国家大使只打开新国家页');
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";
