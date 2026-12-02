@@ -1,0 +1,52 @@
+<?php
+include_once("./wp/item_view.php");
+include_once("./core/page_bootstrap.php");
+if (page_lock()) {
+    $p = explode('_', (string)$npcc);
+    $rowId = (int)$p[0];
+    $want = isset($_POST['use_qty']) ? max(1, min(9999, (int)$_POST['use_qty'])) : 1;
+
+    $r = ItemDb::row($wjid, $rowId);
+    if (!$r || !$r['batch_use']) {
+        echo "该物品不能批量使用！<br/>";
+    } else {
+        $__d = ItemDb::def($r['item_id']);
+        $maxUse   = isset($__d['max_use'])   ? (int)$__d['max_use']   : 0;
+        $dailyMax = isset($__d['daily_max']) ? (int)$__d['daily_max'] : 0;
+
+        $usedTotal = ($maxUse > 0)   ? ItemDb::useCount($wjid, $__d['id'])       : 0;
+        $usedToday = ($dailyMax > 0) ? ItemDb::dailyUseCount($wjid, $__d['id']) : 0;
+
+        $remainTotal = ($maxUse > 0)   ? max(0, $maxUse - $usedTotal)   : 9999;
+        $remainDaily = ($dailyMax > 0) ? max(0, $dailyMax - $usedToday) : 9999;
+        $remain = min($remainTotal, $remainDaily, (int)$r['qty']);
+
+        $want = min($want, $remain);
+
+        if ($want <= 0) {
+            if ($dailyMax > 0 && $usedToday >= $dailyMax) {
+                echo "该物品今日已达使用上限" . $dailyMax . "次！<br/>";
+            } elseif ($maxUse > 0 && $usedTotal >= $maxUse) {
+                echo "该物品已达使用上限" . $maxUse . "次！<br/>";
+            } else {
+                echo "无法使用！<br/>";
+            }
+        } else {
+            $done = 0;
+            for ($k = 0; $k < $want; $k++) {
+                // 实时再检查一次
+                if ($maxUse > 0 && ItemDb::useCount($wjid, $__d['id']) >= $maxUse) break;
+                if ($dailyMax > 0 && ItemDb::dailyUseCount($wjid, $__d['id']) >= $dailyMax) break;
+
+                ob_start(); include("./wp/item_use.php"); ob_end_clean();
+                if (!$itemUseOk) break;
+                $done++;
+            }
+            if ($done > 0) {
+                echo "成功使用" . $done . "个" . iv_h($r['name']) . "！<br/>";
+            }
+        }
+    }
+    echo "----------<br/>" . iv_link('返回列表', 701, 0, iv_context_extra()) . "<br/>" . iv_link('返回游戏', 2, 0, '', '0') . "<br/>";
+    page_unlock();
+}

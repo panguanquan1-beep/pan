@@ -1,0 +1,349 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '官道',
+        'desc' => '官道往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '山脚',
+                'dty' => 1,
+            ),
+            'down' => array(
+                'name' => '宝林寺',
+                'dty' => 16,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '东门',
+                'dty' => 21,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '桃林',
+                'dty' => 15,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山脚',
+        'desc' => '山脚往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '山坡',
+                'dty' => 2,
+            ),
+            'down' => array(
+                'name' => '官道',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '民居',
+                'dty' => 13,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '平顶山',
+                'dty' => 14,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山坡',
+        'desc' => '山坡往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '关口',
+                'dty' => 3,
+            ),
+            'down' => array(
+                'name' => '山脚',
+                'dty' => 1,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '关口',
+        'desc' => '关口往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '山坡',
+                'dty' => 2,
+            ),
+            'left' => array(
+                'name' => '山道',
+                'dty' => 5,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山道',
+        'desc' => '山道往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '山道',
+                'dty' => 5,
+            ),
+            'right' => array(
+                'name' => '关口',
+                'dty' => 3,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山道',
+        'desc' => '山道往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '夹欲关',
+                'dty' => 6,
+            ),
+            'down' => array(
+                'name' => '山道',
+                'dty' => 5,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '乌林子',
+                'dty' => 11,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '夹欲关',
+        'desc' => '夹欲关往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '夹脊关',
+                'dty' => 7,
+            ),
+            'down' => array(
+                'name' => '山道',
+                'dty' => 5,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '土地庙',
+                'dty' => 8,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '夹脊关',
+        'desc' => '夹脊关往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '夹欲关',
+                'dty' => 6,
+            ),
+        ),
+    ),
+    array(
+        'name' => '土地庙',
+        'desc' => '土地庙往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '土地庙后院',
+                'dty' => 9,
+            ),
+            'down' => array(
+                'name' => '乌林子',
+                'dty' => 11,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '夹欲关',
+                'dty' => 6,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '黑龙殿',
+                'dty' => 10,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '土地庙后院',
+        'desc' => '土地庙后院往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '土地庙',
+                'dty' => 8,
+            ),
+        ),
+    ),
+    array(
+        'name' => '黑龙殿',
+        'desc' => '黑龙殿往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '土地庙',
+                'dty' => 8,
+            ),
+        ),
+    ),
+    array(
+        'name' => '乌林子',
+        'desc' => '乌林子往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '土地庙',
+                'dty' => 8,
+            ),
+            'left' => array(
+                'name' => '山道',
+                'dty' => 5,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '压龙山',
+                'dty' => 12,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '压龙山',
+        'desc' => '压龙山往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '乌林子',
+                'dty' => 11,
+            ),
+        ),
+    ),
+    array(
+        'name' => '民居',
+        'desc' => '民居往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '山脚',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '平顶山',
+        'desc' => '平顶山往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '山脚',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '桃林',
+        'desc' => '桃林往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '官道',
+                'dty' => 0,
+            ),
+        ),
+    ),
+    array(
+        'name' => '宝林寺',
+        'desc' => '宝林寺往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '官道',
+                'dty' => 0,
+            ),
+            'down' => array(
+                'name' => '宝殿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '宝殿',
+        'desc' => '宝殿往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '宝林寺',
+                'dty' => 16,
+            ),
+            'down' => array(
+                'name' => '禅院',
+                'dty' => 18,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '西厢房',
+                'dty' => 20,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '东厢房',
+                'dty' => 19,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '禅院',
+        'desc' => '禅院往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '宝殿',
+                'dty' => 17,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东厢房',
+        'desc' => '东厢房往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '宝殿',
+                'dty' => 17,
+            ),
+        ),
+    ),
+    array(
+        'name' => '西厢房',
+        'desc' => '西厢房往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '宝殿',
+                'dty' => 17,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东门',
+        'desc' => '东门往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '坤元街',
+                'dty' => 22,
+            ),
+            'right' => array(
+                'name' => '官道',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '坤元街',
+        'desc' => '坤元街往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '东门',
+                'dty' => 21,
+            ),
+        ),
+    ),
+);

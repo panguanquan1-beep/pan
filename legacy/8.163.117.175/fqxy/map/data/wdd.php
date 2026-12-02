@@ -1,0 +1,324 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '无底洞(4,4)',
+        'desc' => '无底洞(4,4)往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '无底洞(4,3)',
+                'dty' => 7,
+            ),
+            'left' => array(
+                'name' => '无底洞(3,4)',
+                'dty' => 1,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(3,4)',
+        'desc' => '无底洞(3,4)往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '无底洞(3,3)',
+                'dty' => 6,
+            ),
+            'left' => array(
+                'name' => '无底洞(2,4)',
+                'dty' => 2,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '无底洞(4,4)',
+                'dty' => 0,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(2,4)',
+        'desc' => '无底洞(2,4)往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '无底洞(2,3)',
+                'dty' => 5,
+            ),
+            'left' => array(
+                'name' => '无底洞(1,4)',
+                'dty' => 3,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '无底洞(3,4)',
+                'dty' => 1,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(1,4)',
+        'desc' => '无底洞(1,4)往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '无底洞(1,3)',
+                'dty' => 4,
+            ),
+            'right' => array(
+                'name' => '无底洞(2,4)',
+                'dty' => 2,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(1,3)',
+        'desc' => '无底洞(1,3)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(1,4)',
+                'dty' => 3,
+            ),
+            'down' => array(
+                'name' => '无底洞(1,2)',
+                'dty' => 11,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '无底洞(2,3)',
+                'dty' => 5,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(2,3)',
+        'desc' => '无底洞(2,3)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(2,4)',
+                'dty' => 2,
+            ),
+            'down' => array(
+                'name' => '无底洞(2,2)',
+                'dty' => 10,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '无底洞(1,3)',
+                'dty' => 4,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '无底洞(3,3)',
+                'dty' => 6,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(3,3)',
+        'desc' => '无底洞(3,3)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(3,4)',
+                'dty' => 1,
+            ),
+            'down' => array(
+                'name' => '无底洞(3,2)',
+                'dty' => 9,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '无底洞(2,3)',
+                'dty' => 5,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '无底洞(4,3)',
+                'dty' => 7,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(4,3)',
+        'desc' => '无底洞(4,3)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(4,4)',
+                'dty' => 0,
+            ),
+            'down' => array(
+                'name' => '无底洞(4,2)',
+                'dty' => 8,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '无底洞(3,3)',
+                'dty' => 6,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(4,2)',
+        'desc' => '无底洞(4,2)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(4,3)',
+                'dty' => 7,
+            ),
+            'down' => array(
+                'name' => '无底洞(4,1)',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '无底洞(3,2)',
+                'dty' => 9,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(3,2)',
+        'desc' => '无底洞(3,2)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(3,3)',
+                'dty' => 6,
+            ),
+            'down' => array(
+                'name' => '无底洞(3,1)',
+                'dty' => 14,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '无底洞(2,2)',
+                'dty' => 10,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '无底洞(4,2)',
+                'dty' => 8,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(2,2)',
+        'desc' => '无底洞(2,2)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(2,3)',
+                'dty' => 5,
+            ),
+            'down' => array(
+                'name' => '无底洞(2,1)',
+                'dty' => 13,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '无底洞(1,2)',
+                'dty' => 11,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '无底洞(3,2)',
+                'dty' => 9,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(1,2)',
+        'desc' => '无底洞(1,2)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(1,3)',
+                'dty' => 4,
+            ),
+            'down' => array(
+                'name' => '无底洞(1,1)',
+                'dty' => 12,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '无底洞(2,2)',
+                'dty' => 10,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(1,1)',
+        'desc' => '无底洞(1,1)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(1,2)',
+                'dty' => 11,
+            ),
+            'right' => array(
+                'name' => '无底洞(2,1)',
+                'dty' => 13,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(2,1)',
+        'desc' => '无底洞(2,1)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(2,2)',
+                'dty' => 10,
+            ),
+            'left' => array(
+                'name' => '无底洞(1,1)',
+                'dty' => 12,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '无底洞(3,1)',
+                'dty' => 14,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(3,1)',
+        'desc' => '无底洞(3,1)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(3,2)',
+                'dty' => 9,
+            ),
+            'left' => array(
+                'name' => '无底洞(2,1)',
+                'dty' => 13,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '无底洞(4,1)',
+                'dty' => 15,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '无底洞(4,1)',
+        'desc' => '无底洞(4,1)往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '无底洞(4,2)',
+                'dty' => 8,
+            ),
+            'left' => array(
+                'name' => '无底洞(3,1)',
+                'dty' => 14,
+                'seq' => 1,
+            ),
+        ),
+    ),
+);

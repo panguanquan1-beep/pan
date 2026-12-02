@@ -1,0 +1,324 @@
+<?php
+/**
+ * PK 共用：技能名、默认技能还击、拉进战斗、银两 1/1000。
+ * PHP 5.6 compatible.
+ */
+if (!class_exists('PkBattle', false)) {
+
+class PkBattle
+{
+    /** 战斗中/死亡/PK 相关页：刷新这些页时不要再强行拉进 522 */
+    public static function battlePages()
+    {
+        return array(
+            10, 15, 130, 248, 348, 349, 350,
+            389, 390, 391, 392, 393, 394, 395, 396,
+            522, 523,
+            750,
+            804, 805, 806, 807, 808,
+        );
+    }
+
+    public static function skillName($jnid)
+    {
+        $jnid = (int)$jnid;
+        if ($jnid <= 0) {
+            return '普攻';
+        }
+        $jnidd = $jnid;
+        $jnmz = '';
+        $jnxx = dirname(__FILE__) . '/../fqxy/wp/jnxx.php';
+        if (is_file($jnxx)) {
+            include $jnxx;
+        }
+        if (isset($jnmz) && trim((string)$jnmz) !== '') {
+            return trim((string)$jnmz);
+        }
+        return $jnid === 1 ? '普攻' : ('技能' . $jnid);
+    }
+
+    /**
+     * 玩家战斗快捷里第一个攻击技能（分类 1），没有则普攻。
+     * 返回 array(id, name, fl)
+     */
+    public static function defaultSkill($pid)
+    {
+        $out = array('id' => 1, 'name' => '普攻', 'fl' => 1);
+        $pid = (int)$pid;
+        if ($pid <= 10000000) {
+            return $out;
+        }
+        $pdb = dirname(__FILE__) . '/PlayerDb.php';
+        if (is_file($pdb)) {
+            require_once $pdb;
+        }
+        $sid = 0;
+        if (class_exists('PlayerDb', false)) {
+            $sid = (int)PlayerDb::get($pid, 'jn_default', '0');
+        }
+        // 捕捉(3)、查看(15)不能作为还击技能
+        if ($sid === 3 || $sid === 15) {
+            $sid = 0;
+        }
+        if ($sid <= 0) {
+            // 未设默认时，取已学技能里第一个可攻击技能（与技能页逻辑一致），不是快捷栏第一格
+            $jf = 'ache/' . $pid . '/jn.ini';
+            $ini = array();
+            if (class_exists('DbIniStore', false) && DbIniStore::isFile($jf)) {
+                $ini = DbIniStore::parseIniFile($jf, true, INI_SCANNER_RAW);
+            }
+            $names = isset($ini['技能名字']) && is_array($ini['技能名字']) ? $ini['技能名字'] : array();
+            unset($names['初始']);
+            foreach ($names as $k => $v) {
+                $id = (int)$k;
+                if ($id > 0 && $id !== 3 && $id !== 15) {
+                    $sid = $id;
+                    break;
+                }
+            }
+        }
+        if ($sid > 0) {
+            return array('id' => $sid, 'name' => self::skillName($sid), 'fl' => 1);
+        }
+        return $out;
+    }
+
+    public static function defaultSkillName($pid)
+    {
+        $s = self::defaultSkill($pid);
+        return $s['name'];
+    }
+
+    /**
+     * 按技能等级取倍率，规则与 pk01 一致；读不到则 1。
+     */
+    public static function skillMul($pid, $jnid)
+    {
+        $jnid = (int)$jnid;
+        $pid = (int)$pid;
+        if ($jnid <= 1 || $pid <= 10000000) {
+            return 1.0;
+        }
+        global $wjid, $iniFile;
+        $saveWj = isset($wjid) ? $wjid : null;
+        $saveIni = isset($iniFile) ? $iniFile : null;
+        $wjid = $pid;
+        $jn = dirname(__FILE__) . '/../fqxy/ini/jn_ini.php';
+        $jnlvl = 0;
+        if (is_file($jn)) {
+            include $jn;
+            if (isset($iniFile) && is_object($iniFile)) {
+                $jnlvl = (int)$iniFile->getItem('技能等级', $jnid);
+                if ($jnlvl <= 0) {
+                    $jnlvl = (int)$iniFile->getItem('技能等级', (string)$jnid);
+                }
+            }
+        }
+        $wjid = $saveWj;
+        $iniFile = $saveIni;
+        $map = array(
+            1 => 1.0,
+            2 => 1.1,
+            3 => 1.2,
+            4 => 1.4,
+            5 => 1.5,
+            6 => 1.6,
+            7 => 1.7,
+            8 => 1.8,
+            9 => 1.9,
+            10 => 2.0,
+            11 => 2.1,
+        );
+        if (isset($map[$jnlvl])) {
+            return $map[$jnlvl];
+        }
+        return 1.0;
+    }
+
+    /** 自己的 pkbl 里是否有「正在被该对手打」且还没死 */
+    public static function sameFight($pid, $opp)
+    {
+        $pid = (int)$pid;
+        $opp = (int)$opp;
+        if ($pid <= 10000000 || $opp <= 10000000 || $pid === $opp) {
+            return false;
+        }
+        if (self::markIsActive($pid, $opp)) {
+            return true;
+        }
+        if (self::markIsActive($opp, $pid)) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * $owner 的 pkbl 是否记录了与 $opp 的进行中 PK（玩家pk==2 且未被打死）。
+     */
+    public static function markIsActive($owner, $opp)
+    {
+        $row = self::readPkMark($owner, $opp);
+        if (!$row) {
+            return false;
+        }
+        return ((int)$row['pk'] === 2 && (int)$row['dead'] !== 2);
+    }
+
+    public static function readPkMark($owner, $opp)
+    {
+        $owner = (int)$owner;
+        $opp = (int)$opp;
+        if ($owner <= 0 || $opp <= 0) {
+            return null;
+        }
+        global $wjid, $iniFile;
+        $saveWj = isset($wjid) ? $wjid : null;
+        $saveIni = isset($iniFile) ? $iniFile : null;
+        $wjid = $owner;
+        $f = dirname(__FILE__) . '/../fqxy/ini/pkbl_ini.php';
+        if (is_file($f)) {
+            include $f;
+        }
+        $pk = 0;
+        $dead = 0;
+        $id = 0;
+        if (isset($iniFile) && is_object($iniFile)) {
+            $pk = $iniFile->getItem('玩家pk', $opp);
+            if ($pk === null || $pk === '') {
+                $pk = $iniFile->getItem('玩家pk', (string)$opp);
+            }
+            $dead = $iniFile->getItem('被打死', $opp);
+            if ($dead === null || $dead === '') {
+                $dead = $iniFile->getItem('被打死', (string)$opp);
+            }
+            $id = $iniFile->getItem('玩家id', $opp);
+        }
+        $wjid = $saveWj;
+        $iniFile = $saveIni;
+        if ($pk === null || $pk === '') {
+            return null;
+        }
+        return array(
+            'pk' => (int)$pk,
+            'dead' => (int)$dead,
+            'id' => $id !== null && $id !== '' ? (int)$id : $opp,
+        );
+    }
+
+    /** 若自己正在被 PK 且还没死，返回对手 id，否则 0 */
+    public static function pendingOpponent($pid)
+    {
+        $pid = (int)$pid;
+        if ($pid <= 10000000) {
+            return 0;
+        }
+        global $wjid, $iniFile;
+        $saveWj = isset($wjid) ? $wjid : null;
+        $saveIni = isset($iniFile) ? $iniFile : null;
+        $wjid = $pid;
+        $f = dirname(__FILE__) . '/../fqxy/ini/pkbl_ini.php';
+        if (is_file($f)) {
+            include $f;
+        }
+        $found = 0;
+        if (isset($iniFile) && is_object($iniFile)) {
+            $pkCat = $iniFile->getCategory('玩家pk');
+            $idCat = $iniFile->getCategory('玩家id');
+            $deadCat = $iniFile->getCategory('被打死');
+            if (is_array($pkCat)) {
+                foreach ($pkCat as $k => $v) {
+                    if ($k === '初始') {
+                        continue;
+                    }
+                    if ((int)$v !== 2) {
+                        continue;
+                    }
+                    $dead = 0;
+                    if (is_array($deadCat) && isset($deadCat[$k])) {
+                        $dead = (int)$deadCat[$k];
+                    }
+                    if ($dead === 2) {
+                        continue;
+                    }
+                    $opp = 0;
+                    if (is_array($idCat) && isset($idCat[$k]) && (int)$idCat[$k] > 0) {
+                        $opp = (int)$idCat[$k];
+                    } else {
+                        $opp = (int)$k;
+                    }
+                    if ($opp > 10000000 && $opp !== $pid) {
+                        $found = $opp;
+                        break;
+                    }
+                }
+            }
+        }
+        $wjid = $saveWj;
+        $iniFile = $saveIni;
+        return $found;
+    }
+
+    /** 非战斗页刷新时，返回应拉入的对手 id；否则 0 */
+    public static function shouldPull($pid, $cmdd)
+    {
+        $cmdd = (int)$cmdd;
+        if (in_array($cmdd, self::battlePages(), true)) {
+            return 0;
+        }
+        return self::pendingOpponent($pid);
+    }
+
+    /**
+     * 将被打死方身上约 1/1000 的背包银两转给赢方。
+     * 返回实际转移数量（整数，字符串或 0）。
+     */
+    public static function stealSilver($loser, $winner)
+    {
+        $loser = (int)$loser;
+        $winner = (int)$winner;
+        if ($loser <= 10000000 || $winner <= 10000000 || $loser === $winner) {
+            return 0;
+        }
+        if (!empty($GLOBALS['__pkSilverDone'])) {
+            return isset($GLOBALS['__pkSilverGain']) ? $GLOBALS['__pkSilverGain'] : 0;
+        }
+        $itemView = dirname(__FILE__) . '/../fqxy/wp/item_view.php';
+        if (is_file($itemView)) {
+            require_once $itemView;
+        }
+        if (!function_exists('iv_silver') || !function_exists('iv_silver_add')) {
+            return 0;
+        }
+        $bal = iv_silver($loser);
+        $take = '0';
+        if (function_exists('bcdiv')) {
+            $take = bcdiv((string)$bal, '1000', 0);
+        } else {
+            $take = (string)floor(((float)$bal) / 1000);
+        }
+        if ($take === '' || $take === '0' || !preg_match('/^\d+$/', (string)$take)) {
+            $GLOBALS['__pkSilverDone'] = 1;
+            $GLOBALS['__pkSilverGain'] = 0;
+            return 0;
+        }
+        $left = iv_silver_add($loser, '-' . $take);
+        if ($left === false) {
+            $GLOBALS['__pkSilverDone'] = 1;
+            $GLOBALS['__pkSilverGain'] = 0;
+            return 0;
+        }
+        $got = iv_silver_add($winner, '+' . $take);
+        if ($got === false) {
+            // 退回，避免只扣不给
+            iv_silver_add($loser, '+' . $take);
+            $GLOBALS['__pkSilverDone'] = 1;
+            $GLOBALS['__pkSilverGain'] = 0;
+            return 0;
+        }
+        $GLOBALS['__pkSilverDone'] = 1;
+        $GLOBALS['__pkSilverGain'] = $take;
+        return $take;
+    }
+}
+
+}

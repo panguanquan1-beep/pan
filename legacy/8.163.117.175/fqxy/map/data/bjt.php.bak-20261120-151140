@@ -1,0 +1,388 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '塔阶',
+        'desc' => '塔阶往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '塔门',
+                'dty' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔阶',
+        'desc' => '塔阶往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '塔门',
+                'dty' => 2,
+            ),
+            'down' => array(
+                'name' => '塔阶',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔门',
+        'desc' => '塔门往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'down' => array(
+                'name' => '塔阶',
+                'dty' => 0,
+            ),
+            'left' => array(
+                'name' => '塔沿',
+                'dty' => 3,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'left' => array(
+                'name' => '黑暗角落',
+                'dty' => 4,
+            ),
+            'right' => array(
+                'name' => '塔门',
+                'dty' => 2,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '黑暗角落',
+        'desc' => '黑角落往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '西阁',
+                'dty' => 6,
+            ),
+            'down' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '西阁',
+        'desc' => '西阁往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+            ),
+            'down' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+            ),
+            'down' => array(
+                'name' => '西阁',
+                'dty' => 6,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '黑角落',
+        'desc' => '黑角落往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'down' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+            ),
+            'right' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'left' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+            ),
+            'right' => array(
+                'name' => '轮回阁',
+                'dty' => 10,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '轮回阁',
+        'desc' => '轮回阁往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'down' => array(
+                'name' => '内塔门',
+                'dty' => 18,
+            ),
+            'left' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'left' => array(
+                'name' => '轮回阁',
+                'dty' => 10,
+            ),
+            'right' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '黑角落',
+        'desc' => '黑角落往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'down' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+            ),
+            'left' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+            ),
+            'down' => array(
+                'name' => '东阁',
+                'dty' => 14,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东阁',
+        'desc' => '东阁往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+            ),
+            'down' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '东阁',
+                'dty' => 14,
+            ),
+            'down' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '黑角落',
+        'desc' => '黑角落往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+            ),
+            'left' => array(
+                'name' => '塔沿',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '塔沿',
+        'desc' => '塔沿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'left' => array(
+                'name' => '塔门',
+                'dty' => 2,
+            ),
+            'right' => array(
+                'name' => '黑角落',
+                'dty' => 16,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '内塔门',
+        'desc' => '内塔门往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '轮回阁',
+                'dty' => 10,
+            ),
+            'left' => array(
+                'name' => '明角落',
+                'dty' => 23,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '明角落',
+                'dty' => 23,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '明角落',
+        'desc' => '明角落往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'down' => array(
+                'name' => '内塔',
+                'dty' => 22,
+            ),
+            'right' => array(
+                'name' => '内塔门',
+                'dty' => 18,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '内塔',
+        'desc' => '内塔往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '明角落',
+                'dty' => 23,
+            ),
+            'right' => array(
+                'name' => '舍利殿',
+                'dty' => 21,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '舍利殿',
+        'desc' => '舍利殿往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'left' => array(
+                'name' => '内塔',
+                'dty' => 22,
+            ),
+            'right' => array(
+                'name' => '内塔',
+                'dty' => 22,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '内塔',
+        'desc' => '内塔往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'up' => array(
+                'name' => '明角落',
+                'dty' => 23,
+            ),
+            'left' => array(
+                'name' => '舍利殿',
+                'dty' => 21,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '明角落',
+        'desc' => '明角落往哪里走呢？',
+        'gw' => './gw/bjt.php',
+        'exits' => array(
+            'down' => array(
+                'name' => '内塔',
+                'dty' => 22,
+            ),
+            'left' => array(
+                'name' => '内塔门',
+                'dty' => 18,
+                'seq' => 1,
+            ),
+        ),
+    ),
+);

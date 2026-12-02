@@ -1,0 +1,561 @@
+<?php
+// 统一数据库状态存储：历史 .ini 路径不再访问磁盘
+if (!class_exists('DbIniStore', false)) {
+    $__dbini_root = __DIR__;
+    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
+        $__dbini_parent = dirname($__dbini_root);
+        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
+        $__dbini_root = $__dbini_parent;
+    }
+    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
+    unset($__dbini_root, $__dbini_parent);
+}
+
+/**
+ * 统一伤害计算器
+ *
+ * 目标：
+ *  1. 合并 sh03/sh06/sh07/pk* 里重复的公式
+ *  2. 属性从配置读取，方便加暴击/吸血/闪避等
+ *  3. 新属性为 0 时，结果尽量贴近旧版（兼容老号）
+ *
+ * 使用：
+ *   include_once("./wj/combat/DamageCalculator.php");
+ *   $r = combat_calc_damage($attacker, $defender, array(
+ *       'skill_mul' => 1.3,   // 技能倍率 $shxs
+ *       'ele_diff'  => $gg2,  // 元素差
+ *       'type'      => 'phys', // phys | magic
+ *       'jnsh'      => 1,     // 技能最终系数
+ *       'mode'      => 'pve', // pve 打怪新公式；缺省或 pk 仍走旧攻防公式
+ *       'pve_dir'   => 'hit_monster', // hit_monster 玩家打怪；hit_player 怪打玩家
+ *   ));
+ *   // $r['damage']  $r['is_crit']  $r['lifesteal_heal']
+ *
+ * 打怪（mode=pve，2026-11-16 与用户约定）：
+ *   几乎不看等级（每差 1 级 ±1%，最多 ±10%）。
+ *   战力修正 = 0.4 + 2.1 * 攻/(攻+2.5*防)：攻远低于防≈0.4，攻=防≈1，攻远高于防≈2.5。
+ *   元素占重 W=强度/(强度+300)，打怪最多 ±50%。
+ *   玩家打怪底伤=怪物防御（无防御则用怪物攻击）；怪打玩家底伤=玩家生命上限*5%。
+ *   只有一个防御，物理和法术都减它。随机 90%~110%。PK 暂不改。
+ */
+
+if (!function_exists('combat_attr')) {
+
+    function combat_attr_config() {
+        static $cfg = null;
+        if ($cfg === null) {
+            $f = __DIR__ . '/AttrConfig.php';
+            $cfg = DbIniStore::isFile($f) ? include $f : array();
+            if (!is_array($cfg)) $cfg = array();
+        }
+        return $cfg;
+    }
+
+    /** 安全取属性 */
+    function combat_attr($stats, $key) {
+        $cfg = combat_attr_config();
+        $default = isset($cfg[$key]['default']) ? $cfg[$key]['default'] : 0;
+        if (!is_array($stats)) return $default;
+        if (!isset($stats[$key]) || $stats[$key] === '' || $stats[$key] === null) {
+            return $default;
+        }
+        return $stats[$key];
+    }
+
+    /**
+     * 属性值转数值：兼容「1470379229-1911492997」这类区间字符串。
+     * 区间取上限，保证伤害/防御使用有效大值；纯数字直接返回浮点。
+     */
+    function combat_num($v) {
+        if (is_array($v)) return 0.0;
+        $s = trim((string)$v);
+        if ($s === '') return 0.0;
+        $s = str_replace(array(',', '，', ' '), '', $s);
+        if (strpos($s, '-') !== false) {
+            $parts = explode('-', $s);
+            $s = trim(end($parts));
+        }
+        return (float)$s;
+    }
+
+    /** 兼容旧属性键：max攻击 <- 攻击，max防御 <- 防御，max魔攻 <- 魔攻 */
+    function combat_stat($stats, $key) {
+        $v = combat_num(combat_attr($stats, $key));
+        if ($v > 0) return $v;
+        $fallback = array(
+            'max攻击' => '攻击',
+            'max防御' => '防御',
+            'max魔攻' => '魔攻',
+        );
+        if (isset($fallback[$key])) {
+            return combat_num(combat_attr($stats, $fallback[$key]));
+        }
+        return 0.0;
+    }
+
+    /**
+     * 元素差修正后的基础攻防差（复刻旧公式结构）
+     * $eleDiff: >0 攻方元素优势, <0 守方优势, 0 持平
+     */
+    function combat_base_raw($atk, $def, $eleDiff, $skillMul) {
+        // 需要大数运算时调用方已 include func1.php 的 calc
+        if (!function_exists('calc')) {
+            // 兜底：普通运算
+            $calc = function ($a, $b, $op) {
+                if ($op === 'add') return $a + $b;
+                if ($op === 'sub') return $a - $b;
+                if ($op === 'mul') return $a * $b;
+                return $a;
+            };
+        } else {
+            $calc = 'calc';
+        }
+
+        $skillMul = $skillMul > 0 ? $skillMul : 1;
+
+        if ($eleDiff > 0) {
+            $ggp = $eleDiff / 300;
+            $aa1 = $calc($atk + 100, $ggp, 'mul');
+            $aa2 = $calc($atk + 100, $aa1, 'add');
+            $aa3 = $calc($aa2, $def, 'sub');
+            $aa4 = $calc($aa3, $skillMul, 'mul');
+            $band = 1.3;
+        } elseif ($eleDiff < 0) {
+            $ggp = $eleDiff / 300 * -1;
+            $aa1 = $calc($def + 100, $ggp, 'mul');
+            $aa2 = $calc($def + 100, $aa1, 'add');
+            $aa3 = $calc($atk, $aa2, 'sub');
+            $aa4 = $calc($aa3, $skillMul, 'mul');
+            $band = 1.1;
+        } else {
+            $aa1 = $calc($atk + 100, $def, 'sub');
+            $aa4 = $calc($aa1, $skillMul, 'mul');
+            $band = 1.2;
+        }
+
+        if ($aa4 < 1) {
+            return 0;
+        }
+        return $aa4 * $band;
+    }
+
+    /**
+     * 暴击判定
+     * - 若攻方「暴击」属性 > 0：按百分比判定，受守方「抗暴」削减
+     * - 若为 0：保持旧版约 10%（rand 1-10 == 10）
+     * 暴击倍率：旧版为 1+(1~10)/10；若有「暴击伤害」则用 1+暴击伤害/100 为中心微调
+     */
+    function combat_apply_crit($raw, $attacker, $defender) {
+        $isCrit = false;
+        $critRate = (float)combat_attr($attacker, '暴击');
+        $antiCrit = (float)combat_attr($defender, '抗暴');
+        $critDmg  = (float)combat_attr($attacker, '暴击伤害');
+
+        if ($critRate > 0) {
+            $rate = $critRate - $antiCrit;
+            if ($rate < 0) $rate = 0;
+            if ($rate > 100) $rate = 100;
+            // 用 1-1000 提高精度
+            $roll = mt_rand(1, 1000);
+            if ($roll <= (int)($rate * 10)) {
+                $isCrit = true;
+            }
+        } else {
+            // 旧版：1/10
+            if (mt_rand(1, 10) === 10) {
+                $isCrit = true;
+            }
+        }
+
+        if ($isCrit) {
+            if ($critRate > 0 && $critDmg > 0) {
+                // 新属性：倍率 = 1 + 暴击伤害%
+                $mul = 1 + $critDmg / 100;
+                // 轻微浮动 ±10%
+                $mul *= (1 + mt_rand(-10, 10) / 100);
+            } else {
+                // 旧版：1 + (1~10)/10
+                $mul = 1 + mt_rand(1, 10) / 10;
+            }
+            if (function_exists('calc')) {
+                $raw = calc($raw, $mul, 'mul');
+            } else {
+                $raw = $raw * $mul;
+            }
+        }
+
+        return array($raw, $isCrit);
+    }
+
+    /** 攻方冰火雷总攻 */
+    function combat_ele_strength($stats) {
+        return combat_num(combat_attr($stats, '冰攻'))
+            + combat_num(combat_attr($stats, '火攻'))
+            + combat_num(combat_attr($stats, '雷攻'));
+    }
+
+    /** 按攻方各系攻击加权的元素差（哪系高哪系权重大）；没有分系数据时退回 $fallback */
+    function combat_ele_weighted_diff($attacker, $defender, $fallback) {
+        $ai = combat_num(combat_attr($attacker, '冰攻'));
+        $af = combat_num(combat_attr($attacker, '火攻'));
+        $at = combat_num(combat_attr($attacker, '雷攻'));
+        $s = $ai + $af + $at;
+        if ($s <= 0) return (float)$fallback;
+        $di = $ai - combat_num(combat_attr($defender, '冰防'));
+        $df = $af - combat_num(combat_attr($defender, '火防'));
+        $dt = $at - combat_num(combat_attr($defender, '雷防'));
+        return ($di * $ai + $df * $af + $dt * $at) / $s;
+    }
+
+    /** 打怪战力修正：低 V 约 0.4，攻等于防为 1，高 V 封顶 2.5 */
+    function combat_pve_power($atk, $def) {
+        $atk = (float)$atk;
+        $def = (float)$def;
+        if ($atk < 0) $atk = 0.0;
+        if ($def < 0) $def = 0.0;
+        if ($atk <= 0.0 && $def <= 0.0) return 0.4;
+        return 0.4 + 2.1 * $atk / ($atk + 2.5 * $def);
+    }
+
+    /** 等级修正（很轻）：每差 1 级 ±1%，最多 ±10%。缺等级则不算 */
+    function combat_pve_level_mod($player, $monster) {
+        $plv = combat_num(combat_attr($player, '等级'));
+        if ($plv <= 0) $plv = combat_num(combat_attr($player, 'lv'));
+        $mlv = combat_num(combat_attr($monster, '等级'));
+        if ($mlv <= 0) $mlv = combat_num(combat_attr($monster, 'lv'));
+        if ($plv <= 0 || $mlv <= 0) return 1.0;
+        $d = ($plv - $mlv) * 0.01;
+        if ($d > 0.1) $d = 0.1;
+        if ($d < -0.1) $d = -0.1;
+        return 1.0 + $d;
+    }
+
+    /** 打怪元素系数：1 + (差/(|差|+300)) * 占重 * 0.5，范围约 0.5～1.5 */
+    function combat_pve_ele_mod($attacker, $defender, $eleDiff) {
+        $s = combat_ele_strength($attacker);
+        $w = $s / ($s + 300.0);
+        $e = combat_ele_weighted_diff($attacker, $defender, $eleDiff);
+        $part = $e / (abs($e) + 300.0);
+        return 1.0 + $part * $w * 0.5;
+    }
+
+    /** 生命上限：玩家用「血」，怪物优先 maxhp */
+    function combat_stat_hp_max($stats) {
+        $keys = array('maxhp', 'max血', '最大血', '血');
+        $i = 0;
+        $n = count($keys);
+        while ($i < $n) {
+            $v = combat_num(combat_attr($stats, $keys[$i]));
+            if ($v > 0) return $v;
+            $i = $i + 1;
+        }
+        return 0.0;
+    }
+
+    /** 闪避判定：闪避% - 命中%，最低 0 */
+    function combat_is_dodge($attacker, $defender) {
+        $dodge = (float)combat_attr($defender, '闪避');
+        $hit   = (float)combat_attr($attacker, '命中');
+        $rate = $dodge - $hit;
+        if ($rate <= 0) return false;
+        if ($rate > 80) $rate = 80; // 上限防止完全打不中
+        return mt_rand(1, 1000) <= (int)($rate * 10);
+    }
+
+    /**
+     * 新命中率：100% * (命中 - 闪避) / 闪避
+     * - 闪避为 0 时避免除零，按 100% 命中处理。
+     * - 结果限制 0～100%。
+     */
+    function combat_hit_chance($attacker, $defender) {
+        $hit = combat_num(combat_attr($attacker, '命中'));
+        $dodge = combat_num(combat_attr($defender, '闪避'));
+        if ($dodge <= 0) return 100.0;
+        $rate = 100.0 * ($hit - $dodge) / $dodge;
+        if ($rate < 0) $rate = 0.0;
+        if ($rate > 100) $rate = 100.0;
+        return $rate;
+    }
+
+    /** 新命中判定。未命中时调用方按规则结算 1 点体力。 */
+    function combat_is_dodge_v2($attacker, $defender) {
+        $chance = combat_hit_chance($attacker, $defender);
+        if ($chance >= 100.0) return false;
+        if ($chance <= 0.0) return true;
+        return mt_rand(1, 10000) > (int)round($chance * 100);
+    }
+
+    /**
+     * 新暴击率：100% * (暴击 - 抗暴) / 抗暴
+     * - 抗暴为 0 时：有暴击即按 100% 处理，没有暴击则 0%。
+     * - 结果限制 0～100%。
+     */
+    function combat_crit_chance($attacker, $defender) {
+        $crit = combat_num(combat_attr($attacker, '暴击'));
+        $anti = combat_num(combat_attr($defender, '抗暴'));
+        if ($anti <= 0) return $crit > 0 ? 100.0 : 0.0;
+        $rate = 100.0 * ($crit - $anti) / $anti;
+        if ($rate < 0) $rate = 0.0;
+        if ($rate > 100) $rate = 100.0;
+        return $rate;
+    }
+
+    /** 新暴击判定；麻痹状态由调用方直接强制暴击。 */
+    function combat_is_crit_v2($attacker, $defender) {
+        $chance = combat_crit_chance($attacker, $defender);
+        if ($chance >= 100.0) return true;
+        if ($chance <= 0.0) return false;
+        return mt_rand(1, 10000) <= (int)round($chance * 100);
+    }
+
+    /** 爆伤面板数值：优先读「爆伤增幅」，兼容旧字段「暴击伤害」。 */
+    function combat_crit_damage_panel($stats) {
+        $v = combat_num(combat_attr($stats, '爆伤增幅'));
+        if ($v == 0) $v = combat_num(combat_attr($stats, '暴击伤害'));
+        if ($v == 0) $v = combat_num(combat_attr($stats, '爆伤'));
+        return $v;
+    }
+
+    /**
+     * 新元素增减系数（2026-11-16 用户重写）：
+     *   1 + (雷攻/雷防 + 冰攻/冰防 + 火攻/火防) / 3
+     * - 不再先减防御，直接按元素攻/元素防的比值计算。
+     * - 怪物未配置元素防时由 NpcCombatLoader 默认成怪物等级；这里仍做除零兜底，
+     *   若守方元素防<=0，优先用守方等级，仍没有则按 1 处理，避免 1 点伤害。
+     * - 麻痹状态：对方元素防降低 50% 后再参与计算。
+     */
+    function combat_element_factor($attacker, $defender, $halveDef = false) {
+        $sum = 0.0;
+        foreach (array('雷' => '雷攻', '冰' => '冰攻', '火' => '火攻') as $short => $atkKey) {
+            $atk = combat_num(combat_attr($attacker, $atkKey));
+            $def = combat_num(combat_attr($defender, $short . '防'));
+            if ($def <= 0) {
+                $lv = combat_num(combat_attr($defender, '等级'));
+                if ($lv <= 0) $lv = combat_num(combat_attr($defender, 'lv'));
+                $def = $lv > 0 ? $lv : 1.0;
+            }
+            if ($halveDef) $def = $def * 0.5;
+            $sum += $atk / $def;
+        }
+        return 1.0 + $sum / 3.0;
+    }
+
+    /**
+     * 新伤害规则（2026-11-16 用户重写 + 破防机制）：
+     *   攻击面板 * (1+爆伤增幅) * 元素系数 * 技能系数 * 元素差增伤 * 破防修正
+     *   元素系数 = 1 + (雷攻/雷防 + 冰攻/冰防 + 火攻/火防) / 3
+     *   元素差增伤 = 1 + 0.5 × min(1, (己方元素攻总和 - 敌方元素防总和) / 敌方元素防总和)
+     *   破防修正：仅当玩家攻击、且攻击面板 < 对方防御面板时计算；
+     *     若己方元素攻总和 > 敌方元素防总和，按元素优势最多降低 50% 有效防御，
+     *     再用 攻击面板 / 有效防御 得到修正（最低 10%，最高 100%）；
+     *     没有元素优势时按 攻击面板 / 防御面板 修正。
+     * - 未命中：强制 1 点伤害。
+     * - 命中但公式结果小于 1：按 1 点处理。
+     * - 麻痹：强制暴击，且对方元素防按 50% 参与计算。
+     * - 爆伤增幅只在暴击时乘入；未暴击按 1 倍。
+     */
+    function combat_calc_damage_v2($attacker, $defender, $opt = array()) {
+        $skillMul = isset($opt['skill_mul']) ? (float)$opt['skill_mul'] : 1.0;
+        if ($skillMul <= 0) $skillMul = 1.0;
+        $type = isset($opt['type']) ? $opt['type'] : 'phys';
+        $minDmg = isset($opt['min_damage']) ? (int)$opt['min_damage'] : 1;
+        if ($minDmg < 1) $minDmg = 1;
+        $targetStatus = isset($opt['target_status']) ? (string)$opt['target_status'] : '';
+
+        if (empty($opt['forced_hit']) && combat_is_dodge_v2($attacker, $defender)) {
+            return array(
+                'damage' => $minDmg,
+                'is_crit' => false,
+                'is_dodge' => true,
+                'lifesteal_heal' => 0,
+                'reflect' => 0,
+                'raw' => 0,
+                'target_status' => $targetStatus,
+            );
+        }
+
+        $attackPanel = ($type === 'magic')
+            ? combat_stat($attacker, 'max魔攻')
+            : combat_stat($attacker, 'max攻击');
+
+        $paralyzed = ($targetStatus === 'paralyze');
+        $isCrit = $paralyzed ? true : combat_is_crit_v2($attacker, $defender);
+        $critPanel = combat_crit_damage_panel($attacker);
+        $critFactor = $isCrit ? (1.0 + $critPanel / 100.0) : 1.0;
+        if ($critFactor < 1.0) $critFactor = 1.0;
+
+        $eleFactor = combat_element_factor($attacker, $defender, $paralyzed);
+
+        // 2026-11-16 追加变量：元素总攻防差用于“元素差增伤 + 破防”，不再直接乘攻击面板。
+        $eleAtkSum = combat_num(combat_attr($attacker, '冰攻'))
+            + combat_num(combat_attr($attacker, '火攻'))
+            + combat_num(combat_attr($attacker, '雷攻'));
+        $eleDefSum = combat_num(combat_attr($defender, '冰防'))
+            + combat_num(combat_attr($defender, '火防'))
+            + combat_num(combat_attr($defender, '雷防'));
+        if ($paralyzed) $eleDefSum = $eleDefSum * 0.5;
+
+        // 元素差增伤：优势比例最多按 100% 计，最终最多 +50%，避免数值爆炸。
+        $eleAdvantage = 0.0;
+        if ($eleDefSum > 0 && $eleAtkSum > $eleDefSum) {
+            $eleAdvantage = ($eleAtkSum - $eleDefSum) / $eleDefSum;
+            if ($eleAdvantage > 1.0) $eleAdvantage = 1.0;
+        } elseif ($eleDefSum <= 0 && $eleAtkSum > 0) {
+            $eleAdvantage = 1.0;
+        }
+        $elementAmplifier = 1.0 + 0.5 * $eleAdvantage;
+
+        // 破防修正：只有玩家攻击、且攻击面板低于对方防御面板时才介入。
+        // 有元素优势时，最多把有效防御降低 50%，让高元素攻的低攻击角色仍有破防路径。
+        // 怪物打玩家时不走这个修正，避免把怪物伤害一并压到 10%。
+        $isPlayerAttacker = isset($attacker['max攻击']) || isset($attacker['max魔攻']);
+        $defensePanel = combat_stat($defender, 'max防御');
+        $defenseFactor = 1.0;
+        if ($isPlayerAttacker && $defensePanel > 0 && $attackPanel < $defensePanel) {
+            $effectiveDefense = $defensePanel * (1.0 - 0.5 * $eleAdvantage);
+            if ($effectiveDefense < 1.0) $effectiveDefense = 1.0;
+            $defenseFactor = $attackPanel / $effectiveDefense;
+            if ($defenseFactor < 0.1) $defenseFactor = 0.1;
+            if ($defenseFactor > 1.0) $defenseFactor = 1.0;
+        }
+
+        $raw = $attackPanel * $critFactor * $eleFactor * $skillMul * $elementAmplifier * $defenseFactor;
+        if ($raw < 1.0) $raw = 1.0;
+        if ($raw >= (float)PHP_INT_MAX) {
+            // 不能先转 float 的 PHP_INT_MAX 再 (int)round：64 位下该 float 会略大于
+            // 真正的整数上限，强转后可能溢出成 1 点。
+            $damage = PHP_INT_MAX;
+        } else {
+            $damage = (int)round($raw);
+        }
+        if ($damage < $minDmg) $damage = $minDmg;
+
+        $ls = (float)combat_attr($attacker, '吸血');
+        $heal = ($ls > 0 && $damage > 0) ? (int)floor($damage * $ls / 100) : 0;
+        $ref = (float)combat_attr($defender, '反伤');
+        $reflect = ($ref > 0 && $damage > 0) ? (int)floor($damage * $ref / 100) : 0;
+
+        return array(
+            'damage' => $damage,
+            'is_crit' => $isCrit,
+            'is_dodge' => false,
+            'lifesteal_heal' => $heal,
+            'reflect' => $reflect,
+            'raw' => $raw,
+            'target_status' => $targetStatus,
+        );
+    }
+
+    /**
+     * 主入口
+     *
+     * @param array $attacker 攻方属性（玩家 $wjxx1 或怪物数组）
+     * @param array $defender 守方属性
+     * @param array $opt skill_mul, ele_diff, type=phys|magic, jnsh, min_damage
+     * @return array damage, is_crit, is_dodge, lifesteal_heal, reflect, raw
+     */
+    function combat_calc_damage($attacker, $defender, $opt = array()) {
+        $skillMul = isset($opt['skill_mul']) ? (float)$opt['skill_mul'] : 1.0;
+        $eleDiff  = isset($opt['ele_diff']) ? (float)$opt['ele_diff'] : 0;
+        $type     = isset($opt['type']) ? $opt['type'] : 'phys';
+        $jnsh     = isset($opt['jnsh']) ? (float)$opt['jnsh'] : 1.0;
+        $minDmg   = isset($opt['min_damage']) ? (int)$opt['min_damage'] : 1;
+
+        // 闪避
+        if (combat_is_dodge($attacker, $defender)) {
+            return array(
+                'damage' => 0,
+                'is_crit' => false,
+                'is_dodge' => true,
+                'lifesteal_heal' => 0,
+                'reflect' => 0,
+                'raw' => 0,
+            );
+        }
+
+        // 破甲：降低守方有效防御
+        $defKey = '防御';
+        $defVal = combat_stat($defender, $defKey);
+        $pen = combat_num(combat_attr($attacker, '破甲'));
+        if ($pen > 0) {
+            if ($pen > 80) $pen = 80;
+            $defVal = $defVal * (1 - $pen / 100);
+        }
+
+        if ($type === 'magic') {
+            $atk = combat_stat($attacker, 'max魔攻');
+        } else {
+            $atk = combat_stat($attacker, 'max攻击');
+        }
+
+        $mode = isset($opt['mode']) ? $opt['mode'] : '';
+        if ($mode === 'pve') {
+            $dir = isset($opt['pve_dir']) ? $opt['pve_dir'] : 'hit_monster';
+            if ($dir === 'hit_player') {
+                $base = combat_stat_hp_max($defender) * 0.05;
+                if ($base < 1) {
+                    $base = $atk > 1 ? $atk : 1;
+                }
+                $lvmod = combat_pve_level_mod($defender, $attacker);
+            } else {
+                $base = $defVal;
+                if ($base < 1) {
+                    $fb = combat_stat($defender, 'max攻击');
+                    if ($fb < 1) $fb = combat_stat($defender, '攻击');
+                    $base = $fb > 1 ? $fb : 1;
+                }
+                $lvmod = combat_pve_level_mod($attacker, $defender);
+            }
+            $power = combat_pve_power($atk, $defVal);
+            $eleMod = combat_pve_ele_mod($attacker, $defender, $eleDiff);
+            $raw = $base * $skillMul * $power * $lvmod * $eleMod;
+        } else {
+            $raw = combat_base_raw($atk, $defVal, $eleDiff, $skillMul);
+        }
+        list($raw, $isCrit) = combat_apply_crit($raw, $attacker, $defender);
+
+        // 随机：打怪 90%~110%；旧版/PK 仍是 [raw/2, raw]
+        // 32 位 PHP_INT_MAX=2147483647：超高攻击会超过 mt_rand/整数上限，
+        // 全程用浮点计算，最后才落整数，避免溢出后退化成 1 点伤害。
+        if ($raw > 10) {
+            $rawUse = $raw > (float)PHP_INT_MAX ? (float)PHP_INT_MAX : (float)$raw;
+            if ($mode === 'pve') {
+                $pct = 0.9 + (mt_rand(0, 1000) / 1000) * 0.2;
+            } else {
+                $pct = 0.5 + (mt_rand(0, 1000) / 1000) * 0.5;
+            }
+            $dmg = $rawUse * $pct * $jnsh;
+            if ($dmg > (float)PHP_INT_MAX) $dmg = (float)PHP_INT_MAX;
+            $dmg = (int)round($dmg);
+        } elseif ($raw > 0) {
+            $dmg = $minDmg;
+        } else {
+            $dmg = $minDmg;
+        }
+        if ($dmg < $minDmg && $raw > 0) $dmg = $minDmg;
+
+        // 吸血
+        $ls = (float)combat_attr($attacker, '吸血');
+        $heal = 0;
+        if ($ls > 0 && $dmg > 0) {
+            $heal = (int)floor($dmg * $ls / 100);
+        }
+
+        // 反伤（返回数值，由调用方扣攻方血）
+        $ref = (float)combat_attr($defender, '反伤');
+        $reflect = 0;
+        if ($ref > 0 && $dmg > 0) {
+            $reflect = (int)floor($dmg * $ref / 100);
+        }
+
+        return array(
+            'damage' => (int)$dmg,
+            'is_crit' => $isCrit,
+            'is_dodge' => false,
+            'lifesteal_heal' => $heal,
+            'reflect' => $reflect,
+            'raw' => $raw,
+        );
+    }
+}
+?>

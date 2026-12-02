@@ -1,0 +1,75 @@
+<?php
+/**
+ * NPC 对话分发
+ *
+ * 1. 若 data/dialogue.php 中有该 ID → 用数据渲染（编辑器添加的简易 NPC）
+ * 2. 否则回退到原 npc.php 巨型分支（老 NPC / 商店 / 任务）
+ *
+ * xy007.php 可改为：include("npc/npc_dispatch.php");
+ * 不改 xy007 时，也可继续 include("npc/npc.php");
+ */
+
+if (!isset($npcc)) {
+    return;
+}
+$npcc = (int)$npcc;
+
+static $npcDialogueData = null;
+if ($npcDialogueData === null) {
+    $f = __DIR__ . '/data/dialogue.php';
+    $npcDialogueData = is_file($f) ? include $f : array();
+    if (!is_array($npcDialogueData)) $npcDialogueData = array();
+}
+
+if (isset($npcDialogueData[$npcc])) {
+    $d = $npcDialogueData[$npcc];
+    $name = isset($d['name']) ? $d['name'] : ('NPC'.$npcc);
+    $desc = isset($d['desc']) ? $d['desc'] : '';
+    $canAtk = !isset($d['can_attack']) || $d['can_attack'];
+
+    echo "<font color=red>{$name}</font><br>";
+    if ($desc !== '') {
+        foreach (explode("\n", $desc) as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+            echo "<font color=black>{$line}</font><br>";
+        }
+    }
+  
+    
+    // ============== 在这里插入代码 ==============
+    // 判断如果是李白（ID 20）
+    if ($npcc == 20) {
+        echo "<br>要移动到哪个区域？<br>";
+        
+        // 活动大厅
+        $cmid = $cmid + 1; $cdid[] = $cmid; $clj[] = 20; $npc[] = 4;
+        echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>活动大厅 (vip福利领取)</font></a><br>";
+
+        // 开封广场
+        $cmid = $cmid + 1; $cdid[] = $cmid; $clj[] = 20; $npc[] = 153;
+        echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>开封广场 (房屋购买-恶魔广场)</font></a><br>";
+        
+        // 宠物岛
+        $cmid = $cmid + 1; $cdid[] = $cmid; $clj[] = 20; $npc[] = 169;
+        echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>宠物岛 (宠物捕捉)</font></a><br>";
+    }
+    // ============== 插入结束 ==============
+
+    if ($canAtk) {
+        $cmid = $cmid + 1;
+        $cdid[] = $cmid;
+        $clj[] = 10;
+        $npc[] = $npcc;
+        echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>攻击{$name}</font></a><br>";
+    }
+    // 可选任务 include
+    if (!empty($d['task_include']) && is_file($d['task_include'])) {
+        include $d['task_include'];
+    }
+    return;
+}
+
+// 老逻辑
+include __DIR__ . '/npc.php';
+?>

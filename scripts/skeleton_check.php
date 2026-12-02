@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * 不连数据库，核对骨架里已经定下来的规则。
+ * 用法：php scripts/skeleton_check.php
+ */
+
+require dirname(__DIR__) . '/src/autoload.php';
+
+use Hxxy\Auth\AccountService;
+use Hxxy\Config\AppConfig;
+use Hxxy\Http\Clock;
+use Hxxy\Http\LinkBook;
+use Hxxy\Http\PageRouter;
+use Hxxy\Infrastructure\Legacy\LegacySource;
+
+Hxxy\Bootstrap::init();
+
+$failed = 0;
+
+function expect(bool $ok, string $name): void
+{
+    global $failed;
+    if ($ok) {
+        echo "通过  {$name}\n";
+        return;
+    }
+    $failed++;
+    echo "失败  {$name}\n";
+}
+
+$root = AppConfig::legacyRoot();
+$fqxy = AppConfig::fqxyRoot();
+DbIniStore::setRoot($root);
+
+$cwd = getcwd();
+chdir($fqxy);
+$gameKey = DbIniStore::pathKey('ache/10000001/user.ini');
+chdir($root);
+$loginKey = DbIniStore::pathKey('ache/10000001/user.ini');
+chdir($cwd === false ? $root : $cwd);
+expect($gameKey === 'fqxy/ache/10000001/user.ini', '游戏会话路径键 fqxy/ache');
+expect($loginKey === 'ache/10000001/user.ini', '登录凭证路径键 ache');
+expect($gameKey !== $loginKey, '两套 user.ini 不是同一条记录');
+
+expect(PageRouter::resolve(319)['action'] === 'house_off', '319 仍是停用的旧房屋页');
+expect(PageRouter::resolve(2105)['template'] === 'template/xy787.php', '2101–2122 转到 xy787');
+expect(PageRouter::resolve(1)['template'] === 'template/xy001.php', '页号 1 仍是 xy001');
+expect(PageRouter::resolve(32000)['template'] === 'template/xy32000.php', '32000 仍按原页号');
+expect(PageRouter::resolve(0)['action'] === 'missing', '页号 0 拦截');
+expect(PageRouter::resolve(10000)['action'] === 'missing', '页号 10000 拦截');
+expect(PageRouter::inRefreshWhitelist(319), '319 仍在非法刷新白名单');
+expect(!PageRouter::inRefreshWhitelist(2), '页号 2 不在白名单');
+
+expect(Clock::isMaintenanceWindow(23, 50, 10000002), '23:50 维护');
+expect(!Clock::isMaintenanceWindow(23, 49, 10000002), '23:49 不维护');
+expect(!Clock::isMaintenanceWindow(0, 10, 10000002), '零点不维护');
+expect(!Clock::isMaintenanceWindow(23, 55, 10000001), '10000001 不受维护窗限制');
+expect(Clock::reuseSid(1200) && !Clock::reuseSid(1201), '进区复用 sid 的窗口是 1200');
+expect(Clock::sessionAlive(1799) && !Clock::sessionAlive(1800), '游戏内发呆 1800 秒下线');
+
+expect(AccountService::hash('abc') === md5('abcALL_PS'), '密码仍是 md5(明文+ALL_PS)');
+expect(AccountService::validate('ab', '123456', true)['ok'] === false, '注册账号短于 3 位拒绝');
+expect(AccountService::validate('abc', '12345', true)['ok'] === false, '注册密码短于 6 位拒绝');
+expect(AccountService::validate('abc_01', '123456', true)['ok'] === true, '合法注册名通过');
+
+$rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
+expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
+$kept = LegacySource::quoteBareKeys('<?php $mode = $row[MYSQL_ASSOC];');
+expect(str_contains($kept, '$row[MYSQL_ASSOC]'), '全大写常量名保持原样');
+
+$bare = $root . '/_skel_bare.php';
+file_put_contents($bare, "<?php\n\$row = ['ip' => 'ok'];\n\$got = \$row[ip];\n");
+ob_start();
+include $bare;
+$fromInclude = ob_get_clean();
+@unlink($bare);
+expect($got === 'ok', 'legacy 目录里的旧写法能被 include');
+
+$portal = file_get_contents(dirname(__DIR__) . '/.env.example');
+expect(is_string($portal) && str_contains($portal, 'DB_HOST'), '环境变量样例仍能读到');
+
+$book = new class {
+    public array $cats = [];
+    public function replaceCategories(array $categories): void
+    {
+        $this->cats = $categories;
+    }
+};
+LinkBook::write($book, 10, 12, [10, '', 11, 12], [2, '', 3, 4], [0, '', 9, 8]);
+expect(
+    ($book->cats['超链接值'][10] ?? null) === 2
+    && ($book->cats['超链接值'][11] ?? null) === 3
+    && ($book->cats['超链接值'][12] ?? null) === 4
+    && !array_key_exists('', $book->cats['超链接值']),
+    '链接下标仍跳过中间那个空位'
+);
+
+$needles = ['123456'];
+$hits = [];
+$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__) . '/src', FilesystemIterator::SKIP_DOTS));
+foreach ($iterator as $file) {
+    if (!$file->isFile() || $file->getExtension() !== 'php') {
+        continue;
+    }
+    $text = file_get_contents($file->getPathname());
+    if ($text !== false && str_contains($text, '123456')) {
+        $hits[] = $file->getPathname();
+    }
+}
+foreach (glob(dirname(__DIR__) . '/public/*.php') ?: [] as $file) {
+    $text = file_get_contents($file);
+    if ($text !== false && str_contains($text, '123456')) {
+        $hits[] = $file;
+    }
+}
+expect($hits === [], '新代码里没有补账号用的 123456');
+
+if ($failed > 0) {
+    echo "合计失败 {$failed} 项\n";
+    exit(1);
+}
+echo "骨架检查通过\n";
+exit(0);

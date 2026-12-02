@@ -1,0 +1,71 @@
+<?php
+/**
+ * NPC 对话页
+ * 优先走 data/dialogue.php（编辑器添加的），否则回退 npc.php
+ */
+include_once("./core/helpers.php");
+include_once("./core/page_bootstrap.php");
+
+if (page_lock()) {
+
+    // 传送必须先处理：成功时直接释放本页锁并渲染目的地地图，
+    // 不能先输出如意传送门清单再追加地图。
+    if (isset($_GET['nact']) && $_GET['nact']==='tp') {
+        require_once __DIR__ . '/../../lib/NpcFunc.php';
+        include_once __DIR__ . '/../wp/item_view.php';
+        $__tpMsg = NpcFunc::doTeleport($wjid, $npcc, isset($_GET['tid'])?(int)$_GET['tid']:0);
+        if ($__tpMsg === true) {
+            page_unlock();
+            include __DIR__ . '/xy002.php';
+            return;
+        }
+        echo "<font color=black>".$__tpMsg."</font><br/>";
+    }
+
+    require_once __DIR__ . '/../../lib/StreetFeat.php';
+    if (isset($npcc) && StreetFeat::intercept($npcc)) {
+        StreetFeat::renderNpc($npcc, $wjid, $a1, $cmid, $cdid, $clj, $npc, isset($tpbl)?$tpbl:0);
+        $__qHandled = true;
+        $npcNoFooter = true;
+    } else {
+    include(__DIR__ . "/xy007_quest.php"); // 参考服式任务对话（有任务时代替 NPC 普通页）
+    }
+    if (!empty($__zz79Go)) {
+        page_unlock();
+        include __DIR__ . '/xy002.php';
+        return;
+    }
+    if (!$__qHandled) {
+    require_once __DIR__ . '/../../lib/NpcFunc.php';
+    $__npcFuncMid = (NpcFunc::renderIntro($wjid, $npcc) === 'mid');
+    if (!$__npcFuncMid) {
+    include("npc/npc_dispatch.php");
+    $__sailPos = explode(',', pv_pos($wjid) . ',');
+    $__isBoatman = ((int)$npcc === 30321 || ((int)$npcc === 7 && in_array((int)$__sailPos[0], array(0, 91), true) && in_array((int)$__sailPos[1], array(5, 6), true)));
+    if ($__isBoatman) { // 兼容旧地图船夫编号；交过船票(任务1008完成)才有目的地
+        require_once __DIR__ . '/../../lib/MenpaiGate.php';
+        echo "要移动到那个区域？<br/>";
+        if (MenpaiGate::canSail($wjid)) echo iv_link('长安城（免费）', 20, 500) . "<br/>";
+        echo "=====================<br/>";
+    }
+    NpcFunc::renderActions($wjid, $npcc);
+    require_once dirname(__DIR__) . "/../lib/HunyuanBless.php";
+    HunyuanBless::renderNpcMenu($npcc);
+    }
+    }
+
+    include("./ini/npc_ini.php");
+    $gwid = $iniFile->getItem('怪物编号', '1号');
+    if ($gwid != $npcc) {
+        $iniFile->updItem('怪物编号', array('1号' => $npcc));
+    }
+
+    if (empty($npcNoFooter) && !$__qHandled) { // 金银山等已自带[返回游戏]
+    echo "<br>";
+    echo cmd_a("返回游戏", 2) . "<br>";
+    }
+    include("fhgame.php");
+
+    page_unlock();
+}
+?>

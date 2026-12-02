@@ -1,0 +1,17 @@
+{
+    "name": "hxxy/game-server",
+    "description": "幻想西游运行骨架。新代码面向 PHP 8.5，旧模板通过垫片继续按页号运行。",
+    "require": {
+        "php": ">=8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Hxxy\\": "src/"
+        },
+        "files": [
+            "src/Infrastructure/Legacy/mysql_polyfill.php",
+            "src/Infrastructure/State/db_ini_store.php",
+            "src/Infrastructure/Legacy/ini_file.php"
+        ]
+    }
+}

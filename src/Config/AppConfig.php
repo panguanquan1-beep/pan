@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Hxxy\Config;
+
+/**
+ * 全站配置。口令、库名、二区地址只来自环境变量或 .env。
+ */
+final class AppConfig
+{
+    private static bool $loaded = false;
+
+    /** @var array{host:string,port:int,user:string,pass:string,game_db:string,account_db:string} */
+    private static array $db = [
+        'host' => '127.0.0.1',
+        'port' => 3306,
+        'user' => 'root',
+        'pass' => '',
+        'game_db' => 'hxxy',
+        'account_db' => 'xxjyuser',
+    ];
+
+    public static function boot(string $projectRoot): void
+    {
+        if (self::$loaded) {
+            return;
+        }
+        self::loadEnv($projectRoot . '/.env');
+        self::$db = [
+            'host' => self::env('DB_HOST', '127.0.0.1'),
+            'port' => (int) self::env('DB_PORT', '3306'),
+            'user' => self::env('DB_USER', 'root'),
+            'pass' => self::env('DB_PASS', ''),
+            'game_db' => self::env('DB_GAME', 'hxxy'),
+            'account_db' => self::env('DB_ACCOUNT', 'xxjyuser'),
+        ];
+        self::$loaded = true;
+        date_default_timezone_set('Asia/Shanghai');
+    }
+
+    public static function projectRoot(): string
+    {
+        return dirname(__DIR__, 2);
+    }
+
+    /** 解压后的 PHP 5.6 站点根，路径键仍相对这个目录。 */
+    public static function legacyRoot(): string
+    {
+        return self::projectRoot() . '/legacy/8.163.117.175';
+    }
+
+    public static function fqxyRoot(): string
+    {
+        return self::legacyRoot() . '/fqxy';
+    }
+
+    /** @return array{host:string,port:int,user:string,pass:string,game_db:string,account_db:string} */
+    public static function db(): array
+    {
+        return self::$db;
+    }
+
+    public static function zone2Url(): string
+    {
+        $url = self::env('ZONE2_URL', 'http://101.33.244.2/fqxy/xyy.php');
+        return rtrim($url, '?');
+    }
+
+    public static function gmSecret(): string
+    {
+        return self::env('GM_SECRET', '');
+    }
+
+    public static function env(string $key, string $default = ''): string
+    {
+        $value = getenv($key);
+        if ($value === false || $value === '') {
+            return $default;
+        }
+        return $value;
+    }
+
+    private static function loadEnv(string $path): void
+    {
+        if (!is_file($path)) {
+            return;
+        }
+        $lines = file($path, FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            return;
+        }
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#')) {
+                continue;
+            }
+            $eq = strpos($line, '=');
+            if ($eq === false) {
+                continue;
+            }
+            $key = trim(substr($line, 0, $eq));
+            $value = trim(substr($line, $eq + 1));
+            if ($key === '' || getenv($key) !== false) {
+                continue;
+            }
+            if (
+                (str_starts_with($value, '"') && str_ends_with($value, '"'))
+                || (str_starts_with($value, "'") && str_ends_with($value, "'"))
+            ) {
+                $value = substr($value, 1, -1);
+            }
+            putenv($key . '=' . $value);
+            $_ENV[$key] = $value;
+        }
+    }
+}

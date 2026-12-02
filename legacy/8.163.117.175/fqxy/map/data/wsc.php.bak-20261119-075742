@@ -1,0 +1,122 @@
+<?php
+/** Auto-converted from wsc.php */
+return [
+    0 => [
+        'name' => "枉死门",
+        'desc' => "区域坐标：【索命无常】（【观刑台】），【夜叉王】（【怨崖】），【鬼面判官】（【轻生狱】）",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'left' => ['name' => "枉死道", 'dty' => 2],
+            'right' => ['name' => "望乡台"],
+        ],
+    ],
+    1 => [
+        'name' => "枉死道",
+        'desc' => "枉死道往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'down' => ['name' => "冤魂谷", 'dty' => 10],
+            'left' => ['name' => "枉死道", 'dty' => 2],
+            'right' => ['name' => "枉死门", 'dty' => 0],
+        ],
+    ],
+    2 => [
+        'name' => "枉死道",
+        'desc' => "枉死道往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'left' => ['name' => "祭天坛", 'dty' => 3],
+            'right' => ['name' => "枉死道", 'dty' => 2],
+        ],
+    ],
+    3 => [
+        'name' => "祭天坛",
+        'desc' => "祭天坛往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'up' => ['name' => "背阴山", 'dty' => 8],
+            'left' => ['name' => "提查司", 'dty' => 4],
+            'right' => ['name' => "枉死道", 'dty' => 2],
+        ],
+    ],
+    4 => [
+        'name' => "提查司",
+        'desc' => "提查司往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'left' => ['name' => "轻生狱", 'dty' => 5],
+            'right' => ['name' => "祭天坛", 'dty' => 3],
+        ],
+    ],
+    5 => [
+        'name' => "轻生狱",
+        'desc' => "轻生狱往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'right' => ['name' => "提查司", 'dty' => 4],
+        ],
+    ],
+    6 => [
+        'name' => "背阴山",
+        'desc' => "背阴山往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'up' => ['name' => "背阴山", 'dty' => 8],
+            'down' => ['name' => "祭天坛", 'dty' => 3],
+        ],
+    ],
+    7 => [
+        'name' => "背阴山",
+        'desc' => "背阴山往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'down' => ['name' => "背阴山", 'dty' => 8],
+            'left' => ['name' => "背阴山", 'dty' => 8],
+        ],
+    ],
+    8 => [
+        'name' => "背阴山",
+        'desc' => "背阴山往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'down' => ['name' => "怨崖", 'dty' => 9],
+            'right' => ['name' => "背阴山", 'dty' => 8],
+        ],
+    ],
+    9 => [
+        'name' => "怨崖",
+        'desc' => "怨崖往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'up' => ['name' => "背阴山", 'dty' => 8],
+            'down' => ['name' => "提查司", 'dty' => 4],
+        ],
+    ],
+    10 => [
+        'name' => "冤魂谷",
+        'desc' => "冤魂谷往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'up' => ['name' => "枉死道", 'dty' => 2],
+            'left' => ['name' => "报冤台", 'dty' => 11],
+        ],
+    ],
+    11 => [
+        'name' => "报冤台",
+        'desc' => "报冤台往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'left' => ['name' => "观刑台", 'dty' => 12],
+            'right' => ['name' => "冤魂谷", 'dty' => 10],
+        ],
+    ],
+    12 => [
+        'name' => "观刑台",
+        'desc' => "观刑台往哪里走呢？",
+        'gw' => "./gw/wsc.php",
+        'exits' => [
+            'up' => ['name' => "提查司", 'dty' => 4],
+            'right' => ['name' => "报冤台", 'dty' => 11],
+        ],
+    ],
+];

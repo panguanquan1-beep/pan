@@ -1,0 +1,727 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '傲来广场',
+        'desc' => '傲来广场往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '南街',
+                'dty' => 1,
+            ),
+            'right' => array(
+                'name' => '东海岸',
+                'dty' => 6,
+            ),
+            'up' => array(
+                'name' => '北街',
+                'label' => '上:北街',
+                'dty' => 42,
+            ),
+        ),
+        'npcs' => array(
+            array(
+                'id' => 31151,
+                'name' => '江湖·艺人',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+            array(
+                'id' => 31152,
+                'name' => '看客',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+        ),
+    ),
+    array(
+        'name' => '南街',
+        'desc' => '南街往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '南街',
+                'dty' => 2,
+            ),
+            'left' => array(
+                'name' => '翠香楼',
+                'dty' => 5,
+            ),
+            'up' => array(
+                'name' => '傲来广场',
+                'dty' => 0,
+            ),
+        ),
+    ),
+    array(
+        'name' => '南街',
+        'desc' => '南街往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '南城门',
+                'dty' => 3,
+            ),
+            'right' => array(
+                'name' => '东方武馆',
+                'dty' => 4,
+            ),
+            'up' => array(
+                'name' => '南街',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '南城门',
+        'desc' => '南城门往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '南街',
+                'dty' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东方武馆',
+        'desc' => '东方武馆往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '南街',
+                'dty' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '翠香楼',
+        'desc' => '翠香楼往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '南街',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东海岸',
+        'desc' => '东海岸往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '傲来广场',
+                'dty' => 0,
+            ),
+            'right' => array(
+                'name' => '东海边',
+                'dty' => 7,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东海边',
+        'desc' => '东海的岸边',
+        'exits' => array(
+            'left' => array(
+                'name' => '东海岸',
+                'dty' => 6,
+            ),
+            'right' => array(
+                'name' => '海底莽林',
+            ),
+        ),
+    ),
+    array(
+        'name' => '小路',
+        'exits' => array(
+            'down' => array(
+                'name' => '北城门',
+                'label' => '下:北城门',
+                'dty' => 43,
+            ),
+            'up' => array(
+                'name' => '小路',
+                'dty' => 9,
+            ),
+        ),
+    ),
+    array(
+        'name' => '小路',
+        'desc' => '小路往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '北街',
+                'label' => '下:北街',
+                'dty' => 42,
+            ),
+            'right' => array(
+                'name' => '青石路',
+                'dty' => 10,
+            ),
+        ),
+    ),
+    array(
+        'name' => '青石路',
+        'desc' => '青石路往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '小路',
+                'dty' => 9,
+            ),
+            'right' => array(
+                'name' => '青石路',
+                'dty' => 11,
+            ),
+        ),
+    ),
+    array(
+        'name' => '青石路',
+        'exits' => array(
+            'left' => array(
+                'name' => '青石路',
+                'dty' => 10,
+            ),
+            'right' => array(
+                'name' => '傲来官道',
+                'dty' => 12,
+            ),
+        ),
+    ),
+    array(
+        'name' => '傲来官道',
+        'desc' => '傲来官道往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '青石路',
+                'dty' => 11,
+            ),
+            'right' => array(
+                'name' => '青石路',
+                'dty' => 39,
+            ),
+            'up' => array(
+                'name' => '花果山林间小路',
+                'dty' => 13,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花果山林间小路',
+        'desc' => '花果山林间小路往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '傲来官道',
+                'dty' => 12,
+            ),
+            'right' => array(
+                'name' => '林间小路',
+                'dty' => 36,
+            ),
+            'up' => array(
+                'name' => '山路',
+                'dty' => 14,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山路',
+        'desc' => '山路往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '花果山林间小路',
+                'dty' => 13,
+            ),
+            'up' => array(
+                'name' => '山崖',
+                'dty' => 15,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山崖',
+        'desc' => '山崖往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '山路',
+                'dty' => 14,
+            ),
+            'left' => array(
+                'name' => '花果山教军场',
+                'dty' => 16,
+            ),
+            'right' => array(
+                'name' => '瀑布前',
+                'dty' => 17,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花果山教军场',
+        'desc' => '花果山教军场往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '山崖',
+                'dty' => 15,
+            ),
+        ),
+    ),
+    array(
+        'name' => '瀑布前',
+        'desc' => '瀑布前往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '山崖',
+                'dty' => 15,
+            ),
+            'right' => array(
+                'name' => '北海沙滩',
+            ),
+            'up' => array(
+                'name' => '仙石涧',
+                'dty' => 18,
+            ),
+        ),
+    ),
+    array(
+        'name' => '仙石涧',
+        'desc' => '仙石涧往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '瀑布前',
+                'dty' => 17,
+            ),
+            'right' => array(
+                'name' => '仙石涧',
+                'dty' => 24,
+            ),
+            'up' => array(
+                'name' => '紫盖峰',
+                'dty' => 19,
+            ),
+        ),
+    ),
+    array(
+        'name' => '紫盖峰',
+        'desc' => '紫盖峰往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '仙石涧',
+                'dty' => 18,
+            ),
+            'left' => array(
+                'name' => '朝阳洞',
+                'dty' => 23,
+            ),
+            'up' => array(
+                'name' => '紫峰顶',
+                'dty' => 20,
+            ),
+        ),
+    ),
+    array(
+        'name' => '紫峰顶',
+        'desc' => '紫峰顶往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '紫盖峰',
+                'dty' => 19,
+            ),
+            'right' => array(
+                'name' => '照海亭',
+                'dty' => 22,
+            ),
+            'up' => array(
+                'name' => '马帅洞',
+                'dty' => 21,
+            ),
+        ),
+    ),
+    array(
+        'name' => '马帅洞',
+        'desc' => '马帅洞往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '紫峰顶',
+                'dty' => 20,
+            ),
+        ),
+    ),
+    array(
+        'name' => '照海亭',
+        'desc' => '照海亭往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '紫峰顶',
+                'dty' => 20,
+            ),
+        ),
+    ),
+    array(
+        'name' => '朝阳洞',
+        'desc' => '朝阳洞往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '紫盖峰',
+                'dty' => 19,
+            ),
+        ),
+    ),
+    array(
+        'name' => '仙石涧',
+        'desc' => '仙石涧往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '仙石涧',
+                'dty' => 18,
+            ),
+            'up' => array(
+                'name' => '仙人桥',
+                'dty' => 25,
+            ),
+        ),
+    ),
+    array(
+        'name' => '仙人桥',
+        'desc' => '仙人桥往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '山洞',
+                'dty' => 33,
+            ),
+            'up' => array(
+                'name' => '照海亭',
+                'dty' => 22,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '山洞往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 44,
+            ),
+        ),
+    ),
+    array(
+        'name' => '演武厅',
+        'desc' => '演武厅往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 44,
+            ),
+            'right' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 28,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '山洞往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '洗心泉',
+                'label' => '【洗心泉】',
+                'dty' => 35,
+            ),
+            'left' => array(
+                'name' => '演武厅',
+                'label' => '【演武厅】',
+                'dty' => 27,
+            ),
+            'right' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 29,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '山洞往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 28,
+            ),
+            'up' => array(
+                'name' => '娲遗石',
+                'label' => '【娲遗石】',
+                'dty' => 30,
+            ),
+        ),
+    ),
+    array(
+        'name' => '娲遗石',
+        'desc' => '娲遗石往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 29,
+            ),
+            'up' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 31,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '山洞往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '娲遗石',
+                'label' => '【娲遗石】',
+                'dty' => 30,
+            ),
+            'left' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 32,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '山洞往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 33,
+            ),
+            'right' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 31,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '山洞往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '王厅',
+                'label' => '【王厅】',
+                'dty' => 34,
+            ),
+            'right' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 32,
+            ),
+        ),
+    ),
+    array(
+        'name' => '王厅',
+        'desc' => '王厅往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '山洞',
+                'label' => '山洞',
+                'dty' => 33,
+            ),
+            'down' => array(
+                'name' => '演武厅',
+                'label' => '【演武厅】',
+                'dty' => 27,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 33,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '洗心泉',
+        'desc' => '洗心泉往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 28,
+            ),
+        ),
+    ),
+    array(
+        'name' => '林间小路',
+        'desc' => '林间小路往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '花果山林间小路',
+                'dty' => 13,
+            ),
+            'up' => array(
+                'name' => '仙石',
+                'dty' => 37,
+            ),
+        ),
+    ),
+    array(
+        'name' => '仙石',
+        'desc' => '仙石往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '林间小路',
+                'dty' => 36,
+            ),
+            'right' => array(
+                'name' => '后山小路',
+                'dty' => 38,
+            ),
+        ),
+    ),
+    array(
+        'name' => '后山小路',
+        'desc' => '后山小路往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '仙石',
+                'dty' => 37,
+            ),
+            'up' => array(
+                'name' => '桃林',
+            ),
+            'down' => array(
+                'name' => '后山(危)',
+                'label' => '下:后山(危)',
+                'dty' => 1,
+                'dtx' => 410,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '青石路',
+        'desc' => '青石路往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '傲来官道',
+                'dty' => 12,
+            ),
+            'right' => array(
+                'name' => '官道',
+                'dty' => 40,
+            ),
+        ),
+    ),
+    array(
+        'name' => '官道',
+        'desc' => '人来人往的官道',
+        'exits' => array(
+            'left' => array(
+                'name' => '青石路',
+                'dty' => 39,
+            ),
+            'right' => array(
+                'name' => '官道',
+                'dty' => 41,
+            ),
+            'up' => array(
+                'name' => '官道',
+                'dty' => 41,
+            ),
+        ),
+    ),
+    array(
+        'name' => '官道',
+        'desc' => '人来人往的官道',
+        'exits' => array(
+            'left' => array(
+                'name' => '官道',
+                'dty' => 40,
+            ),
+        ),
+    ),
+    array(
+        'name' => '北街',
+        'desc' => '北街是傲来国最热闹的一条街，摊贩叫卖声从早到晚不断。',
+        'exits' => array(
+            'down' => array(
+                'name' => '傲来广场',
+                'label' => '下:傲来广场',
+                'dty' => 0,
+            ),
+            'up' => array(
+                'name' => '北城门',
+                'label' => '上:北城门',
+                'dty' => 43,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '小路',
+                'label' => '右:小路',
+                'dty' => 9,
+                'seq' => 2,
+            ),
+        ),
+        'npcs' => array(
+            array(
+                'id' => 31153,
+                'name' => '游方僧人',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+            array(
+                'id' => 31154,
+                'name' => '商人',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+            array(
+                'id' => 31155,
+                'name' => '车夫',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+        ),
+    ),
+    array(
+        'name' => '北城门',
+        'desc' => '北城门巍然矗立，门楼上还留着旧年鏖战的箭痕。',
+        'exits' => array(
+            'down' => array(
+                'name' => '北街',
+                'label' => '下:北街',
+                'dty' => 42,
+            ),
+            'up' => array(
+                'name' => '小路',
+                'label' => '上:小路',
+                'dty' => 8,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '山洞',
+        'desc' => '一座山峰，峰顶散列着一些石洞！',
+        'exits' => array(
+            'left' => array(
+                'name' => '山洞',
+                'label' => '【山洞】',
+                'dty' => 26,
+            ),
+            'right' => array(
+                'name' => '演武厅',
+                'label' => '【演武厅】',
+                'dty' => 27,
+                'seq' => 1,
+            ),
+        ),
+    ),
+);

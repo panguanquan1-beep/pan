@@ -1,0 +1,53 @@
+<?php
+require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+
+// 统一数据库状态存储：历史 .ini 路径不再访问磁盘
+if (!class_exists('DbIniStore', false)) {
+    $__dbini_root = __DIR__;
+    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
+        $__dbini_parent = dirname($__dbini_root);
+        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
+        $__dbini_root = $__dbini_parent;
+    }
+    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
+    unset($__dbini_root, $__dbini_parent);
+}
+
+
+
+if($ks==1){
+$dkmz="zbk1";
+} elseif($ks==2){   
+$dkmz="zbk2";
+} elseif($ks==3){   
+$dkmz="zbk3";
+} elseif($ks==4){ 
+$dkmz="zbk4";
+} elseif($ks==5){  
+$dkmz="zbk5";
+} else{
+
+}
+
+
+$q2="cwzbb".$wjid; //数据库位置 
+$strsql = "update $q2 set $dkmz=1 where cwid='$cwid3' and id=$npccid";//物品id号必改值
+$result = PlayerSqlCompat::query($strsql);
+
+
+
+//$npcc=$zbsjid;
+//include("./wp/zbxx.php");//装备信息
+
+//echo "<font color=red>得到了".$wp1."</font>"."<br>"; 
+//更新缓存数据
+$inina="cwzbb_".$cwid3.".ini";
+$path='ache/'.$wjid;
+//判断ini文件是否存在	
+$ininame = $path."/".$inina;
+DbIniStore::unlinkPath($ininame); //删除文件  
+//更新缓存数据
+
+
+
+?>

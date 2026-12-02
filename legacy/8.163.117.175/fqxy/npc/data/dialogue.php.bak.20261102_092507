@@ -1,0 +1,11 @@
+<?php
+/**
+ * NPC 对话/展示数据（由 NPC 编辑器维护）
+ * 字段：
+ *   name  - 显示名（红字）
+ *   desc  - 描述（黑字，可多行用\n）
+ *   can_attack - 是否显示攻击按钮（1/0）
+ *   task_include - 可选，任务 include 路径
+ */
+return array(
+);

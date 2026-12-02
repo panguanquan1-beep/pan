@@ -1,0 +1,10 @@
+文件清单
+fqxy/gm_admin/bootstrap.php       数据库、会话、权限、CSRF、日志与空房屋表初始化
+fqxy/gm_admin/install.php         首次创建超级管理员
+fqxy/gm_admin/login.php           独立登录
+fqxy/gm_admin/logout.php          安全退出
+fqxy/gm_admin/index.php           管理控制台与各业务模块
+fqxy/gm_admin/assets/gm.css       手机端与桌面端样式
+README_GM系统安装说明.txt         中文安装说明
+GM后台文件清单.txt                本清单
+gm_admin_schema.sql               独立 GM 与空房屋表 SQL（通常无需手动执行）

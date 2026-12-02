@@ -1,0 +1,70 @@
+<?php
+include '../sql/mysql.php';
+$npc_id = (int)$_GET['id'];
+if ($npc_id <= 0) { die("NPC 不存在！"); }
+$sql = "SELECT * FROM `npc` WHERE `id` = $npc_id";
+$result = mysql_query($sql);
+$npc = mysql_fetch_array($result);
+if (!$npc) { die("找不到这个 NPC！"); }
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>游戏界面</title>
+    <style>
+        /* 极致简约：模仿老式浏览器/MUD风格 */
+        body {
+            background-color: #ffffff; /* 纯白背景 */
+            color: #000000;            /* 纯黑文字 */
+            font-family: "SimSun", "宋体", serif; /* 使用最经典的宋体 */
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 10px;
+            padding: 0;
+        }
+        a {
+            color: #0000ff; /* 标准蓝色链接 */
+            text-decoration: underline;
+        }
+        .divider {
+            color: #888;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div>操作ID: 10000001</div>
+
+<div class="divider">----------当前对话----------</div>
+
+<div>
+    <strong><?php echo $npc['title'] . " " . $npc['name']; ?>：</strong><br>
+    <?php echo $npc['dialog']; ?>
+</div>
+
+<div class="divider">----------------------------</div>
+
+<div>
+    <a href="map.php">【返回地图】</a> | 
+    <a href="town.php">【离开对话】</a>
+</div>
+
+<div class="divider">----------更多操作----------</div>
+
+<div>
+    <a href="status.php">【查看状态】</a> | 
+    <a href="bag.php">【打开背包】</a> | 
+    <a href="index.php">【游戏首页】</a>
+</div>
+
+<div class="divider">----------------------------</div>
+
+<div>
+    小Q报时: <?php echo date("H:i"); ?> <br>
+    <?php echo date("Y年m月d日"); ?>
+</div>
+
+</body>
+</html>

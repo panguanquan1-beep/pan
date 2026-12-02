@@ -1,0 +1,77 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+gm_require_login();
+
+$db = gm_db();
+$msg = '';
+
+// 添加掉落
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add'])) {
+    $npc_id = (int)$_POST['npc_id'];
+    $item_id = (int)$_POST['item_id'];
+    $qty = max(1, (int)$_POST['qty']);
+    $chance_num = max(1, (int)$_POST['chance_num']);
+    $chance_den = max(1, (int)$_POST['chance_den']);
+    if ($npc_id > 0 && $item_id > 0) {
+        $st = $db->prepare("INSERT INTO monster_drop (npc_id, item_id, qty, chance_num, chance_den) VALUES (?,?,?,?,?)");
+        $st->bind_param('iiiii', $npc_id, $item_id, $qty, $chance_num, $chance_den);
+        if ($st->execute()) $msg = '添加成功';
+        else $msg = '添加失败：' . $db->error;
+        $st->close();
+    }
+}
+
+// 删除
+if (isset($_GET['del'])) {
+    $id = (int)$_GET['del'];
+    $db->query("DELETE FROM monster_drop WHERE id=$id");
+    $msg = '已删除';
+}
+
+// 查询现有掉落
+$drops = array();
+$res = $db->query("SELECT m.id, m.npc_id, m.item_id, m.qty, m.chance_num, m.chance_den, 
+                          d.name AS item_name, n.name AS npc_name
+                   FROM monster_drop m
+                   LEFT JOIN item_def d ON d.id = m.item_id
+                   LEFT JOIN monster_def n ON n.id = m.npc_id
+                   ORDER BY m.npc_id, m.id DESC LIMIT 200");
+if ($res) while ($row = $res->fetch_assoc()) $drops[] = $row;
+?>
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>怪物掉落管理</title>
+<style>body{font-family:sans-serif;margin:20px;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #ccc;padding:6px;} input{width:80px;}</style>
+</head>
+<body>
+<h2>怪物掉落管理</h2>
+<?php if ($msg) echo "<p style='color:green;'>$msg</p>"; ?>
+
+<h3>添加掉落</h3>
+<form method="post">
+    怪物ID: <input name="npc_id" required> 
+    物品ID: <input name="item_id" required> 
+    数量: <input name="qty" value="1"> 
+    概率分子: <input name="chance_num" value="1"> 
+    概率分母: <input name="chance_den" value="1"> 
+    <button name="add">添加</button>
+</form>
+<p>说明：概率 = 分子/分母，例如 1/1 = 100%，1/3 ≈ 33%</p>
+
+<h3>现有掉落（最近200条）</h3>
+<table>
+<tr><th>ID</th><th>怪物</th><th>物品</th><th>数量</th><th>概率</th><th>操作</th></tr>
+<?php foreach ($drops as $d): ?>
+<tr>
+    <td><?=$d['id']?></td>
+    <td><?=$d['npc_id']?> <?=htmlspecialchars($d['npc_name'])?></td>
+    <td><?=$d['item_id']?> <?=htmlspecialchars($d['item_name'])?></td>
+    <td><?=$d['qty']?></td>
+    <td><?=$d['chance_num']?>/<?=$d['chance_den']?></td>
+    <td><a href="?del=<?=$d['id']?>" onclick="return confirm('确定删除？')">删除</a></td>
+</tr>
+<?php endforeach; ?>
+</table>
+<p><a href="index.php">返回 GM 首页</a></p>
+</body>
+</html>

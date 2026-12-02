@@ -1,0 +1,230 @@
+<?php
+require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+
+// 统一数据库状态存储：历史 .ini 路径不再访问磁盘
+if (!class_exists('DbIniStore', false)) {
+    $__dbini_root = __DIR__;
+    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
+        $__dbini_parent = dirname($__dbini_root);
+        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
+        $__dbini_root = $__dbini_parent;
+    }
+    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
+    unset($__dbini_root, $__dbini_parent);
+}
+
+
+//阻塞代码防止出现脏数据
+$ininalock=$wjid."_lock".".txt";
+include("./ini/zsini.php");
+if($zsspd==1){
+
+
+
+
+include("./ini/xl_ini.php");
+$xldj1=($iniFile->getItem('修炼等级','3'));
+$xldj=$xldj1+1;
+include("./zbdz/xlms.php");
+
+//提供需要扣除的物品作为判读依据
+$fbb1=$xlxq;//修炼经验
+$fbb2=$xl09;//银两
+$fbb3=$xl06;//声望
+$fbb4=$xl08;//金豆
+
+
+
+
+
+if($fbb4>=1){
+
+
+include("./ini/zt_ini.php");
+$fb1=($iniFile->getItem('玩家信息','修炼经验'));
+include("./ini/yl_ini.php");
+$fb2=CurrencyDb::balance($wjid, 'bag');
+include("./ini/sw_ini.php");
+$fb3=($iniFile->getItem('声望值','西游声望'));
+// 金豆统一使用新物品系统 item_def.id=9322；条件全部满足后才扣金豆，扣除失败视为不足
+require_once __DIR__ . '/../../lib/ItemDb.php';
+$fb4=(int)ItemDb::qty($wjid, 9322);
+if($fb1>=$fbb1&&$fb2>=$fbb2&&$fb3>=$fbb3&&$fb4>=$fbb4&&ItemDb::consume($wjid, 9322, $fbb4, 'xiulian')!==false){
+include("./sql/mysql.php");//调用数据库连接 
+include("./ini/zt_ini.php");
+$fbbb1=$fb1-$fbb1;
+$iniFile->updItem('玩家信息', ['修炼经验' => $fbbb1]);
+include("./ini/yl_ini.php");
+$fbbb2=$fb2-$fbb2;
+$q2="all_yl";  
+$result = CurrencyDb::setBalance((int)$wjid, (string)$fbbb2, 'bag') !== false;
+
+include("./ini/sw_ini.php");
+$fbbb3=$fb3-$fbb3;
+$iniFile->updItem('声望值', ['西游声望' => $fbbb3]);
+$q2="sw".$wjid;  
+$strsql = "update $q2 set swzz=$fbbb3 where swid=8";
+$result = @PlayerSqlCompat::query($strsql);
+
+
+// 金豆已在上面条件中从 9322 扣除
+
+
+//修炼等级提升
+include("./ini/xl_ini.php");
+$rwxldj=($iniFile->getItem('修炼等级','3'));
+if($rwxldj==0){
+$rwxldj=$rwxldj+2;
+} else{	
+$rwxldj=$rwxldj+1;
+} 
+$iniFile->updItem('修炼等级', ['3' => $rwxldj]);
+$q2="xl".$wjid;  
+$strsql = "update $q2 set xldj=$rwxldj where xlid=3";
+$result = @PlayerSqlCompat::query($strsql);
+//修炼等级提升
+//更新缓存数据
+$inina="ztt.ini";
+$path='ache/'.$wjid;
+//判断ini文件是否存在	
+$ininame = $path."/".$inina;
+DbIniStore::unlinkPath($ininame); //删除文件  
+//更新缓存数据
+
+echo "<font color=red>恭喜你！！【人物修炼（魔）】成功，实力大幅度提升</font>"."<br>";
+//数字转汉字
+$yl=$fbb1;
+include("./pz/ylts.php");
+$fbb1=$ylxx;
+echo "<font color=red>失去：".$fbb1."修炼经验</font>"."<br>";
+//数字转汉字
+$yl=$fbb2;
+include("./pz/ylts.php");
+$fbb2=$ylxx;
+echo "<font color=red>失去：".$fbb2."银两</font>"."<br>";
+//数字转汉字
+$yl=$fbb3;
+include("./pz/ylts.php");
+$fbb3=$ylxx;
+echo "<font color=red>失去：".$fbb3."西游声望</font>"."<br>";
+echo "<font color=red>失去：〖金豆〗x".$fbb4."</font>"."<br>";
+
+
+
+
+} else{	
+echo "<font color=red>对不起！！【人物修炼（魔）】失败！！</font>"."<br>";
+echo "<font color=red>需要：".$ms2."</font>"."<br>";
+}
+} else{	
+
+include("./ini/zt_ini.php");
+$fb1=($iniFile->getItem('玩家信息','修炼经验'));
+include("./ini/yl_ini.php");
+$fb2=CurrencyDb::balance($wjid, 'bag');
+include("./ini/sw_ini.php");
+$fb3=($iniFile->getItem('声望值','西游声望'));
+
+if($fb1>=$fbb1&&$fb2>=$fbb2&&$fb3>=$fbb3){
+include("./sql/mysql.php");//调用数据库连接 
+include("./ini/zt_ini.php");
+$fbbb1=$fb1-$fbb1;
+$iniFile->updItem('玩家信息', ['修炼经验' => $fbbb1]);
+include("./ini/yl_ini.php");
+$fbbb2=$fb2-$fbb2;
+$q2="all_yl";  
+$result = CurrencyDb::setBalance((int)$wjid, (string)$fbbb2, 'bag') !== false;
+
+include("./ini/sw_ini.php");
+$fbbb3=$fb3-$fbb3;
+$iniFile->updItem('声望值', ['西游声望' => $fbbb3]);
+$q2="sw".$wjid;  
+$strsql = "update $q2 set swzz=$fbbb3 where swid=8";
+$result = @PlayerSqlCompat::query($strsql);
+
+
+//修炼等级提升
+include("./ini/xl_ini.php");
+$rwxldj=($iniFile->getItem('修炼等级','3'));
+if($rwxldj==0){
+$rwxldj=$rwxldj+2;
+} else{	
+$rwxldj=$rwxldj+1;
+} 
+
+
+$iniFile->updItem('修炼等级', ['3' => $rwxldj]);
+
+
+
+$q2="xl".$wjid;  
+$strsql = "update $q2 set xldj=$rwxldj where xlid=3";
+$result = @PlayerSqlCompat::query($strsql);
+//修炼等级提升
+
+//更新缓存数据
+$inina="ztt.ini";
+$path='ache/'.$wjid;
+//判断ini文件是否存在	
+$ininame = $path."/".$inina;
+DbIniStore::unlinkPath($ininame); //删除文件  
+//更新缓存数据
+
+
+
+echo "<font color=red>恭喜你！！【人物修炼（魔）】成功，实力大幅度提升</font>"."<br>";
+
+//数字转汉字
+$yl=$fbb1;
+include("./pz/ylts.php");
+$fbb1=$ylxx;
+echo "<font color=red>失去：".$fbb1."修炼经验</font>"."<br>";
+//数字转汉字
+$yl=$fbb2;
+include("./pz/ylts.php");
+$fbb2=$ylxx;
+echo "<font color=red>失去：".$fbb2."银两</font>"."<br>";
+//数字转汉字
+$yl=$fbb3;
+include("./pz/ylts.php");
+$fbb3=$ylxx;
+echo "<font color=red>失去：".$fbb3."西游声望</font>"."<br>";
+} else{	
+echo "<font color=red>对不起！！【人物修炼（魔）】失败！！</font>"."<br>";
+echo "<font color=red>需要：".$ms2."</font>"."<br>";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+} else{	
+}
+//解锁当前使用的ini
+include("./ini/jsini.php");
+//解锁当前使用的ini
+include("template/xy430.php");
+//不走xy.php直接调用xy文件需要加pz01配置
+include("./pz/pz01.php");
+
+?>

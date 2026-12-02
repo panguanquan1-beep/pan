@@ -1,0 +1,2042 @@
+{
+"g1570_nc.img": {
+"file": "g1570_nc.png",
+"cat": "scene/area banner",
+"alt": "南城客栈",
+"size": "100x60"
+},
+"g1570_xe.img": {
+"file": "g1570_xe.jpg",
+"cat": "NPC portrait",
+"alt": "小二",
+"size": "35x35"
+},
+"g1570_dss.img": {
+"file": "g1570_dss.jpg",
+"cat": "NPC portrait",
+"alt": "打扫僧",
+"size": "35x35"
+},
+"g1570_zq.img": {
+"file": "g1570_zq.png",
+"cat": "scene/area banner",
+"alt": "朱雀街",
+"size": "100x60"
+},
+"g1570_jiedinxs.img": {
+"file": "g1570_jiedinxs.png",
+"cat": "NPC portrait",
+"alt": "jiedinxs",
+"size": "28x38"
+},
+"g1570_xiyushangr.img": {
+"file": "g1570_xiyushangr.jpg",
+"cat": "NPC portrait",
+"alt": "xiyushangr",
+"size": "30x45"
+},
+"g1570_gsdn.img": {
+"file": "g1570_gsdn.jpg",
+"cat": "NPC portrait",
+"alt": "公孙大娘",
+"size": "35x35"
+},
+"g1570_vip10.img": {
+"file": "g1570_vip10.gif",
+"cat": "vip badge",
+"alt": "vip10",
+"size": "18x18"
+},
+"g1570_haoqichongtian.img": {
+"file": "g1570_haoqichongtian.webp",
+"cat": "title/achievement badge",
+"alt": "haoqichongtian",
+"size": "93x28"
+},
+"g1570_badaozongcai.img": {
+"file": "g1570_badaozongcai.png",
+"cat": "title/achievement badge",
+"alt": "badaozongcai",
+"size": "113x37"
+},
+"g1570_shuai.img": {
+"file": "g1570_shuai.gif",
+"cat": "title/achievement badge",
+"alt": "shuai",
+"size": "18x18"
+},
+"g1570_yushenshashen.img": {
+"file": "g1570_yushenshashen.png",
+"cat": "title/achievement badge",
+"alt": "yushenshashen",
+"size": "200x81"
+},
+"g1570_longgongdizi.img": {
+"file": "g1570_longgongdizi.png",
+"cat": "title/achievement badge",
+"alt": "龙宫弟子",
+"size": "146x146"
+},
+"g1570_shml.img": {
+"file": "g1570_shml.png",
+"cat": "scene/area banner",
+"alt": "深海莾林",
+"size": "100x60"
+},
+"g1570_hy.img": {
+"file": "g1570_hy.png",
+"cat": "scene/area banner",
+"alt": "荒野",
+"size": "100x60"
+},
+"g1570_dxf.img": {
+"file": "g1570_dxf.jpg",
+"cat": "NPC portrait",
+"alt": "东厢房",
+"size": "100x60"
+},
+"g1570_wnj2.img": {
+"file": "g1570_wnj2.jpg",
+"cat": "scene/area banner",
+"alt": "望南街2",
+"size": "100x60"
+},
+"g1570_jxk.img": {
+"file": "g1570_jxk.jpg",
+"cat": "NPC portrait",
+"alt": "进香客",
+"size": "35x35"
+},
+"g1570_lggc.img": {
+"file": "g1570_lggc.png",
+"cat": "scene/area banner",
+"alt": "龙宫广场",
+"size": "100x60"
+},
+"g1570_lgddz.img": {
+"file": "g1570_lgddz.jpg",
+"cat": "NPC portrait",
+"alt": "龙宫大弟子",
+"size": "35x35"
+},
+"g1570_lgxj.img": {
+"file": "g1570_lgxj.jpg",
+"cat": "NPC portrait",
+"alt": "龙宫蟹将",
+"size": "35x35"
+},
+"g1570_ygccs.img": {
+"file": "g1570_ygccs.jpg",
+"cat": "NPC portrait",
+"alt": "月宫储藏室",
+"size": "100x60"
+},
+"g1570_szjt.img": {
+"file": "g1570_szjt.png",
+"cat": "scene/area banner",
+"alt": "十字街头",
+"size": "100x60"
+},
+"g1570_gth.img": {
+"file": "g1570_gth.jpg",
+"cat": "NPC portrait",
+"alt": "感叹号",
+"size": "8x16"
+},
+"g1570_zgl.img": {
+"file": "g1570_zgl.png",
+"cat": "NPC portrait",
+"alt": "张果老",
+"size": "35x35"
+},
+"g1570_lb.img": {
+"file": "g1570_lb.png",
+"cat": "NPC portrait",
+"alt": "李白",
+"size": "35x35"
+},
+"scene_s926.img": {
+"file": "scene_s926.gif",
+"cat": "map(scene image)",
+"alt": "步道",
+"size": "320x220"
+},
+"g1570_bh5.img": {
+"file": "g1570_bh5.jpg",
+"cat": "scene/area banner",
+"alt": "白虎街5",
+"size": "100x60"
+},
+"g1570_xhh.img": {
+"file": "g1570_xhh.jpg",
+"cat": "NPC portrait",
+"alt": "小混混",
+"size": "35x35"
+},
+"th.gif": {
+"file": "th.jpg",
+"cat": "ui icon",
+"alt": "！",
+"size": "8x16"
+},
+"g1570_vip3.img": {
+"file": "g1570_vip3.gif",
+"cat": "vip badge",
+"alt": "vip",
+"size": "18x18"
+},
+"g1570_hdml.img": {
+"file": "g1570_hdml.png",
+"cat": "scene/area banner",
+"alt": "海底莾林",
+"size": "100x60"
+},
+"g1570_jcjn.img": {
+"file": "g1570_jcjn.jpg",
+"cat": "scene/area banner",
+"alt": "金城郡南",
+"size": "100x60"
+},
+"g1570_tf.img": {
+"file": "g1570_tf.jpg",
+"cat": "NPC portrait",
+"alt": "摊贩",
+"size": "35x35"
+},
+"g1570_ptsr.img": {
+"file": "g1570_ptsr.jpg",
+"cat": "NPC portrait",
+"alt": "普陀僧人",
+"size": "35x35"
+},
+"g1570_haibing1.img": {
+"file": "g1570_haibing1.png",
+"cat": "scene/area banner",
+"alt": "haibing1",
+"size": "100x60"
+},
+"g1570_lw.img": {
+"file": "g1570_lw.jpg",
+"cat": "NPC portrait",
+"alt": "离吻",
+"size": "35x35"
+},
+"g1570_xiulian.img": {
+"file": "g1570_xiulian.png",
+"cat": "title/achievement badge",
+"alt": "xiulian",
+"size": "128x72"
+},
+"g1570_bh4.img": {
+"file": "g1570_bh4.jpg",
+"cat": "scene/area banner",
+"alt": "白虎街4",
+"size": "100x60"
+},
+"g1570_yfsr.img": {
+"file": "g1570_yfsr.jpg",
+"cat": "NPC portrait",
+"alt": "游方僧人",
+"size": "35x35"
+},
+"g1570_sdxt.img": {
+"file": "g1570_sdxt.jpg",
+"cat": "NPC portrait",
+"alt": "扫地小童",
+"size": "35x35"
+},
+"g1570_yt.img": {
+"file": "g1570_yt.png",
+"cat": "scene/area banner",
+"alt": "瑶台",
+"size": "100x60"
+},
+"g1570_zsy.img": {
+"file": "g1570_zsy.png",
+"cat": "NPC portrait",
+"alt": "祖师爷",
+"size": "35x35"
+},
+"g1570_qydt.img": {
+"file": "g1570_qydt.jpg",
+"cat": "NPC portrait",
+"alt": "青衣道童",
+"size": "35x35"
+},
+"g1570_ck.img": {
+"file": "g1570_ck.jpg",
+"cat": "scene/area banner",
+"alt": "村口",
+"size": "100x60"
+},
+"g1570_lyt.img": {
+"file": "g1570_lyt.jpg",
+"cat": "NPC portrait",
+"alt": "老余头",
+"size": "35x35"
+},
+"g1570_lbxy.img": {
+"file": "g1570_lbxy.jpg",
+"cat": "scene/area banner",
+"alt": "篱笆小院",
+"size": "100x60"
+},
+"g1570_ce.img": {
+"file": "g1570_ce.jpg",
+"cat": "NPC portrait",
+"alt": "嫦娥",
+"size": "35x35"
+},
+"g1570_gt.img": {
+"file": "g1570_gt.jpg",
+"cat": "scene/area banner",
+"alt": "公堂",
+"size": "100x60"
+},
+"g1570_ts.img": {
+"file": "g1570_ts.jpg",
+"cat": "NPC portrait",
+"alt": "太守",
+"size": "35x35"
+},
+"g1570_yy.img": {
+"file": "g1570_yy.jpg",
+"cat": "NPC portrait",
+"alt": "衙役",
+"size": "35x35"
+},
+"g1570_cyd.img": {
+"file": "g1570_cyd.jpg",
+"cat": "scene/area banner",
+"alt": "潮音洞",
+"size": "100x60"
+},
+"wh.gif": {
+"file": "wh.png",
+"cat": "ui icon",
+"alt": "？",
+"size": "10x19"
+},
+"g1570_gyps.img": {
+"file": "g1570_gyps.jpg",
+"cat": "NPC portrait",
+"alt": "观音菩萨",
+"size": "35x35"
+},
+"g1570_jpsz.img": {
+"file": "g1570_jpsz.jpg",
+"cat": "NPC portrait",
+"alt": "净瓶使者",
+"size": "35x35"
+},
+"scene_s34.img": {
+"file": "scene_s34.gif",
+"cat": "map(scene image)",
+"alt": "玄武大街",
+"size": "320x220"
+},
+"g1570_jsc.img": {
+"file": "g1570_jsc.jpg",
+"cat": "scene/area banner",
+"alt": "进士场",
+"size": "100x60"
+},
+"g1570_qxc.img": {
+"file": "g1570_qxc.jpg",
+"cat": "NPC portrait",
+"alt": "钱秀才",
+"size": "35x35"
+},
+"g1570_vip12.img": {
+"file": "g1570_vip12.gif",
+"cat": "vip badge",
+"alt": "vip12",
+"size": "18x18"
+},
+"g1570_vip18.img": {
+"file": "g1570_vip18.png",
+"cat": "vip badge",
+"alt": "vip18",
+"size": "18x18"
+},
+"g1570_lf.img": {
+"file": "g1570_lf.png",
+"cat": "scene/area banner",
+"alt": "乐坊",
+"size": "100x60"
+},
+"g1570_zq1.img": {
+"file": "g1570_zq1.png",
+"cat": "scene/area banner",
+"alt": "朱雀街1",
+"size": "100x60"
+},
+"g1570_hs.img": {
+"file": "g1570_hs.jpg",
+"cat": "NPC portrait",
+"alt": "和尚",
+"size": "35x35"
+},
+"g1570_csg.img": {
+"file": "g1570_csg.jpg",
+"cat": "scene/area banner",
+"alt": "长思馆",
+"size": "100x60"
+},
+"g1570_lgdm.img": {
+"file": "g1570_lgdm.png",
+"cat": "scene/area banner",
+"alt": "龙宫大门",
+"size": "100x60"
+},
+"g1570_lgxb.img": {
+"file": "g1570_lgxb.jpg",
+"cat": "NPC portrait",
+"alt": "龙宫虾兵",
+"size": "35x35"
+},
+"g1570_lh.img": {
+"file": "g1570_lh.jpg",
+"cat": "NPC portrait",
+"alt": "猎户",
+"size": "35x35"
+},
+"g1570_klsq.img": {
+"file": "g1570_klsq.jpg",
+"cat": "scene/area banner",
+"alt": "昆仑山区",
+"size": "100x60"
+},
+"g1570_yg.img": {
+"file": "g1570_yg.jpg",
+"cat": "scene/area banner",
+"alt": "野狗",
+"size": "35x35"
+},
+"g1570_ygxl.img": {
+"file": "g1570_ygxl.jpg",
+"cat": "NPC portrait",
+"alt": "小狼",
+"size": "35x35"
+},
+"g1570_ynfd.img": {
+"file": "g1570_ynfd.jpg",
+"cat": "scene/area banner",
+"alt": "玉女峰顶",
+"size": "100x60"
+},
+"g1570_ygwg.img": {
+"file": "g1570_ygwg.jpg",
+"cat": "NPC portrait",
+"alt": "月宫吴刚",
+"size": "35x35"
+},
+"scene_s33.img": {
+"file": "scene_s33.gif",
+"cat": "map(scene image)",
+"alt": "青龙大街",
+"size": "320x220"
+},
+"scene_s45.img": {
+"file": "scene_s45.gif",
+"cat": "map(scene image)",
+"alt": "玄武门",
+"size": "320x220"
+},
+"g1570_xfh.img": {
+"file": "g1570_xfh.jpg",
+"cat": "scene/area banner",
+"alt": "喜福会",
+"size": "100x59"
+},
+"g1570_jk.img": {
+"file": "g1570_jk.jpg",
+"cat": "NPC portrait",
+"alt": "酒客",
+"size": "35x35"
+},
+"g1570_keting.img": {
+"file": "g1570_keting.png",
+"cat": "scene/area banner",
+"alt": "客厅",
+"size": "100x60"
+},
+"g1570_shinv.img": {
+"file": "g1570_shinv.png",
+"cat": "NPC portrait",
+"alt": "侍女",
+"size": "35x35"
+},
+"g1570_bm.img": {
+"file": "g1570_bm.png",
+"cat": "scene/area banner",
+"alt": "兵马俑",
+"size": "100x60"
+},
+"g1570_wnj.img": {
+"file": "g1570_wnj.jpg",
+"cat": "NPC portrait",
+"alt": "望南街",
+"size": "100x60"
+},
+"g1570_ygfq.img": {
+"file": "g1570_ygfq.jpg",
+"cat": "NPC portrait",
+"alt": "ygfq",
+"size": "35x35"
+},
+"g1570_yinmayu.img": {
+"file": "g1570_yinmayu.png",
+"cat": "scene/area banner",
+"alt": "yinmayu",
+"size": "100x60"
+},
+"g1570_ygmd.img": {
+"file": "g1570_ygmd.jpg",
+"cat": "NPC portrait",
+"alt": "马盗",
+"size": "35x35"
+},
+"g1570_zhiye_fcs_nv_1.img": {
+"file": "g1570_zhiye_fcs_nv_1.png",
+"cat": "faction(门派) icon",
+"alt": "zhiye_fcs_nv_1",
+"size": "146x146"
+},
+"g1570_pk.img": {
+"file": "g1570_pk.gif",
+"cat": "scene/area banner",
+"alt": "pk",
+"size": "16x16"
+},
+"g1570_zdh.img": {
+"file": "g1570_zdh.jpg",
+"cat": "scene/area banner",
+"alt": "杂货",
+"size": "100x60"
+},
+"g1570_lbwql.img": {
+"file": "g1570_lbwql.jpg",
+"cat": "NPC portrait",
+"alt": "老板魏",
+"size": "35x35"
+},
+"g1570_bgxs.img": {
+"file": "g1570_bgxs.jpg",
+"cat": "NPC portrait",
+"alt": "冰谷巡使",
+"size": "35x35"
+},
+"g1570_canfang.img": {
+"file": "g1570_canfang.png",
+"cat": "scene/area banner",
+"alt": "canfang",
+"size": "100x60"
+},
+"g1570_chl.img": {
+"file": "g1570_chl.png",
+"cat": "scene/area banner",
+"alt": "始皇陵",
+"size": "100x60"
+},
+"g1570_wj.img": {
+"file": "g1570_wj.png",
+"cat": "title/achievement badge",
+"alt": "wj",
+"size": "35x35"
+},
+"g1570_xb.img": {
+"file": "g1570_xb.png",
+"cat": "NPC portrait",
+"alt": "小兵",
+"size": "35x35"
+},
+"g1570_bm1.img": {
+"file": "g1570_bm1.png",
+"cat": "NPC portrait",
+"alt": "兵马俑",
+"size": "35x35"
+},
+"g1570_cagw.img": {
+"file": "g1570_cagw.jpg",
+"cat": "scene/area banner",
+"alt": "长安武馆",
+"size": "100x60"
+},
+"g1570_jt.img": {
+"file": "g1570_jt.jpg",
+"cat": "NPC portrait",
+"alt": "教头",
+"size": "35x35"
+},
+"g1570_dz.img": {
+"file": "g1570_dz.jpg",
+"cat": "NPC portrait",
+"alt": "弟子",
+"size": "35x35"
+},
+"g1570_ysct.img": {
+"file": "g1570_ysct.jpg",
+"cat": "scene/area banner",
+"alt": "袁氏草堂",
+"size": "100x60"
+},
+"g1570_ysc.img": {
+"file": "g1570_ysc.jpg",
+"cat": "NPC portrait",
+"alt": "袁守诚",
+"size": "35x35"
+},
+"g1570_by.img": {
+"file": "g1570_by.jpg",
+"cat": "NPC portrait",
+"alt": "白衣秀士",
+"size": "35x35"
+},
+"g1570_bh3.img": {
+"file": "g1570_bh3.jpg",
+"cat": "scene/area banner",
+"alt": "白虎街3",
+"size": "100x60"
+},
+"g1570_lbt.img": {
+"file": "g1570_lbt.jpg",
+"cat": "NPC portrait",
+"alt": "李捕头",
+"size": "35x35"
+},
+"g1570_tjt.img": {
+"file": "g1570_tjt.jpg",
+"cat": "scene/area banner",
+"alt": "天鉴台",
+"size": "100x60"
+},
+"g1570_gd.img": {
+"file": "g1570_gd.jpg",
+"cat": "NPC portrait",
+"alt": "古董",
+"size": "35x35"
+},
+"g1570_lr.img": {
+"file": "g1570_lr.jpg",
+"cat": "NPC portrait",
+"alt": "路人",
+"size": "35x35"
+},
+"scene_s36.img": {
+"file": "scene_s36.gif",
+"cat": "map(scene image)",
+"alt": "幻想大剧场",
+"size": "320x220"
+},
+"g1570_ql2.img": {
+"file": "g1570_ql2.jpg",
+"cat": "scene/area banner",
+"alt": "青龙2",
+"size": "100x60"
+},
+"g1570_jinhebin.img": {
+"file": "g1570_jinhebin.png",
+"cat": "scene/area banner",
+"alt": "jinhebin",
+"size": "100x60"
+},
+"g1570_vip5.img": {
+"file": "g1570_vip5.gif",
+"cat": "vip badge",
+"alt": "vip5",
+"size": "18x18"
+},
+"scene_s97.img": {
+"file": "scene_s97.gif",
+"cat": "map(scene image)",
+"alt": "白虎大街",
+"size": "320x220"
+},
+"g1570_vip6.img": {
+"file": "g1570_vip6.gif",
+"cat": "vip badge",
+"alt": "vip6",
+"size": "18x18"
+},
+"g1570_cagf.img": {
+"file": "g1570_cagf.jpg",
+"cat": "scene/area banner",
+"alt": "长安官府",
+"size": "100x60"
+},
+"g1570_gfgs.img": {
+"file": "g1570_gfgs.jpg",
+"cat": "NPC portrait",
+"alt": "官府告示",
+"size": "35x35"
+},
+"g1570_xaioyaxiaozongzi.img": {
+"file": "g1570_xaioyaxiaozongzi.png",
+"cat": "NPC portrait",
+"alt": "xaioyaxiaozongzi",
+"size": "113x39"
+},
+"g1570_aizongfenming.img": {
+"file": "g1570_aizongfenming.png",
+"cat": "title/achievement badge",
+"alt": "aizongfenming",
+"size": "113x34"
+},
+"g1570_zongzidainifei.img": {
+"file": "g1570_zongzidainifei.png",
+"cat": "title/achievement badge",
+"alt": "zongzidainifei",
+"size": "113x45"
+},
+"g1570_youqianrenxing.img": {
+"file": "g1570_youqianrenxing.png",
+"cat": "title/achievement badge",
+"alt": "youqianrenxing",
+"size": "120x53"
+},
+"g1570_shengyuchengzhu.img": {
+"file": "g1570_shengyuchengzhu.png",
+"cat": "NPC portrait",
+"alt": "shengyuchengzhu",
+"size": "300x84"
+},
+"g1570_yizhiqianjin.img": {
+"file": "g1570_yizhiqianjin.png",
+"cat": "title/achievement badge",
+"alt": "yizhiqianjin",
+"size": "119x50"
+},
+"g1570_vip1.img": {
+"file": "g1570_vip1.gif",
+"cat": "vip badge",
+"alt": "vip1",
+"size": "18x18"
+},
+"g1570_vip2.img": {
+"file": "g1570_vip2.gif",
+"cat": "vip badge",
+"alt": "vip2",
+"size": "18x18"
+},
+"g1570_vip4.img": {
+"file": "g1570_vip4.gif",
+"cat": "vip badge",
+"alt": "vip4",
+"size": "18x18"
+},
+"g1570_vip7.img": {
+"file": "g1570_vip7.gif",
+"cat": "vip badge",
+"alt": "vip7",
+"size": "18x18"
+},
+"g1570_vip8.img": {
+"file": "g1570_vip8.gif",
+"cat": "vip badge",
+"alt": "vip8",
+"size": "18x18"
+},
+"g1570_vip9.img": {
+"file": "g1570_vip9.gif",
+"cat": "vip badge",
+"alt": "vip9",
+"size": "18x18"
+},
+"g1570_vip11.img": {
+"file": "g1570_vip11.gif",
+"cat": "vip badge",
+"alt": "vip11",
+"size": "18x18"
+},
+"g1570_vip13.img": {
+"file": "g1570_vip13.gif",
+"cat": "vip badge",
+"alt": "vip13",
+"size": "18x18"
+},
+"g1570_vip14.img": {
+"file": "g1570_vip14.gif",
+"cat": "vip badge",
+"alt": "vip14",
+"size": "18x18"
+},
+"g1570_vip15.img": {
+"file": "g1570_vip15.png",
+"cat": "vip badge",
+"alt": "vip15",
+"size": "18x18"
+},
+"g1570_vip16.img": {
+"file": "g1570_vip16.png",
+"cat": "vip badge",
+"alt": "vip16",
+"size": "18x18"
+},
+"g1570_vip17.img": {
+"file": "g1570_vip17.png",
+"cat": "vip badge",
+"alt": "vip17",
+"size": "18x18"
+},
+"g1570_vip19.img": {
+"file": "g1570_vip19.png",
+"cat": "vip badge",
+"alt": "vip19",
+"size": "18x18"
+},
+"g1570_vip20.img": {
+"file": "g1570_vip20.png",
+"cat": "vip badge",
+"alt": "vip20",
+"size": "18x18"
+},
+"g1570_vip21.img": {
+"file": "g1570_vip21.png",
+"cat": "vip badge",
+"alt": "vip21",
+"size": "18x18"
+},
+"g1570_vip22.img": {
+"file": "g1570_vip22.png",
+"cat": "vip badge",
+"alt": "vip22",
+"size": "18x18"
+},
+"g1570_wlx1.img": {
+"file": "g1570_wlx1.jpg",
+"cat": "scene/area banner",
+"alt": "歪柳巷1",
+"size": "100x60"
+},
+"g1570_ndh.img": {
+"file": "g1570_ndh.jpg",
+"cat": "NPC portrait",
+"alt": "牛大呼",
+"size": "35x35"
+},
+"g1570_xx.img": {
+"file": "g1570_xx.png",
+"cat": "NPC portrait",
+"alt": "萧晓",
+"size": "35x35"
+},
+"g1570_nanhaizhibing.img": {
+"file": "g1570_nanhaizhibing.png",
+"cat": "scene/area banner",
+"alt": "nanhaizhibing",
+"size": "100x60"
+},
+"g1570_caibeiren.img": {
+"file": "g1570_caibeiren.png",
+"cat": "NPC portrait",
+"alt": "caibeiren",
+"size": "35x35"
+},
+"g1570_ptsm.img": {
+"file": "g1570_ptsm.jpg",
+"cat": "scene/area banner",
+"alt": "普陀山门",
+"size": "100x60"
+},
+"g1570_qfg.img": {
+"file": "g1570_qfg.jpg",
+"cat": "scene/area banner",
+"alt": "噙芳阁",
+"size": "100x60"
+},
+"g1570_byx3.img": {
+"file": "g1570_byx3.jpg",
+"cat": "scene/area banner",
+"alt": "背阴巷3",
+"size": "100x60"
+},
+"g1570_qh.img": {
+"file": "g1570_qh.jpg",
+"cat": "NPC portrait",
+"alt": "穷汉",
+"size": "35x35"
+},
+"g1570_xlm.img": {
+"file": "g1570_xlm.jpg",
+"cat": "NPC portrait",
+"alt": "小流氓",
+"size": "35x35"
+},
+"g1570_chm.img": {
+"file": "g1570_chm.jpg",
+"cat": "scene/area banner",
+"alt": "城隍庙",
+"size": "100x60"
+},
+"g1570_mz.img": {
+"file": "g1570_mz.jpg",
+"cat": "NPC portrait",
+"alt": "庙祝",
+"size": "35x35"
+},
+"g1570_xk.img": {
+"file": "g1570_xk.jpg",
+"cat": "NPC portrait",
+"alt": "香客",
+"size": "35x35"
+},
+"scene_s32.img": {
+"file": "scene_s32.gif",
+"cat": "map(scene image)",
+"alt": "白虎大街",
+"size": "320x220"
+},
+"scene_s85.img": {
+"file": "scene_s85.gif",
+"cat": "map(scene image)",
+"alt": "相记银庄",
+"size": "320x220"
+},
+"scene_s39.img": {
+"file": "scene_s39.gif",
+"cat": "map(scene image)",
+"alt": "玄武大街",
+"size": "320x220"
+},
+"g1570_s129.img": {
+"file": "g1570_s129.png",
+"cat": "scene/area banner",
+"alt": "青龙街",
+"size": "100x60"
+},
+"g1570_jsb.img": {
+"file": "g1570_jsb.jpg",
+"cat": "scene/area banner",
+"alt": "泾水滨",
+"size": "100x60"
+},
+"g1570_ld.img": {
+"file": "g1570_ld.jpg",
+"cat": "NPC portrait",
+"alt": "李定",
+"size": "35x35"
+},
+"g1570_zx.img": {
+"file": "g1570_zx.jpg",
+"cat": "NPC portrait",
+"alt": "张梢",
+"size": "35x35"
+},
+"g1570_cg.img": {
+"file": "g1570_cg.jpg",
+"cat": "scene/area banner",
+"alt": "茶馆",
+"size": "100x60"
+},
+"scene_s86.img": {
+"file": "scene_s86.gif",
+"cat": "map(scene image)",
+"alt": "白虎大街",
+"size": "320x220"
+},
+"scene_s212.img": {
+"file": "scene_s212.gif",
+"cat": "map(scene image)",
+"alt": "茶馆",
+"size": "320x220"
+},
+"g1570_gjdm.img": {
+"file": "g1570_gjdm.jpg",
+"cat": "scene/area banner",
+"alt": "高家大门",
+"size": "100x60"
+},
+"scene_s101.img": {
+"file": "scene_s101.gif",
+"cat": "map(scene image)",
+"alt": "长安西门",
+"size": "320x220"
+},
+"g1570_yongzhezhiwang.img": {
+"file": "g1570_yongzhezhiwang.png",
+"cat": "title/achievement badge",
+"alt": "yongzhezhiwang",
+"size": "240x130"
+},
+"g1570_lgcf.img": {
+"file": "g1570_lgcf.jpg",
+"cat": "scene/area banner",
+"alt": "龙宫餐房",
+"size": "100x60"
+},
+"g1570_lgcz.img": {
+"file": "g1570_lgcz.jpg",
+"cat": "NPC portrait",
+"alt": "厨子",
+"size": "35x35"
+},
+"scene_s37.img": {
+"file": "scene_s37.gif",
+"cat": "map(scene image)",
+"alt": "长安武馆",
+"size": "320x220"
+},
+"g1570_yyzr.img": {
+"file": "g1570_yyzr.jpg",
+"cat": "NPC portrait",
+"alt": "云阳真人",
+"size": "35x35"
+},
+"g1570_sht.img": {
+"file": "g1570_sht.jpg",
+"cat": "scene/area banner",
+"alt": "三花堂",
+"size": "100x60"
+},
+"g1570_houyuan.img": {
+"file": "g1570_houyuan.png",
+"cat": "scene/area banner",
+"alt": "后院",
+"size": "100x60"
+},
+"g1570_jiading.img": {
+"file": "g1570_jiading.png",
+"cat": "NPC portrait",
+"alt": "家丁",
+"size": "35x35"
+},
+"g1570_ghl.img": {
+"file": "g1570_ghl.jpg",
+"cat": "scene/area banner",
+"alt": "桂花林",
+"size": "100x60"
+},
+"g1570_bj.img": {
+"file": "g1570_bj.jpg",
+"cat": "scene/area banner",
+"alt": "镇远镖局",
+"size": "100x60"
+},
+"g1570_xs.img": {
+"file": "g1570_xs.jpg",
+"cat": "NPC portrait",
+"alt": "萧升",
+"size": "35x35"
+},
+"g1570_bt.img": {
+"file": "g1570_bt.jpg",
+"cat": "NPC portrait",
+"alt": "镖头",
+"size": "35x35"
+},
+"g1570_jiufan.img": {
+"file": "g1570_jiufan.png",
+"cat": "NPC portrait",
+"alt": "酒贩",
+"size": "35x35"
+},
+"g1570_bzp.img": {
+"file": "g1570_bzp.jpg",
+"cat": "scene/area banner",
+"alt": "包子铺",
+"size": "100x60"
+},
+"g1570_je.img": {
+"file": "g1570_je.jpg",
+"cat": "NPC portrait",
+"alt": "贾二",
+"size": "35x35"
+},
+"g1570_jjzt.img": {
+"file": "g1570_jjzt.jpg",
+"cat": "scene/area banner",
+"alt": "将军正厅",
+"size": "100x60"
+},
+"g1570_jjqq.img": {
+"file": "g1570_jjqq.jpg",
+"cat": "NPC portrait",
+"alt": "秦琼",
+"size": "35x35"
+},
+"g1570_jjjj.img": {
+"file": "g1570_jjjj.jpg",
+"cat": "NPC portrait",
+"alt": "家将",
+"size": "35x35"
+},
+"g1570_dyt.img": {
+"file": "g1570_dyt.png",
+"cat": "scene/area banner",
+"alt": "大雁塔",
+"size": "100x60"
+},
+"g1570_wnj3.img": {
+"file": "g1570_wnj3.jpg",
+"cat": "NPC portrait",
+"alt": "望南街",
+"size": "100x60"
+},
+"g1570_jingubang.img": {
+"file": "g1570_jingubang.png",
+"cat": "NPC portrait",
+"alt": "jingubang",
+"size": "88x128"
+},
+"g1570_wlx.img": {
+"file": "g1570_wlx.jpg",
+"cat": "scene/area banner",
+"alt": "歪柳巷",
+"size": "100x60"
+},
+"g1570_mtr.img": {
+"file": "g1570_mtr.jpg",
+"cat": "NPC portrait",
+"alt": "mer",
+"size": "35x35"
+},
+"g1570_xnh1.img": {
+"file": "g1570_xnh1.jpg",
+"cat": "NPC portrait",
+"alt": "小男孩",
+"size": "35x35"
+},
+"g1570_xnh.img": {
+"file": "g1570_xnh.jpg",
+"cat": "NPC portrait",
+"alt": "小女孩",
+"size": "35x35"
+},
+"g1570_tulu.img": {
+"file": "g1570_tulu.png",
+"cat": "scene/area banner",
+"alt": "tulu",
+"size": "100x60"
+},
+"scene_s89.img": {
+"file": "scene_s89.gif",
+"cat": "map(scene image)",
+"alt": "总管府",
+"size": "320x220"
+},
+"g1570_huashengsi.img": {
+"file": "g1570_huashengsi.png",
+"cat": "scene/area banner",
+"alt": "huashengsi",
+"size": "100x59"
+},
+"g1570_youfangsengren.img": {
+"file": "g1570_youfangsengren.png",
+"cat": "NPC portrait",
+"alt": "youfangsengren",
+"size": "35x35"
+},
+"g1570_famingzhanglao.img": {
+"file": "g1570_famingzhanglao.png",
+"cat": "NPC portrait",
+"alt": "famingzhanglao",
+"size": "35x35"
+},
+"g1570_djdp.img": {
+"file": "g1570_djdp.png",
+"cat": "scene/area banner",
+"alt": "董记当铺",
+"size": "100x60"
+},
+"g1570_dps.img": {
+"file": "g1570_dps.png",
+"cat": "NPC portrait",
+"alt": "董朴升",
+"size": "35x35"
+},
+"g1570_ssl.img": {
+"file": "g1570_ssl.png",
+"cat": "scene/area banner",
+"alt": "松树林",
+"size": "100x60"
+},
+"g1570_mhl.img": {
+"file": "g1570_mhl.png",
+"cat": "NPC portrait",
+"alt": "梅花鹿",
+"size": "35x35"
+},
+"scene_s102.img": {
+"file": "scene_s102.gif",
+"cat": "map(scene image)",
+"alt": "歪柳巷",
+"size": "320x220"
+},
+"g1570_mc.img": {
+"file": "g1570_mc.jpg",
+"cat": "scene/area banner",
+"alt": "马场",
+"size": "100x60"
+},
+"g1570_hzm.img": {
+"file": "g1570_hzm.jpg",
+"cat": "NPC portrait",
+"alt": "灰鬃马",
+"size": "35x35"
+},
+"g1570_zhm.img": {
+"file": "g1570_zhm.jpg",
+"cat": "NPC portrait",
+"alt": "枣红马",
+"size": "35x35"
+},
+"g1570_gbm.img": {
+"file": "g1570_gbm.jpg",
+"cat": "NPC portrait",
+"alt": "高背马",
+"size": "35x35"
+},
+"g1570_xm.img": {
+"file": "g1570_xm.png",
+"cat": "scene/area banner",
+"alt": "鞋帽店",
+"size": "100x60"
+},
+"g1570_eyt.img": {
+"file": "g1570_eyt.jpg",
+"cat": "NPC portrait",
+"alt": "二姨太",
+"size": "35x35"
+},
+"g1570_qujiangchi.img": {
+"file": "g1570_qujiangchi.png",
+"cat": "scene/area banner",
+"alt": "qujiangchi",
+"size": "100x60"
+},
+"g1570_caxm.img": {
+"file": "g1570_caxm.jpg",
+"cat": "scene/area banner",
+"alt": "长安西门",
+"size": "100x60"
+},
+"g1570_byx2.img": {
+"file": "g1570_byx2.jpg",
+"cat": "scene/area banner",
+"alt": "背阴巷2",
+"size": "100x60"
+},
+"g1570_slt.img": {
+"file": "g1570_slt.jpg",
+"cat": "NPC portrait",
+"alt": "瘦老头",
+"size": "35x35"
+},
+"g1570_hg.img": {
+"file": "g1570_hg.jpg",
+"cat": "NPC portrait",
+"alt": "黑狗",
+"size": "35x35"
+},
+"g1570_bqd.img": {
+"file": "g1570_bqd.jpg",
+"cat": "scene/area banner",
+"alt": "兵器店",
+"size": "100x60"
+},
+"g1570_byx1.img": {
+"file": "g1570_byx1.jpg",
+"cat": "scene/area banner",
+"alt": "背阴巷",
+"size": "100x60"
+},
+"g1570_hmj.img": {
+"file": "g1570_hmj.jpg",
+"cat": "NPC portrait",
+"alt": "花母鸡",
+"size": "35x35"
+},
+"g1570_xiaoyahuan.img": {
+"file": "g1570_xiaoyahuan.png",
+"cat": "NPC portrait",
+"alt": "小丫鬟",
+"size": "35x35"
+},
+"g1570_hd.img": {
+"file": "g1570_hd.png",
+"cat": "scene/area banner",
+"alt": "海底",
+"size": "100x60"
+},
+"g1570_xunhaiyecha.img": {
+"file": "g1570_xunhaiyecha.png",
+"cat": "NPC portrait",
+"alt": "xunhaiyecha",
+"size": "35x35"
+},
+"g1570_dqgc.img": {
+"file": "g1570_dqgc.jpg",
+"cat": "scene/area banner",
+"alt": "洞前广场",
+"size": "100x60"
+},
+"g1570_haxz.img": {
+"file": "g1570_haxz.jpg",
+"cat": "NPC portrait",
+"alt": "惠岸行者",
+"size": "35x35"
+},
+"g1570_hhe.img": {
+"file": "g1570_hhe.jpg",
+"cat": "NPC portrait",
+"alt": "红孩儿",
+"size": "35x35"
+},
+"g1570_tyhz.img": {
+"file": "g1570_tyhz.jpg",
+"cat": "NPC portrait",
+"alt": "通用徽章",
+"size": "35x35"
+},
+"g1570_fcsx.img": {
+"file": "g1570_fcsx.png",
+"cat": "scene/area banner",
+"alt": "方寸山下",
+"size": "100x60"
+},
+"g1570_qf.img": {
+"file": "g1570_qf.jpg",
+"cat": "NPC portrait",
+"alt": "樵夫",
+"size": "35x35"
+},
+"g1570_ql3.img": {
+"file": "g1570_ql3.jpg",
+"cat": "scene/area banner",
+"alt": "青龙街3",
+"size": "100x60"
+},
+"g1570_yxe.img": {
+"file": "g1570_yxe.jpg",
+"cat": "NPC portrait",
+"alt": "游侠儿",
+"size": "35x35"
+},
+"scene_s87.img": {
+"file": "scene_s87.gif",
+"cat": "map(scene image)",
+"alt": "长安官府",
+"size": "320x220"
+},
+"scene_s205.img": {
+"file": "scene_s205.gif",
+"cat": "map(scene image)",
+"alt": "昆仑山区",
+"size": "320x220"
+},
+"scene_s42.img": {
+"file": "scene_s42.gif",
+"cat": "map(scene image)",
+"alt": "朝阳门",
+"size": "320x220"
+},
+"scene_s311.img": {
+"file": "scene_s311.gif",
+"cat": "map(scene image)",
+"alt": "英雄大厅",
+"size": "320x220"
+},
+"g1570_lgyf.img": {
+"file": "g1570_lgyf.jpg",
+"cat": "NPC portrait",
+"alt": "龙宫衣服",
+"size": "35x35"
+},
+"scene_s198.img": {
+"file": "scene_s198.gif",
+"cat": "map(scene image)",
+"alt": "篱笆小院",
+"size": "320x220"
+},
+"scene_s46.img": {
+"file": "scene_s46.gif",
+"cat": "map(scene image)",
+"alt": "活动大厅",
+"size": "320x220"
+},
+"g1570_huayuan.img": {
+"file": "g1570_huayuan.png",
+"cat": "NPC portrait",
+"alt": "花园",
+"size": "100x60"
+},
+"g1570_gjxjg.img": {
+"file": "g1570_gjxjg.jpg",
+"cat": "scene/area banner",
+"alt": "小酒馆2",
+"size": "100x60"
+},
+"g1570_wzg.img": {
+"file": "g1570_wzg.jpg",
+"cat": "NPC portrait",
+"alt": "王掌柜",
+"size": "35x35"
+},
+"g1570_jk2.img": {
+"file": "g1570_jk2.jpg",
+"cat": "NPC portrait",
+"alt": "酒客2",
+"size": "35x35"
+},
+"scene_s35.img": {
+"file": "scene_s35.gif",
+"cat": "map(scene image)",
+"alt": "长安乐坊",
+"size": "320x220"
+},
+"g1570_lgzt.img": {
+"file": "g1570_lgzt.png",
+"cat": "scene/area banner",
+"alt": "龙宫正厅",
+"size": "100x60"
+},
+"g1570_jwd.img": {
+"file": "g1570_jwd.jpg",
+"cat": "NPC portrait",
+"alt": "鲸无敌",
+"size": "35x35"
+},
+"g1570_xxf.img": {
+"file": "g1570_xxf.jpg",
+"cat": "NPC portrait",
+"alt": "西厢房",
+"size": "100x60"
+},
+"g1570_tyl.img": {
+"file": "g1570_tyl.jpg",
+"cat": "scene/area banner",
+"alt": "听雨楼",
+"size": "100x60"
+},
+"g1570_xxjz.img": {
+"file": "g1570_xxjz.jpg",
+"cat": "NPC portrait",
+"alt": "心心戒指",
+"size": "35x35"
+},
+"g1570_gelou.img": {
+"file": "g1570_gelou.png",
+"cat": "scene/area banner",
+"alt": "阁楼",
+"size": "100x60"
+},
+"scene_s112.img": {
+"file": "scene_s112.gif",
+"cat": "map(scene image)",
+"alt": "兵器店",
+"size": "320x220"
+},
+"g1570_yxg.img": {
+"file": "g1570_yxg.jpg",
+"cat": "NPC portrait",
+"alt": "银杏果",
+"size": "32x32"
+},
+"scene_s199.img": {
+"file": "scene_s199.gif",
+"cat": "map(scene image)",
+"alt": "玉女峰",
+"size": "320x220"
+},
+"scene_s100.img": {
+"file": "scene_s100.gif",
+"cat": "map(scene image)",
+"alt": "化生寺(强化)",
+"size": "320x220"
+},
+"g1570_px.img": {
+"file": "g1570_px.jpg",
+"cat": "NPC portrait",
+"alt": "螃蟹",
+"size": "35x35"
+},
+"g1570_xxm.img": {
+"file": "g1570_xxm.jpg",
+"cat": "NPC portrait",
+"alt": "小虾米",
+"size": "35x35"
+},
+"g1570_xsm.img": {
+"file": "g1570_xsm.jpg",
+"cat": "NPC portrait",
+"alt": "小水母",
+"size": "35x35"
+},
+"g1570_yghb.img": {
+"file": "g1570_yghb.jpg",
+"cat": "scene/area banner",
+"alt": "月宫湖边",
+"size": "100x60"
+},
+"g1570_xy.img": {
+"file": "g1570_xy.png",
+"cat": "scene/area banner",
+"alt": "小院",
+"size": "100x60"
+},
+"g1570_hc.img": {
+"file": "g1570_hc.png",
+"cat": "scene/area banner",
+"alt": "货场",
+"size": "100x60"
+},
+"g1570_dls.img": {
+"file": "g1570_dls.jpg",
+"cat": "NPC portrait",
+"alt": "大老鼠",
+"size": "35x35"
+},
+"g1570_guige.img": {
+"file": "g1570_guige.jpg",
+"cat": "scene/area banner",
+"alt": "guige",
+"size": "100x60"
+},
+"g1570_wf.img": {
+"file": "g1570_wf.jpg",
+"cat": "NPC portrait",
+"alt": "卧房",
+"size": "100x60"
+},
+"g1570_lgc.img": {
+"file": "g1570_lgc.png",
+"cat": "scene/area banner",
+"alt": "练功场",
+"size": "100x60"
+},
+"g1570_dsx.img": {
+"file": "g1570_dsx.jpg",
+"cat": "NPC portrait",
+"alt": "大师兄",
+"size": "35x35"
+},
+"g1570_xds.img": {
+"file": "g1570_xds.jpg",
+"cat": "NPC portrait",
+"alt": "小道士",
+"size": "35x35"
+},
+"scene_s208.img": {
+"file": "scene_s208.gif",
+"cat": "map(scene image)",
+"alt": "金城郡南",
+"size": "320x220"
+},
+"g1570_xl.img": {
+"file": "g1570_xl.jpg",
+"cat": "NPC portrait",
+"alt": "小兰",
+"size": "35x35"
+},
+"scene_s66.img": {
+"file": "scene_s66.gif",
+"cat": "map(scene image)",
+"alt": "背阴巷",
+"size": "320x220"
+},
+"g1570_yglgf.img": {
+"file": "g1570_yglgf.jpg",
+"cat": "scene/area banner",
+"alt": "月宫练功房",
+"size": "100x60"
+},
+"g1570_ygst.img": {
+"file": "g1570_ygst.jpg",
+"cat": "NPC portrait",
+"alt": "月宫书童",
+"size": "35x35"
+},
+"g1570_xjg.img": {
+"file": "g1570_xjg.jpg",
+"cat": "scene/area banner",
+"alt": "小酒馆",
+"size": "100x60"
+},
+"g1570_kl.img": {
+"file": "g1570_kl.jpg",
+"cat": "NPC portrait",
+"alt": "苦力",
+"size": "35x35"
+},
+"g1570_yst.img": {
+"file": "g1570_yst.jpg",
+"cat": "scene/area banner",
+"alt": "议事厅",
+"size": "100x60"
+},
+"g1570_ygmg.img": {
+"file": "g1570_ygmg.jpg",
+"cat": "NPC portrait",
+"alt": "月宫麻姑",
+"size": "35x35"
+},
+"scene_s29.img": {
+"file": "scene_s29.gif",
+"cat": "map(scene image)",
+"alt": "十字街头",
+"size": "320x220"
+},
+"scene_s206.img": {
+"file": "scene_s206.gif",
+"cat": "map(scene image)",
+"alt": "昆仑山区",
+"size": "320x220"
+},
+"g1570_sm.img": {
+"file": "g1570_sm.png",
+"cat": "scene/area banner",
+"alt": "山门",
+"size": "100x60"
+},
+"g1570_cy.img": {
+"file": "g1570_cy.jpg",
+"cat": "NPC portrait",
+"alt": "晨月",
+"size": "35x35"
+},
+"g1570_lgt.img": {
+"file": "g1570_lgt.png",
+"cat": "scene/area banner",
+"alt": "练功堂",
+"size": "100x60"
+},
+"scene_s210.img": {
+"file": "scene_s210.gif",
+"cat": "map(scene image)",
+"alt": "嘉峪关",
+"size": "320x220"
+},
+"scene_s202.img": {
+"file": "scene_s202.gif",
+"cat": "map(scene image)",
+"alt": "议事厅",
+"size": "320x220"
+},
+"scene_s107.img": {
+"file": "scene_s107.gif",
+"cat": "map(scene image)",
+"alt": "城隍庙",
+"size": "320x220"
+},
+"scene_s925.img": {
+"file": "scene_s925.gif",
+"cat": "map(scene image)",
+"alt": "皇宫大门",
+"size": "320x220"
+},
+"scene_s47.img": {
+"file": "scene_s47.gif",
+"cat": "map(scene image)",
+"alt": "朱雀大街",
+"size": "320x220"
+},
+"scene_s98.img": {
+"file": "scene_s98.gif",
+"cat": "map(scene image)",
+"alt": "喜福会",
+"size": "320x220"
+},
+"g1570_yanting.img": {
+"file": "g1570_yanting.png",
+"cat": "scene/area banner",
+"alt": "宴厅",
+"size": "100x60"
+},
+"g1570_jiangjunfudizi.img": {
+"file": "g1570_jiangjunfudizi.png",
+"cat": "faction(门派) icon",
+"alt": "将军府弟子",
+"size": "146x146"
+},
+"g1570_qxg.img": {
+"file": "g1570_qxg.jpg",
+"cat": "scene/area banner",
+"alt": "清虚观",
+"size": "100x60"
+},
+"g1570_wy.img": {
+"file": "g1570_wy.jpg",
+"cat": "NPC portrait",
+"alt": "雾渊道长",
+"size": "35x35"
+},
+"g1570_ds.img": {
+"file": "g1570_ds.jpg",
+"cat": "NPC portrait",
+"alt": "道士",
+"size": "35x35"
+},
+"scene_s209.img": {
+"file": "scene_s209.gif",
+"cat": "map(scene image)",
+"alt": "饮马峪",
+"size": "320x220"
+},
+"g1570_kzsf.img": {
+"file": "g1570_kzsf.png",
+"cat": "scene/area banner",
+"alt": "客栈睡房",
+"size": "100x60"
+},
+"g1570_hyr.img": {
+"file": "g1570_hyr.jpg",
+"cat": "NPC portrait",
+"alt": "黑衣人",
+"size": "35x35"
+},
+"g1570_gl.img": {
+"file": "g1570_gl.jpg",
+"cat": "scene/area banner",
+"alt": "鼓楼",
+"size": "100x60"
+},
+"g1570_dg.img": {
+"file": "g1570_dg.jpg",
+"cat": "NPC portrait",
+"alt": "大鼓",
+"size": "35x35"
+},
+"scene_s1241.img": {
+"file": "scene_s1241.gif",
+"cat": "map(scene image)",
+"alt": "试练之地",
+"size": "320x220"
+},
+"g1570_yghy.img": {
+"file": "g1570_yghy.jpg",
+"cat": "scene/area banner",
+"alt": "月宫后院",
+"size": "100x60"
+},
+"g1570_slsd.img": {
+"file": "g1570_slsd.jpg",
+"cat": "scene/area banner",
+"alt": "三联书店",
+"size": "100x60"
+},
+"scene_s103.img": {
+"file": "scene_s103.gif",
+"cat": "map(scene image)",
+"alt": "歪柳巷",
+"size": "320x220"
+},
+"scene_s43.img": {
+"file": "scene_s43.gif",
+"cat": "map(scene image)",
+"alt": "禁卫营",
+"size": "320x220"
+},
+"scene_s48.img": {
+"file": "scene_s48.gif",
+"cat": "map(scene image)",
+"alt": "董记当铺",
+"size": "320x220"
+},
+"g1570_fccf.img": {
+"file": "g1570_fccf.jpg",
+"cat": "scene/area banner",
+"alt": "方寸厨房",
+"size": "100x60"
+},
+"g1570_lgmz.img": {
+"file": "g1570_lgmz.jpg",
+"cat": "NPC portrait",
+"alt": "龙宫帽子",
+"size": "32x32"
+},
+"scene_s111.img": {
+"file": "scene_s111.gif",
+"cat": "map(scene image)",
+"alt": "杂货行",
+"size": "320x220"
+},
+"g1570_gzxf.img": {
+"file": "g1570_gzxf.jpg",
+"cat": "scene/area banner",
+"alt": "公主绣房",
+"size": "100x60"
+},
+"g1570_zygz.img": {
+"file": "g1570_zygz.jpg",
+"cat": "NPC portrait",
+"alt": "紫云",
+"size": "35x35"
+},
+"g1570_lgnv.img": {
+"file": "g1570_lgnv.jpg",
+"cat": "NPC portrait",
+"alt": "宫女",
+"size": "35x35"
+},
+"g1570_jd.img": {
+"file": "g1570_jd.jpg",
+"cat": "scene/area banner",
+"alt": "街道",
+"size": "100x60"
+},
+"g1570_jg.img": {
+"file": "g1570_jg.jpg",
+"cat": "NPC portrait",
+"alt": "酒鬼",
+"size": "35x35"
+},
+"g1570_xqg.img": {
+"file": "g1570_xqg.jpg",
+"cat": "NPC portrait",
+"alt": "小乞丐",
+"size": "35x35"
+},
+"scene_s99.img": {
+"file": "scene_s99.gif",
+"cat": "map(scene image)",
+"alt": "喜福会二楼",
+"size": "320x220"
+},
+"scene_s38.img": {
+"file": "scene_s38.gif",
+"cat": "map(scene image)",
+"alt": "练武场",
+"size": "320x220"
+},
+"scene_s83.img": {
+"file": "scene_s83.gif",
+"cat": "map(scene image)",
+"alt": "白虎大街",
+"size": "320x220"
+},
+"g1570_lgxxs.img": {
+"file": "g1570_lgxxs.jpg",
+"cat": "scene/area banner",
+"alt": "龙宫休息",
+"size": "100x60"
+},
+"g1570_lbn.img": {
+"file": "g1570_lbn.jpg",
+"cat": "NPC portrait",
+"alt": "老板娘",
+"size": "35x35"
+},
+"g1570_fbt.img": {
+"file": "g1570_fbt.jpg",
+"cat": "scene/area banner",
+"alt": "封榜台",
+"size": "100x60"
+},
+"g1570_yzs.img": {
+"file": "g1570_yzs.png",
+"cat": "NPC portrait",
+"alt": "杨中顺",
+"size": "35x35"
+},
+"scene_s84.img": {
+"file": "scene_s84.gif",
+"cat": "map(scene image)",
+"alt": "三联书店",
+"size": "320x220"
+},
+"scene_s197.img": {
+"file": "scene_s197.gif",
+"cat": "map(scene image)",
+"alt": "玉女峰顶",
+"size": "320x220"
+},
+"scene_s30.img": {
+"file": "scene_s30.gif",
+"cat": "map(scene image)",
+"alt": "玄武大街",
+"size": "320x220"
+},
+"scene_s31.img": {
+"file": "scene_s31.gif",
+"cat": "map(scene image)",
+"alt": "朱雀大街",
+"size": "320x220"
+},
+"g1570_yunfang.img": {
+"file": "g1570_yunfang.png",
+"cat": "scene/area banner",
+"alt": "yunfang",
+"size": "100x60"
+},
+"g1570_beisao.img": {
+"file": "g1570_beisao.png",
+"cat": "NPC portrait",
+"alt": "beisao",
+"size": "35x35"
+},
+"g1570_zhiye_fcs_nan_1.img": {
+"file": "g1570_zhiye_fcs_nan_1.png",
+"cat": "faction(门派) icon",
+"alt": "zhiye_fcs_nan_1",
+"size": "146x146"
+},
+"g1570_lingpai.img": {
+"file": "g1570_lingpai.png",
+"cat": "NPC portrait",
+"alt": "lingpai",
+"size": "111x117"
+},
+"g1570_gaojiahuayuan.img": {
+"file": "g1570_gaojiahuayuan.jpg",
+"cat": "NPC portrait",
+"alt": "gaojiahuayuan",
+"size": "100x60"
+},
+"g1570_ns.img": {
+"file": "g1570_ns.jpg",
+"cat": "scene/area banner",
+"alt": "农舍",
+"size": "100x60"
+},
+"g1570_lgs.img": {
+"file": "g1570_lgs.png",
+"cat": "scene/area banner",
+"alt": "练功室",
+"size": "100x60"
+},
+"g1570_xq.img": {
+"file": "g1570_xq.jpg",
+"cat": "scene/area banner",
+"alt": "仙泉",
+"size": "100x60"
+},
+"g1570_hyn.img": {
+"file": "g1570_hyn.jpg",
+"cat": "NPC portrait",
+"alt": "浣衣女",
+"size": "35x35"
+},
+"g1570_mj.img": {
+"file": "g1570_mj.jpg",
+"cat": "scene/area banner",
+"alt": "民居",
+"size": "100x60"
+},
+"g1570_dgj.img": {
+"file": "g1570_dgj.jpg",
+"cat": "NPC portrait",
+"alt": "大公鸡",
+"size": "35x35"
+},
+"g1570_xpz.img": {
+"file": "g1570_xpz.jpg",
+"cat": "NPC portrait",
+"alt": "小痞子",
+"size": "35x35"
+},
+"scene_s927.img": {
+"file": "scene_s927.gif",
+"cat": "map(scene image)",
+"alt": "太极殿",
+"size": "320x220"
+},
+"scene_s1491.img": {
+"file": "scene_s1491.gif",
+"cat": "map(scene image)",
+"alt": "关帝庙",
+"size": "320x220"
+},
+"scene_s50.img": {
+"file": "scene_s50.gif",
+"cat": "map(scene image)",
+"alt": "南城客栈",
+"size": "320x220"
+},
+"scene_s110.img": {
+"file": "scene_s110.gif",
+"cat": "map(scene image)",
+"alt": "青龙大街",
+"size": "320x220"
+},
+"scene_s1386.img": {
+"file": "scene_s1386.gif",
+"cat": "map(scene image)",
+"alt": "长安赌坊",
+"size": "320x220"
+},
+"g1570_yd.img": {
+"file": "g1570_yd.png",
+"cat": "scene/area banner",
+"alt": "药店",
+"size": "100x60"
+},
+"g1570_bmd.img": {
+"file": "g1570_bmd.jpg",
+"cat": "scene/area banner",
+"alt": "保命丹",
+"size": "32x32"
+},
+"scene_s88.img": {
+"file": "scene_s88.gif",
+"cat": "map(scene image)",
+"alt": "衙门公堂",
+"size": "320x220"
+},
+"scene_s41.img": {
+"file": "scene_s41.gif",
+"cat": "map(scene image)",
+"alt": "国子监",
+"size": "320x220"
+},
+"scene_s49.img": {
+"file": "scene_s49.gif",
+"cat": "map(scene image)",
+"alt": "当铺货场",
+"size": "320x220"
+},
+"g1570_liujiapudian.img": {
+"file": "g1570_liujiapudian.png",
+"cat": "scene/area banner",
+"alt": "liujiapudian",
+"size": "100x60"
+},
+"g1570_longgongdizi_n.img": {
+"file": "g1570_longgongdizi_n.png",
+"cat": "faction(门派) icon",
+"alt": "龙宫弟子女",
+"size": "146x146"
+},
+"g1570_gjtj.img": {
+"file": "g1570_gjtj.jpg",
+"cat": "scene/area banner",
+"alt": "铁匠",
+"size": "100x60"
+},
+"g1570_xxt.img": {
+"file": "g1570_xxt.jpg",
+"cat": "NPC portrait",
+"alt": "小学徒",
+"size": "35x35"
+},
+"scene_s211.img": {
+"file": "scene_s211.gif",
+"cat": "map(scene image)",
+"alt": "酒泉郊外",
+"size": "320x220"
+},
+"g1570_ghj.img": {
+"file": "g1570_ghj.jpg",
+"cat": "NPC portrait",
+"alt": "桂花酒",
+"size": "32x32"
+},
+"scene_s44.img": {
+"file": "scene_s44.gif",
+"cat": "map(scene image)",
+"alt": "封榜堂",
+"size": "320x220"
+},
+"scene_s40.img": {
+"file": "scene_s40.gif",
+"cat": "map(scene image)",
+"alt": "天监台",
+"size": "320x220"
+},
+"scene_s114.img": {
+"file": "scene_s114.gif",
+"cat": "map(scene image)",
+"alt": "振远镖局",
+"size": "320x220"
+}
+}

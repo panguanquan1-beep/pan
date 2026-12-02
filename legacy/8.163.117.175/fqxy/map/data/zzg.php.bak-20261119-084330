@@ -1,0 +1,529 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '广场',
+        'desc' => '朱紫国的广场，人来人往很是热闹',
+        'exits' => array(
+            'up' => array(
+                'name' => '王宫',
+                'dty' => 1,
+            ),
+            'down' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '天阳街',
+                'dty' => 27,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '王宫',
+        'desc' => '巨大的门上刻着几个雕像。',
+        'exits' => array(
+            'up' => array(
+                'name' => '正殿',
+                'dty' => 2,
+            ),
+            'down' => array(
+                'name' => '广场',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '正殿',
+        'desc' => '几根巨大的柱子支撑着。',
+        'exits' => array(
+            'up' => array(
+                'name' => '金圣宫',
+                'dty' => 3,
+            ),
+            'down' => array(
+                'name' => '王宫',
+                'dty' => 1,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '金圣宫',
+        'desc' => '一个很大的宫殿，左边是五圣宫，右边是银圣宫。',
+        'exits' => array(
+            'down' => array(
+                'name' => '正殿',
+                'dty' => 2,
+            ),
+            'left' => array(
+                'name' => '五圣宫',
+                'dty' => 5,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '银圣宫',
+                'dty' => 4,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '银圣宫',
+        'desc' => '银圣宫往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '金圣宫',
+                'dty' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '五圣宫',
+        'desc' => '五圣宫往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '金圣宫',
+                'dty' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '夕林街',
+        'desc' => '夕林街往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '广场',
+                'dty' => 0,
+            ),
+            'down' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '济世堂',
+                'dty' => 7,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '杂货铺',
+                'dty' => 8,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '济世堂',
+        'desc' => '济世堂往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+            ),
+        ),
+    ),
+    array(
+        'name' => '杂货铺',
+        'desc' => '杂货铺往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+            ),
+        ),
+    ),
+    array(
+        'name' => '夕林街',
+        'desc' => '夕林街往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+            ),
+            'down' => array(
+                'name' => '南门',
+                'dty' => 12,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '拍卖行',
+                'dty' => 10,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '银号',
+                'dty' => 11,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '拍卖行',
+        'desc' => '人来人往，到处都是摆摊的，拍卖行往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+            ),
+        ),
+    ),
+    array(
+        'name' => '银号',
+        'desc' => '银号往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+            ),
+        ),
+    ),
+    array(
+        'name' => '南门',
+        'desc' => '朱紫国的南门，往前走就是盘丝洞了',
+        'exits' => array(
+            'up' => array(
+                'name' => '夕林街',
+                'dty' => 9,
+            ),
+            'down' => array(
+                'name' => '石桥',
+                'dty' => 13,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '石桥',
+        'desc' => '石桥往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '南门',
+                'dty' => 12,
+            ),
+            'down' => array(
+                'name' => '木香亭',
+                'dty' => 14,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '黄花观',
+                'dty' => 16,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '木香亭',
+        'desc' => '木香亭往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '石桥',
+                'dty' => 13,
+            ),
+            'left' => array(
+                'name' => '温泉',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '温泉',
+        'desc' => '远处有几只猴子在温泉里泡着，温泉往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '木香亭',
+                'dty' => 14,
+            ),
+        ),
+    ),
+    array(
+        'name' => '黄花观',
+        'desc' => '黄花观往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '石桥',
+                'dty' => 13,
+            ),
+            'right' => array(
+                'name' => '茶室',
+                'dty' => 18,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '茶室',
+        'desc' => '茶室往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '黄花观',
+                'dty' => 16,
+            ),
+        ),
+    ),
+    array(
+        'name' => '茶室',
+        'desc' => '茶室往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '黄花观',
+                'dty' => 16,
+            ),
+        ),
+    ),
+    array(
+        'name' => '朱紫街',
+        'desc' => '朱紫街往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+            ),
+            'down' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '西门',
+                'dty' => 20,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '广场',
+                'dty' => 0,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '西门',
+        'desc' => '朱紫国的西门，出去就是麒麟山',
+        'exits' => array(
+            'down' => array(
+                'name' => '林荫道',
+                'dty' => 21,
+            ),
+            'right' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '林荫道',
+        'desc' => '林荫道往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '西门',
+                'dty' => 20,
+            ),
+        ),
+    ),
+    array(
+        'name' => '朱紫街',
+        'desc' => '朱紫街往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+            ),
+            'left' => array(
+                'name' => '将军府',
+                'dty' => 23,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '衙门',
+                'dty' => 24,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '将军府',
+        'desc' => '将军府往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+            ),
+        ),
+    ),
+    array(
+        'name' => '衙门',
+        'desc' => '衙门往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+            ),
+        ),
+    ),
+    array(
+        'name' => '朱紫街',
+        'desc' => '朱紫街往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+            ),
+            'right' => array(
+                'name' => '镖局',
+                'dty' => 26,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '镖局',
+        'desc' => '镖局往哪里走呢？',
+        'exits' => array(
+            'left' => array(
+                'name' => '朱紫街',
+                'dty' => 25,
+            ),
+        ),
+    ),
+    array(
+        'name' => '天阳街',
+        'desc' => '天阳街往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '会同馆',
+                'dty' => 28,
+            ),
+            'left' => array(
+                'name' => '广场',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '东门',
+                'dty' => 31,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '会同馆',
+        'desc' => '会同馆往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '天阳街',
+                'dty' => 27,
+            ),
+            'down' => array(
+                'name' => '厢房',
+                'dty' => 29,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '厨房',
+                'dty' => 30,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '厢房',
+        'desc' => '厢房往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '会同馆',
+                'dty' => 28,
+            ),
+        ),
+    ),
+    array(
+        'name' => '厨房',
+        'desc' => '几个小厨师在努力的做着菜，厨房往哪里走呢？',
+        'exits' => array(
+            'right' => array(
+                'name' => '会同馆',
+                'dty' => 28,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东门',
+        'desc' => '朱紫国的东门，往前走就可以看到雷音寺了',
+        'exits' => array(
+            'left' => array(
+                'name' => '天阳街',
+                'dty' => 27,
+            ),
+            'right' => array(
+                'name' => '西山',
+                'dty' => 32,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '西山',
+        'desc' => '西山往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '小雷音寺',
+                'dty' => 33,
+            ),
+            'left' => array(
+                'name' => '东门',
+                'dty' => 31,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '驼罗庄',
+                'dty' => 34,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '小雷音寺',
+        'desc' => '小雷音寺往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '西山',
+                'dty' => 32,
+            ),
+        ),
+    ),
+    array(
+        'name' => '驼罗庄',
+        'desc' => '驼罗庄往哪里走呢？',
+        'exits' => array(
+            'up' => array(
+                'name' => '瓜田',
+                'dty' => 35,
+            ),
+            'left' => array(
+                'name' => '西山',
+                'dty' => 32,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '瓜田',
+        'desc' => '瓜田往哪里走呢？',
+        'exits' => array(
+            'down' => array(
+                'name' => '驼罗庄',
+                'dty' => 34,
+            ),
+        ),
+    ),
+);

@@ -1,0 +1,9 @@
+<?php
+/**
+ * NPC 对话/展示数据（NPC编辑器维护）
+ * 自动生成于 2026-11-02 15:59:44
+ */
+return array(
+  21=>array('name'=>'张果老(开封传送)','desc'=>'一个普通的NPC。','can_attack'=>0),
+  555=>array('name'=>'【大祭祀】','desc'=>'一个普通的NPC。','can_attack'=>1),
+);

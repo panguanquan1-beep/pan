@@ -1,0 +1,113 @@
+<?php
+require_once(__DIR__ . "/../../lib/ItemDb.php");
+require_once(__DIR__ . "/../../lib/PlayerDb.php");
+
+//检测pk和死亡
+include("./ini/pkbl_ini.php");
+
+//检测是否是死亡状态
+$wjsw=($iniFile->getItem('被打死','初始'));
+$pk=0;
+if($wjsw!=999){//pk变量
+
+$pk1=($iniFile->getCategory('玩家pk'));
+$m=count($pk1,0)-1; 
+if($m>0){//pk变量
+$pk2=($iniFile->getCategory('玩家id'));
+$pk6=($iniFile->getCategory('玩家名字'));
+$pk8=($iniFile->getCategory('被打死'));
+foreach(array_keys($pk8) as $key){	
+$pk9[]=$pk8[$key];
+}
+foreach(array_keys($pk1) as $key){	
+$pk3[]=$pk1[$key];
+}
+foreach(array_keys($pk2) as $key){	
+$pk4[]=$pk2[$key];
+}
+foreach(array_keys($pk6) as $key){	
+$pk7[]=$pk6[$key];
+}
+$i=0;
+for($d=0;$d<$m;$d++){
+$i=$i+1;
+//优先获得死亡
+if($pk9[$i]==2){
+
+$pk=$pk3[$i];
+$pk5=$pk4[$i];
+$pk8=$pk7[$i];	
+
+$pk=4;
+break;
+}
+}
+if($pk!=4){
+$i=0;
+for($d=0;$d<$m;$d++){
+$i=$i+1;
+if($pk3[$i]==2){
+$pk=$pk3[$i];
+$pk5=$pk4[$i];
+$pk8=$pk7[$i];
+$pk=2;
+break;
+}
+}
+}
+
+}
+
+} else{	
+$pk=4;
+}
+
+
+if ($pk==4) {//被打死
+    
+    // 获取赢家的ID
+    $winner_id = isset($pk5) ? (int)$pk5 : 0; 
+    
+    // 1. 灵气石判定 (部位 13) —— 直接无情摧毁！
+    $lingqi_eq = ItemDb::one('SELECT player_item_id FROM player_equip WHERE player_id=? AND slot_id=13', 'i', array($wjid));
+    if ($lingqi_eq) {
+        $xinfa_lv = (int)PlayerDb::get($wjid, 'lingqi_xinfa_lv', '0');
+        if ($xinfa_lv == 0) {
+            $eq_id = (int)$lingqi_eq['player_item_id'];
+            $conn = ItemDb::conn();
+            $conn->query("DELETE FROM player_item_gem WHERE player_item_id = $eq_id");
+            $conn->query("DELETE FROM player_equip WHERE player_item_id = $eq_id");
+            $conn->query("DELETE FROM player_item WHERE id = $eq_id");
+        }
+    }
+
+    // 2. 国家耀石判定 (部位 12) —— 跨国掠夺！
+    if ($winner_id > 0 && $winner_id != $wjid) {
+        $dead_char = PlayerDb::char($wjid);
+        $winner_char = PlayerDb::char($winner_id);
+        
+        $dead_country = $dead_char ? (int)$dead_char['country_id'] : 0;
+        $winner_country = $winner_char ? (int)$winner_char['country_id'] : 0;
+        
+        // 必须是不同国家
+        if ($dead_country > 0 && $winner_country > 0 && $dead_country != $winner_country) {
+            $guojia_eq = ItemDb::one('SELECT player_item_id FROM player_equip WHERE player_id=? AND slot_id=12', 'i', array($wjid));
+            if ($guojia_eq) {
+                if (mt_rand(1, 100) <= 40) { // 40% 概率
+                    $eq_id = (int)$guojia_eq['player_item_id'];
+                    $conn = ItemDb::conn();
+                    // 转移给赢家
+                    $conn->query("DELETE FROM player_equip WHERE player_item_id = $eq_id");
+                    $conn->query("UPDATE player_item SET player_id = $winner_id, location = 'bag', bound = 0, locked = 0 WHERE id = $eq_id");
+                    $conn->query("UPDATE player_item_gem SET player_id = $winner_id WHERE player_item_id = $eq_id");
+                }
+            }
+        }
+    }
+
+    include_once("./wj/pk_official.php");
+    if (function_exists('pk_official_clear_after_battle')) {
+        pk_official_clear_after_battle($wjid);
+    }
+    // 不再进入马上复活页，直接继续当前场景
+}

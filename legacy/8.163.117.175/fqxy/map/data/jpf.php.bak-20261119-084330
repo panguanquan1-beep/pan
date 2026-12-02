@@ -1,0 +1,353 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '金灯广场',
+        'desc' => '整个广场张灯结彩一片祥和气氛',
+        'exits' => array(
+            'up' => array(
+                'name' => '府门',
+                'dty' => 1,
+            ),
+            'down' => array(
+                'name' => '金平街',
+                'dty' => 3,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '小街',
+                'dty' => 18,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '小街',
+                'dty' => 18,
+                'seq' => 3,
+            ),
+        ),
+        'npcs' => array(
+            array(
+                'id' => 31148,
+                'name' => '马夫（传送）',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+        ),
+    ),
+    array(
+        'name' => '府门',
+        'desc' => '一座高墙飞檐的门楼耸立在眼前',
+        'exits' => array(
+            'up' => array(
+                'name' => '内堂',
+                'dty' => 2,
+            ),
+            'down' => array(
+                'name' => '金灯广场',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '内堂',
+        'desc' => '内堂里粉刷一新，四周墙壁洁亮',
+        'exits' => array(
+            'down' => array(
+                'name' => '府门',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '金平街',
+        'desc' => '这里人来人往非常热闹',
+        'exits' => array(
+            'up' => array(
+                'name' => '金灯广场',
+                'dty' => 0,
+            ),
+            'down' => array(
+                'name' => '观灯阁',
+                'dty' => 4,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '金泰银庄',
+                'dty' => 5,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '金盛杂货',
+                'dty' => 6,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '观灯阁',
+        'desc' => '这里居高临下，金平府的景色尽收眼底',
+        'exits' => array(
+            'up' => array(
+                'name' => '金平街',
+                'dty' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '金泰银庄',
+        'desc' => '这里的信誉很好，很多人来这里存钱',
+        'exits' => array(
+            'right' => array(
+                'name' => '金平街',
+                'dty' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '金盛杂货',
+        'desc' => '这里从药材到书符应有尽有',
+        'exits' => array(
+            'left' => array(
+                'name' => '金平街',
+                'dty' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '小街',
+        'desc' => '青石板条铺成的小街',
+        'exits' => array(
+            'left' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'right' => array(
+                'name' => '金灯广场',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'up' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'down' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '小街',
+                'dty' => 18,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'down' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'right' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'up' => array(
+                'name' => '花灯桥',
+                'dty' => 16,
+            ),
+            'left' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'down' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'left' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'up' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'down' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '小街',
+                'dty' => 18,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '官道',
+                'dty' => 20,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'up' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'left' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'left' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'right' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯街',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'up' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'right' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯桥',
+        'desc' => '街上张灯结彩，各种彩灯纸笼高高挑起',
+        'exits' => array(
+            'down' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+            ),
+            'left' => array(
+                'name' => '花灯塔',
+                'dty' => 17,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '花灯塔',
+        'desc' => '塔内云雾缭绕，什么也看不清楚',
+        'exits' => array(
+            'right' => array(
+                'name' => '花灯桥',
+                'dty' => 16,
+            ),
+        ),
+    ),
+    array(
+        'name' => '小街',
+        'desc' => '青石板条铺成的小街',
+        'exits' => array(
+            'up' => array(
+                'name' => '灯油坊',
+                'dty' => 19,
+            ),
+            'left' => array(
+                'name' => '金灯广场',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '灯油坊',
+        'desc' => '清醇的香油味让人心旷神怡',
+        'exits' => array(
+            'down' => array(
+                'name' => '小街',
+                'dty' => 18,
+            ),
+        ),
+    ),
+    array(
+        'name' => '官道',
+        'desc' => '你走在一条尘土飞扬的大驿道上',
+        'exits' => array(
+            'up' => array(
+                'name' => '慈云寺',
+                'dty' => 21,
+            ),
+            'left' => array(
+                'name' => '花灯街',
+                'dty' => 15,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '慈云寺',
+        'desc' => '门口打扫得干干净净，门上有一牌匾：慈云寺。',
+        'exits' => array(
+            'down' => array(
+                'name' => '官道',
+                'dty' => 20,
+            ),
+        ),
+    ),
+);

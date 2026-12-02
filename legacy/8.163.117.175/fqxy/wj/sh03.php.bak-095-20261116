@@ -1,0 +1,87 @@
+<?php
+// 统一数据库状态存储：历史 .ini 路径不再访问磁盘
+if (!class_exists('DbIniStore', false)) {
+    $__dbini_root = __DIR__;
+    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
+        $__dbini_parent = dirname($__dbini_root);
+        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
+        $__dbini_root = $__dbini_parent;
+    }
+    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
+    unset($__dbini_root, $__dbini_parent);
+}
+
+/**
+ * 怪物 → 玩家 伤害（兼容层）
+ * 输出：$wjsh，并写回玩家红
+ */
+include_once("./wj/combat/DamageCalculator.php");
+if (!function_exists('calc')) {
+    include_once("./wp/func1.php");
+}
+
+// 击晕/冰冻：怪物被控时本回合不行动
+require_once __DIR__ . '/../../lib/CombatControl.php';
+$__ccCtrlMsgs = array();
+$__ccSkip = false;
+if (isset($iniFile)) $__ccSkip = CombatControl::monsterBlocked($iniFile, $__ccCtrlMsgs);
+foreach ($__ccCtrlMsgs as $__m) echo "<font color=#00AEEF>" . htmlspecialchars($__m, ENT_QUOTES, 'UTF-8') . "</font><br/>";
+
+// 非特殊页面才结算反伤
+if (!isset($cljpost) || $cljpost != 389) {
+    $atkStats = isset($guaiwu) && is_array($guaiwu) ? $guaiwu : array();
+    // 怪物攻击字段在旧代码里是 攻击 / max攻击
+    if (!isset($atkStats['max攻击']) && isset($atkStats['攻击'])) {
+        $atkStats['max攻击'] = $atkStats['攻击'];
+    }
+    $defStats = isset($wjxx1) && is_array($wjxx1) ? $wjxx1 : array();
+
+    $combat_last_result = combat_calc_damage($atkStats, $defStats, array(
+        'skill_mul' => isset($shxs) ? $shxs : 1.5,
+        'ele_diff'  => isset($gg1) ? $gg1 : 0,
+        'type'      => 'phys',
+        'jnsh'      => 1,
+        'min_damage'=> 0,
+    ));
+
+    $s = $combat_last_result['raw'];
+    if (DbIniStore::isFile(__DIR__ . '/shxxx01.php')) {
+        include(__DIR__ . '/shxxx01.php');
+    }
+
+    $wjsh = (int)$combat_last_result['damage'];
+    if ($combat_last_result['is_dodge']) {
+        $wjsh = 0;
+    }
+    if ($__ccSkip) $wjsh = 0;
+
+    if ($wjsh >= 0) {
+        if (!isset($wjxx['红']) || $wjxx['红'] === '' || $wjxx['红'] === null) {
+            include("./ini/zt_ini.php");
+            $__brHp = $iniFile->getItem('玩家信息', '红');
+            if ($__brHp !== '' && $__brHp !== null) {
+                if (!isset($wjxx) || !is_array($wjxx)) $wjxx = array();
+                $wjxx['红'] = $__brHp;
+            }
+        }
+        if (isset($wjxx['红']) && $wjxx['红'] !== '' && $wjxx['红'] !== null) {
+            $wjssh = $wjxx['红'] - $wjsh;
+            include("./ini/zt_ini.php");
+            $iniFile->updItem('玩家信息', array('红' => $wjssh));
+            $wjxx['红'] = $wjssh;
+        }
+        // 怪物命中后按几率击晕玩家（抗晕抵消）
+        if (!$__ccSkip && isset($wjid)) {
+            $__ccNpc = (int)$iniFile->getItem('怪物编号', '1号');
+            $__ccFloor = 0;
+            if ($__ccNpc > 0) {
+                require_once __DIR__ . '/../../lib/WucaiTrial.php';
+                if (WucaiTrial::isTowerNpc($__ccNpc)) $__ccFloor = WucaiTrial::currentFloor((int)$wjid);
+                $__ccHitMsgs = array();
+                CombatControl::afterMonsterHit($iniFile, (int)$wjid, $__ccNpc, $__ccFloor, $__ccHitMsgs);
+                foreach ($__ccHitMsgs as $__m) echo "<font color=#FF6600>" . htmlspecialchars($__m, ENT_QUOTES, 'UTF-8') . "</font><br/>";
+            }
+        }
+    }
+}
+?>

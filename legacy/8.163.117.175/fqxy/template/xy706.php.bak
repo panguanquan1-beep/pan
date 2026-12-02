@@ -1,0 +1,28 @@
+<?php
+// 批量使用：选择数量（显示总限用次数）
+include_once("./wp/item_view.php");
+$r = ItemDb::row($wjid, $npcc);
+echo iv_link('[我的物品]', 701, 0, iv_context_extra()) . "<br/>";
+
+if (!$r || $r['location'] !== 'bag' || !$r['batch_use']) {
+    echo "该物品不能批量使用！<br/>";
+} else {
+    $__d = ItemDb::def($r['item_id']);
+    $maxUse = isset($__d['max_use']) ? (int)$__d['max_use'] : 0;
+    $usedTotal = ($maxUse > 0) ? ItemDb::useCount($wjid, $__d['id']) : 0;
+
+    echo iv_name($r, false) . " x" . (int)$r['qty'] . "<br/>";
+    if ($maxUse > 0) {
+        echo "该物品限用" . $maxUse . "次，你已经使用" . $usedTotal . "次！<br/>";
+    }
+
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 707;
+    $npc[] = $r['id'];
+    echo "<form action='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' method='post'>";
+    echo "<input type='text' name='use_qty' value='1' style='width:80px;' /> ";
+    echo "<input type='submit' value='提交' />";
+    echo "</form>";
+}
+iv_footer_detail();

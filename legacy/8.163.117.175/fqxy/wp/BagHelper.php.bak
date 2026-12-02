@@ -1,0 +1,72 @@
+<?php
+class BagHelper
+{
+    public static $groups = array(
+        array('wp', '书卷id', '书卷名字', '书卷数量', '书卷'),
+        array('cl', '材料id', '材料名字', '材料数量', '材料'),
+        array('sc', '商城id', '商城名字', '商城数量', '商城'),
+        array('dy', '丹药id', '丹药名字', '丹药数量', '丹药'),
+        array('rw', '任务id', '任务名字', '任务数量', '任务'),
+        array('bx', '宝箱id', '宝箱名字', '宝箱数量', '宝箱'),
+    );
+
+    /** 加载全部物品，带分类标识 */
+    public static function loadAllItems($wjid)
+    {
+        $items = array();
+        foreach (self::$groups as $g) {
+            $iniPath = './ini/' . $g[0] . '_ini.php';
+            if (!file_exists($iniPath)) $iniPath = 'ini/' . $g[0] . '_ini.php';
+            if (!file_exists($iniPath)) continue;
+
+            include $iniPath;
+
+            $ids   = $iniFile->getCategory($g[1]);
+            $names = $iniFile->getCategory($g[2]);
+            $nums  = $iniFile->getCategory($g[3]);
+            if (!is_array($ids)) continue;
+
+            foreach ($ids as $key => $idval) {
+                if ($key === '初始' || $key === '排序') continue;
+                $idval = intval($idval);
+                if ($idval <= 0) continue;
+                if (!isset($names[$key]) || !isset($nums[$key])) continue;
+                $num = intval($nums[$key]);
+                if ($num < 1) continue;
+
+                $items[] = array(
+                    'id'   => $idval,
+                    'name' => $names[$key],
+                    'num'  => $num,
+                    'cate' => $g[4],   // 分类名
+                );
+            }
+        }
+        return $items;
+    }
+
+    /** 按分类过滤 */
+    public static function filterByCate($items, $cate)
+    {
+        if ($cate === '' || $cate === '全部') return $items;
+        $result = array();
+        foreach ($items as $it) {
+            if ($it['cate'] === $cate) $result[] = $it;
+        }
+        return $result;
+    }
+
+    /** 模糊搜索 */
+    public static function search($items, $keyword)
+    {
+        $keyword = trim($keyword);
+        if ($keyword === '') return $items;
+        $result = array();
+        foreach ($items as $it) {
+            if (mb_strpos($it['name'], $keyword, 0, 'UTF-8') !== false) {
+                $result[] = $it;
+            }
+        }
+        return $result;
+    }
+}

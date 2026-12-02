@@ -1,0 +1,167 @@
+<?php
+//阻塞代码防止出现脏数据
+$ininalock=$wjid."_lock".".txt";
+include("./ini/zsini.php");
+if($zsspd==1){
+
+    include("./sql/mysql.php");
+    
+    // 参数获取
+    $cate = isset($_GET['cate']) ? intval($_GET['cate']) : -1;
+    $itemid = isset($_GET['itemid']) ? intval($_GET['itemid']) : 0; // 如果是0，说明在看物品列表；如果是具体ID，说明在看卖家列表
+    $keyword = isset($_GET['keyword']) ? addslashes(trim($_GET['keyword'])) : '';
+
+    // 预设分类字典
+    $cates = array(
+        0 => "全部", 1 => "消耗品", 2 => "兵器", 3 => "防具",
+        4 => "书籍", 5 => "兵器镶物", 6 => "防具镶物", 7 => "任务物品", 8 => "其它"
+    );
+
+    echo "[综合超市]<br>";
+
+    // ======== 搜索表单 ========
+    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=692; $npc[]=0;
+    echo "<form action='xy.php' method='GET' style='margin-bottom:10px;'>";
+    echo "<input type='hidden' name='uid' value='$wjid'>";
+    echo "<input type='hidden' name='cmd' value='$cmid'>";
+    echo "<input type='hidden' name='sid' value='$a1'>";
+    echo "<input type='text' name='keyword' value='$keyword' placeholder='带血的鸡毛信' style='width:120px;'>";
+    echo "<input type='submit' value='物品搜索'>";
+    echo "</form>";
+
+    // ======== 核心路由逻辑 ========
+    if($keyword != ''){
+        // ----------- 模式1：搜索结果（直接列出具体卖家） -----------
+        echo "搜索【<font color=red>".$keyword."</font>】的结果：<br>";
+        echo "====================<br>";
+
+        $sql = "SELECT * FROM auction WHERE item_name LIKE '%$keyword%' ORDER BY price ASC, id DESC LIMIT 20";
+        $result = mysql_query($sql, $conn);
+
+        if (mysql_num_rows($result) > 0) {
+            $i = 1;
+            while ($row = mysql_fetch_array($result)) {
+                echo $i . ". " . $row['seller_name'] . "(" . $row['price'] . "两 x" . $row['count'] . ") ";
+                if($row['seller_uid'] != $wjid){
+                    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=693; $npc[]=$row['id']; 
+                    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>购买</font></a><br>";
+                } else {
+                    echo "<font color=gray>自己上架</font><br>";
+                }
+                $i++;
+            }
+        } else {
+            echo "没有找到相关物品。<br>";
+        }
+        
+    } elseif ($itemid > 0) {
+        // ----------- 模式2：具体物品的卖家列表（图2样式） -----------
+        // 获取物品名字
+        $name_sql = "SELECT item_name FROM auction WHERE item_id = $itemid LIMIT 1";
+        $name_res = mysql_query($name_sql, $conn);
+        $name_row = mysql_fetch_array($name_res);
+        $show_name = $name_row ? $name_row['item_name'] : "未知物品";
+
+        echo "请选择拍卖 " . $show_name . " 的商家：<br>";
+        echo "====================<br>";
+
+        // 按价格从低到高排序
+        $sql = "SELECT * FROM auction WHERE item_id = $itemid ORDER BY price ASC, id ASC";
+        $result = mysql_query($sql, $conn);
+
+        if (mysql_num_rows($result) > 0) {
+            $i = 1;
+            while ($row = mysql_fetch_array($result)) {
+                echo $i . ". " . $row['seller_name'] . "(" . $row['price'] . "两 x" . $row['count'] . ") ";
+                if($row['seller_uid'] != $wjid){
+                    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=694; $npc[]=$row['id']; 
+                    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>购买</font></a><br>";
+                } else {
+                    echo "<font color=gray>自己上架</font><br>";
+                }
+                $i++;
+            }
+        } else {
+            echo "该物品暂无商家售卖。<br>";
+        }
+
+        echo "<br>";
+        $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=692; $npc[]=0;
+        echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&cate=$cate&&sid=$a1'><font color=blue>返回物品列表</font></a><br>";
+
+    } else {
+        // ----------- 模式3：分类物品列表（图1样式，按物品分组） -----------
+        if($cate == -1){
+            // 主页分类选择
+            echo "请选择要购买的物品类别：<br>";
+            $sql = "SELECT item_cate, COUNT(*) as num FROM auction GROUP BY item_cate";
+            $result = mysql_query($sql, $conn);
+            
+            $cate_counts = array();
+            $total_count = 0;
+            while($row = mysql_fetch_array($result)){
+                $cate_counts[$row['item_cate']] = $row['num'];
+                $total_count += $row['num'];
+            }
+            
+            foreach($cates as $id => $name){
+                $num = ($id == 0) ? $total_count : (isset($cate_counts[$id]) ? $cate_counts[$id] : 0);
+                $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=692; $npc[]=0;
+                echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&cate=$id&&sid=$a1'><font color=blue>".$name."(".$num.")</font></a><br>";
+            }
+        } else {
+            // 分类下的物品列表
+            echo "请选择你要购买的".$cates[$cate]."：<br>";
+            echo "====================<br>";
+
+            // 核心：通过 GROUP BY 把相同的物品合并，并统计总数量
+            if ($cate == 0) {
+                $sql = "SELECT item_id, item_name, SUM(count) as total_count, MIN(price) as min_price 
+                        FROM auction 
+                        GROUP BY item_id, item_name 
+                        ORDER BY total_count DESC";
+            } else {
+                $sql = "SELECT item_id, item_name, SUM(count) as total_count, MIN(price) as min_price 
+                        FROM auction 
+                        WHERE item_cate = $cate 
+                        GROUP BY item_id, item_name 
+                        ORDER BY total_count DESC";
+            }
+            
+            $result = mysql_query($sql, $conn);
+
+            if (mysql_num_rows($result) > 0) {
+                $i = 1;
+                while ($row = mysql_fetch_array($result)) {
+                    // 显示：1.物品名(总数量)
+                    echo $i . ". ";
+                    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=692; $npc[]=0;
+                    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&cate=$cate&&itemid=".$row['item_id']."&&sid=$a1'><font color=blue>".$row['item_name']."(".$row['total_count'].")</font></a><br>";
+                    $i++;
+                }
+            } else {
+                echo "该分类下暂无物品。<br>";
+            }
+            
+            echo "<br>";
+            $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=692; $npc[]=0;
+            echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回分类</font></a><br>";
+        }
+    }
+
+    echo "<br>";
+    
+    // 通用底部导航
+    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=697; $npc[]=0; 
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>我拍卖的物品</font></a><br>";
+    
+    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=695; $npc[]=0; 
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>上架物品</font></a><br>";
+
+    $cmid=$cmid+1; $cdid[]=$cmid; $clj[]=2; $npc[]=0;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回游戏</font></a><br>";
+
+} else {	
+}
+include("./ini/jsini.php");
+?>

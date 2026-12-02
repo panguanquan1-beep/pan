@@ -1,0 +1,512 @@
+<?php
+/** 长安主线任务 NPC 显隐：南城客栈 / 睡房 / 仙泉 / 城南荒野 / 朱雀大街。PHP 5.6 兼容。 */
+require_once __DIR__ . '/QuestDb.php';
+
+class QuestHeiyi
+{
+    const NPC_LEGACY = 696;
+    const NPC_NAME = '黑衣客商';
+    const HEIYI_ID = 1446;
+    /** 1010 已接取，到 1013 交完之前都显示 */
+    public static $QUEST_IDS = array(1010, 1011, 1012, 1013);
+    /** 解药用完后的晚上，客栈再出现黑衣客商 */
+    public static $EVENING_QUESTS = array(1043, 1044, 1045);
+
+    const ZDS_ID = 1447;
+    const ZDS_LEGACY = 30324;
+    const ZDS_NAME = '醉道士';
+    /** 赶走醉道士接取后，到醉道士离去（1025 交完）前显示 */
+    public static $ZDS_QUESTS = array(1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025);
+    /** 城南荒野（4，4）找醉道士：1046 已接到 1055 交完 */
+    public static $ZDS_WILD_QUESTS = array(1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1055);
+
+    const KE_ID = 1448;
+    const KE_LEGACY = 30325;
+    const KE_NAME = '黑衣客人';
+    /** 送菜到客房期间，睡房出现黑衣客人（原 rid 28–36） */
+    public static $KE_QUESTS = array(1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025);
+
+    const TOULING_LEGACY = 447;
+    const TOULING_NAME = '黑衣头领';
+
+    const XIANLU_ID = 1450;
+    const XIANLU_LEGACY = 697;
+    const XIANLU_NAME = '采集仙露';
+    public static $XIANLU_QUESTS = array(1038);
+
+    const MANG_ID = 1451;
+    const MANG_LEGACY = 30326;
+    const MANG_NAME = '一阵忙碌之后';
+    public static $MANG_QUESTS = array(1042);
+
+    const XIANGQI_ID = 1452;
+    const XIANGQI_LEGACY = 30327;
+    const XIANGQI_NAME = '你突然想起…';
+    public static $XIANGQI_QUESTS = array(1046);
+
+    const LIANXI_ID = 1453;
+    const LIANXI_LEGACY = 30328;
+    const LIANXI_NAME = '练习仙法';
+    public static $LIANXI_QUESTS = array(1056);
+
+    const KOUDAI_ID = 1454;
+    const KOUDAI_LEGACY = 30329;
+    const KOUDAI_NAME = '大麻布口袋';
+    public static $KOUDAI_QUESTS = array(1059);
+
+    const QINGQING_ID = 1455;
+    const QINGQING_LEGACY = 30330;
+    const QINGQING_NAME = '清清';
+    public static $QINGQING_QUESTS = array(1060, 1061, 1062, 1063, 1064, 1065);
+
+    const DAHAN_ID = 1456;
+    const DAHAN_LEGACY = 30331;
+    const DAHAN_NAME = '黑衣大汉';
+    public static $DAHAN_QUESTS = array(1061, 1062, 1063);
+
+    const JIAOXUN_ID = 1457;
+    const JIAOXUN_LEGACY = 698;
+    const JIAOXUN_NAME = '教训黑衣大汉';
+    public static $JIAOXUN_QUESTS = array(1063);
+
+    const POPO_ID = 1458;
+    const POPO_LEGACY = 30332;
+    const POPO_NAME = '婆婆';
+    public static $POPO_QUESTS = array(1067, 1068, 1069, 1070, 1071, 1072);
+
+    const MAYI_ID = 1459;
+    const MAYI_LEGACY = 30333;
+    const MAYI_NAME = '将婆婆的尸体掩埋';
+    public static $MAYI_QUESTS = array(1073);
+
+    const MU_ID = 1460;
+    const MU_LEGACY = 30334;
+    const MU_NAME = '师傅之墓';
+    public static $MU_QUESTS = array(1074, 1075);
+
+    const YANG_ID = 1449;
+    const YANG_LEGACY = 54;
+    const YANG_NAME = '杨中顺';
+
+    public static function anyActive($pid, $ids)
+    {
+        if (!is_array($ids) || !$ids) return false;
+        $pid = (int)$pid;
+        foreach ($ids as $qid) {
+            $s = QuestDb::state($pid, $qid);
+            if ($s && isset($s['state']) && $s['state'] === 'active') return true;
+        }
+        return false;
+    }
+
+    /**
+     * 任务链是否应显示对应 NPC：尚未全部完成，且已有进行中、已完成其中一环，或第一环已可接。
+     */
+    public static function chainOpen($pid, $ids)
+    {
+        if (!is_array($ids) || !$ids) return false;
+        $pid = (int)$pid;
+        $anyActive = false;
+        $anyDone = false;
+        $allDone = true;
+        foreach ($ids as $qid) {
+            $s = QuestDb::state($pid, $qid);
+            if ($s && isset($s['state']) && $s['state'] === 'active') $anyActive = true;
+            if ($s && isset($s['state']) && $s['state'] === 'done') $anyDone = true;
+            else $allDone = false;
+        }
+        if ($allDone) return false;
+        if ($anyActive || $anyDone) return true;
+        $first = (int)$ids[0];
+        $lv = QuestDb::level($pid);
+        foreach (QuestDb::available($pid, $lv) as $q) {
+            if ((int)$q['id'] === $first) return true;
+        }
+        return false;
+    }
+
+    public static function visible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 96) return false;
+        return self::anyActive($pid, self::$QUEST_IDS) || self::chainOpen($pid, self::$EVENING_QUESTS);
+    }
+
+    public static function zdsVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 96) return false;
+
+        // 1014-1019 期间醉道士已有进行中的任务时正常显示。
+        if (self::anyActive($pid, self::$ZDS_QUESTS)) return true;
+
+        // 关键修复：1019「黑衣客人拒绝桂花酒」完成后，下一环 1020
+        // 才由醉道士发布。此时 1019 已 done、1020 尚未接取，
+        // 单纯检查 active 会把醉道士隐藏，玩家无法继续主线。
+        // 只在 1019 已完成后，检查 1020-1025 这段后续任务链是否仍开放，
+        // 避免主线尚未进行到这里时提前显示醉道士。
+        $handoff = QuestDb::state($pid, 1019);
+        if (!$handoff || !isset($handoff['state']) || $handoff['state'] !== 'done') return false;
+
+        $nextChain = array_slice(self::$ZDS_QUESTS, 6); // 1020-1025
+        return self::chainOpen($pid, $nextChain);
+    }
+
+    public static function zdsWildVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 16 || (int)$dty !== 0) return false;
+        return self::chainOpen($pid, self::$ZDS_WILD_QUESTS);
+    }
+
+    public static function keVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 98) return false;
+        return self::anyActive($pid, self::$KE_QUESTS);
+    }
+
+    public static function xianluVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 88) return false;
+        return self::chainOpen($pid, self::$XIANLU_QUESTS);
+    }
+
+    public static function mangVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 96) return false;
+        return self::chainOpen($pid, self::$MANG_QUESTS);
+    }
+
+    public static function xiangqiVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 96) return false;
+        return self::chainOpen($pid, self::$XIANGQI_QUESTS);
+    }
+
+    public static function lianxiVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 16 || (int)$dty !== 0) return false;
+        return self::chainOpen($pid, self::$LIANXI_QUESTS);
+    }
+
+    public static function koudaiVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 98) return false;
+        return self::chainOpen($pid, self::$KOUDAI_QUESTS);
+    }
+
+    public static function qingqingVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 98) return false;
+        return self::chainOpen($pid, self::$QINGQING_QUESTS);
+    }
+
+    public static function dahanVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 98) return false;
+        return self::chainOpen($pid, self::$DAHAN_QUESTS);
+    }
+
+    public static function jiaoxunVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 98) return false;
+        return self::chainOpen($pid, self::$JIAOXUN_QUESTS);
+    }
+
+    public static function popoVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 88) return false;
+        return self::chainOpen($pid, self::$POPO_QUESTS);
+    }
+
+    public static function mayiVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 88) return false;
+        return self::chainOpen($pid, self::$MAYI_QUESTS);
+    }
+
+    public static function muVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 88) return false;
+        return self::chainOpen($pid, self::$MU_QUESTS);
+    }
+
+    /**
+     * 从地图 NPC 列表里按任务显隐：黑衣客商、醉道士、睡房黑衣客人，
+     * 以及仙泉「采集仙露」、客栈事件、城南荒野「练习仙法」。
+     * 未迁到新任务库的「黑衣头领」先隐藏，避免睡房里一直站着。
+     */
+    public static function yangInnVisible($pid, $dtx, $dty)
+    {
+        if ((int)$dtx !== 1 || (int)$dty !== 96) return false;
+        $s31 = QuestDb::state($pid, 1031);
+        if (!$s31 || $s31['state'] !== 'done') return false;
+        $s32 = QuestDb::state($pid, 1032);
+        if ($s32 && $s32['state'] === 'done') return false;
+        return true;
+    }
+
+    public static function applyToNpcs($npcs, $pid, $dtx, $dty)
+    {
+        if (!is_array($npcs)) $npcs = array();
+        $pid = (int)$pid;
+        $dtx = (int)$dtx;
+        $dty = (int)$dty;
+        $showHeiyi = self::visible($pid, $dtx, $dty);
+        $showZds = self::zdsVisible($pid, $dtx, $dty) || self::zdsWildVisible($pid, $dtx, $dty);
+        $showKe = self::keVisible($pid, $dtx, $dty);
+        $showXianlu = self::xianluVisible($pid, $dtx, $dty);
+        $showMang = self::mangVisible($pid, $dtx, $dty);
+        $showXiangqi = self::xiangqiVisible($pid, $dtx, $dty);
+        $showLianxi = self::lianxiVisible($pid, $dtx, $dty);
+        $showKoudai = self::koudaiVisible($pid, $dtx, $dty);
+        $showQingqing = self::qingqingVisible($pid, $dtx, $dty);
+        $showDahan = self::dahanVisible($pid, $dtx, $dty);
+        $showJiaoxun = self::jiaoxunVisible($pid, $dtx, $dty);
+        $showPopo = self::popoVisible($pid, $dtx, $dty);
+        $showMayi = self::mayiVisible($pid, $dtx, $dty);
+        $showMu = self::muVisible($pid, $dtx, $dty);
+        $showYang = self::yangInnVisible($pid, $dtx, $dty);
+        $out = array();
+        $hadHeiyi = false;
+        $hadZds = false;
+        $hadKe = false;
+        $hadXianlu = false;
+        $hadMang = false;
+        $hadXiangqi = false;
+        $hadLianxi = false;
+        $hadKoudai = false;
+        $hadQingqing = false;
+        $hadDahan = false;
+        $hadJiaoxun = false;
+        $hadPopo = false;
+        $hadMayi = false;
+        $hadMu = false;
+        $hadYang = false;
+        foreach ($npcs as $n) {
+            $id = isset($n['id']) ? (int)$n['id'] : 0;
+            $name = isset($n['name']) ? $n['name'] : '';
+            $base = preg_replace('/（.*$|\(.*$/u', '', $name);
+            if ($id === self::NPC_LEGACY || $id === self::HEIYI_ID || $name === self::NPC_NAME || $base === self::NPC_NAME) {
+                $hadHeiyi = true;
+                if ($showHeiyi) $out[] = $n;
+                continue;
+            }
+            if ($id === self::ZDS_LEGACY || $id === self::ZDS_ID || $name === self::ZDS_NAME || $base === self::ZDS_NAME) {
+                $hadZds = true;
+                if ($showZds) $out[] = $n;
+                continue;
+            }
+            if ($id === self::KE_LEGACY || $id === self::KE_ID || $name === self::KE_NAME || $base === self::KE_NAME) {
+                $hadKe = true;
+                if ($showKe) $out[] = $n;
+                continue;
+            }
+            if ($id === self::XIANLU_LEGACY || $id === self::XIANLU_ID || $name === self::XIANLU_NAME || $base === self::XIANLU_NAME) {
+                $hadXianlu = true;
+                if ($showXianlu) $out[] = $n;
+                continue;
+            }
+            if ($id === self::MANG_LEGACY || $id === self::MANG_ID || $name === self::MANG_NAME || $base === self::MANG_NAME) {
+                $hadMang = true;
+                if ($showMang) $out[] = $n;
+                continue;
+            }
+            if ($id === self::XIANGQI_LEGACY || $id === self::XIANGQI_ID || $name === self::XIANGQI_NAME || $base === self::XIANGQI_NAME) {
+                $hadXiangqi = true;
+                if ($showXiangqi) $out[] = $n;
+                continue;
+            }
+            if ($id === self::LIANXI_LEGACY || $id === self::LIANXI_ID || $name === self::LIANXI_NAME || $base === self::LIANXI_NAME) {
+                $hadLianxi = true;
+                if ($showLianxi) $out[] = $n;
+                continue;
+            }
+            if ($id === self::JIAOXUN_LEGACY || $id === self::JIAOXUN_ID || $name === self::JIAOXUN_NAME || $base === self::JIAOXUN_NAME) {
+                $hadJiaoxun = true;
+                if ($showJiaoxun) $out[] = $n;
+                continue;
+            }
+            if ($id === self::KOUDAI_LEGACY || $id === self::KOUDAI_ID || $name === self::KOUDAI_NAME || $base === self::KOUDAI_NAME) {
+                $hadKoudai = true;
+                if ($showKoudai) $out[] = $n;
+                continue;
+            }
+            if ($id === self::QINGQING_LEGACY || $id === self::QINGQING_ID || (($name === self::QINGQING_NAME || $base === self::QINGQING_NAME) && $dtx === 1 && $dty === 98)) {
+                $hadQingqing = true;
+                if ($showQingqing) $out[] = $n;
+                continue;
+            }
+            if ($id === self::DAHAN_LEGACY || $id === self::DAHAN_ID || $name === self::DAHAN_NAME || $base === self::DAHAN_NAME) {
+                $hadDahan = true;
+                if ($showDahan) $out[] = $n;
+                continue;
+            }
+            if ($id === self::POPO_LEGACY || $id === self::POPO_ID || $name === self::POPO_NAME || $base === self::POPO_NAME) {
+                $hadPopo = true;
+                if ($showPopo) $out[] = $n;
+                continue;
+            }
+            if ($id === self::MAYI_LEGACY || $id === self::MAYI_ID || $name === self::MAYI_NAME || $base === self::MAYI_NAME) {
+                $hadMayi = true;
+                if ($showMayi) $out[] = $n;
+                continue;
+            }
+            if ($id === self::MU_LEGACY || $id === self::MU_ID || $name === self::MU_NAME || $base === self::MU_NAME) {
+                $hadMu = true;
+                if ($showMu) $out[] = $n;
+                continue;
+            }
+            if ($id === self::YANG_LEGACY || $id === self::YANG_ID || $name === self::YANG_NAME || $base === self::YANG_NAME) {
+                // 药店格子（1,22）上的杨中顺始终保留；客栈（1,96）只在 1031 交完、1032 未交时显示。
+                if ((int)$dtx === 1 && (int)$dty === 96) {
+                    $hadYang = true;
+                    if ($showYang) $out[] = $n;
+                    continue;
+                }
+                $out[] = $n;
+                continue;
+            }
+            if ($id === self::TOULING_LEGACY || $id === 1187) {
+                // 只隐藏睡房里原 447/1187 黑衣头领。客栈新挂的「黑衣头领」由 QuestMainlineVis 显隐。
+                continue;
+            }
+            $out[] = $n;
+        }
+        if (!$hadHeiyi && $showHeiyi) {
+            array_unshift($out, array(
+                'id' => self::NPC_LEGACY,
+                'name' => self::NPC_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadZds && $showZds) {
+            array_unshift($out, array(
+                'id' => self::ZDS_LEGACY,
+                'name' => self::ZDS_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadKe && $showKe) {
+            array_unshift($out, array(
+                'id' => self::KE_LEGACY,
+                'name' => self::KE_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadXianlu && $showXianlu) {
+            array_unshift($out, array(
+                'id' => self::XIANLU_LEGACY,
+                'name' => self::XIANLU_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadMang && $showMang) {
+            array_unshift($out, array(
+                'id' => self::MANG_LEGACY,
+                'name' => self::MANG_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadXiangqi && $showXiangqi) {
+            array_unshift($out, array(
+                'id' => self::XIANGQI_LEGACY,
+                'name' => self::XIANGQI_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadLianxi && $showLianxi) {
+            array_unshift($out, array(
+                'id' => self::LIANXI_LEGACY,
+                'name' => self::LIANXI_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadKoudai && $showKoudai) {
+            array_unshift($out, array(
+                'id' => self::KOUDAI_LEGACY,
+                'name' => self::KOUDAI_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadQingqing && $showQingqing) {
+            array_unshift($out, array(
+                'id' => self::QINGQING_LEGACY,
+                'name' => self::QINGQING_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadDahan && $showDahan) {
+            array_unshift($out, array(
+                'id' => self::DAHAN_LEGACY,
+                'name' => self::DAHAN_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadJiaoxun && $showJiaoxun) {
+            array_unshift($out, array(
+                'id' => self::JIAOXUN_LEGACY,
+                'name' => self::JIAOXUN_NAME,
+                'cmd' => 10,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadPopo && $showPopo) {
+            array_unshift($out, array(
+                'id' => self::POPO_LEGACY,
+                'name' => self::POPO_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadMayi && $showMayi) {
+            array_unshift($out, array(
+                'id' => self::MAYI_LEGACY,
+                'name' => self::MAYI_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadMu && $showMu) {
+            array_unshift($out, array(
+                'id' => self::MU_LEGACY,
+                'name' => self::MU_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        if (!$hadYang && $showYang) {
+            array_unshift($out, array(
+                'id' => self::YANG_LEGACY,
+                'name' => self::YANG_NAME,
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        require_once __DIR__ . '/QuestMainlineVis.php';
+        $out = QuestMainlineVis::apply($out, $pid, $dtx, $dty);
+        return $out;
+    }
+}

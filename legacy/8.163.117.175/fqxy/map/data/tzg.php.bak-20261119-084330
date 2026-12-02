@@ -1,0 +1,393 @@
+<?php
+/** 由 GM 地图编辑管理保存 */
+return array(
+    array(
+        'name' => '彩楼广场',
+        'desc' => '街心有一座绘红画绿的琉璃彩楼',
+        'exits' => array(
+            'up' => array(
+                'name' => '波澜道',
+                'dty' => 1,
+            ),
+            'down' => array(
+                'name' => '彩楼南街',
+                'dty' => 5,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '彩楼西街',
+                'dty' => 10,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '彩楼东街',
+                'dty' => 18,
+                'seq' => 3,
+            ),
+        ),
+        'npcs' => array(
+            array(
+                'id' => 31149,
+                'name' => '行脚大师（传送）',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+        ),
+    ),
+    array(
+        'name' => '波澜道',
+        'desc' => '条汉白玉石砌成的平坦大道，宽十丈！',
+        'exits' => array(
+            'up' => array(
+                'name' => '皇宫',
+                'dty' => 2,
+            ),
+            'down' => array(
+                'name' => '彩楼广场',
+                'dty' => 0,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '酒馆',
+                'dty' => 3,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '客店',
+                'dty' => 4,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '皇宫',
+        'desc' => '但见金钉朱户，画栋雕梁，巍峨壮丽，光耀溢目。',
+        'exits' => array(
+            'down' => array(
+                'name' => '波澜道',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '酒馆',
+        'desc' => '几个江湖豪客正在推杯换盏，已经喝得酩酊大醉了！',
+        'exits' => array(
+            'right' => array(
+                'name' => '波澜道',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '客店',
+        'desc' => '这里每天都有很多的人，所以总是热闹非凡。',
+        'exits' => array(
+            'left' => array(
+                'name' => '波澜道',
+                'dty' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '彩楼南街',
+        'desc' => '街上十分热闹，人来人往川流不息！',
+        'exits' => array(
+            'up' => array(
+                'name' => '彩楼广场',
+                'dty' => 0,
+            ),
+            'down' => array(
+                'name' => '南门',
+                'dty' => 6,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '药铺',
+                'dty' => 8,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '拍卖行',
+                'dty' => 9,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '南门',
+        'desc' => '山石砌成的高大城楼，楼顶上有了望哨！',
+        'exits' => array(
+            'up' => array(
+                'name' => '彩楼南街',
+                'dty' => 5,
+            ),
+            'down' => array(
+                'name' => '石路',
+                'dty' => 7,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '石路',
+        'desc' => '这里是条青石路',
+        'exits' => array(
+            'up' => array(
+                'name' => '南门',
+                'dty' => 6,
+            ),
+        ),
+    ),
+    array(
+        'name' => '药铺',
+        'desc' => '这里的药物种类齐全！',
+        'exits' => array(
+            'right' => array(
+                'name' => '彩楼南街',
+                'dty' => 5,
+            ),
+        ),
+    ),
+    array(
+        'name' => '拍卖行',
+        'desc' => '老板正忙碌的张罗着生意！',
+        'exits' => array(
+            'left' => array(
+                'name' => '彩楼南街',
+                'dty' => 5,
+            ),
+        ),
+    ),
+    array(
+        'name' => '彩楼西街',
+        'desc' => '街上十分热闹，人来人往川流不息！',
+        'exits' => array(
+            'up' => array(
+                'name' => '小街',
+                'dty' => 15,
+            ),
+            'down' => array(
+                'name' => '书局',
+                'dty' => 14,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '西门',
+                'dty' => 11,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '彩楼广场',
+                'dty' => 0,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '西门',
+        'desc' => '山石砌成的高大城楼，楼顶上有了望哨！',
+        'exits' => array(
+            'down' => array(
+                'name' => '妙灵街',
+                'dty' => 12,
+            ),
+            'right' => array(
+                'name' => '彩楼西街',
+                'dty' => 10,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '妙灵街',
+        'desc' => '街道两旁的杨树林让这里显得格外幽静。',
+        'exits' => array(
+            'up' => array(
+                'name' => '西门',
+                'dty' => 11,
+            ),
+            'right' => array(
+                'name' => '卦签铺',
+                'dty' => 13,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '卦签铺',
+        'desc' => '正中摆了一仙桌，上有几只插满竹签的雕花白石签筒。',
+        'exits' => array(
+            'left' => array(
+                'name' => '妙灵街',
+                'dty' => 12,
+            ),
+        ),
+    ),
+    array(
+        'name' => '书局',
+        'desc' => '现在书局冷冷清清，老板正看着书架上的一摞摞书发呆。',
+        'exits' => array(
+            'up' => array(
+                'name' => '彩楼西街',
+                'dty' => 10,
+            ),
+        ),
+    ),
+    array(
+        'name' => '小街',
+        'desc' => '一条幽静的小街！',
+        'exits' => array(
+            'up' => array(
+                'name' => '寇家庄',
+                'dty' => 16,
+            ),
+            'down' => array(
+                'name' => '彩楼西街',
+                'dty' => 10,
+                'seq' => 1,
+            ),
+            'right' => array(
+                'name' => '私塾',
+                'dty' => 17,
+                'seq' => 2,
+            ),
+        ),
+    ),
+    array(
+        'name' => '寇家庄',
+        'desc' => '一座大宅院！',
+        'exits' => array(
+            'down' => array(
+                'name' => '小街',
+                'dty' => 15,
+            ),
+        ),
+    ),
+    array(
+        'name' => '私塾',
+        'desc' => '明亮的堂屋里，放着一书案，上面一根铜戒尺！',
+        'exits' => array(
+            'left' => array(
+                'name' => '小街',
+                'dty' => 15,
+            ),
+        ),
+    ),
+    array(
+        'name' => '彩楼东街',
+        'desc' => '街上十分热闹，人来人往川流不息！',
+        'exits' => array(
+            'up' => array(
+                'name' => '兵器铺',
+                'dty' => 24,
+            ),
+            'down' => array(
+                'name' => '钱庄',
+                'dty' => 25,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '彩楼广场',
+                'dty' => 0,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '凌云街',
+                'dty' => 19,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '凌云街',
+        'desc' => '五花八门的招牌幡旗临街挑起！',
+        'exits' => array(
+            'up' => array(
+                'name' => '光禄寺',
+                'dty' => 22,
+            ),
+            'down' => array(
+                'name' => '成衣店',
+                'dty' => 23,
+                'seq' => 1,
+            ),
+            'left' => array(
+                'name' => '彩楼东街',
+                'dty' => 18,
+                'seq' => 2,
+            ),
+            'right' => array(
+                'name' => '东门',
+                'dty' => 20,
+                'seq' => 3,
+            ),
+        ),
+    ),
+    array(
+        'name' => '东门',
+        'desc' => '山石砌成的高大城楼，楼顶上有了望哨！',
+        'exits' => array(
+            'left' => array(
+                'name' => '凌云街',
+                'dty' => 19,
+            ),
+            'right' => array(
+                'name' => '大路',
+                'dty' => 21,
+                'seq' => 1,
+            ),
+        ),
+    ),
+    array(
+        'name' => '大路',
+        'desc' => '铺着碎石子的野外大路，路边开着无名花草。',
+        'exits' => array(
+            'left' => array(
+                'name' => '东门',
+                'dty' => 20,
+            ),
+        ),
+    ),
+    array(
+        'name' => '光禄寺',
+        'desc' => '光禄寺红墙青瓦，自街上看去十分醒目。',
+        'exits' => array(
+            'down' => array(
+                'name' => '凌云街',
+                'dty' => 19,
+            ),
+        ),
+    ),
+    array(
+        'name' => '成衣店',
+        'desc' => '这里的做的衣服美观大方所以生意非常好！',
+        'exits' => array(
+            'up' => array(
+                'name' => '凌云街',
+                'dty' => 19,
+            ),
+        ),
+    ),
+    array(
+        'name' => '兵器铺',
+        'desc' => '这里横七竖八地放着各种兵器！',
+        'exits' => array(
+            'down' => array(
+                'name' => '彩楼东街',
+                'dty' => 18,
+            ),
+        ),
+    ),
+    array(
+        'name' => '钱庄',
+        'desc' => '钱庄的金字招牌在阳光的照耀下闪闪发光！',
+        'exits' => array(
+            'up' => array(
+                'name' => '彩楼东街',
+                'dty' => 18,
+            ),
+        ),
+    ),
+);

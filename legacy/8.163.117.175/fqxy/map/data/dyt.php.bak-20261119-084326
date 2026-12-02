@@ -1,0 +1,377 @@
+<?php
+/** Official 大雁塔 6×6. dty = y*6+x (x=0..5, y=0..5). Enter lands (0，5)=30; 狐妖 (0，0)=0. */
+return array(
+    0 => array(
+        'name' => '大雁塔(0，0)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(0，1)', 'dty' => 6),
+            'right' => array('name' => '大雁塔(1，0)', 'dty' => 1),
+        ),
+    ),
+    1 => array(
+        'name' => '大雁塔(1，0)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(1，1)', 'dty' => 7),
+            'left' => array('name' => '大雁塔(0，0)', 'dty' => 0),
+            'right' => array('name' => '大雁塔(2，0)', 'dty' => 2),
+        ),
+    ),
+    2 => array(
+        'name' => '大雁塔(2，0)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(2，1)', 'dty' => 8),
+            'left' => array('name' => '大雁塔(1，0)', 'dty' => 1),
+            'right' => array('name' => '大雁塔(3，0)', 'dty' => 3),
+        ),
+    ),
+    3 => array(
+        'name' => '大雁塔(3，0)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(3，1)', 'dty' => 9),
+            'left' => array('name' => '大雁塔(2，0)', 'dty' => 2),
+            'right' => array('name' => '大雁塔(4，0)', 'dty' => 4),
+        ),
+    ),
+    4 => array(
+        'name' => '大雁塔(4，0)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(4，1)', 'dty' => 10),
+            'left' => array('name' => '大雁塔(3，0)', 'dty' => 3),
+            'right' => array('name' => '大雁塔(5，0)', 'dty' => 5),
+        ),
+    ),
+    5 => array(
+        'name' => '大雁塔(5，0)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(5，1)', 'dty' => 11),
+            'left' => array('name' => '大雁塔(4，0)', 'dty' => 4),
+        ),
+    ),
+    6 => array(
+        'name' => '大雁塔(0，1)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(0，2)', 'dty' => 12),
+            'down' => array('name' => '大雁塔(0，0)', 'dty' => 0),
+            'right' => array('name' => '大雁塔(1，1)', 'dty' => 7),
+        ),
+    ),
+    7 => array(
+        'name' => '大雁塔(1，1)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(1，2)', 'dty' => 13),
+            'down' => array('name' => '大雁塔(1，0)', 'dty' => 1),
+            'left' => array('name' => '大雁塔(0，1)', 'dty' => 6),
+            'right' => array('name' => '大雁塔(2，1)', 'dty' => 8),
+        ),
+    ),
+    8 => array(
+        'name' => '大雁塔(2，1)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(2，2)', 'dty' => 14),
+            'down' => array('name' => '大雁塔(2，0)', 'dty' => 2),
+            'left' => array('name' => '大雁塔(1，1)', 'dty' => 7),
+            'right' => array('name' => '大雁塔(3，1)', 'dty' => 9),
+        ),
+    ),
+    9 => array(
+        'name' => '大雁塔(3，1)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(3，2)', 'dty' => 15),
+            'down' => array('name' => '大雁塔(3，0)', 'dty' => 3),
+            'left' => array('name' => '大雁塔(2，1)', 'dty' => 8),
+            'right' => array('name' => '大雁塔(4，1)', 'dty' => 10),
+        ),
+    ),
+    10 => array(
+        'name' => '大雁塔(4，1)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(4，2)', 'dty' => 16),
+            'down' => array('name' => '大雁塔(4，0)', 'dty' => 4),
+            'left' => array('name' => '大雁塔(3，1)', 'dty' => 9),
+            'right' => array('name' => '大雁塔(5，1)', 'dty' => 11),
+        ),
+    ),
+    11 => array(
+        'name' => '大雁塔(5，1)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(5，2)', 'dty' => 17),
+            'down' => array('name' => '大雁塔(5，0)', 'dty' => 5),
+            'left' => array('name' => '大雁塔(4，1)', 'dty' => 10),
+        ),
+    ),
+    12 => array(
+        'name' => '大雁塔(0，2)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(0，3)', 'dty' => 18),
+            'down' => array('name' => '大雁塔(0，1)', 'dty' => 6),
+            'right' => array('name' => '大雁塔(1，2)', 'dty' => 13),
+        ),
+    ),
+    13 => array(
+        'name' => '大雁塔(1，2)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(1，3)', 'dty' => 19),
+            'down' => array('name' => '大雁塔(1，1)', 'dty' => 7),
+            'left' => array('name' => '大雁塔(0，2)', 'dty' => 12),
+            'right' => array('name' => '大雁塔(2，2)', 'dty' => 14),
+        ),
+    ),
+    14 => array(
+        'name' => '大雁塔(2，2)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(2，3)', 'dty' => 20),
+            'down' => array('name' => '大雁塔(2，1)', 'dty' => 8),
+            'left' => array('name' => '大雁塔(1，2)', 'dty' => 13),
+            'right' => array('name' => '大雁塔(3，2)', 'dty' => 15),
+        ),
+    ),
+    15 => array(
+        'name' => '大雁塔(3，2)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(3，3)', 'dty' => 21),
+            'down' => array('name' => '大雁塔(3，1)', 'dty' => 9),
+            'left' => array('name' => '大雁塔(2，2)', 'dty' => 14),
+            'right' => array('name' => '大雁塔(4，2)', 'dty' => 16),
+        ),
+    ),
+    16 => array(
+        'name' => '大雁塔(4，2)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(4，3)', 'dty' => 22),
+            'down' => array('name' => '大雁塔(4，1)', 'dty' => 10),
+            'left' => array('name' => '大雁塔(3，2)', 'dty' => 15),
+            'right' => array('name' => '大雁塔(5，2)', 'dty' => 17),
+        ),
+    ),
+    17 => array(
+        'name' => '大雁塔(5，2)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(5，3)', 'dty' => 23),
+            'down' => array('name' => '大雁塔(5，1)', 'dty' => 11),
+            'left' => array('name' => '大雁塔(4，2)', 'dty' => 16),
+        ),
+    ),
+    18 => array(
+        'name' => '大雁塔(0，3)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(0，4)', 'dty' => 24),
+            'down' => array('name' => '大雁塔(0，2)', 'dty' => 12),
+            'right' => array('name' => '大雁塔(1，3)', 'dty' => 19),
+        ),
+    ),
+    19 => array(
+        'name' => '大雁塔(1，3)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(1，4)', 'dty' => 25),
+            'down' => array('name' => '大雁塔(1，2)', 'dty' => 13),
+            'left' => array('name' => '大雁塔(0，3)', 'dty' => 18),
+            'right' => array('name' => '大雁塔(2，3)', 'dty' => 20),
+        ),
+    ),
+    20 => array(
+        'name' => '大雁塔(2，3)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(2，4)', 'dty' => 26),
+            'down' => array('name' => '大雁塔(2，2)', 'dty' => 14),
+            'left' => array('name' => '大雁塔(1，3)', 'dty' => 19),
+            'right' => array('name' => '大雁塔(3，3)', 'dty' => 21),
+        ),
+    ),
+    21 => array(
+        'name' => '大雁塔(3，3)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(3，4)', 'dty' => 27),
+            'down' => array('name' => '大雁塔(3，2)', 'dty' => 15),
+            'left' => array('name' => '大雁塔(2，3)', 'dty' => 20),
+            'right' => array('name' => '大雁塔(4，3)', 'dty' => 22),
+        ),
+    ),
+    22 => array(
+        'name' => '大雁塔(4，3)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(4，4)', 'dty' => 28),
+            'down' => array('name' => '大雁塔(4，2)', 'dty' => 16),
+            'left' => array('name' => '大雁塔(3，3)', 'dty' => 21),
+            'right' => array('name' => '大雁塔(5，3)', 'dty' => 23),
+        ),
+    ),
+    23 => array(
+        'name' => '大雁塔(5，3)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(5，4)', 'dty' => 29),
+            'down' => array('name' => '大雁塔(5，2)', 'dty' => 17),
+            'left' => array('name' => '大雁塔(4，3)', 'dty' => 22),
+        ),
+    ),
+    24 => array(
+        'name' => '大雁塔(0，4)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(0，5)', 'dty' => 30),
+            'down' => array('name' => '大雁塔(0，3)', 'dty' => 18),
+            'right' => array('name' => '大雁塔(1，4)', 'dty' => 25),
+        ),
+    ),
+    25 => array(
+        'name' => '大雁塔(1，4)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(1，5)', 'dty' => 31),
+            'down' => array('name' => '大雁塔(1，3)', 'dty' => 19),
+            'left' => array('name' => '大雁塔(0，4)', 'dty' => 24),
+            'right' => array('name' => '大雁塔(2，4)', 'dty' => 26),
+        ),
+    ),
+    26 => array(
+        'name' => '大雁塔(2，4)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(2，5)', 'dty' => 32),
+            'down' => array('name' => '大雁塔(2，3)', 'dty' => 20),
+            'left' => array('name' => '大雁塔(1，4)', 'dty' => 25),
+            'right' => array('name' => '大雁塔(3，4)', 'dty' => 27),
+        ),
+    ),
+    27 => array(
+        'name' => '大雁塔(3，4)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(3，5)', 'dty' => 33),
+            'down' => array('name' => '大雁塔(3，3)', 'dty' => 21),
+            'left' => array('name' => '大雁塔(2，4)', 'dty' => 26),
+            'right' => array('name' => '大雁塔(4，4)', 'dty' => 28),
+        ),
+    ),
+    28 => array(
+        'name' => '大雁塔(4，4)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(4，5)', 'dty' => 34),
+            'down' => array('name' => '大雁塔(4，3)', 'dty' => 22),
+            'left' => array('name' => '大雁塔(3，4)', 'dty' => 27),
+            'right' => array('name' => '大雁塔(5，4)', 'dty' => 29),
+        ),
+    ),
+    29 => array(
+        'name' => '大雁塔(5，4)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'up' => array('name' => '大雁塔(5，5)', 'dty' => 35),
+            'down' => array('name' => '大雁塔(5，3)', 'dty' => 23),
+            'left' => array('name' => '大雁塔(4，4)', 'dty' => 28),
+        ),
+    ),
+    30 => array(
+        'name' => '大雁塔(0，5)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'down' => array('name' => '大雁塔(0，4)', 'dty' => 24),
+            'right' => array('name' => '大雁塔(1，5)', 'dty' => 31),
+            'out' => array('name' => '进入长安城', 'label' => '进入长安城', 'dtx' => 1, 'dty' => 129),
+        ),
+    ),
+    31 => array(
+        'name' => '大雁塔(1，5)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'down' => array('name' => '大雁塔(1，4)', 'dty' => 25),
+            'left' => array('name' => '大雁塔(0，5)', 'dty' => 30),
+            'right' => array('name' => '大雁塔(2，5)', 'dty' => 32),
+        ),
+    ),
+    32 => array(
+        'name' => '大雁塔(2，5)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'down' => array('name' => '大雁塔(2，4)', 'dty' => 26),
+            'left' => array('name' => '大雁塔(1，5)', 'dty' => 31),
+            'right' => array('name' => '大雁塔(3，5)', 'dty' => 33),
+        ),
+    ),
+    33 => array(
+        'name' => '大雁塔(3，5)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'down' => array('name' => '大雁塔(3，4)', 'dty' => 27),
+            'left' => array('name' => '大雁塔(2，5)', 'dty' => 32),
+            'right' => array('name' => '大雁塔(4，5)', 'dty' => 34),
+        ),
+    ),
+    34 => array(
+        'name' => '大雁塔(4，5)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'down' => array('name' => '大雁塔(4，4)', 'dty' => 28),
+            'left' => array('name' => '大雁塔(3，5)', 'dty' => 33),
+            'right' => array('name' => '大雁塔(5，5)', 'dty' => 35),
+        ),
+    ),
+    35 => array(
+        'name' => '大雁塔(5，5)',
+        'desc' => '【扫帚怪】（5,3）【蜘蛛精】（5,0）【千年塔妖】(4，1)',
+        'gw' => './gw/dyt.php',
+        'exits' => array(
+            'down' => array('name' => '大雁塔(5，4)', 'dty' => 29),
+            'left' => array('name' => '大雁塔(4，5)', 'dty' => 34),
+        ),
+    ),
+);

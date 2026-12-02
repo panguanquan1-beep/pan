@@ -1,0 +1,32 @@
+<?php
+require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+
+// 统一数据库状态存储：历史 .ini 路径不再访问磁盘
+if (!class_exists('DbIniStore', false)) {
+    $__dbini_root = __DIR__;
+    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
+        $__dbini_parent = dirname($__dbini_root);
+        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
+        $__dbini_root = $__dbini_parent;
+    }
+    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
+    unset($__dbini_root, $__dbini_parent);
+}
+
+
+//调用jfdj.ini是否存在
+include("./ini/jfdj_ini.php");
+include("./sql/mysql.php");//调用数据库连接 
+$q2="jfdj".$wjid; //数据库位置 
+$strsql = "update $q2 set jfdj=$wpjfdj where id=1";//物品id号必改值
+$result = PlayerSqlCompat::query($strsql);
+
+
+//更新缓存数据
+$inina="jfdj.ini";
+$path='ache/'.$wjid;
+//判断ini文件是否存在	
+$ininame = $path."/".$inina;
+DbIniStore::unlinkPath($ininame); //删除文件  
+//更新缓存数据
+?>
