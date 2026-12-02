@@ -55,7 +55,7 @@ final class AttributeService
     /**
      * 底数加上每一路加成，得到和状态页同一套键。
      *
-     * $jia 里用到的键：dan、tou、zhuang、xiu、tao、xing、jiaju 是固定值，
+     * $jia 里用到的键：dan、tou、zhuang、xiu、tao、jiaju 是固定值，
      * jiajuBai 是家具百分比，cai 是财神，dui 是站岗和组队的百分比，
      * deng 是等级，zhong 是重伤，kuoJu、kuoZhuang 是暴击命中这一类。
      * 国家加成不在这里，留给调用方加到返回的数组上。
@@ -75,24 +75,23 @@ final class AttributeService
         $zhuang = $this->dai($jia, 'zhuang');
         $xiu = $this->dai($jia, 'xiu');
         $tao = $this->dai($jia, 'tao');
-        $xing = $this->dai($jia, 'xing');
         $ju = $this->dai($jia, 'jiaju');
         $bai = $this->dai($jia, 'jiajuBai');
         $cai = $this->dai($jia, 'cai');
         $dui = $this->dai($jia, 'dui');
 
         $jiChu = [
-            'hp' => (float) $di['hp'] + $dan['hp'] + $tou['hp'] + $zhuang['hp'] + $xiu['hp'] + $tao['hp'] + $xing['hp'],
+            'hp' => (float) $di['hp'] + $dan['hp'] + $tou['hp'] + $zhuang['hp'] + $xiu['hp'] + $tao['hp'],
             'mp' => (float) $di['mp'] + $dan['mp'],
-            'atk' => (float) $di['atk'] + $dan['atk'] + $tou['atk'] + $zhuang['atk'] + $xiu['atk'] + $tao['atk'] + $xing['atk'],
-            'matk' => (float) $di['matk'] + $dan['matk'] + $tou['matk'] + $zhuang['matk'] + $xiu['matk'] + $tao['matk'] + $xing['matk'],
-            'def' => (float) $di['def'] + $dan['def'] + $tou['def'] + $zhuang['def'] + $xiu['def'] + $tao['def'] + $xing['def'],
-            'atk_ice' => $deng + $zhuang['atk_ice'] + $tao['atk_ice'] + $xing['atk_ice'],
-            'atk_fire' => $deng + $zhuang['atk_fire'] + $tao['atk_fire'] + $xing['atk_fire'],
-            'atk_thunder' => $deng + $zhuang['atk_thunder'] + $tao['atk_thunder'] + $xing['atk_thunder'],
-            'def_ice' => $deng + $zhuang['def_ice'] + $tao['def_ice'] + $xing['def_ice'],
-            'def_fire' => $deng + $zhuang['def_fire'] + $tao['def_fire'] + $xing['def_fire'],
-            'def_thunder' => $deng + $zhuang['def_thunder'] + $tao['def_thunder'] + $xing['def_thunder'],
+            'atk' => (float) $di['atk'] + $dan['atk'] + $tou['atk'] + $zhuang['atk'] + $xiu['atk'] + $tao['atk'],
+            'matk' => (float) $di['matk'] + $dan['matk'] + $tou['matk'] + $zhuang['matk'] + $xiu['matk'] + $tao['matk'],
+            'def' => (float) $di['def'] + $dan['def'] + $tou['def'] + $zhuang['def'] + $xiu['def'] + $tao['def'],
+            'atk_ice' => $deng + $zhuang['atk_ice'] + $tao['atk_ice'],
+            'atk_fire' => $deng + $zhuang['atk_fire'] + $tao['atk_fire'],
+            'atk_thunder' => $deng + $zhuang['atk_thunder'] + $tao['atk_thunder'],
+            'def_ice' => $deng + $zhuang['def_ice'] + $tao['def_ice'],
+            'def_fire' => $deng + $zhuang['def_fire'] + $tao['def_fire'],
+            'def_thunder' => $deng + $zhuang['def_thunder'] + $tao['def_thunder'],
         ];
         foreach ($bai as $jian => $zhi) {
             if (!isset($jiChu[$jian]) || $zhi == 0.0) {

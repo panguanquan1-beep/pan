@@ -32,8 +32,10 @@ $name=($iniFile->getItem('玩家信息','玩家名字'));
 include("./ini/boss_ini.php");
 $iniFile->updItem('世界BOSS属性', ['击杀' => '2']);//写入战斗页面
 $iniFile->updItem('世界BOSS属性', ['击杀人' => $name]);//写入战斗页面
-require_once __DIR__ . '/../../lib/CountrySystem.php';
-CountrySystem::warGateBreak($bossid == 1 ? 'main' : 'mid', $wjid);
+$__men = \Hxxy\Module\Faction\CountryStore::kai()->poMen((int) $wjid, $bossid == 1 ? 'main' : 'mid');
+if (!$__men->ok && $__men->wen !== '') {
+    echo "<font color=red>" . htmlspecialchars($__men->wen, ENT_QUOTES, 'UTF-8') . "</font><br>";
+}
 echo "<font color=black>".$nname."被你打开了！！！</font>"."<br>";
 
 

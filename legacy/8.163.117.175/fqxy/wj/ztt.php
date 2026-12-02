@@ -175,62 +175,6 @@ foreach ($__houseFurnitureBonus as $__hk => $__hv) {
 ///////////////////////////////////////////////住宅属性结束///////////////////////////////////////////
 
 
-///////////////////////////////////////////////星盘属性/////////////////////////////
-/*
-include("./ini/xp_ini.php");
-
-# 获取一个分类下所有数据
-$xpkq=($iniFile->getCategory('星盘开启'));
-$xpid=($iniFile->getCategory('星盘id'));
-$m=count($xpid,0)-1; 
-
-foreach(array_keys($xpkq) as $key){
-$keyxpkq[]=$xpkq[$key];
-}
-foreach(array_keys($xpid) as $key){
-$keyxpid[]=$xpid[$key];
-}
-$i=0;
-
-for($d=0;$d<$m;$d++){
-
-$i=$i+1;
-$xpwpid=$keyxpid[$i];
-
-
-if($xpwpid>=717&&$xpwpid<=728||$xpwpid>=731&&$xpwpid<=736||$xpwpid>=825&&$xpwpid<=830){   
-include("./wj/xpsx.php");
-	
-$xphpsx=$xphpsx+$xphp;//星盘血
-$xpgjsx=$xpgjsx+$xpgj;//星盘攻击
-$xpmgsx=$xpmgsx+$xpmg;//星盘魔攻
-$xpfysx=$xpfysx+$xpfy;//星盘防御
-$xpbgsx=$xpbgsx+$xpbg;
-$xphgsx=$xphgsx+$xphg;
-$xplgsx=$xplgsx+$xplg;
-$xpbfsx=$xpbfsx+$xpbf;
-$xphfsx=$xphfsx+$xphf;
-$xplfsx=$xplfsx+$xplf;
-
-} else{
-
-}
-	
-	
-	
-	
-
-}
-
-
-
-
-
-
-///////////////////////////////////////////////星盘属性/////////////////////////////
-*/
-
-
 
 
 
@@ -322,11 +266,6 @@ $__mian = $__fu->suan($__di, array(
         'hp' => $tzhpp ?? 0, 'atk' => $tzgjp ?? 0, 'matk' => $tzmgp ?? 0, 'def' => $tzfyp ?? 0,
         'atk_ice' => $tzbgp ?? 0, 'atk_fire' => $tzhgp ?? 0, 'atk_thunder' => $tzlgp ?? 0,
         'def_ice' => $tzbfp ?? 0, 'def_fire' => $tzhfp ?? 0, 'def_thunder' => $tzlfp ?? 0,
-    ),
-    'xing' => array(
-        'hp' => $xphpsx ?? 0, 'atk' => $xpgjsx ?? 0, 'matk' => $xpmgsx ?? 0, 'def' => $xpfysx ?? 0,
-        'atk_ice' => $xpbgsx ?? 0, 'atk_fire' => $xphgsx ?? 0, 'atk_thunder' => $xplgsx ?? 0,
-        'def_ice' => $xpbfsx ?? 0, 'def_fire' => $xphfsx ?? 0, 'def_thunder' => $xplfsx ?? 0,
     ),
     'jiaju' => array(
         'hp' => $jjhpsx, 'mp' => $jjmpsx, 'atk' => $jjgjsx, 'matk' => $jjmgsx, 'def' => $jjfysx,

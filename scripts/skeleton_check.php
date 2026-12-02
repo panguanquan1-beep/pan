@@ -500,6 +500,26 @@ foreach ([
 }
 $yaoQing = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/yq/yq4.php');
 expect(str_contains($yaoQing, 'MarriageStore') && !str_contains($yaoQing, 'Marriage::'), '首页求婚邀请走新仓库');
+$ztt = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/ztt.php');
+expect(!str_contains($ztt, '星盘') && !str_contains($ztt, 'xpsx.php') && !str_contains($ztt, "'xing'"), '战斗属性不再计算星盘');
+$shiZhuang = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy615.php');
+expect(str_contains($shiZhuang, 'mount.php') && !str_contains($shiZhuang, '翅膀'), '时装页打开坐骑视图，不再画翅膀');
+$zuoShi = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Equip/views/mount.php');
+expect($zuoShi !== '' && !str_contains($zuoShi, 'SELECT') && str_contains($zuoShi, '穿上') && str_contains($zuoShi, '卸下'), '坐骑视图只负责画穿上和卸下');
+$menYe = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy387.php');
+$shaYe = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy523.php');
+expect(str_contains($menYe, 'poMen') && !str_contains($menYe, 'CountrySystem') && str_contains($shaYe, 'jiSha') && !str_contains($shaYe, 'CountrySystem'), '攻城破门和击杀积分走 CountryStore');
+$qiMen = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy772.php');
+expect(strpos($qiMen, 'camp_shop.php') !== false && strpos($qiMen, 'camp_shop.php') < strpos($qiMen, 'FactionCampShop.php'), '阵营商店在加载旧商店类之前接手');
+$shangShi = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/views/camp_shop.php');
+expect($shangShi !== '' && !str_contains($shangShi, 'SELECT') && !str_contains($shangShi, 'FactionCamp'), '阵营商店视图只负责画');
+$shangKu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CampShang.php');
+expect(
+    str_contains($shangKu, 'kouWuPin') && str_contains($shangKu, 'faYinLiang') && str_contains($shangKu, 'faDaoJu')
+    && str_contains($shangKu, 'tiJiaoWu') && str_contains($shangKu, 'FOR UPDATE')
+    && !str_contains($shangKu, 'ItemDb') && !str_contains($shangKu, 'FactionCampShop'),
+    '阵营兑换扣材料和发货在同一笔里，不调用旧商店类'
+);
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";

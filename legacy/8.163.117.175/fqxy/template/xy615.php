@@ -15,6 +15,7 @@ $npc[]=0;
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>我的装备</font></a>";
 echo "<font color=black>|</font>";
 echo "<font color=red>我的时装</font>"."<br>";
+require dirname(__DIR__, 4) . '/src/Module/Equip/pages/mount.php';
 
 //调用zbb.ini是否存在
    
@@ -158,12 +159,7 @@ $xxxbs=$xxbs[$i];
 $zbxjj=$xvj[$i];
 $zbfll=$zbfl[$i];
 
-if($zbfll ==12){
-$czbmz1=$zbxjj.$xxxbs.$clname;
-$strr1=$str;
-
-
-} elseif($zbfll ==13){
+if($zbfll ==13){
 $czbmz2=$zbxjj.$xxxbs.$clname;
 $strr2=$str;
 
@@ -218,41 +214,6 @@ $strr10=$str;
 
 
 echo"<font color=black>您的时装如下：</font></a>"."<br>";
-
-
-if($czbmz1!=""){
-echo "<font color=black>翅膀：</font></a>";	
-//cmd及超链接值
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=83;
-$npc[]=$strr1;
-
-
-//颜色控制
-$arr = explode("_",$strr1);
-$colorid=$arr[0];
-if($colorid>=257&&$colorid<=277){
-$color1="red";
-} else{
-$color1="blue";	
-}
-//颜色控制
-
-
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=".$color1.">".$czbmz1."</font></a>";
-echo "<font color=black>|</font></a>";
-//cmd及超链接值
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=84;
-$npc[]=$strr1;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>卸下</font></a>"."<br>";
-
-} else{
-$zbmz1="无";
-echo "<font color=black>翅膀：".$zbmz1."</font></a>"."<br>";
-}
 
 
 

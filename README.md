@@ -69,7 +69,7 @@ VIP3 的【至臻·站岗灵符】在登录时发放。`GuardToken::deliverVipGi
 
 打孔、镶嵌、卸石、精炼和心法打孔在 `ForgeService`。这些动作先拿背包锁，在同一笔事务里扣打孔器、宝石或精炼材料，再改孔位和镶嵌记录。背包放不下卸下来的宝石时，镶嵌记录保留。画面在 `src/Module/Forge/views/`。
 
-阵营写入在 `CampStore`，国家写入在 `CountryStore`。入营走阵营入口。建国、捐献、设施升级、修炼、耀石兑换和申请攻城从国家面板交到仓库，扣物品和改状态在同一笔事务里。画面在 `src/Module/Faction/views/country_panel.php`。覆盖前先在游戏库执行 `sql_schema/083_country_columns.sql`。求婚、接受、拒绝、离婚和驸马在 `MarriageStore`，金豆和婚饰跟婚约同一笔。哪些旧模板已经变成壳，写在 `docs/旧模板删除指南.md`。
+阵营写入在 `CampStore`，国家写入在 `CountryStore`。入营走阵营入口。建国、捐献、设施升级、修炼、耀石兑换和申请攻城从国家面板交到仓库，扣物品和改状态在同一笔事务里。画面在 `src/Module/Faction/views/country_panel.php`。覆盖前先在游戏库执行 `sql_schema/083_country_columns.sql`。阵营商店兑换在 `CampShang`，材料和发货同一笔；画面在 `src/Module/Faction/views/camp_shop.php`。攻城破门和击杀积分由 `CountryStore::poMen`、`jiSha` 写入。星盘属性计算和时装页的翅膀入口已经去掉。坐骑仍按装备部位 8 加成，时装页只读出身上和背包里的坐骑，穿上卸下仍走装备页。求婚、接受、拒绝、离婚和驸马在 `MarriageStore`，金豆和婚饰跟婚约同一笔。哪些旧模板已经变成壳，写在 `docs/旧模板删除指南.md`。测完后用 `php scripts/delete_shell_templates.php` 看清单，确认路由器改道后再加 `--yes`。
 
 ## 旧目录还在干什么
 

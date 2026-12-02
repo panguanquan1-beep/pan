@@ -7,5 +7,8 @@ ALTER TABLE country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT '
 建国、加入、捐献、任命、设施升级、修炼、耀石兑换、申请攻城、入营、退营走新的 CampStore 和 CountryStore。
 这些操作都在背包锁里的同一笔事务里。失败时物品、银两和国家状态一起回到原来的样子。
 重名建国不会扣玄铁令。国家面板在 src/Module/Faction/views/country_panel.php，只负责把结果画出来。
-接引殿的商店、传送、指南，以及攻城战斗挂钩，这一轮仍在原处。
+接引殿的传送、指南仍在原处。阵营商店兑换走 CampStore，材料和发货在同一笔里，画面在 src/Module/Faction/views/camp_shop.php。
+攻城破门和击杀积分走 CountryStore。不在攻城时间、不在战场上，不会改城门，也不会加积分。
+星盘的属性计算和时装页的翅膀入口已去掉。坐骑加成仍算在装备上。时装页只显示坐骑，穿上和卸下仍走原来的装备页。
 求婚、接受、拒绝、离婚和申请驸马走 MarriageStore。已有配偶不会扣 9 金豆。婚饰放不进背包时，婚约不会解除。
+空壳模板先别删。测完后在站点根目录执行 php scripts/delete_shell_templates.php 看清单，路由器改道后再加 --yes。

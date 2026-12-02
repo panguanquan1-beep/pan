@@ -675,6 +675,129 @@ final class CountryStore
         $db->prepare('SELECT RELEASE_LOCK(?)')->execute([$ming]);
     }
 
+    /** 攻城把门打开。boss 页只负责战斗标记，城门状态写在这一笔里。 */
+    public function poMen(int $playerId, string $men): CangJieguo
+    {
+        $lie = $men === 'main' ? 'gate_main' : 'gate_mid';
+
+        return $this->zuo($playerId, function (BagService $dai) use ($lie): CangJieguo {
+            $db = $dai->lianJie();
+            $cheng = $db->prepare('SELECT * FROM country_war_city WHERE weekday = ? ORDER BY id LIMIT 1 FOR UPDATE');
+            $cheng->execute([(int) date('N')]);
+            $hang = $cheng->fetch();
+            if (!is_array($hang)) {
+                return $this->jie(false, 'wu', '今天没有攻城，城门没有改。');
+            }
+            if (self::zhanTai((int) $hang['weekday']) !== 'battle') {
+                return $this->jie(false, 'shi', '现在不是攻城时间，城门没有改。');
+            }
+            $zhou = self::zhouJian();
+            $db->prepare(
+                'INSERT INTO country_war_state (city_id, week_key) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE city_id = city_id'
+            )->execute([(int) $hang['id'], $zhou]);
+            $tai = $db->prepare('SELECT gate_mid, gate_main FROM country_war_state WHERE city_id = ? AND week_key = ? FOR UPDATE');
+            $tai->execute([(int) $hang['id'], $zhou]);
+            $zhuang = $tai->fetch();
+            if (!is_array($zhuang)) {
+                return $this->jie(false, 'mang', '城门状态没有写成。');
+            }
+            if ($lie === 'gate_main' && (int) $zhuang['gate_mid'] !== 1) {
+                return $this->jie(false, 'xu', '中门还没打开，大门没有改。');
+            }
+            $db->prepare('UPDATE country_war_state SET ' . $lie . ' = 1 WHERE city_id = ? AND week_key = ?')
+                ->execute([(int) $hang['id'], $zhou]);
+            $dai->tiJiaoWu();
+
+            return $this->jie(true, 'ok', ($lie === 'gate_main' ? '大门' : '中门') . '已记入攻城。', (int) $hang['id']);
+        });
+    }
+
+    /** 攻城地图里击杀敌对玩家，国家积分 +10。不在战场上什么都不写。 */
+    public function jiSha(int $sheng, int $bai): CangJieguo
+    {
+        $kong = $this->jie(false, 'wai', '');
+        if ($sheng <= 0 || $bai <= 0 || $sheng === $bai) {
+            return $kong;
+        }
+        $a = $this->diTu($sheng);
+        $c = $this->diTu($bai);
+        if ($a[0] !== 74 || $c[0] !== 74) {
+            return $kong;
+        }
+        $ren = array_values(array_unique([$sheng, $bai]));
+        sort($ren);
+        $na = [];
+        foreach ($ren as $id) {
+            if (!$this->dai->suoWan($id)) {
+                foreach ($na as $yi) {
+                    $this->dai->jieWan($yi);
+                }
+
+                return $this->jie(false, 'mang', '系统繁忙，积分没有加上。');
+            }
+            $na[] = $id;
+        }
+        try {
+            $this->dai->kaiShiWu();
+            $db = $this->dai->lianJie();
+            $cheng = $db->prepare('SELECT * FROM country_war_city WHERE weekday = ? ORDER BY id LIMIT 1 FOR UPDATE');
+            $cheng->execute([(int) date('N')]);
+            $hang = $cheng->fetch();
+            if (!is_array($hang) || self::zhanTai((int) $hang['weekday']) !== 'battle') {
+                return $kong;
+            }
+            $guo = [];
+            $chaYuan = $db->prepare('SELECT country_id FROM country_member WHERE player_id = ? FOR UPDATE');
+            foreach ($ren as $id) {
+                $chaYuan->execute([$id]);
+                $guo[$id] = (int) $chaYuan->fetchColumn();
+            }
+            if ($guo[$sheng] <= 0 || $guo[$bai] <= 0 || $guo[$sheng] === $guo[$bai]) {
+                return $kong;
+            }
+            $zhou = self::zhouJian();
+            $db->prepare(
+                'INSERT INTO country_war_score (city_id, week_key, country_id, score, updated_at)
+                 VALUES (?, ?, ?, 10, ?)
+                 ON DUPLICATE KEY UPDATE score = score + 10, updated_at = VALUES(updated_at)'
+            )->execute([(int) $hang['id'], $zhou, $guo[$sheng], date('Y-m-d H:i:s')]);
+            $this->dai->tiJiaoWu();
+
+            return $this->jie(true, 'ok', '击杀敌对玩家，国家积分+10。', (int) $hang['id']);
+        } catch (Throwable) {
+            $this->dai->cheHuiWu();
+
+            return $this->jie(false, 'mang', '系统繁忙，积分没有加上。');
+        } finally {
+            if ($this->dai->lianJie()->inTransaction()) {
+                $this->dai->cheHuiWu();
+            }
+            foreach ($na as $id) {
+                $this->dai->jieWan($id);
+            }
+        }
+    }
+
+    /** @return array{0:int,1:int} */
+    private function diTu(int $playerId): array
+    {
+        if (!class_exists(\iniFile::class, false)) {
+            return [0, 0];
+        }
+        $wen = 'ache/' . $playerId . '/user.ini';
+        if (class_exists(\DbIniStore::class, false) && !\DbIniStore::fileExists($wen)) {
+            return [0, 0];
+        }
+        try {
+            $ini = new \iniFile($wen);
+
+            return [(int) $ini->getItem('地图坐标', 'x'), (int) $ini->getItem('地图坐标', 'y')];
+        } catch (Throwable) {
+            return [0, 0];
+        }
+    }
+
     private function jie(bool $ok, string $ma, string $wen, int $bian = 0): CangJieguo
     {
         return new CangJieguo($ok, $ma, $wen, $bian);

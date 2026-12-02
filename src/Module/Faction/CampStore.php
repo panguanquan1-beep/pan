@@ -15,6 +15,8 @@ use Throwable;
  */
 final class CampStore
 {
+    use CampShang;
+
     /** @var list<string> */
     public const YING = ['阐教', '截教'];
 

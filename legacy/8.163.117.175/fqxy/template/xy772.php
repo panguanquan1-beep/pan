@@ -83,6 +83,10 @@ $__campMen = dirname(__DIR__, 4) . '/src/Module/Faction/pages/camp_gate.php';
 if (is_file($__campMen) && include $__campMen) {
     return;
 }
+if (strpos($__id, 'camp_shop_') === 0 || strpos($__id, 'camp_ex_') === 0) {
+    require dirname(__DIR__, 4) . '/src/Module/Faction/pages/camp_shop.php';
+    return;
+}
 if (!class_exists('FactionCamp', false)) {
     $__fc = dirname(__FILE__) . '/../../lib/FactionCamp.php';
     if (is_file($__fc)) require_once $__fc;

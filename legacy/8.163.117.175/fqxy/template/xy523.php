@@ -34,9 +34,8 @@ if ($__gain !== 0 && $__gain !== '0' && $__gain !== '') {
     echo "银两+" . $__gain . "<br/>";
 }
 PkBattle::endFight($__winId, $__loseId);
-require_once __DIR__ . '/../../lib/CountrySystem.php';
-$__warPvpMsg = CountrySystem::warOnPlayerKill($__winId, $__loseId);
-if ($__warPvpMsg !== '') echo $__warPvpMsg . "<br/>";
+$__zhan = \Hxxy\Module\Faction\CountryStore::kai()->jiSha($__winId, $__loseId);
+if ($__zhan->wen !== '') echo htmlspecialchars($__zhan->wen, ENT_QUOTES, 'UTF-8') . "<br/>";
 
 $cmid=$cmid+1;
 $cdid[]=$cmid;
