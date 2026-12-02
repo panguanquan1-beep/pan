@@ -55,7 +55,9 @@ src/
 
 宠物的捕获、孵蛋、出战、休息、回收写在 `src/Module/Pet/PetService.php`。宠物只进 `xy_player_cw`。捕获链接带回合令牌，同一个链接不会抓住第二只。宠物装备的位置是 `pet`，回收时退回背包，背包放不下就整笔取消。宠物技能仍写在宠物自己的技能表里。
 
-玩家属性（攻、防、血、蓝）仍由旧的 `fqxy/wj/ztt.php` 在打开状态或进入战斗时现算。穿脱装备只改装备放在哪，并清掉属性缓存。
+人物攻防血的公式在 `src/Module/Attribute/AttributeService.php`。门派底数是系数乘在等级项上，+300 和 +200 在乘号外面。`fqxy/wj/ztt.php` 只负责把装备、丹药这些数字收齐，调用这个类，再把结果写进 `ztt.ini` 给还没改的旧页面读。伤害计算仍在 `DamageCalculator`，它吃的是算好的属性数组。
+
+宠物列表页 362 的画面在 `src/Module/Pet/views/pet_list.php`。`PetService::getPetListViewData` 准备数组，视图只负责画。出战和休息做完仍回到这个页。
 
 ## 旧目录还在干什么
 

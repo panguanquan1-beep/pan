@@ -215,6 +215,32 @@ expect(is_string($kuaiJie) && str_contains($kuaiJie, '__hltBu'), '捕捉链接�
 $dan = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wp/item_use.php');
 expect(is_string($dan) && str_contains($dan, 'PetService') && !str_contains($dan, 'hatchEgg'), '孵蛋在扣蛋之前交给 PetService');
 
+expect(is_file(dirname(__DIR__) . '/src/Module/Attribute/AttributeService.php'), '人物属性有 AttributeService');
+$shuXing = file_get_contents(dirname(__DIR__) . '/src/Module/Attribute/AttributeService.php');
+expect(is_string($shuXing) && !str_contains($shuXing, 'ztt.ini') && !str_contains($shuXing, 'ItemDb') && !str_contains($shuXing, 'PlayerDb'), '属性服务只算数字，不读写缓存，也不去旧库取数');
+$mian = new \Hxxy\Module\Attribute\AttributeService();
+$jiang = $mian->diShu(1, 1);
+$long = $mian->diShu(1, 2);
+$yue = $mian->diShu(1, 3);
+$fangCun = $mian->diShu(1, 4);
+$pu = $mian->diShu(1, 5);
+$bai = $mian->diShu(1, 0);
+expect($jiang['hp'] === 512.0 && $jiang['mp'] === 163.0 && $jiang['atk'] === 324.0 && $jiang['def'] === 208.0 && $jiang['matk'] === 318.0, '将军府 1 级底数');
+expect($long['atk'] === 318.0 && $long['def'] === 212.0 && $long['hp'] === 512.0 && $long['matk'] === 318.0, '龙宫攻击系数是 3，300 在乘号外面');
+expect($yue['hp'] === 1024.0 && $yue['atk'] === 318.0, '月宫血系数是 4');
+expect($fangCun['matk'] === 324.0 && $fangCun['hp'] === 512.0, '方寸山魔攻系数是 4');
+expect($pu['hp'] === 768.0 && $pu['matk'] === 324.0, '普陀山血系数是 3，魔攻系数是 4');
+expect($bai['hp'] === 512.0 && $bai['atk'] === 318.0 && $bai['def'] === 208.0 && $bai['matk'] === 318.0, '无门派用中性系数');
+$kongJia = $mian->suan($jiang, ['deng' => 1]);
+expect($kongJia['max攻击'] === 324.0 && $kongJia['攻击'] === 250.0 && $kongJia['血'] === 512.0, '没有加成时上限是底数，下限是上限除以 1.3 再向上取整');
+$jiaDui = $mian->suan($jiang, ['deng' => 1, 'dui' => ['atk' => 10]]);
+expect($jiaDui['max攻击'] === 356 && $jiaDui['攻击'] === 274.0, '站岗和组队的百分比在加成之后乘上');
+$zttWen = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/ztt.php');
+expect(is_string($zttWen) && str_contains($zttWen, 'AttributeService') && str_contains($zttWen, 'ztt.ini') && !str_contains($zttWen, '($wjxx[等级]+1)*($wjxx[等级]+2)*4+300'), '属性页改成垫片，门派公式只留在 AttributeService');
+$chongYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy362.php');
+expect(is_string($chongYe) && str_contains($chongYe, 'getPetListViewData') && str_contains($chongYe, 'pet_list.php') && !str_contains($chongYe, 'echoMainPage'), '宠物列表页改走新视图');
+expect(is_file(dirname(__DIR__) . '/src/Module/Pet/views/pet_list.php'), '宠物列表视图文件在');
+
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
 $kept = LegacySource::quoteBareKeys('<?php $mode = $row[MYSQL_ASSOC];');

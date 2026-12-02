@@ -714,6 +714,170 @@ final class PetService
         };
     }
 
+    /**
+     * 宠物首页要画的内容。页面只负责把这个数组交给视图。
+     *
+     * @return array<string, mixed>
+     */
+    public function getPetListViewData(int $playerId, string $petId, string $msg): array
+    {
+        $kong = [
+            'tiShi' => $msg,
+            'dang' => null,
+            'lie' => ['shu' => '0/' . self::SHANG_XIAN, 'hang' => [], 'gua' => ['wen' => '挂牌宠物列表', 'ye' => 823, 'npc' => 0]],
+            'hui' => ['wen' => '返回游戏', 'ye' => 2, 'npc' => 0],
+        ];
+        $wen = AppConfig::legacyRoot() . '/lib/PetSystem.php';
+        if (!is_file($wen)) {
+            return $kong;
+        }
+        require_once $wen;
+        \PetSystem::ensureSchema();
+        $ini = \PetSystem::loadIni($playerId);
+        \PetSystem::grantAllDefaults($playerId, $ini);
+        $ids = \PetSystem::petIds($ini);
+        if ($petId === 'list' || $petId === '0' || $petId === '') {
+            $petId = \PetSystem::outPetId($ini);
+            if ($petId === '' && $ids) {
+                $petId = (string) $ids[0];
+            }
+        }
+        $dang = null;
+        if ($petId !== '' && in_array($petId, $ids, true)) {
+            \PetSystem::grantDefaultSkills($playerId, $petId);
+            $dang = $this->dangQian($playerId, $ini, $petId);
+        }
+        $hang = [];
+        $i = 0;
+        foreach ($ids as $id) {
+            $i++;
+            $id = (string) $id;
+            $chu = \PetSystem::isOut($ini, $id);
+            $hang[] = [
+                'xu' => $i,
+                'ming' => \PetSystem::displayName($ini, $id),
+                'ye' => 362,
+                'npc' => $id,
+                'deng' => (int) \PetSystem::item($ini, '宠物等级', $id, 1),
+                'anniu' => [
+                    'wen' => $chu ? '收回' : '放出',
+                    'ye' => $chu ? 364 : 363,
+                    'npc' => $id,
+                ],
+            ];
+        }
+
+        return [
+            'tiShi' => $msg,
+            'dang' => $dang,
+            'lie' => [
+                'shu' => count($ids) . '/' . self::SHANG_XIAN,
+                'hang' => $hang,
+                'gua' => ['wen' => '挂牌宠物列表', 'ye' => 823, 'npc' => 0],
+            ],
+            'hui' => ['wen' => '返回游戏', 'ye' => 2, 'npc' => 0],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function dangQian(int $playerId, object $ini, string $petId): array
+    {
+        $st = \PetSystem::stats($playerId, $petId);
+        if (!is_array($st)) {
+            $st = [];
+        }
+        $lv = (int) \PetSystem::item($ini, '宠物等级', $petId, 1);
+        $hp = (int) \PetSystem::item($ini, '宠物hp', $petId, 0);
+        $maxhp = isset($st['血']) ? (int) $st['血'] : (int) \PetSystem::item($ini, '宠物maxhp', $petId, $hp);
+        if ($hp <= 0 && $maxhp > 0) {
+            $hp = $maxhp;
+        }
+        $ming = \PetSystem::displayName($ini, $petId);
+        $chu = \PetSystem::isOut($ini, $petId);
+        $career = \PetSystem::careerId($ini, $petId);
+        $kuo = [];
+        foreach ([
+            '吸血' => '吸血:+%d%%',
+            '暴击' => '暴击率:+%d%%',
+            '暴击伤害' => '暴击伤害:+%d%%',
+            '闪避' => '闪避率:+%d%%',
+            '抗暴' => '抗暴率:+%d%%',
+            '命中' => '命中率:+%d%%',
+        ] as $jian => $ge) {
+            $zhi = isset($st[$jian]) ? (int) $st[$jian] : 0;
+            if ($zhi > 0) {
+                $kuo[] = sprintf($ge, $zhi);
+            }
+        }
+        $duGong = (isset($st['独立攻击']) ? (int) $st['独立攻击'] : 0) + (int) \PetSystem::item($ini, '宠物独立攻击', $petId, 0);
+        $duFang = (isset($st['独立防御']) ? (int) $st['独立防御'] : 0) + (int) \PetSystem::item($ini, '宠物独立防御', $petId, 0);
+        if ($duGong > 0) {
+            $kuo[] = '独立攻击:' . $duGong;
+        }
+        if ($duFang > 0) {
+            $kuo[] = '独立防御:' . $duFang;
+        }
+        $bing = isset($st['冰攻']) ? (int) $st['冰攻'] : (int) \PetSystem::item($ini, '宠物冰攻', $petId, 0);
+        $huo = isset($st['火攻']) ? (int) $st['火攻'] : (int) \PetSystem::item($ini, '宠物火攻', $petId, 0);
+        $lei = isset($st['雷攻']) ? (int) $st['雷攻'] : (int) \PetSystem::item($ini, '宠物雷攻', $petId, 0);
+        $bingF = isset($st['冰防']) ? (int) $st['冰防'] : (int) \PetSystem::item($ini, '宠物冰防', $petId, 0);
+        $huoF = isset($st['火防']) ? (int) $st['火防'] : (int) \PetSystem::item($ini, '宠物火防', $petId, 0);
+        $leiF = isset($st['雷防']) ? (int) $st['雷防'] : (int) \PetSystem::item($ini, '宠物雷防', $petId, 0);
+        $ji = [];
+        foreach (['火', '冰', '雷'] as $yuan) {
+            $ji[] = [
+                'ming' => '【' . $yuan . '神龙】',
+                'fang' => ['wen' => '召唤[防]', 'ye' => 816, 'npc' => 'longdef|' . $petId],
+                'gong' => ['wen' => '召唤[攻]', 'ye' => 816, 'npc' => 'longatk|' . $petId],
+                'wei' => ' (召唤一次获得元素：' . $yuan . '+1)',
+            ];
+        }
+
+        return [
+            'qian' => $chu ? '(出战中)' : '',
+            'deng' => $lv,
+            'ming' => $ming,
+            'zhiYe' => $career > 0 ? (string) \PetSystem::careerTitle($career) : '',
+            'zhiYeLian' => $career > 0 ? null : ['wen' => '职业:待选择', 'ye' => 815, 'npc' => $petId],
+            'xue' => $hp . '/' . $maxhp,
+            'gong' => $this->qu($st, '攻击', 'max攻击', $ini, $petId, '宠物攻击'),
+            'mo' => $this->qu($st, '魔攻', 'max魔攻', $ini, $petId, '宠物魔攻'),
+            'fang' => $this->qu($st, '防御', 'max防御', $ini, $petId, '宠物防御'),
+            'kuo' => $kuo,
+            'yuanGong' => ($bing > 0 || $huo > 0 || $lei > 0) ? '攻击元素:冰+' . $bing . ' 火+' . $huo . ' 雷+' . $lei : '',
+            'yuanFang' => ($bingF > 0 || $huoF > 0 || $leiF > 0) ? '防御元素:冰+' . $bingF . ' 火+' . $huoF . ' 雷+' . $leiF : '',
+            'jingYan' => (int) \PetSystem::item($ini, '宠物经验', $petId, 0) . '/' . (int) \PetSystem::expNeed($lv),
+            'lian' => [
+                ['wen' => '宠物装备', 'ye' => 366, 'npc' => $petId],
+                ['wen' => '宠物技能', 'ye' => 819, 'npc' => $petId],
+                ['wen' => '使用物品', 'ye' => 821, 'npc' => $petId],
+                ['wen' => ($chu ? '收回' : '放出') . $ming, 'ye' => $chu ? 364 : 363, 'npc' => $petId],
+            ],
+            'zhuangBei' => (string) \PetSystem::equipSummary($playerId, $petId),
+            'gongJu' => [
+                ['wen' => '水晶珠(测试)', 'ye' => 824, 'npc' => $petId],
+                ['wen' => '强制升级', 'ye' => 816, 'npc' => 'up|' . $petId],
+                ['wen' => '属性更新', 'ye' => 816, 'npc' => 'stat|' . $petId],
+                ['wen' => '回收' . $ming, 'ye' => 817, 'npc' => $petId],
+            ],
+            'xiu' => [
+                '【魂石】修炼未开启！(使用『异兽丸』开启修炼，永久提升宠物HP上限)',
+                '【魄石】修炼未开启！(使用『猛兽丸』开启修炼，永久提升宠物独立攻击)',
+                '【灵兽之心】修炼未开启！(使用『灵兽丸』开启修炼，永久提升宠物独立攻击)',
+            ],
+            'ji' => $ji,
+        ];
+    }
+
+    /** @param array<string, mixed> $st */
+    private function qu(array $st, string $di, string $gao, object $ini, string $petId, string $lan): string
+    {
+        $a = isset($st[$di]) ? $st[$di] : \PetSystem::item($ini, $lan, $petId, 0);
+        $b = isset($st[$gao]) ? $st[$gao] : $a;
+
+        return $a . '-' . $b;
+    }
+
     private function kong(string $wen, bool $chongFu = false, bool $man = false): ChongJieguo
     {
         return new ChongJieguo(false, $chongFu, $man, false, '<font color=black>' . $this->yi($wen) . '</font><br/>', '');

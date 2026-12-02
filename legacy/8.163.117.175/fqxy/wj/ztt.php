@@ -244,107 +244,6 @@ $iniFile = new iniFile($ininame);
 # 获取一个分类下所有数据$
 $wjxx=($iniFile->getCategory('玩家信息'));
 
-//初始maxhp，maxmp，攻击，防御，魔攻
-
-
-
-
-
-
-
-	
-	/*
-	//maxhp
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*2;
-//maxmp
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-//攻击
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-//防御
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*2+200;
-//魔攻
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-	
-	*/
-if($wjxx[门派]==1){//将军府
-//maxhp
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*2;
-//maxmp
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-//攻击
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*4+300;
-//防御
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*2+200;
-//魔攻
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-} elseif($wjxx[门派]==2){//龙宫
-
-//maxhp
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*2;
-//maxmp
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-//攻击
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-//防御
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*3+200;
-//魔攻
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-
-
-} elseif($wjxx[门派]==3){//月宫
-
-//maxhp
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*4;
-//maxmp
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-//攻击
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-//防御
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*2+200;
-//魔攻
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-
-
-} elseif($wjxx[门派]==4){//方寸山
-
-//maxhp
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*2;
-//maxmp
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-//攻击
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-//防御
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*2+200;
-//魔攻
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*4+300;
-
-
-} elseif($wjxx[门派]==5){//普陀山
-
-//maxhp
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*3;
-//maxmp
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-//攻击
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-//防御
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*2+200;
-//魔攻
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*4+300;
-
-
-
-} else{//无门派（普通百姓）：中性基础属性
-$djhp=($wjxx[等级]+15)*($wjxx[等级]+15)*2;
-$djmp=ceil(($wjxx[等级]+30)*($wjxx[等级]+20)/ 4);
-$djgj=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-$djfy=($wjxx[等级]+1)*($wjxx[等级]+1)*2+200;
-$djmg=($wjxx[等级]+1)*($wjxx[等级]+2)*3+300;
-}
-	
-	
-	
-	
 	include("./ini/xl_ini.php");
 	$xldj1=($iniFile->getItem('修炼等级','1'));
 	$xldj2=($iniFile->getItem('修炼等级','2'));
@@ -370,246 +269,122 @@ include("./wj/tzmzzt.php");
 
 
 
-$csdjhp=$djhp;
-$csdjgj=$djgj;
-$csdjmg=$djmg;
-$csdjfy=$djfy;
+$__fu = \Hxxy\Module\Attribute\AttributeService::kai();
+$__di = $__fu->diShu((int)$wjxx['等级'], (int)$wjxx['门派']);
+$csdjhp = $__di['hp'];
+$csdjgj = $__di['atk'];
+$csdjmg = $__di['matk'];
+$csdjfy = $__di['def'];
 
-// 家具百分比属性以等级基础值 + 丹药/称号/装备/修炼/套装/星盘加成为基数。
-$__houseBase = array(
-    'hp' => $csdjhp + $dyhp + $txhp + $zbhp + $xljc01 + $tzhpp + $xphpsx,
-    'mp' => $djmp + $dymp,
-    'atk' => $csdjgj + $dygj + $txgj + $zbgj + $xljc02 + $tzgjp + $xpgjsx,
-    'matk' => $csdjmg + $dymg + $txmg + $zbmg + $xljc03 + $tzmgp + $xpmgsx,
-    'def' => $csdjfy + $dyfy + $txfy + $zbfy + $xljc04 + $tzfyp + $xpfysx,
-    'atk_ice' => $wjxx['等级'] + $zbbg + $tzbgp + $xpbgsx,
-    'atk_fire' => $wjxx['等级'] + $zbhg + $tzhgp + $xphgsx,
-    'atk_thunder' => $wjxx['等级'] + $zblg + $tzlgp + $xplgsx,
-    'def_ice' => $wjxx['等级'] + $zbbf + $tzbfp + $xpbfsx,
-    'def_fire' => $wjxx['等级'] + $zbhf + $tzhfp + $xphfsx,
-    'def_thunder' => $wjxx['等级'] + $zblf + $tzlfp + $xplfsx
-);
-foreach ($__houseFurniturePct as $__hk => $__hv) {
-    if (isset($__houseBase[$__hk])) {
-        $delta = (float)$__houseBase[$__hk] * $__hv / 100;
-        if ($__hk === 'hp') $jjhpsx += $delta;
-        elseif ($__hk === 'mp') $jjmpsx += $delta;
-        elseif ($__hk === 'atk') $jjgjsx += $delta;
-        elseif ($__hk === 'matk') $jjmgsx += $delta;
-        elseif ($__hk === 'def') $jjfysx += $delta;
-        elseif ($__hk === 'atk_ice') $jjbgsx += $delta;
-        elseif ($__hk === 'atk_fire') $jjhgsx += $delta;
-        elseif ($__hk === 'atk_thunder') $jjlgsx += $delta;
-        elseif ($__hk === 'def_ice') $jjbfsx += $delta;
-        elseif ($__hk === 'def_fire') $jjhfsx += $delta;
-        elseif ($__hk === 'def_thunder') $jjlfsx += $delta;
-    }
-}
-
-//加成后的属性
-
-//maxhp
-$maxhp=$djhp+$dyhp+$txhp+$zbhp+$jjhpsx+$xljc01+$tzhpp+$xphpsx;
-//maxmp
-$maxmp=$djmp+$dymp+$jjmpsx;
-
-//攻击
-$djgj=$djgj+$dygj+$txgj+$zbgj+$jjgjsx+$xljc02+$tzgjp+$xpgjsx;
-//魔攻
-$djmg=$djmg+$dymg+$txmg+$zbmg+$jjmgsx+$xljc03+$tzmgp+$xpmgsx;
-//防御
-$djfy=$djfy+$dyfy+$txfy+$zbfy+$jjfysx+$xljc04+$tzfyp+$xpfysx;
-
-// 财神赐福（关帝庙(危)·武财神）：已分配点数换算成血/防/攻/魔加成，战斗与状态页同源
 require_once(__DIR__ . "/../../lib/CaishenBless.php");
 $__csxfEff = CaishenBless::effect($wjid);
-$maxhp += $__csxfEff['hp'];
-$djfy  += $__csxfEff['def'];
-$djgj  += $__csxfEff['atk'];
-$djmg  += $__csxfEff['matk'];
-unset($__csxfEff);
-
-/*
-
-echo "调试信息"."</br>";
-echo "hp:"."</br>";
-echo "基础+".$csdjhp."</br>";
-echo "丹药+".$dyhp."</br>";
-echo "头衔+".$txhp."</br>";
-echo "装备+".$zbhp."</br>";
-echo "家具+".$jjhpsx."</br>";
-echo "修炼+".$xljc01."</br>";
-echo "套装+".$xljc01."</br>";
-echo "星盘+".$xphpsx."</br>";
-echo "</br>";
-echo "攻击:"."</br>";
-echo "基础+".$csdjgj."</br>";
-echo "丹药+".$dygj."</br>";
-echo "头衔+".$txgj."</br>";
-echo "装备+".$zbgj."</br>";
-echo "家具+".$jjgjsx."</br>";
-echo "修炼+".$xljc02."</br>";
-echo "套装+".$tzgjp."</br>";
-echo "星盘+".$xpgjsx."</br>";
-echo "</br>";
-
-echo "魔攻:"."</br>";
-echo "基础+".$csdjmg."</br>";
-echo "丹药+".$dymg."</br>";
-echo "头衔+".$txmg."</br>";
-echo "装备+".$zbmg."</br>";
-echo "家具+".$jjmgsx."</br>";
-echo "修炼+".$xljc03."</br>";
-echo "套装+".$tzmgp."</br>";
-echo "星盘+".$xpmgsx."</br>";
-echo "</br>";
-
-echo "防御:"."</br>";
-echo "基础+".$csdjfy."</br>";
-echo "丹药+".$dyfy."</br>";
-echo "头衔+".$txfy."</br>";
-echo "装备+".$zbfy."</br>";
-echo "家具+".$jjfysx."</br>";
-echo "修炼+".$xljc04."</br>";
-echo "套装+".$tzfyp."</br>";
-echo "星盘+".$xpfysx."</br>";
-echo "</br>";
-*/
-
-// 离线队员先踢出，再计算站岗符/组队加成。
 if (!class_exists('Party', false)) {
     require_once(__DIR__ . "/../../lib/Party.php");
 }
 Party::pruneOffline($wjid);
-
-// 站岗符金甲神加成：每名物攻/魔攻+13%、防御+10%；至臻灵符生效后翻倍。
-// 在这里叠加到最终属性上，状态页与战斗（DamageCalculator 读 ztt.ini）同源生效。
 require_once(__DIR__ . "/../../lib/GuardToken.php");
 $__gtPct = GuardToken::bonusPercents($wjid);
 $__ptPct = Party::bonusPercents($wjid);
-$__teamAtk = (float)$__gtPct['atk'] + (float)$__ptPct['atk'];
-$__teamDef = (float)$__gtPct['def'] + (float)$__ptPct['def'];
-if ($__teamAtk) {
-    $djgj = (int)round($djgj * (1 + $__teamAtk / 100));
-    $djmg = (int)round($djmg * (1 + $__teamAtk / 100));
-}
-if ($__teamDef) {
-    $djfy = (int)round($djfy * (1 + $__teamDef / 100));
-}
-unset($__gtPct, $__ptPct, $__teamAtk, $__teamDef);
-
-$gjj = ceil(($djgj)/ 1.3);
-$maxgj=$djgj;
-
-$fyy = ceil(($djfy)/ 1.3);
-$maxfy=$djfy;
-
-$mgg = ceil(($djmg)/ 1.3);
-$maxmg=$djmg;
-
-$bg=$wjxx[等级]+$zbbg+$jjbgsx+$tzbgp+$xpbgsx;
-$hg=$wjxx[等级]+$zbhg+$jjhgsx+$tzhgp+$xphgsx;
-$lg=$wjxx[等级]+$zblg+$jjlgsx+$tzlgp+$xplgsx;
-
-$bf=$wjxx[等级]+$zbbf+$jjbfsx+$tzbfp+$xpbfsx;
-$hf=$wjxx[等级]+$zbhf+$jjhfsx+$tzhfp+$xphfsx;
-$lf=$wjxx[等级]+$zblf+$jjlfsx+$tzlfp+$xplfsx;
-
-
-
-
-
-
-
-
-
-
- 
-$inina="ztt.ini";
-$path='ache/'.$wjid;
-$file = $path."/".$inina;	
-//创建文件
-DbIniStore::filePutContents($file,"[玩家基础信息]");
-# 实例化ini文件操作类，并载入 .ini文件
-$iniFile = new iniFile($file);
-$iniFile->addItem('玩家信息',['初始' => 123]);
-$iniFile->addCategory('玩家信息', ['血' => $maxhp, '蓝' => $maxmp,'攻击' => $gjj,'max攻击' => $maxgj,'防御' => $fyy,'max防御' => $maxfy,'魔攻' => $mgg,'max魔攻' => $maxmg,'冰攻' => $bg, '火攻' => $hg,'雷攻' => $lg,'冰防' => $bf, '火防' => $hf,'雷防' => $lf]);
-
-
-
-
-}
-
-$inina="ztt.ini";
-//路径
-$path='ache/'.$wjid;
-//判断ini文件是否存在	
-$ininame = $path."/".$inina;	
-# 实例化ini文件操作类，并载入 .ini文件
-$iniFile = new iniFile($ininame);
-
-$wjxx1=($iniFile->getCategory('玩家信息'));
-// 扩展属性每次都从“装备/家具/永久加成”重新算，先清掉 ztt.ini 里上一轮缓存值，
-// 否则下一轮会把缓存值再叠加一次（吸血 5→10→15 越滚越大）。
-foreach (array('吸血','暴击','暴击伤害','命中','抗暴','闪避','独立攻击','独立防御','重伤') as $__extReset) {
-    unset($wjxx1[$__extReset]);
-}
-// 重伤（0~100 百分点）：武财神试炼场的 zs_pct 是同一口径，战斗公式用它削减对方自愈。
 $__zsPct = (int)PlayerDb::get((int)$wjid, 'zs_pct', '0');
-if ($__zsPct < 0) $__zsPct = 0;
-if ($__zsPct > 100) $__zsPct = 100;
-$wjxx1['重伤'] = $__zsPct;
-// 家具扩展属性只取实际摆放的家具；不摆放在房间中的库存家具不会计入战斗属性。
-$__houseExtendedMap = array(
+
+$__kuoMing = array(
     'speed' => '速度', 'crit_rate' => '暴击', 'crit_dmg' => '暴击伤害',
     'dodge_rate' => '闪避', 'hit_rate' => '命中', 'crit_resist' => '抗暴',
     'lifesteal' => '吸血', 'ind_atk' => '独立攻击', 'ind_def' => '独立防御'
 );
-foreach ($__houseExtendedMap as $__key => $__field) {
-    $__flat = isset($__houseFurnitureBonus[$__key]) ? (float)$__houseFurnitureBonus[$__key] : 0;
+$__kuoJu = array();
+foreach ($__kuoMing as $__key => $__field) {
+    $__kuoJu[$__field] = isset($__houseFurnitureBonus[$__key]) ? (float)$__houseFurnitureBonus[$__key] : 0;
     $__pctKey = $__key . '_pct';
-    $__pct = isset($__houseFurnitureBonus[$__pctKey]) ? (float)$__houseFurnitureBonus[$__pctKey] : 0;
-    // 没有家具加成时不创建字段，保留 DamageCalculator 原有默认值。
-    if ($__flat != 0 || $__pct != 0) {
-        $__defaultBase = 0;
-        $__base = isset($wjxx1[$__field]) ? (float)$wjxx1[$__field] : $__defaultBase;
-        $wjxx1[$__field] = $__base + $__flat + ($__base * $__pct / 100);
-    }
+    $__kuoJu[$__field . '_pct'] = isset($__houseFurnitureBonus[$__pctKey]) ? (float)$__houseFurnitureBonus[$__pctKey] : 0;
 }
-// 物品永久加成（player_stat_bonus，如至尊灵丹的命中/暴击）+ 装备上的扩展属性计入战斗属性。
-// 原来只有状态页把 equipTotals 的这些键加在显示上，战斗（DamageCalculator 读 $wjxx1）拿不到。
-$__itemExtMap = array(
-    'crit_rate' => '暴击', 'crit_dmg' => '暴击伤害', 'dodge_rate' => '闪避', 'hit_rate' => '命中',
-    'crit_resist' => '抗暴', 'lifesteal' => '吸血', 'ind_atk' => '独立攻击', 'ind_def' => '独立防御'
-);
+$__kuoZhuang = array();
 if (isset($__eqt) && is_array($__eqt)) {
-    foreach ($__itemExtMap as $__key => $__field) {
-        $__add = isset($__eqt[$__key]) ? (float)$__eqt[$__key] : 0;
-        if ($__add == 0) continue;
-        $__defaultBase = 0;
-        $__base = isset($wjxx1[$__field]) ? (float)$wjxx1[$__field] : $__defaultBase;
-        $wjxx1[$__field] = $__base + $__add;
+    foreach ($__kuoMing as $__key => $__field) {
+        if ($__key === 'speed') {
+            continue;
+        }
+        $__kuoZhuang[$__field] = isset($__eqt[$__key]) ? (float)$__eqt[$__key] : 0;
     }
 }
+
+$__mian = $__fu->suan($__di, array(
+    'deng' => (int)$wjxx['等级'],
+    'dan' => array('hp' => $dyhp ?? 0, 'mp' => $dymp ?? 0, 'atk' => $dygj ?? 0, 'matk' => $dymg ?? 0, 'def' => $dyfy ?? 0),
+    'tou' => array('hp' => $txhp ?? 0, 'atk' => $txgj ?? 0, 'def' => $txfy ?? 0, 'matk' => $txmg ?? 0),
+    'zhuang' => array(
+        'hp' => $zbhp, 'atk' => $zbgj, 'matk' => $zbmg, 'def' => $zbfy,
+        'atk_ice' => $zbbg, 'atk_fire' => $zbhg, 'atk_thunder' => $zblg,
+        'def_ice' => $zbbf, 'def_fire' => $zbhf, 'def_thunder' => $zblf,
+    ),
+    'xiu' => array('hp' => $xljc01 ?? 0, 'atk' => $xljc02 ?? 0, 'matk' => $xljc03 ?? 0, 'def' => $xljc04 ?? 0),
+    'tao' => array(
+        'hp' => $tzhpp ?? 0, 'atk' => $tzgjp ?? 0, 'matk' => $tzmgp ?? 0, 'def' => $tzfyp ?? 0,
+        'atk_ice' => $tzbgp ?? 0, 'atk_fire' => $tzhgp ?? 0, 'atk_thunder' => $tzlgp ?? 0,
+        'def_ice' => $tzbfp ?? 0, 'def_fire' => $tzhfp ?? 0, 'def_thunder' => $tzlfp ?? 0,
+    ),
+    'xing' => array(
+        'hp' => $xphpsx ?? 0, 'atk' => $xpgjsx ?? 0, 'matk' => $xpmgsx ?? 0, 'def' => $xpfysx ?? 0,
+        'atk_ice' => $xpbgsx ?? 0, 'atk_fire' => $xphgsx ?? 0, 'atk_thunder' => $xplgsx ?? 0,
+        'def_ice' => $xpbfsx ?? 0, 'def_fire' => $xphfsx ?? 0, 'def_thunder' => $xplfsx ?? 0,
+    ),
+    'jiaju' => array(
+        'hp' => $jjhpsx, 'mp' => $jjmpsx, 'atk' => $jjgjsx, 'matk' => $jjmgsx, 'def' => $jjfysx,
+        'atk_ice' => $jjbgsx, 'atk_fire' => $jjhgsx, 'atk_thunder' => $jjlgsx,
+        'def_ice' => $jjbfsx, 'def_fire' => $jjhfsx, 'def_thunder' => $jjlfsx,
+    ),
+    'jiajuBai' => $__houseFurniturePct,
+    'cai' => array(
+        'hp' => $__csxfEff['hp'], 'atk' => $__csxfEff['atk'], 'matk' => $__csxfEff['matk'], 'def' => $__csxfEff['def'],
+    ),
+    'dui' => array(
+        'atk' => (float)$__gtPct['atk'] + (float)$__ptPct['atk'],
+        'def' => (float)$__gtPct['def'] + (float)$__ptPct['def'],
+    ),
+    'zhong' => $__zsPct,
+    'kuoJu' => $__kuoJu,
+    'kuoZhuang' => $__kuoZhuang,
+));
+
+$maxhp = $__mian['血'];
+$maxmp = $__mian['蓝'];
+$djgj = $__mian['max攻击'];
+$djmg = $__mian['max魔攻'];
+$djfy = $__mian['max防御'];
+$gjj = $__mian['攻击'];
+$maxgj = $__mian['max攻击'];
+$fyy = $__mian['防御'];
+$maxfy = $__mian['max防御'];
+$mgg = $__mian['魔攻'];
+$maxmg = $__mian['max魔攻'];
+$bg = $__mian['冰攻'];
+$hg = $__mian['火攻'];
+$lg = $__mian['雷攻'];
+$bf = $__mian['冰防'];
+$hf = $__mian['火防'];
+$lf = $__mian['雷防'];
+
+$inina = "ztt.ini";
+$path = 'ache/' . $wjid;
+$file = $path . "/" . $inina;
+DbIniStore::filePutContents($file, "[玩家基础信息]");
+$iniFile = new iniFile($file);
+$iniFile->addItem('玩家信息', ['初始' => 123]);
+$iniFile->addCategory('玩家信息', [
+    '血' => $maxhp, '蓝' => $maxmp,
+    '攻击' => $gjj, 'max攻击' => $maxgj,
+    '防御' => $fyy, 'max防御' => $maxfy,
+    '魔攻' => $mgg, 'max魔攻' => $maxmg,
+    '冰攻' => $bg, '火攻' => $hg, '雷攻' => $lg,
+    '冰防' => $bf, '火防' => $hf, '雷防' => $lf,
+]);
+
+}
+
+$wjxx1 = $__mian;
 require_once __DIR__ . "/../../lib/CountrySystem.php";
 CountrySystem::applyToStats($wjxx1, (int)$wjid);
-$GLOBALS['__ztt_item_ext'] = true; // 状态页(xy011)据此不再重复相加
-// 四率初始为 0，只叠加装备/丹药/家具；不再加「等级/4」底数。
-$__plv = 0;
-if (isset($wjxx) && is_array($wjxx) && isset($wjxx['等级'])) {
-    $__plv = (int)$wjxx['等级'];
-}
-if ($__plv <= 0) {
-    $__ztLvFile = new iniFile($path . '/zt.ini');
-    $__ztLv = $__ztLvFile->getCategory('玩家信息');
-    if (isset($__ztLv['等级'])) $__plv = (int)$__ztLv['等级'];
-    unset($__ztLvFile, $__ztLv);
-}
-if ($__plv < 1) $__plv = 1;
-$wjxx1['等级'] = $__plv;
-unset($__plv);
-// 把扩展战斗属性同步进 ztt.ini：状态页/战斗页读缓存时也能看到吸血、暴击、命中等，
-// 不再只存在于本次请求的 $wjxx1 内存里。
+$GLOBALS['__ztt_item_ext'] = true;
 if (isset($iniFile) && is_object($iniFile)) {
     foreach (array('等级','吸血','暴击','暴击伤害','命中','抗暴','闪避','独立攻击','独立防御','重伤') as $__extKey) {
         if (isset($wjxx1[$__extKey])) {
@@ -617,24 +392,12 @@ if (isset($iniFile) && is_object($iniFile)) {
         }
     }
 }
-unset($__itemExtMap, $__add);
-// HP/MP 上限钳制：当前值不得超过重算后的上限（修复新角色 1000/512 溢出）
 $__ztf = new iniFile($path . '/zt.ini');
-$__cur = $__ztf->getCategory('玩家信息'); $__fix = array();
+$__cur = $__ztf->getCategory('玩家信息');
+$__fix = array();
 if (!empty($wjxx1['血']) && isset($__cur['红']) && (int)$__cur['红'] > (int)$wjxx1['血']) $__fix['红'] = (int)$wjxx1['血'];
 if (!empty($wjxx1['蓝']) && isset($__cur['蓝']) && (int)$__cur['蓝'] > (int)$wjxx1['蓝']) $__fix['蓝'] = (int)$wjxx1['蓝'];
 if ($__fix) $__ztf->updItem('玩家信息', $__fix);
 if (isset($wjxx) && is_array($wjxx)) foreach ($__fix as $__k => $__v) $wjxx[$__k] = $__v;
-unset($__ztf, $__cur, $__fix);
-
-
-
-
-
-
-
-
 
 ?>
-
-
