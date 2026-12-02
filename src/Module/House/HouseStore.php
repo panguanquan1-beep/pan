@@ -8,7 +8,7 @@ use Hxxy\Config\AppConfig;
 
 /**
  * 住宅管理员和管家。
- * 家具的打造、升级、摆放仍走原来的管家账本。买卖和转让在这里。
+ * 家具的打造、升级、摆放走 HouseKeeper。买卖和转让在这里。
  * 连点由全站刷新校验拦住，这里不再另加一把锁。
  */
 final class HouseStore
@@ -21,7 +21,6 @@ final class HouseStore
     /** @return array<string,mixed> */
     public function daKai(int $playerId, int $ye, mixed $npc): array
     {
-        $this->jiaZai();
         if ($ye === 174) {
             return $this->guan($playerId);
         }
@@ -29,19 +28,19 @@ final class HouseStore
             return $this->fangZhe($playerId, (string) $npc);
         }
         $hao = (int) $npc;
-        $fang = \HouseButler::currentHouse($playerId);
+        $fang = \Hxxy\Module\House\HouseKeeper::currentHouse($playerId);
         if ($ye === 156) {
             if (!is_array($fang)) {
                 return ['yang' => 'kong', 'wen' => '住宅访问状态已失效，请返回住宅入口重新进入。'];
             }
 
-            return ['yang' => 'tan', 'zhuRen' => \HouseButler::isOwner($fang, $playerId)];
+            return ['yang' => 'tan', 'zhuRen' => \Hxxy\Module\House\HouseKeeper::isOwner($fang, $playerId)];
         }
         if ($ye === 165) {
             return ['yang' => 'guan', 'wen' => '未启用'];
         }
         if ($ye === 166 || $ye === 169) {
-            $zhu = \HouseButler::requireOwnerHouse($playerId);
+            $zhu = \Hxxy\Module\House\HouseKeeper::requireOwnerHouse($playerId);
 
             return [
                 'yang' => 'duan',
@@ -49,19 +48,19 @@ final class HouseStore
                 'fu' => is_array($zhu) && $ye === 166 ? '好友列表（0个）' : '',
             ];
         }
-        if (!is_array($fang) || !\HouseButler::isOwner($fang, $playerId)) {
+        if (!is_array($fang) || !\Hxxy\Module\House\HouseKeeper::isOwner($fang, $playerId)) {
             return ['yang' => 'cuo', 'wen' => '未获取到住宅信息请联系gm进行解决'];
         }
         if ($ye === 157) {
             return ['yang' => 'dian', 'biao' => $this->dianBiao($playerId, $fang)];
         }
         if ($ye === 158) {
-            $wu = \HouseFurnitureCatalog::item($hao);
+            $wu = \Hxxy\Module\House\FurnitureBook::item($hao);
 
             return ['yang' => 'kan', 'ming' => is_array($wu) ? (string) $wu['name'] : '', 'wen' => is_array($wu) ? (string) $wu['shop_preview'] : '未获取到家具信息请联系gm进行解决'];
         }
         if ($ye === 159) {
-            return ['yang' => 'shan', 'shan' => \HouseButler::craft($playerId, $fang, $hao)];
+            return ['yang' => 'shan', 'shan' => \Hxxy\Module\House\HouseKeeper::craft($playerId, $fang, $hao)];
         }
         if ($ye === 160) {
             return ['yang' => 'lie', 'lie' => $this->jiaJu($playerId), 'shan' => null];
@@ -70,39 +69,29 @@ final class HouseStore
             return $this->xiang($playerId, $hao);
         }
         if ($ye === 162 || $ye === 163) {
-            $shan = \HouseButler::place($playerId, $fang, $hao, $ye === 162);
+            $shan = \Hxxy\Module\House\HouseKeeper::place($playerId, $fang, $hao, $ye === 162);
 
             return ['yang' => 'lie', 'lie' => $this->jiaJu($playerId), 'shan' => $shan];
         }
         if ($ye === 164) {
-            return ['yang' => 'shan', 'shan' => \HouseButler::upgrade($playerId, $fang, $hao)];
+            return ['yang' => 'shan', 'shan' => \Hxxy\Module\House\HouseKeeper::upgrade($playerId, $fang, $hao)];
         }
 
         return ['yang' => 'cuo', 'wen' => '这一页没有对应的房屋功能。'];
     }
 
-    private function jiaZai(): void
-    {
-        $gen = AppConfig::legacyRoot() . '/lib/';
-        require_once $gen . 'HouseButler.php';
-        require_once $gen . 'HouseFurnitureCatalog.php';
-        if (!class_exists('HouseFurniture', false)) {
-            require_once $gen . 'HouseFurniture.php';
-        }
-    }
-
     /** @param array<string,mixed> $fang @return array{zhu:string,lie:list<array{id:int,ming:string,jia:string}>} */
     private function dianBiao(int $playerId, array $fang): array
     {
-        $lei = \HouseButler::houseTypeOf($fang);
-        $biao = \HouseFurnitureCatalog::houseTypeLabel($lei);
-        $zhu = \HouseButler::ownerName($fang);
-        $shun = \HouseFurnitureCatalog::shopOrder();
+        $lei = \Hxxy\Module\House\HouseKeeper::houseTypeOf($fang);
+        $biao = \Hxxy\Module\House\FurnitureBook::houseTypeLabel($lei);
+        $zhu = \Hxxy\Module\House\HouseKeeper::ownerName($fang);
+        $shun = \Hxxy\Module\House\FurnitureBook::shopOrder();
         $hao = isset($shun[$lei]) && is_array($shun[$lei]) ? $shun[$lei] : [];
         $lie = [];
         foreach ($hao as $id) {
-            $wu = \HouseFurnitureCatalog::item($id);
-            if (!is_array($wu) || \HouseButler::ownedRow($playerId, $id)) {
+            $wu = \Hxxy\Module\House\FurnitureBook::item($id);
+            if (!is_array($wu) || \Hxxy\Module\House\HouseKeeper::ownedRow($playerId, $id)) {
                 continue;
             }
             $lie[] = ['id' => (int) $id, 'ming' => (string) $wu['shop_label'], 'jia' => (string) $wu['shop_cost_text']];
@@ -114,7 +103,7 @@ final class HouseStore
     /** @return list<array{n:int,id:int,ming:string,bai:bool,keShou:bool,keSheng:bool}> */
     private function jiaJu(int $playerId): array
     {
-        $yuan = \HouseButler::ownedList($playerId);
+        $yuan = \Hxxy\Module\House\HouseKeeper::ownedList($playerId);
         $lie = [];
         $n = 0;
         if (!is_array($yuan)) {
@@ -128,13 +117,13 @@ final class HouseStore
             $mu = $hang['catalog'];
             $ji = (int) $hang['furniture_level'];
             $ding = (int) $mu['max_level'];
-            if (\HouseFurnitureCatalog::isScepter($mu)) {
-                $ding = \HouseFurnitureCatalog::scepterSafetyLevelCap();
+            if (\Hxxy\Module\House\FurnitureBook::isScepter($mu)) {
+                $ding = \Hxxy\Module\House\FurnitureBook::scepterSafetyLevelCap();
             }
             $lie[] = [
                 'n' => $n,
                 'id' => (int) $mu['orig_id'],
-                'ming' => \HouseFurnitureCatalog::starName((string) $mu['name'], $ji),
+                'ming' => \Hxxy\Module\House\FurnitureBook::starName((string) $mu['name'], $ji),
                 'bai' => isset($hang['is_placed']) && (int) $hang['is_placed'] === 1,
                 'keShou' => empty($mu['cannot_unplace']),
                 'keSheng' => !empty($mu['can_upgrade']) && $ji < $ding,
@@ -147,34 +136,34 @@ final class HouseStore
     /** @return array<string,mixed> */
     private function xiang(int $playerId, int $hao): array
     {
-        $wu = \HouseFurnitureCatalog::item($hao);
-        $you = \HouseButler::ownedRow($playerId, $hao);
+        $wu = \Hxxy\Module\House\FurnitureBook::item($hao);
+        $you = \Hxxy\Module\House\HouseKeeper::ownedRow($playerId, $hao);
         if (!is_array($wu) || !is_array($you)) {
             return ['yang' => 'xiang', 'ming' => '', 'hang' => ['未获取到家具信息请联系gm进行解决']];
         }
         $ji = (int) $you['furniture_level'];
-        $hang = \HouseFurnitureCatalog::isScepter($wu)
-            ? \HouseFurnitureCatalog::scepterAttrDetailLines($ji)
-            : [\HouseButler::attrText($wu, $ji)];
+        $hang = \Hxxy\Module\House\FurnitureBook::isScepter($wu)
+            ? \Hxxy\Module\House\FurnitureBook::scepterAttrDetailLines($ji)
+            : [\Hxxy\Module\House\HouseKeeper::attrText($wu, $ji)];
 
-        return ['yang' => 'xiang', 'ming' => \HouseFurnitureCatalog::starName((string) $wu['name'], $ji), 'hang' => $hang];
+        return ['yang' => 'xiang', 'ming' => \Hxxy\Module\House\FurnitureBook::starName((string) $wu['name'], $ji), 'hang' => $hang];
     }
 
     /** @return array<string,mixed> */
     private function fangZhe(int $playerId, string $dai): array
     {
         $dai = preg_replace('/[^A-Za-z0-9_-]/', '', $dai) ?? '';
-        $mu = \HouseFurnitureCatalog::itemByCode($dai);
+        $mu = \Hxxy\Module\House\FurnitureBook::itemByCode($dai);
         if (!is_array($mu)) {
             return ['yang' => 'fang', 'ming' => '', 'hang' => [\HouseFurniture::clickText($dai)]];
         }
-        $you = \HouseButler::ownedRow($playerId, (int) $mu['orig_id']);
+        $you = \Hxxy\Module\House\HouseKeeper::ownedRow($playerId, (int) $mu['orig_id']);
         $ji = is_array($you) ? (int) $you['furniture_level'] : 1;
-        $hang = \HouseFurnitureCatalog::isScepter($mu)
-            ? \HouseFurnitureCatalog::scepterAttrDetailLines($ji)
-            : [\HouseButler::attrText($mu, $ji)];
+        $hang = \Hxxy\Module\House\FurnitureBook::isScepter($mu)
+            ? \Hxxy\Module\House\FurnitureBook::scepterAttrDetailLines($ji)
+            : [\Hxxy\Module\House\HouseKeeper::attrText($mu, $ji)];
 
-        return ['yang' => 'fang', 'ming' => \HouseFurnitureCatalog::starName((string) $mu['name'], $ji), 'hang' => $hang];
+        return ['yang' => 'fang', 'ming' => \Hxxy\Module\House\FurnitureBook::starName((string) $mu['name'], $ji), 'hang' => $hang];
     }
 
     /** @return array<string,mixed> */

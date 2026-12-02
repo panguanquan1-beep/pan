@@ -25,7 +25,7 @@ if (!DbIniStore::fileExists($teleportFile)) {
     $teleports = include($teleportFile);
     if (is_array($teleports)) {
         $tid = isset($npcc) ? intval($npcc) : 0;
-        if ($tid === 500) { require_once __DIR__ . '/../../lib/MenpaiGate.php'; if (!MenpaiGate::canSail($wjid)) $tid = 0; } // 船夫：交船票后才能去南城客栈
+        if ($tid === 500) { if (!\Hxxy\Module\Menpai\Gate::canSail((int)$wjid)) $tid = 0; } // 船夫：交船票后才能去南城客栈
         if ($tid > 0 && isset($teleports[$tid])) {
             $t = $teleports[$tid];
             if (isset($t['dtx']) && isset($t['dty'])) {

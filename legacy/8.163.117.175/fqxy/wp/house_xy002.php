@@ -18,10 +18,6 @@ if (!class_exists('DbIniStore', false)) {
  * PHP 5.6 兼容；住宅/家具定义与玩家家具数据只读写数据库。
  */
 require_once __DIR__ . '/house_common.php';
-require_once dirname(dirname(__DIR__)) . '/lib/HouseButler.php';
-if (!class_exists('HouseFurnitureCatalog', false)) {
-    require_once dirname(__FILE__) . '/../../lib/HouseFurnitureCatalog.php';
-}
 require_once dirname(dirname(__DIR__)) . '/lib/ItemDb.php';
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
 require_once dirname(dirname(__DIR__)) . '/lib/PlayerStore.php';
@@ -132,7 +128,7 @@ if (!function_exists('xy2h_h')) {
             return true;
         }
         if ($currency === 'goldbean') {
-            $beanId = HouseFurnitureCatalog::goldBeanItemId();
+            $beanId = \Hxxy\Module\House\FurnitureBook::goldBeanItemId();
             if (ItemDb::qty($pid, $beanId) < $amount) { $error = '金豆不足，需要 ' . $amount . ' 个。'; return false; }
             if (!ItemDb::consume($pid, $beanId, $amount, 'house', 'furniture')) { $error = '扣除金豆失败。'; return false; }
             return true;
@@ -255,11 +251,11 @@ if (!HouseDb::schemaReady()) {
                         $__d0 = xy2h_one($xy2h_db, 'SELECT fd.code FROM xy_player_furniture pf JOIN xy_furniture_def fd ON fd.id=pf.furniture_id WHERE pf.id=? AND pf.player_id=? LIMIT 1', 'ii', array($xy2h_object, $xy2h_pid));
                         $__defCode = $__d0 ? $__d0['code'] : null;
                     }
-                    $__cat = $__defCode ? HouseFurnitureCatalog::itemByCode($__defCode) : null;
+                    $__cat = $__defCode ? \Hxxy\Module\House\FurnitureBook::itemByCode($__defCode) : null;
                     if ($__cat) {
                         $xy2h_db->rollback();
-                        if ($xy2h_action === 'buy') $flash = HouseButler::craft($xy2h_pid, $xy2h_house, $__cat['orig_id']);
-                        else $flash = HouseButler::upgrade($xy2h_pid, $xy2h_house, $__cat['orig_id']);
+                        if ($xy2h_action === 'buy') $flash = \Hxxy\Module\House\HouseKeeper::craft($xy2h_pid, $xy2h_house, $__cat['orig_id']);
+                        else $flash = \Hxxy\Module\House\HouseKeeper::upgrade($xy2h_pid, $xy2h_house, $__cat['orig_id']);
                         $xy2h_ok = !empty($flash['ok']);
                         $xy2h_err = $flash['msg'];
                         $__hbDone = true;
@@ -287,8 +283,8 @@ if (!HouseDb::schemaReady()) {
                 } elseif ($xy2h_action === 'upgrade') {
                     $item = xy2h_one($xy2h_db, "SELECT pf.id,pf.furniture_level,fd.id AS furniture_id,fd.code,fd.name,fd.base_price,fd.currency,fd.max_level FROM xy_player_furniture pf JOIN xy_furniture_def fd ON fd.id=pf.furniture_id WHERE pf.id=? AND pf.player_id=? AND pf.item_status IN ('inventory','placed') AND fd.enabled=1 LIMIT 1 FOR UPDATE", 'ii', array($xy2h_object, $xy2h_pid));
                     $xy2h_max_lv = $item ? (int)$item['max_level'] : 0;
-                    if ($item && isset($item['code']) && $item['code'] === 'master_diwang_quanzhang' && class_exists('HouseFurnitureCatalog')) {
-                        $xy2h_max_lv = HouseFurnitureCatalog::scepterSafetyLevelCap();
+                    if ($item && isset($item['code']) && $item['code'] === 'master_diwang_quanzhang' && class_exists(\Hxxy\Module\House\FurnitureBook::class)) {
+                        $xy2h_max_lv = \Hxxy\Module\House\FurnitureBook::scepterSafetyLevelCap();
                     }
                     if (!$item) $xy2h_err = '找不到这件家具，无法升级。';
                     elseif ((int)$item['furniture_level'] >= $xy2h_max_lv) $xy2h_err = '这件家具已经达到最高等级。';
@@ -374,12 +370,12 @@ if (!HouseDb::schemaReady()) {
                 echo "管家房里站着一位管家。<br>";
                 echo xy2h_link('管家', $xy2h_instance, 'butler', 'talk', 0, '') . "<br>";
             } elseif ($xy2h_action === 'talk') {
-                HouseButler::renderTalk($xy2h_pid, $a1, $cmid, $cdid, $clj, $npc, $xy2h_house);
+                \Hxxy\Module\House\HouseKeeper::renderTalk($xy2h_pid, $a1, $cmid, $cdid, $clj, $npc, $xy2h_house);
             } elseif ($xy2h_action === 'catalog') {
-                HouseButler::renderShop($xy2h_pid, $a1, $cmid, $cdid, $clj, $npc);
+                \Hxxy\Module\House\HouseKeeper::renderShop($xy2h_pid, $a1, $cmid, $cdid, $clj, $npc);
                 return;
             } elseif ($xy2h_action === 'inventory') {
-                HouseButler::renderInventory($xy2h_pid, $a1, $cmid, $cdid, $clj, $npc, null);
+                \Hxxy\Module\House\HouseKeeper::renderInventory($xy2h_pid, $a1, $cmid, $cdid, $clj, $npc, null);
                 return;
             } elseif ($xy2h_action === 'inventory_old_unused') {
                 echo "我的家具<br>";
@@ -389,7 +385,7 @@ if (!HouseDb::schemaReady()) {
                     $owned = xy2h_rows($xy2h_db, "SELECT pf.id,pf.furniture_level,pf.item_status,fd.name FROM xy_player_furniture pf JOIN xy_furniture_def fd ON fd.id=pf.furniture_id WHERE pf.player_id=? AND pf.item_status IN ('inventory','placed') ORDER BY pf.id", 'i', array($xy2h_pid));
                     if (!$owned) echo "你还没有购买家具。<br>";
                     foreach ($owned as $it) {
-                        $xy2h_nm = class_exists('HouseFurnitureCatalog') ? HouseFurnitureCatalog::starName($it['name'], (int)$it['furniture_level']) : ($it['name'] . '（' . (int)$it['furniture_level'] . '级）');
+                        $xy2h_nm = class_exists(\Hxxy\Module\House\FurnitureBook::class) ? \Hxxy\Module\House\FurnitureBook::starName($it['name'], (int)$it['furniture_level']) : ($it['name'] . '（' . (int)$it['furniture_level'] . '级）');
                         echo xy2h_link(xy2h_h($xy2h_nm), $xy2h_instance, 'butler', 'detail', (int)$it['id'], '') . '（' . ($it['item_status'] === 'placed' ? '已摆放' : '未摆放') . '）<br>';
                     }
                     echo "---------------------<br>已摆放家具分布<br>";
@@ -403,7 +399,7 @@ if (!HouseDb::schemaReady()) {
                             $first = true;
                             foreach ($roomItems as $placedItem) {
                                 if (!$first) echo '|';
-                                $xy2h_pnm = class_exists('HouseFurnitureCatalog') ? HouseFurnitureCatalog::starName($placedItem['name'], (int)$placedItem['furniture_level']) : $placedItem['name'];
+                                $xy2h_pnm = class_exists(\Hxxy\Module\House\FurnitureBook::class) ? \Hxxy\Module\House\FurnitureBook::starName($placedItem['name'], (int)$placedItem['furniture_level']) : $placedItem['name'];
                                 echo xy2h_link(xy2h_h($xy2h_pnm), $xy2h_instance, 'butler', 'detail', (int)$placedItem['id'], '');
                                 $first = false;
                             }
@@ -446,10 +442,10 @@ if (!HouseDb::schemaReady()) {
                 $it = xy2h_one($xy2h_db, "SELECT pf.id,pf.furniture_id,pf.furniture_level,pf.item_status,fd.code,fd.name,fd.description,fd.base_price,fd.currency,fd.max_level,hf.room_code,rd.room_name,sl.slot_name FROM xy_player_furniture pf JOIN xy_furniture_def fd ON fd.id=pf.furniture_id LEFT JOIN xy_house_furniture hf ON hf.player_furniture_id=pf.id AND hf.player_id=pf.player_id AND hf.is_placed=1 LEFT JOIN xy_house_room_def rd ON rd.room_code=hf.room_code LEFT JOIN xy_house_slot_def sl ON sl.id=hf.slot_id WHERE pf.id=? AND pf.player_id=? AND pf.item_status IN ('inventory','placed') LIMIT 1", 'ii', array($xy2h_object, $xy2h_pid));
                 if (!$it) echo "找不到这件家具。<br>";
                 else {
-                    $xy2h_dname = class_exists('HouseFurnitureCatalog') ? HouseFurnitureCatalog::starName($it['name'], (int)$it['furniture_level']) : ($it['name'] . '（' . (int)$it['furniture_level'] . '级）');
+                    $xy2h_dname = class_exists(\Hxxy\Module\House\FurnitureBook::class) ? \Hxxy\Module\House\FurnitureBook::starName($it['name'], (int)$it['furniture_level']) : ($it['name'] . '（' . (int)$it['furniture_level'] . '级）');
                     echo xy2h_h($xy2h_dname) . "<br>";
-                    if (class_exists('HouseFurnitureCatalog') && isset($it['code']) && $it['code'] === 'master_diwang_quanzhang') {
-                        foreach (HouseFurnitureCatalog::scepterAttrDetailLines((int)$it['furniture_level']) as $xy2h_line) {
+                    if (class_exists(\Hxxy\Module\House\FurnitureBook::class) && isset($it['code']) && $it['code'] === 'master_diwang_quanzhang') {
+                        foreach (\Hxxy\Module\House\FurnitureBook::scepterAttrDetailLines((int)$it['furniture_level']) as $xy2h_line) {
                             echo xy2h_h($xy2h_line) . "<br>";
                         }
                     } else {
@@ -460,8 +456,8 @@ if (!HouseDb::schemaReady()) {
                         if ($xy2h_is_owner) echo xy2h_link('收回家具', $xy2h_instance, 'butler', 'recall', (int)$it['id'], '') . "<br>";
                     } elseif ($xy2h_is_owner) {
                         $xy2h_cap = (int)$it['max_level'];
-                        if (isset($it['code']) && $it['code'] === 'master_diwang_quanzhang' && class_exists('HouseFurnitureCatalog')) {
-                            $xy2h_cap = HouseFurnitureCatalog::scepterSafetyLevelCap();
+                        if (isset($it['code']) && $it['code'] === 'master_diwang_quanzhang' && class_exists(\Hxxy\Module\House\FurnitureBook::class)) {
+                            $xy2h_cap = \Hxxy\Module\House\FurnitureBook::scepterSafetyLevelCap();
                         }
                         if ((int)$it['furniture_level'] < $xy2h_cap) {
                             $upgradeCost = (int)ceil((float)$it['base_price'] * (int)$it['furniture_level']);
@@ -497,7 +493,7 @@ if (!HouseDb::schemaReady()) {
                 $placed = xy2h_rows($xy2h_db, 'SELECT pf.id,fd.name,pf.furniture_level,sl.slot_name FROM xy_house_furniture hf JOIN xy_player_furniture pf ON pf.id=hf.player_furniture_id AND pf.player_id=hf.player_id JOIN xy_furniture_def fd ON fd.id=pf.furniture_id JOIN xy_house_slot_def sl ON sl.id=hf.slot_id WHERE hf.player_house_id=? AND hf.room_code=? AND hf.is_placed=1 ORDER BY sl.sort_order,hf.id', 'is', array($xy2h_player_house_id, $xy2h_room));
                 if ($placed) {
                     foreach ($placed as $p) {
-                        $xy2h_rnm = class_exists('HouseFurnitureCatalog') ? HouseFurnitureCatalog::starName($p['name'], (int)$p['furniture_level']) : ($p['name'] . '（' . (int)$p['furniture_level'] . '级）');
+                        $xy2h_rnm = class_exists(\Hxxy\Module\House\FurnitureBook::class) ? \Hxxy\Module\House\FurnitureBook::starName($p['name'], (int)$p['furniture_level']) : ($p['name'] . '（' . (int)$p['furniture_level'] . '级）');
                         echo xy2h_link(xy2h_h($xy2h_rnm), $xy2h_instance, 'butler', 'detail', (int)$p['id'], '') . "<br>";
                     }
                 }

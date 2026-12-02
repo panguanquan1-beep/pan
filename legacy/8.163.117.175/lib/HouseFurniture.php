@@ -231,10 +231,7 @@ class HouseFurniture
             $st->close();
         }
         $db->commit();
-        if (is_file(__DIR__ . '/HouseButler.php')) {
-            require_once __DIR__ . '/HouseButler.php';
-            if (class_exists('HouseButler', false)) HouseButler::clearZtt($playerId);
-        }
+        \Hxxy\Module\House\HouseKeeper::clearZtt($playerId);
         return 'ok';
     }
 
@@ -287,13 +284,9 @@ class HouseFurniture
         if ($code === self::scepterCode()) {
             return '该家具冰火雷攻防各+200';
         }
-        if (is_file(__DIR__ . '/HouseFurnitureCatalog.php')) {
-            require_once __DIR__ . '/HouseFurnitureCatalog.php';
-            require_once __DIR__ . '/HouseButler.php';
-            $cat = HouseFurnitureCatalog::itemByCode($code);
-            if ($cat) {
-                return HouseButler::attrText($cat, 1);
-            }
+        $cat = \Hxxy\Module\House\FurnitureBook::itemByCode($code);
+        if ($cat) {
+            return \Hxxy\Module\House\HouseKeeper::attrText($cat, 1);
         }
         return '这里没有这件家具。';
     }
@@ -362,20 +355,13 @@ class HouseFurniture
         $playerHouseId = isset($house['player_house_id']) ? (int)$house['player_house_id'] : 0;
         if ($playerHouseId <= 0) return;
         self::ensurePalaceScepter($house);
-        if (is_file(__DIR__ . '/HouseFurnitureCatalog.php')) {
-            require_once __DIR__ . '/HouseFurnitureCatalog.php';
-        }
         $placed = self::placedInRoom($playerHouseId, $room);
         foreach ($placed as $row) {
             $code = isset($row['code']) ? (string)$row['code'] : '';
             $name = isset($row['name']) ? (string)$row['name'] : '';
             if ($code === '' || $name === '') continue;
             $lv = (int)$row['furniture_level'];
-            if (class_exists('HouseFurnitureCatalog')) {
-                $label = HouseFurnitureCatalog::starName($name, $lv);
-            } else {
-                $label = $name . '(' . $lv . '级)';
-            }
+            $label = \Hxxy\Module\House\FurnitureBook::starName($name, $lv);
             $cmid++;
             $cdid[] = $cmid;
             $clj[] = 765;

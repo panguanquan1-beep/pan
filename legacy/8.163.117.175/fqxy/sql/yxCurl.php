@@ -60,8 +60,19 @@ if(!$user) {
     exit;
 }
 
-require_once(__DIR__ . "/../../lib/PlayerInit.php");
-PlayerInit::ensure($wjid);
+if (!class_exists(\Hxxy\Auth\PlayerBootstrap::class)) {
+    $__boot = __DIR__;
+    while ($__boot && !is_file($__boot . '/src/autoload.php')) {
+        $__parent = dirname($__boot);
+        if ($__parent === $__boot) { $__boot = ''; break; }
+        $__boot = $__parent;
+    }
+    if ($__boot !== '' && is_file($__boot . '/src/autoload.php')) {
+        require_once $__boot . '/src/autoload.php';
+    }
+    unset($__boot, $__parent);
+}
+\Hxxy\Auth\PlayerBootstrap::kai()->ensure((int)$wjid);
 $dir = __DIR__ . "/../ache/" . $wjid;
 if (!is_dir($dir)) {
     mkdir($dir, 0777, true);

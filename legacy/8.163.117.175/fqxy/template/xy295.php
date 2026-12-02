@@ -105,16 +105,15 @@ if($npcc ==0){
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>进入游戏</font></a><br>";
 } elseif ($npcc == 4 || $npcc == 6 || $npcc == 8) {
     // 10级拜师：4=龙宫(门派2)，6=将军府(门派1)，8=方寸山(门派4)。
-    require_once __DIR__ . '/../../lib/MenpaiGate.php';
     require_once __DIR__ . '/../../lib/ItemDb.php';
 
     $__mpMap = array(4 => 2, 6 => 1, 8 => 4);
     $__mpNew = (int)$__mpMap[(int)$npcc];
     $__currentMp = (int)$iniFile->getItem('玩家信息', '门派');
 
-    if (MenpaiGate::hasMenpai($__currentMp)) {
+    if (\Hxxy\Module\Menpai\Gate::hasMenpai($__currentMp)) {
         // 防止重复点击旧拜师链接而重复领取奖励。
-        echo '你已经加入' . MenpaiGate::$NAMES[$__currentMp] . '，无需重复拜师。<br/>';
+        echo '你已经加入' . \Hxxy\Module\Menpai\Gate::ming($__currentMp) . '，无需重复拜师。<br/>';
     } else {
         $__pid = (int)$wjid;
         $__db = ItemDb::conn();

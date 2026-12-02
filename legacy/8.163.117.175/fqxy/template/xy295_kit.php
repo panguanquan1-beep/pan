@@ -1,5 +1,4 @@
 <?php
-// 拜师成功：参考服入派礼包（MenpaiGate::$KIT）
-require_once __DIR__ . '/../../lib/MenpaiGate.php';
+// 拜师成功：入派礼包
 include_once(__DIR__ . "/../wp/item_view.php");
-foreach (MenpaiGate::join($wjid, $__mpNew) as $__l) echo iv_h($__l) . "<br/>";
+foreach (\Hxxy\Module\Menpai\Gate::join((int)$wjid, (int)$__mpNew) as $__l) echo iv_h($__l) . "<br/>";

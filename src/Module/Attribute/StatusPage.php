@@ -86,9 +86,11 @@ final class StatusPage
             }
         }
         $ban = $qu($wjxx, '配偶名字', '');
-        $tou = class_exists(\MenpaiGate::class, false)
-            ? (string) \MenpaiGate::touxian($wjxx['门派'] ?? 0, $wjxx['等级'] ?? 1, $wjxx['转职'] ?? 0)
-            : '';
+        $tou = \Hxxy\Module\Menpai\Gate::touxian(
+            (int) ($wjxx['门派'] ?? 0),
+            (int) ($wjxx['等级'] ?? 1),
+            (int) ($wjxx['转职'] ?? 0)
+        );
         $hao = self::chengHao($playerId, $e);
         $bang = $qu($wjxx, '帮派id');
         $guo = ((int) $bang >= 1) ? $e((string) ($wjxx['帮派名字'] ?? '')) : '无';
@@ -99,12 +101,9 @@ final class StatusPage
                 $fang[] = $e($ming);
             }
         }
-        $tao = '';
-        if (class_exists(\NpcBuy::class, false)) {
-            ob_start();
-            \NpcBuy::renderStatusLine($playerId);
-            $tao = (string) ob_get_clean();
-        }
+        ob_start();
+        \Hxxy\Module\Npc\NpcShop::kai()->renderStatusLine($playerId);
+        $tao = (string) ob_get_clean();
         $menTu = class_exists(\RefImg::class, false)
             ? (string) \RefImg::menpai($wjxx['门派'] ?? 0, $wjxx['性别'] ?? 0, $playerId)
             : '';
@@ -291,9 +290,7 @@ final class StatusPage
             '/lib/FactionCamp.php',
             '/lib/AchieveDb.php',
             '/lib/ConditionalBadgeDb.php',
-            '/lib/MenpaiGate.php',
             '/lib/TitleDb.php',
-            '/lib/NpcBuy.php',
             '/lib/PlayerDb.php',
             '/fqxy/wp/item_view.php',
             '/lib/PlayerSqlCompat.php',

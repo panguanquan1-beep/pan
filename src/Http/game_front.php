@@ -217,10 +217,7 @@ if (DbIniStore::fileExists($file)) {
         }
 
         if (($cmd == 1 || $cmd === '1') && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
-            if (!class_exists('PlayerInit', false)) {
-                require_once AppConfig::legacyRoot() . '/lib/PlayerInit.php';
-            }
-            PlayerInit::ensure((int) $wjid);
+            \Hxxy\Auth\PlayerBootstrap::kai()->ensure((int) $wjid);
         }
         if (($cmd == 1 || $cmd === '1') && $a1 != '' && $tzm != $a1) {
             $iniFile->updItem('验证信息', ['玩家游戏码' => $a1]);
@@ -265,14 +262,13 @@ if (DbIniStore::fileExists($file)) {
             } else {
                 $__mpShow = ((int) $iniFile->getItem('门派选择', '显示中') === 1);
                 if (!$__mpShow) {
-                    require_once AppConfig::legacyRoot() . '/lib/MenpaiGate.php';
                     $__dtxMp = (int) $iniFile->getItem('地图坐标', 'x');
                     $__userIniMp = $iniFile;
                     include './ini/zt_ini.php';
                     $__mpv = $iniFile->getItem('玩家信息', '门派');
                     $__lvm = (int) $iniFile->getItem('玩家信息', '等级');
                     $iniFile = $__userIniMp;
-                    if (MenpaiGate::isChangan($__dtxMp) && !MenpaiGate::hasMenpai($__mpv) && $__lvm >= MenpaiGate::MIN_LEVEL) {
+                    if (\Hxxy\Module\Menpai\Gate::isChangan($__dtxMp) && !\Hxxy\Module\Menpai\Gate::hasMenpai((int) $__mpv) && $__lvm >= \Hxxy\Module\Menpai\Gate::MIN_LEVEL) {
                         $__mpShow = true;
                     }
                 }

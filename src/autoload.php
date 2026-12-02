@@ -16,7 +16,11 @@ spl_autoload_register(static function (string $class): void {
 
 // 旧页面直接写 CurrencyDb:: 这类类名，很多模板没有 require。按 lib/类名.php 补上。
 spl_autoload_register(static function (string $class): void {
-    if ($class === '' || str_contains($class, '\\') || $class === 'Dongtian' || $class === 'FeatQuest') {
+    if ($class === '' || str_contains($class, '\\')
+        || $class === 'Dongtian' || $class === 'FeatQuest'
+        || $class === 'InnSleep' || $class === 'NpcFunc' || $class === 'NpcBuy'
+        || $class === 'PlayerInit' || $class === 'MenpaiGate'
+        || $class === 'HouseButler' || $class === 'HouseFurnitureCatalog') {
         return;
     }
     $root = \Hxxy\Config\AppConfig::legacyRoot();

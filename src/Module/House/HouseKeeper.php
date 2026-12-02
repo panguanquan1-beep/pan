@@ -1,14 +1,17 @@
 <?php
-/**
- * 管家处打造/升级/摆放家具（原包 UI 与价格，存储用现有房屋/家具表）。
- * 金豆一律扣除 item_def 9322。PHP 5.6 兼容。
- */
-require_once __DIR__ . '/HouseDb.php';
-require_once __DIR__ . '/HouseFurniture.php';
-require_once __DIR__ . '/HouseFurnitureCatalog.php';
-require_once __DIR__ . '/ItemDb.php';
 
-class HouseButler
+declare(strict_types=1);
+
+namespace Hxxy\Module\House;
+
+use Hxxy\Config\AppConfig;
+
+/**
+ * 管家：打造、升级、摆放，以及客栈式对话页。
+ * 家具价格在 FurnitureBook。扣材料走游戏库同一条连接，和状态库是一笔事务。
+ */
+final class HouseKeeper
+
 {
     public static function butlerNpcId()
     {
@@ -45,8 +48,10 @@ class HouseButler
         $ownerId = isset($house['owner_player_id']) ? (int)$house['owner_player_id'] : 0;
         if ($ownerId <= 0) return '';
         if (!function_exists('pv_info')) {
-            $pv = dirname(__DIR__) . '/fqxy/wp/player_view.php';
-            if (is_file($pv)) include_once $pv;
+            $pv = AppConfig::fqxyRoot() . '/wp/player_view.php';
+            if (is_file($pv)) {
+                include_once $pv;
+            }
         }
         if (function_exists('pv_info')) {
             $info = pv_info($ownerId);
@@ -69,7 +74,7 @@ class HouseButler
     {
         $code = (string)$code;
         if ($code === '') return 0;
-        $db = ItemDb::conn();
+        $db = self::ku();
         $st = $db->prepare('SELECT id FROM xy_furniture_def WHERE code=? AND enabled=1 LIMIT 1');
         if (!$st) return 0;
         $st->bind_param('s', $code);
@@ -82,11 +87,11 @@ class HouseButler
 
     public static function ownedRow($playerId, $origId)
     {
-        $item = HouseFurnitureCatalog::item($origId);
+        $item = FurnitureBook::item($origId);
         if (!$item) return null;
         $fid = self::defIdByCode($item['code']);
         if ($fid <= 0) return null;
-        $db = ItemDb::conn();
+        $db = self::ku();
         $sql = "SELECT pf.id,pf.player_id,pf.furniture_id,pf.furniture_level,pf.item_status,
                        hf.id AS house_furniture_id,hf.is_placed,hf.room_code,hf.slot_id
                 FROM xy_player_furniture pf
@@ -107,7 +112,7 @@ class HouseButler
     public static function ownedList($playerId)
     {
         $playerId = (int)$playerId;
-        $db = ItemDb::conn();
+        $db = self::ku();
         $sql = "SELECT pf.id,pf.furniture_id,pf.furniture_level,pf.item_status,fd.code,fd.name,
                        hf.is_placed
                 FROM xy_player_furniture pf
@@ -122,7 +127,7 @@ class HouseButler
         $res = $st->get_result();
         $out = array();
         while ($res && ($row = $res->fetch_assoc())) {
-            $cat = HouseFurnitureCatalog::itemByCode($row['code']);
+            $cat = FurnitureBook::itemByCode($row['code']);
             if (!$cat) continue;
             $row['orig_id'] = $cat['orig_id'];
             $row['catalog'] = $cat;
@@ -137,9 +142,9 @@ class HouseButler
         $legacyId = (int)$legacyId;
         $name = (string)$name;
         if ($legacyId === 127 || $name === '〖金豆〗' || $name === '金豆') {
-            return HouseFurnitureCatalog::goldBeanItemId();
+            return FurnitureBook::goldBeanItemId();
         }
-        $db = ItemDb::conn();
+        $db = self::ku();
         $st = $db->prepare('SELECT id FROM item_def WHERE legacy_id=? LIMIT 1');
         if ($st) {
             $st->bind_param('i', $legacyId);
@@ -213,7 +218,7 @@ class HouseButler
                 $missingText = self::costText($costs);
                 return false;
             }
-            if (ItemDb::qty($playerId, $itemId) < (int)$c['qty']) {
+            if (self::shuLiang($playerId, $itemId) < (int)$c['qty']) {
                 $missingText = self::costText($costs);
                 return false;
             }
@@ -224,7 +229,7 @@ class HouseButler
     public static function deductCosts($playerId, $costs, $reason, $autoCommit)
     {
         $playerId = (int)$playerId;
-        $db = ItemDb::conn();
+        $db = self::ku();
         if ($autoCommit) $db->begin_transaction();
         foreach ($costs as $c) {
             $itemId = self::costItemId($c);
@@ -255,7 +260,8 @@ class HouseButler
                 $ok = $upd->execute() && $upd->affected_rows === 1;
                 $upd->close();
                 if (!$ok) { if ($autoCommit) $db->rollback(); return false; }
-                $db->query('DELETE FROM player_item WHERE id=' . $rowId . ' AND qty=0');
+                $del = $db->prepare('DELETE FROM player_item WHERE id=? AND qty=0');
+                if ($del) { $del->bind_param('i', $rowId); $del->execute(); $del->close(); }
                 $left -= $take;
             }
             if ($left > 0) { if ($autoCommit) $db->rollback(); return false; }
@@ -267,21 +273,22 @@ class HouseButler
     public static function clearZtt($playerId)
     {
         $playerId = (int)$playerId;
-        if (class_exists('DbIniStore', false)) {
-            DbIniStore::unlinkPath('ache/' . $playerId . '/ztt.ini');
-            DbIniStore::unlinkPath(__DIR__ . '/../fqxy/ache/' . $playerId . '/ztt.ini');
+        if (!class_exists('DbIniStore', false)) {
+            return;
         }
+        \DbIniStore::unlinkPath('ache/' . $playerId . '/ztt.ini');
+        \DbIniStore::unlinkPath(AppConfig::fqxyRoot() . '/ache/' . $playerId . '/ztt.ini');
     }
 
     public static function craft($playerId, $house, $origId)
     {
         $out = array('ok' => false, 'msg' => '', 'color' => 'red');
-        $item = HouseFurnitureCatalog::item($origId);
+        $item = FurnitureBook::item($origId);
         if (!$item || !self::isOwner($house, $playerId)) {
             $out['msg'] = '未获取到家具信息请联系gm进行解决';
             return $out;
         }
-        if (HouseFurnitureCatalog::isScepter($item) || (isset($item['in_shop']) && !$item['in_shop'])) {
+        if (FurnitureBook::isScepter($item) || (isset($item['in_shop']) && !$item['in_shop'])) {
             $out['msg'] = '该家具不可打造';
             return $out;
         }
@@ -305,7 +312,7 @@ class HouseButler
             $out['msg'] = '对不起！打造' . $jjmz . '需要：' . $missing;
             return $out;
         }
-        $db = ItemDb::conn();
+        $db = self::ku();
         $db->begin_transaction();
         if (!self::deductCosts($playerId, $item['craft'], 'furn_craft', false)) {
             $db->rollback();
@@ -337,26 +344,26 @@ class HouseButler
     public static function upgrade($playerId, $house, $origId)
     {
         $out = array('ok' => false, 'msg' => '', 'color' => 'black');
-        $item = HouseFurnitureCatalog::item($origId);
+        $item = FurnitureBook::item($origId);
         if (!$item || !self::isOwner($house, $playerId)) {
             $out['msg'] = '未获取到家具信息请联系gm进行解决';
             return $out;
         }
         $owned = self::ownedRow($playerId, $origId);
         $jjmz = $item['name'];
-        if ($owned) $jjmz = HouseFurnitureCatalog::starName($item['name'], (int)$owned['furniture_level']);
+        if ($owned) $jjmz = FurnitureBook::starName($item['name'], (int)$owned['furniture_level']);
         if (!$owned) {
             $out['msg'] = '对不起！升级' . $jjmz . '需要：尚未拥有该家具';
             $out['color'] = 'red';
             return $out;
         }
         $lv = (int)$owned['furniture_level'];
-        if (HouseFurnitureCatalog::isScepter($item)) {
-            if ($lv >= HouseFurnitureCatalog::scepterSafetyLevelCap()) {
+        if (FurnitureBook::isScepter($item)) {
+            if ($lv >= FurnitureBook::scepterSafetyLevelCap()) {
                 $out['msg'] = $jjmz . '已达到当前升级上限';
                 return $out;
             }
-            $costs = HouseFurnitureCatalog::scepterUpgradeCost();
+            $costs = FurnitureBook::scepterUpgradeCost();
         } else {
             if (!$item['can_upgrade'] || $lv >= (int)$item['max_level']) {
                 $out['msg'] = $jjmz . '已达到满级无须升级';
@@ -374,7 +381,7 @@ class HouseButler
             $out['color'] = 'red';
             return $out;
         }
-        $db = ItemDb::conn();
+        $db = self::ku();
         $db->begin_transaction();
         if (!self::deductCosts($playerId, $costs, 'furn_upgrade', false)) {
             $db->rollback();
@@ -411,7 +418,7 @@ class HouseButler
     public static function place($playerId, $house, $origId, $doPlace)
     {
         $out = array('ok' => false, 'msg' => '', 'color' => 'black');
-        $item = HouseFurnitureCatalog::item($origId);
+        $item = FurnitureBook::item($origId);
         if (!$item || !self::isOwner($house, $playerId)) {
             $out['msg'] = '未获取到家具信息请联系gm进行解决';
             return $out;
@@ -427,7 +434,7 @@ class HouseButler
             $out['msg'] = '未获取到住宅信息请联系gm进行解决';
             return $out;
         }
-        $db = ItemDb::conn();
+        $db = self::ku();
         $pfid = (int)$owned['id'];
         $placed = isset($owned['is_placed']) && (int)$owned['is_placed'] === 1;
         if ($doPlace) {
@@ -514,8 +521,8 @@ class HouseButler
     {
         $level = (int)$level;
         if ($level < 1) $level = 1;
-        if (HouseFurnitureCatalog::isScepter($item)) {
-            return HouseFurnitureCatalog::scepterAttrText($level);
+        if (FurnitureBook::isScepter($item)) {
+            return FurnitureBook::scepterAttrText($level);
         }
         if (isset($item['attr_static']) && $item['attr_static'] !== '') {
             return $item['attr_static'];
@@ -572,7 +579,7 @@ class HouseButler
         if ($withButler) self::backButler($wjid, $sid, $cmid, $cdid, $clj, $npc);
         echo self::link('返回游戏', 2, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
         echo "<font color=black>----------------------</font>" . "<br>";
-        include dirname(__DIR__) . '/fqxy/template/fhgame.php';
+        include AppConfig::fqxyRoot() . '/template/fhgame.php';
     }
 
     public static function requireOwnerHouse($wjid)
@@ -606,7 +613,7 @@ class HouseButler
             return;
         }
         $ht = self::houseTypeOf($house);
-        $label = HouseFurnitureCatalog::houseTypeLabel($ht);
+        $label = FurnitureBook::houseTypeLabel($ht);
         $owner = self::ownerName($house);
         if ($ht === '' || $label === '') {
             echo "<font color=black>未获取到住宅信息请联系gm进行解决</font>" . "<br>";
@@ -614,10 +621,10 @@ class HouseButler
             return;
         }
         echo "<font color=black>" . self::e($owner) . "的" . $label . "可打造的家具如下：</font>" . "<br>";
-        $order = HouseFurnitureCatalog::shopOrder();
+        $order = FurnitureBook::shopOrder();
         $ids = isset($order[$ht]) ? $order[$ht] : array();
         foreach ($ids as $oid) {
-            $item = HouseFurnitureCatalog::item($oid);
+            $item = FurnitureBook::item($oid);
             if (!$item) continue;
             if (self::ownedRow($wjid, $oid)) continue;
             echo self::link($item['shop_label'], 158, $oid, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue');
@@ -629,7 +636,7 @@ class HouseButler
 
     public static function renderShopPreview($wjid, $sid, &$cmid, &$cdid, &$clj, &$npc, $origId)
     {
-        $item = HouseFurnitureCatalog::item($origId);
+        $item = FurnitureBook::item($origId);
         if (!$item) {
             echo "<font color=black>未获取到家具信息请联系gm进行解决</font>" . "<br>";
         } else {
@@ -640,7 +647,7 @@ class HouseButler
         echo "<br>";
         echo self::link('返回游戏', 2, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
         echo "<font color=black>----------------------</font>" . "<br>";
-        include dirname(__DIR__) . '/fqxy/template/fhgame.php';
+        include AppConfig::fqxyRoot() . '/template/fhgame.php';
     }
 
     public static function renderInventory($wjid, $sid, &$cmid, &$cdid, &$clj, &$npc, $flash)
@@ -667,7 +674,7 @@ class HouseButler
             $n++;
             $cat = $row['catalog'];
             $lv = (int)$row['furniture_level'];
-            $label = HouseFurnitureCatalog::starName($cat['name'], $lv);
+            $label = FurnitureBook::starName($cat['name'], $lv);
             echo "<font color=black>" . $n . ".</font>";
             echo self::link($label, 161, $cat['orig_id'], $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue');
             $placed = isset($row['is_placed']) && (int)$row['is_placed'] === 1;
@@ -684,7 +691,7 @@ class HouseButler
                 echo self::link('摆放', 162, $cat['orig_id'], $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue');
             }
             $cap = (int)$cat['max_level'];
-            if (HouseFurnitureCatalog::isScepter($cat)) $cap = HouseFurnitureCatalog::scepterSafetyLevelCap();
+            if (FurnitureBook::isScepter($cat)) $cap = FurnitureBook::scepterSafetyLevelCap();
             $canUp = $cat['can_upgrade'] && $lv < $cap;
             if ($canUp) {
                 echo "<font color=black>|</font>";
@@ -698,15 +705,15 @@ class HouseButler
 
     public static function renderDetail($wjid, $sid, &$cmid, &$cdid, &$clj, &$npc, $origId)
     {
-        $item = HouseFurnitureCatalog::item($origId);
+        $item = FurnitureBook::item($origId);
         $owned = self::ownedRow($wjid, $origId);
         if (!$item || !$owned) {
             echo "<font color=black>未获取到家具信息请联系gm进行解决</font>" . "<br>";
         } else {
             $lv = (int)$owned['furniture_level'];
-            echo "<font color=red>" . self::e(HouseFurnitureCatalog::starName($item['name'], $lv)) . "</font>" . "<br>";
-            if (HouseFurnitureCatalog::isScepter($item)) {
-                foreach (HouseFurnitureCatalog::scepterAttrDetailLines($lv) as $line) {
+            echo "<font color=red>" . self::e(FurnitureBook::starName($item['name'], $lv)) . "</font>" . "<br>";
+            if (FurnitureBook::isScepter($item)) {
+                foreach (FurnitureBook::scepterAttrDetailLines($lv) as $line) {
                     echo "<font color=black>" . self::e($line) . "</font>" . "<br>";
                 }
             } else {
@@ -716,6 +723,39 @@ class HouseButler
         }
         echo self::link('返回游戏', 2, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
         echo "<font color=black>----------------------</font>" . "<br>";
-        include dirname(__DIR__) . '/fqxy/template/fhgame.php';
+        include AppConfig::fqxyRoot() . '/template/fhgame.php';
     }
+
+    private static function ku()
+    {
+        if (class_exists('DbIniStore', false) && method_exists('DbIniStore', 'conn')) {
+            $db = \DbIniStore::conn();
+            if ($db instanceof \mysqli) {
+                return $db;
+            }
+        }
+        return \Hxxy\Infrastructure\Db\Database::gameMysqli();
+    }
+
+    private static function shuLiang($playerId, $itemId)
+    {
+        $db = self::ku();
+        $playerId = (int) $playerId;
+        $itemId = (int) $itemId;
+        $loc = 'bag';
+        $st = $db->prepare('SELECT CAST(COALESCE(SUM(qty),0) AS CHAR) q FROM player_item WHERE player_id=? AND location=? AND item_id=?');
+        if (!$st) {
+            return 0;
+        }
+        $st->bind_param('isi', $playerId, $loc, $itemId);
+        if (!$st->execute()) {
+            $st->close();
+            return 0;
+        }
+        $res = $st->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $st->close();
+        return $row ? (int) $row['q'] : 0;
+    }
+
 }

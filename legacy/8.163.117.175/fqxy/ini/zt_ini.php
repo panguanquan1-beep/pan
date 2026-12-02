@@ -27,10 +27,19 @@ if (!DbIniStore::fileExists($file)) {
     $info1 = $sql1 ? mysql_fetch_array($sql1, MYSQL_ASSOC) : false;
     if (!is_array($info1)) {
         // 角色资料不存在时，使用当前玩家 ID 初始化共享表；此处不输出临时调试信息。
-        if (!class_exists('PlayerInit', false)) {
-            require_once __DIR__ . '/../../lib/PlayerInit.php';
+        if (!class_exists(\Hxxy\Auth\PlayerBootstrap::class)) {
+            $__boot = __DIR__;
+            while ($__boot && !is_file($__boot . '/src/autoload.php')) {
+                $__parent = dirname($__boot);
+                if ($__parent === $__boot) { $__boot = ''; break; }
+                $__boot = $__parent;
+            }
+            if ($__boot !== '' && is_file($__boot . '/src/autoload.php')) {
+                require_once $__boot . '/src/autoload.php';
+            }
+            unset($__boot, $__parent);
         }
-        PlayerInit::ensure((int)$wjid);
+        \Hxxy\Auth\PlayerBootstrap::kai()->ensure((int)$wjid);
 
         // 初始化后重新读取角色资料。
         $sql1 = PlayerSqlCompat::query('SELECT * FROM ' . $q2 . ' WHERE wjid=' . (int)$wjid, $conn);

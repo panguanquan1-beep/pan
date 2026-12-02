@@ -111,7 +111,6 @@ class QuickReturn
     {
         $pid = (int)$pid;
         if ($pid <= 0) return false;
-        require_once __DIR__ . '/MenpaiGate.php';
         $db = ItemDb::conn();
         $st = $db->prepare("SELECT dj, mpp FROM all_zt WHERE wjid=? LIMIT 1");
         if (!$st) return false;
@@ -123,7 +122,7 @@ class QuickReturn
         if (!$row) return false;
         $lv = (int)$row['dj'];
         $mp = $row['mpp'];
-        return $lv < MenpaiGate::MIN_LEVEL && !MenpaiGate::hasMenpai($mp);
+        return $lv < \Hxxy\Module\Menpai\Gate::MIN_LEVEL && !\Hxxy\Module\Menpai\Gate::hasMenpai((int)$mp);
     }
 
     /** 返回 array(目标 dtx, 目标 dty) */

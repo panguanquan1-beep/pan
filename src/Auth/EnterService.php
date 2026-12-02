@@ -24,8 +24,7 @@ final class EnterService
             self::redirect('login.php?r=' . rawurlencode('请重新登录'));
         }
 
-        require_once AppConfig::legacyRoot() . '/lib/PlayerInit.php';
-        \PlayerInit::ensure($wjid);
+        PlayerBootstrap::kai()->ensure($wjid);
 
         $year = (int) date('Y');
         $month = (int) date('m');

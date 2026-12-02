@@ -1,5 +1,4 @@
 <?php
-require_once(__DIR__ . "/../../lib/MenpaiGate.php");
 // 他人信息页（参考账号2 257）。npc = 玩家ID 或 玩家ID_s(互动占位)
 include_once("./wp/player_view.php");
 $pp = explode('_', (string)$npcc);
@@ -30,7 +29,7 @@ if ($vip > 0) {
     require_once(__DIR__ . "/../../lib/VipIcon.php");
     $vip_img = VipIcon::tag($vip) . ' ';
 }
-echo $vip_img . "昵称:" . iv_h($p['玩家名字']) . "(" . $xb . ")头衔:" . MenpaiGate::touxian($p['门派'], $p['等级'], isset($p['转职'])?$p['转职']:0) . "（" . iv_h($g('官职', '无')) . "）<br/>";
+echo $vip_img . "昵称:" . iv_h($p['玩家名字']) . "(" . $xb . ")头衔:" . \Hxxy\Module\Menpai\Gate::touxian((int)$p['门派'], (int)$p['等级'], isset($p['转职'])?(int)$p['转职']:0) . "（" . iv_h($g('官职', '无')) . "）<br/>";
 // 他人查看资料时，也显示该玩家符合条件的自动徽章
 require_once(__DIR__ . "/../../lib/ConditionalBadgeDb.php");
 

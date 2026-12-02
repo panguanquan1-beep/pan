@@ -109,8 +109,7 @@ if ($__hyMin > 0) {
 echo "<font color=black>混元灵符祝福还剩余".$__hyMin."分钟</font>"."<br>";
 }
 
-require_once dirname(__DIR__) . "/../lib/NpcBuy.php";
-$__ptMin = NpcBuy::remainingMinutes($wjid);
+$__ptMin = \Hxxy\Module\Npc\NpcShop::kai()->remainingMinutes((int)$wjid);
 if ($__ptMin > 0) {
 echo "<font color=black>蟠桃园祝福还剩余".$__ptMin."分钟</font>"."<br>";
 }

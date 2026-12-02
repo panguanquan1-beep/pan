@@ -3126,10 +3126,7 @@ $yll=$yl-$xyyl;
 $strsql = "update $q2 set yl=$yll where id=0";//物品id号必改值
 $result = PlayerSqlCompat::query($strsql);  
 	
-if (!class_exists("InnSleep", false)) {
-    require_once dirname(__DIR__) . "/../lib/InnSleep.php";
-}
-InnSleep::fill($wjid);
+\Hxxy\Module\Npc\InnRest::kai()->fill((int)$wjid);
 echo "<font color=black>你花了500两银子，往床上一躺，睡了一会，只觉精力充沛！	</font>"."<br>"; 
 
 
@@ -7429,13 +7426,12 @@ echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>打造</fo
 
 } elseif ($npcc==5387) {
 // 若未走 npc_dispatch，仍按原文显示管家菜单。
-require_once dirname(dirname(__DIR__)) . '/lib/HouseButler.php';
-$house = HouseButler::currentHouse((int)$wjid);
+$house = \Hxxy\Module\House\HouseKeeper::currentHouse((int)$wjid);
 if (!$house) {
     echo "<font color=red>管家</font><br>";
     echo "<font color=red>住宅访问状态已失效，请返回住宅入口重新进入。</font><br>";
 } else {
-    HouseButler::renderTalk((int)$wjid, $a1, $cmid, $cdid, $clj, $npc, $house);
+    \Hxxy\Module\House\HouseKeeper::renderTalk((int)$wjid, $a1, $cmid, $cdid, $clj, $npc, $house);
 }
 
 } elseif ($npcc==636) {

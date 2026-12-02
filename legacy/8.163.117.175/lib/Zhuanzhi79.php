@@ -100,8 +100,7 @@ class Zhuanzhi79
         $i = self::info($pid);
         $d = self::def($i['门派']);
         if (!$d) return '';
-        require_once __DIR__ . '/MenpaiGate.php';
-        $mpName = isset(MenpaiGate::$NAMES[(int)$i['门派']]) ? MenpaiGate::$NAMES[(int)$i['门派']] : '';
+        $mpName = \Hxxy\Module\Menpai\Gate::ming((int)$i['门派']);
         return '【转职-' . $mpName . $d['chengwei'] . '】';
     }
 

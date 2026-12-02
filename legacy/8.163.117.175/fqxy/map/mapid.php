@@ -62,27 +62,26 @@ if (class_exists('Hxxy\\Module\\Activity\\Closed') && \Hxxy\Module\Activity\Clos
 }
 
 // ===== 长安城门槛 / 首次入长安选门派 =====
-require_once __DIR__ . '/../../lib/MenpaiGate.php';
 $__mpChoose = false;
-if (MenpaiGate::isChangan($dtx)) {
-    if ((int)$wjxx['等级'] < MenpaiGate::MIN_LEVEL && !MenpaiGate::hasMenpai($wjxx['门派'])) {
+if (\Hxxy\Module\Menpai\Gate::isChangan((int)$dtx)) {
+    if ((int)$wjxx['等级'] < \Hxxy\Module\Menpai\Gate::MIN_LEVEL && !\Hxxy\Module\Menpai\Gate::hasMenpai((int)$wjxx['门派'])) {
         // 交过船票（任务1008完成）可以进长安：参考服9级坐船直达十字街头，此时还不弹拜师。
         // 其它途径仍拦下，并给出原因，避免人被弹回原地却不知道为什么。
         // yucun-chuanpiao：官方 9 级即可去长安（ENTER_LEVEL）；9 级起未拜师也放行，只是 10 级前不弹拜师。
-        $__enterLv = defined('MenpaiGate::ENTER_LEVEL') ? MenpaiGate::ENTER_LEVEL : 9;
-        if ((int)$wjxx['等级'] < $__enterLv && !MenpaiGate::canSail($wjid)) {
+        $__enterLv = \Hxxy\Module\Menpai\Gate::ENTER_LEVEL;
+        if ((int)$wjxx['等级'] < $__enterLv && !\Hxxy\Module\Menpai\Gate::canSail((int)$wjid)) {
             $px = $iniFile->getItem('上次坐标', 'x'); $py = $iniFile->getItem('上次坐标', 'y');
-            if ($px === null || $px === '' || MenpaiGate::isChangan($px)) { $px = 0; $py = 0; }
+            if ($px === null || $px === '' || \Hxxy\Module\Menpai\Gate::isChangan((int)$px)) { $px = 0; $py = 0; }
             $iniFile->updItem('地图坐标', array('x' => (int)$px, 'y' => (int)$py));
             $dtx = (int)$px; $dty = (int)$py;
             echo "<font color=red>未满9级且尚未加入门派，不能进入长安城。</font><br>";
         }
-    } elseif (!MenpaiGate::hasMenpai($wjxx['门派'])) {
+    } elseif (!\Hxxy\Module\Menpai\Gate::hasMenpai((int)$wjxx['门派'])) {
         if ((int)$iniFile->getItem('门派选择', '跳过') === 1) $iniFile->updItem('门派选择', array('跳过' => 0)); // [返回十字街头] 一次
         else $__mpChoose = true;
     }
 }
-if (!MenpaiGate::isChangan($dtx) && ($iniFile->getItem('上次坐标', 'x') != $dtx || $iniFile->getItem('上次坐标', 'y') != $dty)) {
+if (!\Hxxy\Module\Menpai\Gate::isChangan((int)$dtx) && ($iniFile->getItem('上次坐标', 'x') != $dtx || $iniFile->getItem('上次坐标', 'y') != $dty)) {
     $iniFile->updItem('上次坐标', array('x' => (int)$dtx, 'y' => (int)$dty));
 }
 // 记录是否停在拜师页：页面慢时双击/旧链接会被判“非法刷新”，xy.php 据此改为重新显示拜师页。

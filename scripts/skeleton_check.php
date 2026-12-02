@@ -61,6 +61,31 @@ $__dong = file_get_contents(dirname(__DIR__) . '/src/Module/Dongtian/DongtianSto
 expect(is_string($__dong) && !str_contains($__dong, 'legacyRoot') && !str_contains($__dong, '/lib/'), '洞天仓库不再引用旧库');
 $__zai = file_get_contents(dirname(__DIR__) . '/src/autoload.php');
 expect(is_string($__zai) && str_contains($__zai, "\$class === 'Dongtian'") && str_contains($__zai, "\$class === 'FeatQuest'"), '自动加载不再去旧库找这两个类');
+foreach ([
+    'InnSleep.php' => '客栈睡觉旧类已删除',
+    'NpcFunc.php' => 'NPC 功能旧类已删除',
+    'NpcBuy.php' => 'NPC 购买旧类已删除',
+    'PlayerInit.php' => '进游戏补档旧类已删除',
+    'MenpaiGate.php' => '门派门槛旧类已删除',
+    'HouseButler.php' => '房屋管家旧类已删除',
+    'HouseFurnitureCatalog.php' => '家具表旧类已删除',
+] as $__wen => $__hua) {
+    expect(!is_file($root . '/lib/' . $__wen), $__hua);
+}
+foreach ([
+    'src/Module/Npc/InnRest.php',
+    'src/Module/Npc/NpcDesk.php',
+    'src/Module/Npc/NpcShop.php',
+    'src/Auth/PlayerBootstrap.php',
+    'src/Module/Menpai/Gate.php',
+    'src/Module/House/HouseKeeper.php',
+    'src/Module/House/FurnitureBook.php',
+] as $__wen) {
+    $__nei = file_get_contents(dirname(__DIR__) . '/' . $__wen);
+    expect(is_string($__nei) && !str_contains($__nei, 'legacyRoot') && !str_contains($__nei, '/lib/'), $__wen . ' 不再引用旧库');
+}
+expect(is_file(dirname(__DIR__) . '/src/Module/House/furniture_items.php'), '家具表在 src');
+expect(is_string($__zai) && str_contains($__zai, "\$class === 'HouseButler'") && str_contains($__zai, "\$class === 'HouseFurnitureCatalog'"), '自动加载不再去旧库找管家和家具表');
 expect(PageRouter::resolve(2105)['template'] === 'template/xy787.php', '2101–2122 转到 xy787');
 expect(PageRouter::resolve(1)['template'] === 'template/xy001.php', '页号 1 仍是 xy001');
 expect(str_ends_with((string) PageRouter::resolve(32000)['template'], 'src/Module/Faction/pages/hall.php'), '32000 直接打开国家页');

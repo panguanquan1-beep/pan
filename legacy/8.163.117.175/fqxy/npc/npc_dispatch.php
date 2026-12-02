@@ -131,12 +131,11 @@ if ($npcc === 30001) {
 if ($npcc === 990001 || $npcc === 5387) {
     $npcNoFooter = true;
     try {
-        require_once __DIR__ . '/../../lib/HouseButler.php';
-        $house = HouseButler::currentHouse((int)$wjid);
+        $house = \Hxxy\Module\House\HouseKeeper::currentHouse((int)$wjid);
         if (!$house) {
             echo "<font color=red>住宅访问状态已失效，请返回住宅入口重新进入。</font><br/>";
         } else {
-            HouseButler::renderTalk((int)$wjid, $a1, $cmid, $cdid, $clj, $npc, $house);
+            \Hxxy\Module\House\HouseKeeper::renderTalk((int)$wjid, $a1, $cmid, $cdid, $clj, $npc, $house);
         }
     } catch (Exception $e) {
         error_log('House butler dialogue error: ' . $e->getMessage());

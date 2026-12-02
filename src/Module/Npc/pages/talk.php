@@ -11,9 +11,8 @@ include_once $gen . '/core/page_bootstrap.php';
 
 if (page_lock()) {
     if (isset($_GET['nact']) && $_GET['nact'] === 'tp') {
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcFunc.php';
         include_once $gen . '/wp/item_view.php';
-        $chuan = NpcFunc::doTeleport($wjid, $npcc, isset($_GET['tid']) ? (int) $_GET['tid'] : 0);
+        $chuan = \Hxxy\Module\Npc\NpcDesk::kai()->doTeleport((int) $wjid, (int) $npcc, isset($_GET['tid']) ? (int) $_GET['tid'] : 0);
         if ($chuan === true) {
             page_unlock();
             include $gen . '/template/xy002.php';
@@ -23,17 +22,15 @@ if (page_lock()) {
         echo '<font color=black>' . $chuan . '</font><br/>';
     }
     if (isset($_GET['nact']) && $_GET['nact'] === 'buyletter') {
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcFunc.php';
         include_once $gen . '/wp/item_view.php';
-        $mai = NpcFunc::buyCunzhangLetter($wjid, $npcc);
+        $mai = \Hxxy\Module\Npc\NpcDesk::kai()->buyCunzhangLetter((int) $wjid, (int) $npcc);
         if ($mai !== '') {
             echo '<font color=black>' . $mai . '</font><br/>';
         }
     }
     if (isset($_GET['nact']) && is_string($_GET['nact']) && str_starts_with($_GET['nact'], 'nb_')) {
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcBuy.php';
         include_once $gen . '/wp/item_view.php';
-        $mai = NpcBuy::handle($wjid, $npcc, $_GET['nact']);
+        $mai = \Hxxy\Module\Npc\NpcShop::kai()->handle((int) $wjid, (int) $npcc, $_GET['nact']);
         if ($mai === true) {
             page_unlock();
             include $gen . '/template/xy002.php';
@@ -47,9 +44,8 @@ if (page_lock()) {
 
     $shui = false;
     if (isset($npcc)) {
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/InnSleep.php';
-        if (InnSleep::intercept($npcc)) {
-            InnSleep::render($wjid);
+        if (\Hxxy\Module\Npc\InnRest::kai()->intercept((int) $npcc)) {
+            \Hxxy\Module\Npc\InnRest::kai()->render((int) $wjid);
             $shui = true;
         }
     }
@@ -90,16 +86,14 @@ if (page_lock()) {
         $__qHandled = true;
     }
     if (!$__qHandled && empty($shui)) {
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcFunc.php';
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcBuy.php';
         if (!class_exists('KaitianmenQuest', false)) {
             require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/KaitianmenQuest.php';
         }
         if (KaitianmenQuest::renderPlainXianzi($wjid, $npcc)) {
             $npcNoFooter = true;
         } else {
-            $ziYou = NpcBuy::owns($npcc);
-            $zhong = (NpcFunc::renderIntro($wjid, $npcc) === 'mid');
+            $ziYou = \Hxxy\Module\Npc\NpcShop::kai()->owns((int) $npcc);
+            $zhong = (\Hxxy\Module\Npc\NpcDesk::kai()->renderIntro((int) $wjid, (int) $npcc) === 'mid');
             if (!$zhong) {
                 if (!$ziYou) {
                     include $gen . '/npc/npc_dispatch.php';
@@ -107,9 +101,8 @@ if (page_lock()) {
                     $wei = explode(',', pv_pos($wjid) . ',');
                     $chuanFu = ((int) $npcc === 30321 || ((int) $npcc === 7 && in_array((int) $wei[0], [0, 91], true) && in_array((int) $wei[1], [5, 6], true)));
                     if ($chuanFu) {
-                        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/MenpaiGate.php';
                         echo '要移动到那个区域？<br/>';
-                        if (MenpaiGate::canSail($wjid)) {
+                        if (\Hxxy\Module\Menpai\Gate::canSail((int) $wjid)) {
                             echo iv_link('南城客栈（免费）', 20, 500) . '<br/>';
                         } else {
                             $ti = '需要船票才能出航，请先向村长领取船票。';
@@ -130,10 +123,10 @@ if (page_lock()) {
                         echo '=====================<br/>';
                     }
                 }
-                NpcFunc::renderActions($wjid, $npcc);
-                NpcBuy::renderActions($wjid, $npcc);
+                \Hxxy\Module\Npc\NpcDesk::kai()->renderActions((int) $wjid, (int) $npcc);
+                \Hxxy\Module\Npc\NpcShop::kai()->renderActions((int) $wjid, (int) $npcc);
                 if (!$ziYou) {
-                    NpcFunc::renderXiaoerBuy($npcc);
+                    \Hxxy\Module\Npc\NpcDesk::kai()->renderXiaoerBuy((int) $npcc);
                     require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/HunyuanBless.php';
                     HunyuanBless::renderNpcMenu($npcc);
                     $hun = \Hxxy\Config\AppConfig::legacyRoot() . '/lib/XianhunUpgrade.php';

@@ -127,7 +127,7 @@ class StreetFeat
     public static function renderRuyiList($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
         // 官方传送门清单按 2026-11-18 跑图原文渲染；福利【使用】时角色不在传送门 NPC 格子上，
-        // 不能再走 NpcFunc::renderActions(1329)（会因位置对不上而列出空表）。
+        // 不能再走 NpcDesk::renderActions(1329)（会因位置对不上而列出空表）。
         require_once __DIR__ . '/FubenAlign.php';
         FubenAlign::renderPortalList($wjid, $a1, $cmid, $cdid, $clj, $npc);
     }

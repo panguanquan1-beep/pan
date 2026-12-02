@@ -593,9 +593,6 @@ class KaitianmenQuest
         if (!class_exists('QuestDb', false)) {
             require_once __DIR__ . '/QuestDb.php';
         }
-        if (!class_exists('NpcFunc', false)) {
-            require_once __DIR__ . '/NpcFunc.php';
-        }
         if (!function_exists('pv_pos')) {
             include_once dirname(__DIR__) . '/fqxy/wp/player_view.php';
         }
@@ -613,18 +610,14 @@ class KaitianmenQuest
         $showEntry = self::isXianziNpc($nid, $legacy) && self::showXianziEntry($wjid, $lv);
         $def = null;
         if ($nid > 0) {
-            $def = NpcFunc::defByLegacy($legacy, $dtx, $dty);
+            $def = \Hxxy\Module\Npc\NpcDesk::kai()->defByLegacy((int)$legacy, $dtx, $dty);
             if (!$def) {
-                $rows = null;
-                // defByLegacy 走 npcAt；对不上时按配置 id 取传送
-                if (method_exists('NpcFunc', 'teleports')) {
-                    $def = array('id' => $nid, 'name' => '接引仙子(传送)');
-                }
+                $def = array('id' => $nid, 'name' => '接引仙子(传送)');
             }
         }
         $tps = array();
         if ($nid > 0) {
-            $tps = NpcFunc::teleports($nid);
+            $tps = \Hxxy\Module\Npc\NpcDesk::kai()->teleports((int)$nid);
         }
         $tps = self::filterTeleports($def ? $def : array('id' => $nid, 'name' => '接引仙子(传送)'), $tps, $wjid);
         echo self::plainXianziHtml($legacy, $showEntry, $tps);
