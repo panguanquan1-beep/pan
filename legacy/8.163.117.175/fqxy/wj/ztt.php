@@ -27,9 +27,8 @@ if(false){ // 不再缓存：每次重新计算（装备/命石/加成随时变�
 
 
 ///////////////////////////////////////////////装备加成/////////////////////////////
-// 新物品系统：穿戴装备 + 镶嵌宝石 + 永久加成（player_stat_bonus），见 lib/ItemDb.php
-require_once(__DIR__ . "/../../lib/ItemDb.php");
-$__eqt = ItemDb::equipTotals($wjid);
+// 身上装备、宝石、强化、套装和永久加成。
+$__eqt = \Hxxy\Module\Equip\EquipmentService::equipTotals((int) $wjid);
 $zbhp = $__eqt['hp']; $zbgj = $__eqt['atk']; $zbmg = $__eqt['matk']; $zbfy = $__eqt['def'];
 $zbbg = $__eqt['atk_ice']; $zbhg = $__eqt['atk_fire']; $zblg = $__eqt['atk_thunder'];
 // 命石：每点 hp+625 / 攻击+400 / 防御+500 / 魔攻+375（参考 状态·命石）

@@ -422,6 +422,141 @@ final class EquipmentService
     }
 
     /**
+     * 身上装备的属性总和。含宝石、强化和套装，再加 player_stat_bonus。
+     * 强化每级加该属性最大值的 3%，只加在血、攻、防、魔攻上，宝石不吃这 3%。
+     *
+     * @return array<string, int>
+     */
+    public static function equipTotals(int $playerId): array
+    {
+        $jian = [
+            'hp', 'mp', 'atk', 'def', 'matk', 'ind_atk', 'ind_def',
+            'crit_dmg', 'crit_rate', 'dodge_rate', 'hit_rate', 'crit_resist', 'lifesteal',
+            'stun_rate', 'stun_resist', 'freeze_rate', 'paralyze_rate', 'paralyze_resist',
+            'atk_ice', 'atk_fire', 'atk_thunder', 'def_ice', 'def_fire', 'def_thunder',
+        ];
+        $he = array_fill_keys($jian, 0);
+        if ($playerId <= 0) {
+            return $he;
+        }
+        $db = BagService::kai()->lianJie();
+        $chuan = $db->prepare(
+            'SELECT p.id, p.item_id, p.enhance_lv, d.set_id
+             FROM player_equip e
+             JOIN player_item p ON p.id = e.player_item_id
+             JOIN item_def d ON d.id = p.item_id
+             WHERE e.player_id = ?'
+        );
+        $chuan->execute([$playerId]);
+        $hang = $chuan->fetchAll();
+        if (!is_array($hang)) {
+            $hang = [];
+        }
+        $baoShi = [];
+        $ids = [];
+        $rowIds = [];
+        foreach ($hang as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $ids[(int) $row['item_id']] = true;
+            $rowIds[] = (int) $row['id'];
+        }
+        if ($rowIds !== []) {
+            $wen = implode(',', array_fill(0, count($rowIds), '?'));
+            $gst = $db->prepare("SELECT player_item_id, gem_item_id FROM player_item_gem WHERE player_item_id IN ($wen)");
+            $gst->execute($rowIds);
+            foreach ($gst->fetchAll() as $g) {
+                if (!is_array($g)) {
+                    continue;
+                }
+                $rid = (int) $g['player_item_id'];
+                $gid = (int) $g['gem_item_id'];
+                $baoShi[$rid][] = $gid;
+                $ids[$gid] = true;
+            }
+        }
+        $shuXing = [];
+        if ($ids !== []) {
+            $idList = array_keys($ids);
+            $wen = implode(',', array_fill(0, count($idList), '?'));
+            $ast = $db->prepare("SELECT item_id, attr_key, max_val FROM item_attr WHERE item_id IN ($wen)");
+            $ast->execute($idList);
+            foreach ($ast->fetchAll() as $a) {
+                if (!is_array($a) || !isset($he[(string) $a['attr_key']])) {
+                    continue;
+                }
+                $shuXing[(int) $a['item_id']][(string) $a['attr_key']] = (int) $a['max_val'];
+            }
+        }
+        $qiang = ['hp' => true, 'atk' => true, 'def' => true, 'matk' => true];
+        $taoShu = [];
+        foreach ($hang as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $base = $shuXing[(int) $row['item_id']] ?? [];
+            $lv = (int) $row['enhance_lv'];
+            foreach ($base as $k => $max) {
+                $jia = ($lv > 0 && isset($qiang[$k])) ? intdiv($max * $lv * 3, 100) : 0;
+                $he[$k] += $max + $jia;
+            }
+            foreach ($baoShi[(int) $row['id']] ?? [] as $gid) {
+                foreach ($shuXing[$gid] ?? [] as $k => $max) {
+                    $he[$k] += $max;
+                }
+            }
+            $sid = (int) ($row['set_id'] ?? 0);
+            if ($sid > 0) {
+                $taoShu[$sid] = ($taoShu[$sid] ?? 0) + 1;
+            }
+        }
+        if ($taoShu !== []) {
+            $sidList = array_keys($taoShu);
+            $wen = implode(',', array_fill(0, count($sidList), '?'));
+            $sst = $db->prepare("SELECT set_id, need, stat, value FROM set_bonus WHERE set_id IN ($wen) ORDER BY need, stat");
+            $sst->execute($sidList);
+            $dang = [];
+            foreach ($sst->fetchAll() as $b) {
+                if (!is_array($b)) {
+                    continue;
+                }
+                $dang[(int) $b['set_id']][(int) $b['need']][] = $b;
+            }
+            foreach ($taoShu as $sid => $n) {
+                $act = [];
+                foreach ($dang[$sid] ?? [] as $need => $bs) {
+                    if ($n >= $need) {
+                        $act = $bs;
+                    }
+                }
+                foreach ($act as $b) {
+                    if (!is_array($b)) {
+                        continue;
+                    }
+                    $k = (string) ($b['stat'] ?? '');
+                    if (isset($he[$k])) {
+                        $he[$k] += (int) $b['value'];
+                    }
+                }
+            }
+        }
+        $yong = $db->prepare('SELECT attr_key, value FROM player_stat_bonus WHERE player_id = ?');
+        $yong->execute([$playerId]);
+        foreach ($yong->fetchAll() as $r) {
+            if (!is_array($r)) {
+                continue;
+            }
+            $k = (string) $r['attr_key'];
+            if (isset($he[$k])) {
+                $he[$k] += (int) $r['value'];
+            }
+        }
+
+        return $he;
+    }
+
+    /**
      * 装备栏要画的内容。只读，不穿不卸。
      *
      * @return array{tiShi:string,hang:list<array{bu:int,ming:string,kong:bool,wuId:int,wen:string}>,tao:list<string>,jing:string}
