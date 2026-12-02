@@ -751,45 +751,7 @@ class QuestDb
 
     public static function learnSkill($pid, $jnid)
     {
-        $pid = (int)$pid; $jnid = (int)$jnid;
-        if ($pid <= 10000000 || $jnid <= 0) return false;
-        $c = ItemDb::conn();
-        $lockName = 'xyjnn_' . $pid;
-        $lock = $c->prepare("SELECT GET_LOCK(?,5)");
-        if (!$lock) return false;
-        $lock->bind_param('s', $lockName);
-        if (!$lock->execute()) { $lock->close(); return false; }
-        $lr = $lock->get_result();
-        $locked = $lr ? (int)$lr->fetch_row()[0] : 0;
-        $lock->close();
-        if ($locked !== 1) return false;
-
-        $learned = false;
-        try {
-            if (self::hasSkill($pid, $jnid)) return false;
-            $st = $c->prepare("SELECT COALESCE(MAX(id),0)+1 FROM xy_player_jnn WHERE wjid=?");
-            if (!$st) return false;
-            $st->bind_param('i', $pid);
-            if (!$st->execute()) { $st->close(); return false; }
-            $res = $st->get_result();
-            $nextId = $res ? (int)$res->fetch_row()[0] : 1;
-            $st->close();
-
-            $st = $c->prepare("INSERT INTO xy_player_jnn (id,jnid,jndj,jnjy,wjid) VALUES (?,?,1,0,?)");
-            if (!$st) return false;
-            $st->bind_param('iii', $nextId, $jnid, $pid);
-            $learned = $st->execute();
-            $st->close();
-            if ($learned) self::refreshSkillIni($pid);
-            return $learned;
-        } finally {
-            $unlock = $c->prepare("SELECT RELEASE_LOCK(?)");
-            if ($unlock) {
-                $unlock->bind_param('s', $lockName);
-                $unlock->execute();
-                $unlock->close();
-            }
-        }
+        return \Hxxy\Module\Skill\SkillService::kai()->xue((int) $pid, (int) $jnid);
     }
 
     /** 接任务并发放接取奖励；goal=none 立即完成。返回奖励文字数组或 false */

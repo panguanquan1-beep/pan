@@ -69,7 +69,9 @@ if ($__isPkBar && isset($ckid) && $ckid!=='' && $ckid!==null) {
     $__skillNpc=$jnid."_".$ckid;
 }
 $npc[]=$__skillNpc;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__showName."</font></a>";
+$__hlt = (!$__isPkBar && (int)$cljpost === 348 && isset($GLOBALS['__huiHeLing'])) ? (string)$GLOBALS['__huiHeLing'] : '';
+$__hltQ = ($__hlt !== '') ? '&&hlt='.$__hlt : '';
+echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1".$__hltQ."' accesskey='$jn'><font color=blue>".$__showName."</font></a>";
 
 
 } elseif($jnfl ==2){//药品技能

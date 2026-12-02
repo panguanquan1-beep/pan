@@ -12,6 +12,25 @@ $__newSectSkillId = isset($jnidd) ? (int)$jnidd : 0;
 if (MenpaiSkillSystem::isSectSkill($__newSectSkillId)) {
     $__skillInfo = MenpaiSkillSystem::skill($__newSectSkillId);
     $jnmz = $__skillInfo['short'];
+    if (!empty($GLOBALS['__skillYiKou'])) {
+        $GLOBALS['__sectSkillId'] = $__newSectSkillId;
+        $kcmp = 0;
+        $mppppd = 2;
+        $shxs = isset($GLOBALS['__skillShxs']) ? (float)$GLOBALS['__skillShxs'] : 1.0;
+        $shxss = $shxs;
+        $jnsh = 1.0;
+        $GLOBALS['__formula_opts'] = (isset($GLOBALS['__skillOpts']) && is_array($GLOBALS['__skillOpts'])) ? $GLOBALS['__skillOpts'] : array();
+        if ($__skillInfo['type'] === 'magic') {
+            $combat_defense_key = '魔防';
+            include("./wj/sh07.php");
+            unset($combat_defense_key);
+        } else {
+            include("./wj/sh06.php");
+        }
+        include("./wj/sh04.php");
+        include("./wj/sh03.php");
+        return;
+    }
     $__weaponError = '';
     if (!MenpaiSkillSystem::weaponCheck($wjid, $__newSectSkillId, $__weaponError)) {
         echo '<font color=red>' . htmlspecialchars($__weaponError, ENT_QUOTES, 'UTF-8') . '</font><br/>';

@@ -1,5 +1,10 @@
 <?php
 
+if (!empty($GLOBALS['__skillYiKou'])) {
+    $kcmp = 0;
+    return;
+}
+
 include_once("./wj/combat/DamageCalculator.php");
 $__mpSkillId = 0;
 if (isset($jnidd) && (int)$jnidd > 0) {

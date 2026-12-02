@@ -258,8 +258,11 @@ $jnmz8=$keyjnnmz[8];
 $jnmz9=$keyjnnmz[9];
 
 // 技能页「设为默认」：默认技能占用第 1 个战斗快捷位（DB player_kv jn_default）
-require_once(__DIR__ . "/../../lib/PlayerDb.php");
-$__jdef = (int)PlayerDb::get($wjid, 'jn_default', '0');
+$__jdef = \Hxxy\Module\Skill\SkillService::kai()->moRen((int) $wjid);
+$GLOBALS['__huiHeLing'] = '';
+if (!$__pkRenderOnly) {
+    $GLOBALS['__huiHeLing'] = \Hxxy\Module\Combat\BattleService::kai()->faHuiHe((int) $wjid);
+}
 $__jini = DbIniStore::isFile("ache/$wjid/jn.ini") ? DbIniStore::parseIniFile("ache/$wjid/jn.ini", true, INI_SCANNER_RAW) : array();
 // 新角色无快捷技能也无默认：取第一个已学技能，保证能出手
 if ($__jdef <= 0 && (int)$jnfl1 == 0 && (int)$jnid1 == 0) {

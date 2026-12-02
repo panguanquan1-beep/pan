@@ -31,8 +31,10 @@ final readonly class BattleJieguo
 /**
  * 普通怪胜利结算。
  *
- * 遇怪时发一张令牌。经验和掉落、银两在 hxbag 这一把锁里的同一笔事务入账。
+ * 遇怪时发一张结算令牌。经验和掉落、银两在 hxbag 这一把锁里的同一笔事务入账。
  * 令牌用过之后再结算，不再发经验和物品。某件掉落放不下就跳过这一件，经验照常留下。
+ *
+ * 每一回合另发一张出手令牌，挂在同一场战斗上。放技能只用掉这一回合，不动结算令牌。
  */
 final class BattleService
 {
@@ -246,6 +248,97 @@ final class BattleService
         }
 
         return $lie;
+    }
+
+    /**
+     * 这一回合的出手令牌。战斗已经结算时返回空串。
+     * 战斗页每画一次快捷栏就换一张，所以没有冷却，但旧链接不能再放。
+     */
+    public function faHuiHe(int $playerId): string
+    {
+        if (!IdService::isValidPlayerId($playerId)) {
+            return '';
+        }
+        $db = $this->bao->lianJie();
+        if (!$this->zhanWeiJie($db, $playerId)) {
+            return '';
+        }
+        $ling = bin2hex(random_bytes(16));
+        $db->prepare(
+            "INSERT INTO player_state_kv (player_id, domain, section_name, field_name, field_value, seq)
+             VALUES (?, '" . self::YU . "', 'round', 'id', ?, 0)
+             ON DUPLICATE KEY UPDATE field_value = VALUES(field_value), seq = 0"
+        )->execute([$playerId, $ling]);
+
+        return $ling;
+    }
+
+    /**
+     * 调用方已拿 hxbag。
+     * ke 这张还能用；jiu 这张已经出过手；wu 对不上，或这场战斗已经结算。
+     */
+    public function duHuiHe(int $playerId, string $ling): string
+    {
+        $ling = $this->ling($ling);
+        if ($ling === '' || !IdService::isValidPlayerId($playerId)) {
+            return 'wu';
+        }
+        $db = $this->bao->lianJie();
+        if (!$this->zhanWeiJie($db, $playerId)) {
+            return 'wu';
+        }
+        $cha = $db->prepare(
+            "SELECT field_value, seq FROM player_state_kv
+             WHERE player_id = ? AND domain = '" . self::YU . "' AND section_name = 'round' AND field_name = 'id'
+             LIMIT 1"
+        );
+        $cha->execute([$playerId]);
+        $hang = $cha->fetch();
+        if (!is_array($hang) || !hash_equals((string) $hang['field_value'], $ling)) {
+            return 'wu';
+        }
+
+        return (int) $hang['seq'] === 0 ? 'ke' : 'jiu';
+    }
+
+    /**
+     * 调用方已开事务、已拿 hxbag。只把这一回合标成用过，不动结算令牌。
+     * xin 刚刚用掉；jiu 本来就用过；wu 不能用。
+     */
+    public function biaoJiHuiHe(int $playerId, string $ling): string
+    {
+        $ling = $this->ling($ling);
+        if ($ling === '' || !IdService::isValidPlayerId($playerId)) {
+            return 'wu';
+        }
+        $db = $this->bao->lianJie();
+        if (!$this->zhanWeiJie($db, $playerId)) {
+            return 'wu';
+        }
+        $xie = $db->prepare(
+            "UPDATE player_state_kv SET seq = 1
+             WHERE player_id = ? AND domain = '" . self::YU . "' AND section_name = 'round' AND field_name = 'id'
+               AND field_value = ? AND seq = 0"
+        );
+        $xie->execute([$playerId, $ling]);
+        if ($xie->rowCount() === 1) {
+            return 'xin';
+        }
+
+        return $this->duHuiHe($playerId, $ling) === 'jiu' ? 'jiu' : 'wu';
+    }
+
+    private function zhanWeiJie(PDO $db, int $playerId): bool
+    {
+        $cha = $db->prepare(
+            "SELECT seq FROM player_state_kv
+             WHERE player_id = ? AND domain = '" . self::YU . "' AND section_name = 'token' AND field_name = 'id'
+             LIMIT 1"
+        );
+        $cha->execute([$playerId]);
+        $xu = $cha->fetchColumn();
+
+        return $xu !== false && (int) $xu === 0;
     }
 
     private function youLiangShang(): bool

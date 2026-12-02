@@ -45,6 +45,32 @@ final class RoundPage
         $yymid=($iniFile->getItem('怪物2号属性','初始'));
         $cljpost=$yymid;
         //获取返回战斗页面
+        $GLOBALS['__skillChiSuo'] = false;
+        $GLOBALS['__skillYiKou'] = false;
+        if ((int) $cljpost !== 130 && (int) $cljpost !== 389 && (int) $cljpost !== 522) {
+            $__hlt = isset($_GET['hlt']) ? (string) $_GET['hlt'] : '';
+            $__men = \Hxxy\Module\Skill\SkillService::kai()->kaiMen((int) $wjid, $__hlt, (int) $jnidd);
+            if (!$__men->fang) {
+                echo $__men->hua;
+                $mppppd = 1;
+                $dxsh = 0;
+                $wjsh = 0;
+                self::rangKai();
+                include("./wj/battle_continue.php");
+                return;
+            }
+            $GLOBALS['__skillChiSuo'] = true;
+            $GLOBALS['__skillYiKou'] = true;
+            $GLOBALS['__skillShxs'] = $__men->shxs;
+            $GLOBALS['__skillJnsh'] = $__men->jnsh;
+            $GLOBALS['__skillOpts'] = $__men->opts;
+            register_shutdown_function(static function () use ($wjid): void {
+                if (!empty($GLOBALS['__skillChiSuo'])) {
+                    \Hxxy\Module\Skill\SkillService::kai()->fangKai((int) $wjid);
+                    $GLOBALS['__skillChiSuo'] = false;
+                }
+            });
+        }
         if ($cljpost==130){//世界boss
         include("./npc/bossxx.php");
         } else{	
@@ -195,10 +221,12 @@ final class RoundPage
 
 
         } elseif ($dxssh!=""&&$wjssh!=""&&$wjssh>0&&$dxssh>0) {//正在战斗未分出胜负
+        self::rangKai();
         include("./wj/battle_continue.php");
         } else{	
 
         if($mppppd==1){
+        self::rangKai();
         include("./wj/battle_continue.php");
         } else{	
         echo "<font color=black>对不起！战斗信息有误！联系GM解决</font>"."<br>";
@@ -248,7 +276,21 @@ final class RoundPage
 
         } 
         //解锁当前使用的ini
-        include("./ini/jsini.php");
+        self::rangKai();
         //解锁当前使用的ini
+    }
+
+    /** 先放开回合锁，再放开页面文件锁，战斗页才能画出来。令牌已经用过，放开也不会再放一次。 */
+    private static function rangKai(): void
+    {
+        global $wjid, $zsspd, $fp;
+        if (!empty($GLOBALS['__skillChiSuo'])) {
+            \Hxxy\Module\Skill\SkillService::kai()->fangKai((int) $wjid);
+            $GLOBALS['__skillChiSuo'] = false;
+            $GLOBALS['__skillYiKou'] = false;
+        }
+        if ($zsspd == 1 && is_resource($fp)) {
+            include("./ini/jsini.php");
+        }
     }
 }

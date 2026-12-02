@@ -51,6 +51,8 @@ src/
 4. 登录、会话、页号分发放在 `src/Auth` 和 `src/Http`。新的数据库连接方式放在 `src/Infrastructure/Db`。不要再写一套 ini 读写。
 5. 改完在项目根目录执行 `php scripts/skeleton_check.php`。它不连数据库，用来确认页号和关键入口没有被改丢。
 
+普通怪战斗里放技能，写在 `src/Module/Skill/SkillService.php`。学会、扣蓝、伤害倍率都在这个类里。出手要带战斗页发出的回合令牌，令牌用过就不能再放；没有冷却。整场胜利的结算令牌仍由 `BattleService` 管，放技能不会把它用掉。角色号用 `IdService` 判断，不要再写「小于 10000000 就无效」。
+
 玩家属性（攻、防、血、蓝）仍由旧的 `fqxy/wj/ztt.php` 在打开状态或进入战斗时现算。穿脱装备只改装备放在哪，并清掉属性缓存。
 
 ## 旧目录还在干什么
