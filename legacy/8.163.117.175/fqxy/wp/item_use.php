@@ -118,8 +118,9 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
     echo iv_h($__gtDeny) . "<br/>";
 } elseif ($__d['effect_type'] === 'guard_token_zhizhen' && ($__gtZDeny = GuardToken::zhizhenPrecheck($wjid)) !== '') {
     echo iv_h($__gtZDeny) . "<br/>";
-} elseif ($__d['effect_type'] === 'pet_egg' && ($__eggDeny = PetSystem::hatchPrecheck($wjid)) !== '') {
-    echo "<font color=red>" . iv_h($__eggDeny) . "</font><br/>";
+} elseif ($__d['effect_type'] === 'pet_egg') {
+    $__hatch = \Hxxy\Module\Pet\PetService::kai()->fuHua((int)$wjid, (int)$r['id'], (int)$__d['effect_x']);
+    echo $__hatch->hua;
 } elseif ($__d['effect_type'] === 'player_bless' && ($__blessDeny = PlayerBless::usePrecheck($wjid, $__d)) !== '') {
     echo iv_h($__blessDeny) . "<br/>";
 } elseif ($__d['effect_type'] === 'reduce_emz' && $__emzNow <= 0) {
@@ -530,15 +531,7 @@ if (!empty($__eff['daily_amount'])) {
             $itemUseOk = true;
             break;
         case 'pet_egg':
-            PetSystem::ensureHundunEgg();
-            $__hatch = PetSystem::hatchEgg($wjid, (int)$__d['effect_x']);
-            if (!empty($__hatch['ok'])) {
-                echo "失去" . iv_h($__d['name']) . "x1<br/>";
-                echo $__hatch['html'];
-                $itemUseOk = true;
-            } else {
-                echo isset($__hatch['html']) ? $__hatch['html'] : "孵化失败！<br/>";
-            }
+            echo "孵化没有完成，蛋会退回。<br/>";
             break;
         case 'ywdt_bless':
             require_once dirname(__DIR__) . '/../lib/FubenAlign.php';

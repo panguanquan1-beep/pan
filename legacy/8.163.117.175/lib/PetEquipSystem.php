@@ -226,7 +226,7 @@ class PetEquipSystem
 
         $db->begin_transaction();
         // 与玩家穿戴一致：穿上后超级打孔的临时孔失效（holes 回到最高打孔记录），已镶宝石保留
-        $up = $db->query("UPDATE `player_item` SET location='equip', holes=max_holes WHERE id={$rowId} AND player_id={$pid} AND location='bag'");
+        $up = $db->query("UPDATE `player_item` SET location='pet', holes=max_holes WHERE id={$rowId} AND player_id={$pid} AND location='bag'");
         if (!$up || $db->affected_rows !== 1) { $db->rollback(); return '装备移入宠物栏失败'; }
         $ins = $db->query("INSERT INTO `xy_player_cwzbb`
             (id,zbid,zbxj,zbk1,zbxq1,zbk2,zbxq2,zbk3,zbxq3,zbk4,zbxq4,zbk5,zbxq5,zbfl,cwid,wjid,player_item_id)

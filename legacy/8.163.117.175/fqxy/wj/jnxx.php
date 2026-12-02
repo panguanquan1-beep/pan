@@ -106,14 +106,18 @@ echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color
 //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
+$__hltBu = '';
 if ($__isPkBar) {
     $clj[]=807;
     $npc[]=$ckid;
 } else {
     $clj[]=249;
     $npc[]=$npcc;
+    if (isset($GLOBALS['__huiHeLing']) && (string)$GLOBALS['__huiHeLing'] !== '') {
+        $__hltBu = '&&hlt=' . $GLOBALS['__huiHeLing'];
+    }
 }
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__showName."</font></a>";
+echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1".$__hltBu."' accesskey='$jn'><font color=blue>".$__showName."</font></a>";
 } elseif($jnfl ==4){//查看技能
 //cmd及超链接值
 $cmid=$cmid+1;

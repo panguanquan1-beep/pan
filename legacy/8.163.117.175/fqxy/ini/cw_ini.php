@@ -63,56 +63,17 @@ $iniFile->addItem('宠物经验', ['初始' => 123]);
 $iniFile->addItem('宠物职业', ['初始' => 0]);
 $iniFile->addItem('宠物默认技能', ['初始' => '']);
 
-include("./sql/mysql.php");//调用数据库连接
-PetSystem::ensureSchema(); 
-
-
-	//判断表是否存在
-$q2="cw".$wjid;
-if(mysql_num_rows(PlayerSqlCompat::query("SHOW TABLES LIKE '". $q2."'"))==1) {
-
-} else {
-//建立新表	
-$mysql002=$wjid;
-//宠物
-$mysql003="cw".$mysql002;
+include("./sql/mysql.php");
+\Hxxy\Module\Pet\PetService::kai()->queBao();
+\Hxxy\Module\Pet\PetService::kai()->qianYi((int)$wjid);
 PlayerSqlCompat::query("set names utf8");
-$sql = " CREATE  TABLE  $mysql003 
-(  `id` int( 11  )  NOT  NULL default  '0' COMMENT  '编号ID',
-`cwid` int( 11  )  NOT  NULL default  '0' COMMENT  '宠物id',
- `cwmz` text NOT  NULL  COMMENT  '宠物名字',
-`cwdj` int( 11  )  NOT  NULL default  '0' COMMENT  '宠物等级',
-`cwxj` int( 11  )  NOT  NULL default  '0' COMMENT  '宠物星级',
-`cwby` int( 11  )  NOT  NULL default  '0' COMMENT  '宠物变异',
-`cwxb` int( 11  )  NOT  NULL default  '0' COMMENT  '宠物品质',
-`cwcz` int( 11  )  NOT  NULL default  '0' COMMENT  '宠物出战')
-DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci";
-PlayerSqlCompat::query($sql,$conn);
-
+$result=PlayerSqlCompat::query("select * from xy_player_cw where wjid=".(int)$wjid." order by id");
+if(!$result){
+$result=false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-$q2="cw".$wjid;
-PlayerSqlCompat::query("set names utf8");
-$str="select * from $q2";
-$result=PlayerSqlCompat::query($str) or die('SQL语句有误');
 //把有值的数据存入一个数组
 $m=0;
- while(!!$row=mysql_fetch_array($result)){
+ while($result && ($row=mysql_fetch_array($result))){
 
 
 $m=$m+1;

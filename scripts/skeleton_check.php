@@ -197,6 +197,24 @@ $xueShu = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/QuestD
 $xuePian = substr($xueShu, (int) strpos($xueShu, 'function learnSkill'), 240);
 expect(str_contains($xuePian, 'SkillService') && !str_contains($xuePian, '10000000'), '学会技能走 SkillService，不再卡角色号');
 
+expect(is_file(dirname(__DIR__) . '/src/Module/Pet/PetService.php'), '宠物有 PetService');
+expect(method_exists(\Hxxy\Module\Pet\PetService::class, 'buHuo') && method_exists(\Hxxy\Module\Pet\PetService::class, 'fuHua') && method_exists(\Hxxy\Module\Pet\PetService::class, 'huiShou'), '捕获、孵蛋、回收都在 PetService');
+$chong = file_get_contents(dirname(__DIR__) . '/src/Module/Pet/PetService.php');
+expect(is_string($chong) && str_contains($chong, 'suoWan') && str_contains($chong, 'xy_player_cw') && str_contains($chong, 'xy_player_cw_seq'), '宠物在锁里写入统一表，行号单独递增');
+expect(is_string($chong) && !str_contains($chong, 'MAX(id)') && !str_contains($chong, '10000000') && !str_contains($chong, 'ItemDb') && !str_contains($chong, 'PlayerDb') && !str_contains($chong, 'UPDATE player_char') && !str_contains($chong, 'INSERT INTO player_char'), '宠物不拿最大编号当行号，也不写人物属性');
+$buYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy249.php');
+expect(is_string($buYe) && str_contains($buYe, 'PetService') && !str_contains($buYe, 'xy360.php'), '捕获页走 PetService，不再走旧的抓宠写入');
+$chuYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy363.php');
+$xiuYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy364.php');
+$huiYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy818.php');
+expect(is_string($chuYe) && str_contains($chuYe, 'PetService') && is_string($xiuYe) && str_contains($xiuYe, 'PetService') && is_string($huiYe) && str_contains($huiYe, 'PetService'), '出战、休息、回收都走 PetService');
+expect(is_string($huiYe) && str_contains($huiYe, 'huiShou'), '回收页会检查背包再决定退不退装备');
+$chuanChong = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/PetEquipSystem.php');
+expect(is_string($chuanChong) && str_contains($chuanChong, "location='pet'"), '宠物装备使用专用位置');
+expect(is_string($kuaiJie) && str_contains($kuaiJie, '__hltBu'), '捕捉链接带回合令牌');
+$dan = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wp/item_use.php');
+expect(is_string($dan) && str_contains($dan, 'PetService') && !str_contains($dan, 'hatchEgg'), '孵蛋在扣蛋之前交给 PetService');
+
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
 $kept = LegacySource::quoteBareKeys('<?php $mode = $row[MYSQL_ASSOC];');

@@ -154,11 +154,10 @@ ON DUPLICATE KEY UPDATE
         self::ensureSchema();
         $ids = self::petIds($ini);
         if (!$ids) return;
-        $q2 = 'cw' . (int)$pid;
         foreach ($ids as $petId) {
             $rid = self::rowId($petId);
             if ($rid <= 0) continue;
-            $rs = PlayerSqlCompat::query("select * from $q2 where id=" . $rid);
+            $rs = PlayerSqlCompat::query("select * from xy_player_cw where wjid=" . (int)$pid . " and id=" . $rid);
             $row = $rs ? mysql_fetch_array($rs) : false;
             $dbExp = ($row && isset($row['cwjy'])) ? (int)$row['cwjy'] : 0;
             $dbZy = ($row && isset($row['cwzy'])) ? (int)$row['cwzy'] : 0;
@@ -402,9 +401,8 @@ ON DUPLICATE KEY UPDATE
             }
         }
         if (!$sets) return false;
-        $q2 = 'cw' . (int)$pid;
         PlayerSqlCompat::query('set names utf8');
-        PlayerSqlCompat::query('update ' . $q2 . ' set ' . implode(',', $sets) . ' where id=' . $rid);
+        PlayerSqlCompat::query('update xy_player_cw set ' . implode(',', $sets) . ' where wjid=' . (int)$pid . ' and id=' . $rid);
         return true;
     }
 
