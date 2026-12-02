@@ -9,10 +9,12 @@ use Hxxy\Infrastructure\Db\Database;
 use PDO;
 
 /**
- * 背包列表。查询都在这里，页面不再自己查库。
+ * 背包。列表、详情、使用、丢弃都从这里走，页面不再自己查库。
  */
 final class BagService
 {
+    use BagDongzuo;
+
     public const PAGE_SIZE = 20;
 
     /** @var list<int> */

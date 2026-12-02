@@ -1,6 +1,9 @@
 <?php
 
 $ye = \Hxxy\Player\BagService::kai()->du((int) $wjid, $_GET, $_POST);
+if (!empty($ivTopMsg)) {
+    echo $ivTopMsg;
+}
 
 if (!function_exists('cmd_link')) {
     require_once __DIR__ . '/../core/helpers.php';

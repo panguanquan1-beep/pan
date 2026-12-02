@@ -11,6 +11,7 @@ require dirname(__DIR__) . '/src/autoload.php';
 
 use Hxxy\Auth\AccountService;
 use Hxxy\Auth\AuthService;
+use Hxxy\Player\BagService;
 use Hxxy\Player\IdService;
 use Hxxy\Player\PlayerItem;
 use Hxxy\Module\Combat\BattlePage;
@@ -108,6 +109,20 @@ expect($wu->label() === '+3<font color="red">蟹钳</font>', '背包名字带强
 expect($wu->qtyText() === '2', '数量按原数字显示');
 expect(!str_contains(file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), 'mysql_query'), '背包页不再写 mysql_query');
 expect(!str_contains(file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy701.php'), '10000000'), '背包页不再判断一千万');
+expect(BagService::huiYichu('99', '2', '100') === true, '超过堆叠上限算溢出');
+expect(BagService::huiYichu('99', '1', '100') === false, '刚好到上限不算溢出');
+expect(BagService::gou('10', '11') === false, '银两不够不能扣');
+expect(BagService::gou('11', '10') === true, '银两够可以扣');
+expect(BagService::xianciWen(3, 3, 0, 0, 0, 0, 0, 0, '') === '该物品已达使用上限3次！', '总次数挡下');
+expect(BagService::xianciWen(0, 0, 2, 2, 0, 0, 0, 0, '') === '该物品今日已达使用上限2次！', '每日次数挡下');
+expect(BagService::xianciWen(0, 0, 0, 0, 5, 5, 0, 0, '丹') === '〖丹〗系列道具已达累计使用上限5次！', '系列总次数挡下');
+expect(BagService::xianciWen(0, 0, 0, 0, 0, 0, 1, 1, '丹') === '〖丹〗系列道具今日已达使用上限1次！', '系列每日次数挡下');
+expect(BagService::xianciWen(0, 0, 0, 0, 0, 0, 0, 0, '') === '', '没到上限可以用');
+foreach (['xy702.php', 'xy703.php', 'xy704.php', 'xy705.php'] as $yeMing) {
+    $wen = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/' . $yeMing);
+    expect(!str_contains($wen, 'mysql_query'), $yeMing . ' 不再写 mysql_query');
+    expect(!str_contains($wen, '10000000'), $yeMing . ' 不再判断一千万');
+}
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');
