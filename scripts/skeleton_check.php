@@ -52,6 +52,9 @@ expect($loginKey === 'ache/10000001/user.ini', '登录凭证路径键 ache');
 expect($gameKey !== $loginKey, '两套 user.ini 不是同一条记录');
 
 expect(PageRouter::resolve(319)['action'] === 'house_off', '319 仍是停用的旧房屋页');
+expect(PageRouter::resolve(607)['action'] === 'activity_off', '天降秘宝页已关闭');
+expect(!is_file($fqxy . '/template/xy607.php'), '天降秘宝模板已移出活目录');
+expect(is_file($fqxy . '/template/_archive/xy607.php'), '天降秘宝模板在归档目录');
 expect(PageRouter::resolve(2105)['template'] === 'template/xy787.php', '2101–2122 转到 xy787');
 expect(PageRouter::resolve(1)['template'] === 'template/xy001.php', '页号 1 仍是 xy001');
 expect(str_ends_with((string) PageRouter::resolve(32000)['template'], 'src/Module/Faction/pages/hall.php'), '32000 直接打开国家页');

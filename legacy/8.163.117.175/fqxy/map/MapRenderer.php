@@ -262,6 +262,9 @@ class MapRenderer
 
 // 村长家只保留带主线的原村长入口；没有主线时隐藏普通“哎！老了”入口。
 // (已废除村长特权，统一走数据库逻辑)
+            if (self::closedSpot($plainName)) {
+                continue;
+            }
 
 $cmid = $cmid + 1;
 $cdid[] = $cmid;
@@ -327,6 +330,21 @@ $promoBang = '';
         }
         echo $questMark . "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'>{$promoBang}{$face}{$nm}</a>" . "<br/>";
         }
+    }
+
+    private static function closedSpot($text)
+    {
+        if (!class_exists('Hxxy\\Module\\Activity\\Closed')) {
+            return false;
+        }
+        return \Hxxy\Module\Activity\Closed::cangMing((string)$text);
+    }
+
+    private static function closedExit($exit)
+    {
+        $name = isset($exit['name']) ? $exit['name'] : '';
+        $label = isset($exit['label']) ? $exit['label'] : '';
+        return self::closedSpot($name) || self::closedSpot($label);
     }
 
     /** 参考出口链接：标签原文，方向键 accesskey 2/8/4/6；非方向出口(进入X)走 xy003 带 dir */
@@ -409,6 +427,9 @@ $promoBang = '';
                 $lbl = $exit['label'];
             } elseif (isset($exit['name']) && $exit['name'] !== '') {
                 $lbl = $exit['name'];
+            }
+            if (self::closedSpot($lbl)) {
+                continue;
             }
             $cmid++;
             $cdid[] = $cmid;
@@ -649,6 +670,7 @@ $promoBang = '';
         if (!empty($loc['exits']) && is_array($loc['exits'])) {
             foreach ($loc['exits'] as $key => $exit) {
                 if ($exit === null || isset($inBody[$key])) continue;
+                if (self::closedExit($exit)) continue;
                 if (self::isSceneEnterExit($exit)) continue;
                 if (!self::isDiscoverExit($key, $exit)) continue;
                 $houseAccess = self::checkHouseRoomAccess($mapDtx, $exit, $wjid);
@@ -675,6 +697,7 @@ $promoBang = '';
         if (!empty($loc['exits']) && is_array($loc['exits'])) {
             foreach ($loc['exits'] as $key => $exit) {
                 if ($exit === null || isset($inBody[$key])) continue;
+                if (self::closedExit($exit)) continue;
                 if (self::isSceneEnterExit($exit)) continue;
                 if (self::isDiscoverExit($key, $exit)) continue;
                 $houseAccess = self::checkHouseRoomAccess($mapDtx, $exit, $wjid);

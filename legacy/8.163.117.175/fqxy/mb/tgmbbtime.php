@@ -1,5 +1,6 @@
 <?php
-
+$hdtime = 1;
+return;
 
 $mbbtime01="12:00:00";
 $mbbtime02="12:10:00";

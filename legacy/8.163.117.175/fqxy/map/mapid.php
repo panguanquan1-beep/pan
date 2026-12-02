@@ -52,6 +52,15 @@ if (in_array((int)$dtx, array(71,72,73), true)) {
     echo "<font color=red>旧住宅地图已停用，已返回上一个地点。</font><br>";
 }
 
+if (class_exists('Hxxy\\Module\\Activity\\Closed') && \Hxxy\Module\Activity\Closed::shiQu((int)$dtx)) {
+    $oldX = $iniFile->getItem('上次坐标', 'x');
+    $oldY = $iniFile->getItem('上次坐标', 'y');
+    if ($oldX === null || $oldX === '' || \Hxxy\Module\Activity\Closed::shiQu((int)$oldX)) { $oldX = 0; $oldY = 0; }
+    $iniFile->updItem('地图坐标', array('x' => (int)$oldX, 'y' => (int)$oldY));
+    $dtx = (int)$oldX; $dty = (int)$oldY;
+    echo "<font color=red>" . \Hxxy\Module\Activity\Closed::WEN . "</font><br>";
+}
+
 // ===== 长安城门槛 / 首次入长安选门派 =====
 require_once __DIR__ . '/../../lib/MenpaiGate.php';
 $__mpChoose = false;

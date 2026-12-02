@@ -99,6 +99,9 @@ final class PageRouter
             if (in_array($cmdd, self::HOUSE_OFF, true)) {
                 return ['action' => 'house_off'];
             }
+            if (\Hxxy\Module\Activity\Closed::shiYe($cmdd)) {
+                return ['action' => 'activity_off'];
+            }
             if ($cmdd >= 2101 && $cmdd <= 2122) {
                 return ['action' => 'template', 'template' => 'template/xy787.php'];
             }

@@ -13,7 +13,8 @@ if (!class_exists('DbIniStore', false)) {
     unset($__dbini_root, $__dbini_parent);
 }
 
-
+echo "<font color=red>该活动已永久关闭</font><br>";
+return;
 
 //随机
 $bz= rand(1, 465);

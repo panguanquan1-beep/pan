@@ -1160,13 +1160,6 @@ return array(
             ),
         ),
         'npcs' => array(
-            array(
-                'id' => 30081,
-                'name' => '大富翁轮盘',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
         ),
     ),
     array(

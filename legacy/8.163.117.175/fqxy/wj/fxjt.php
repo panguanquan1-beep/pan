@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+echo "<font color=red>该活动已永久关闭</font><br>";
+return;
 
 
 

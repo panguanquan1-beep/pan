@@ -10,6 +10,7 @@ if (!class_exists('DbIniStore', false)) {
     if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
     unset($__dbini_root, $__dbini_parent);
 }
+return;
 
 
 

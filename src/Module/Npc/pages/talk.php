@@ -85,6 +85,10 @@ if (page_lock()) {
 
         return;
     }
+    if (\Hxxy\Module\Activity\Closed::shiNpc((int) ($npcc ?? 0))) {
+        echo '<font color=red>' . \Hxxy\Module\Activity\Closed::WEN . '</font><br>';
+        $__qHandled = true;
+    }
     if (!$__qHandled && empty($shui)) {
         require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcFunc.php';
         require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcBuy.php';

@@ -12,28 +12,7 @@ echo "<font color=black>十字街头</font>"."<a href='xy.php?uid=$wjid&&cmd=$cm
   
 
   
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-  
-  
-  
-  if ($tpbl==1) {
+if ($tpbl==1) {
 $img='pic/gz/gz05-1.gif';
 	echo '<img src="'.$img.' "alt="图片"/〉';
 	echo "<br>";
@@ -196,29 +175,7 @@ echo "<font color=black>玄武大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cm
   //npc
   
   
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-  
-  
-  
-  
-  //cmd及超链接值
+//cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -844,25 +801,7 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>玄武大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
   //npc
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-    //cmd及超链接值
+//cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -978,26 +917,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>玄武大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-      //cmd及超链接值
+//cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -1044,25 +964,7 @@ echo "<font color=black>宽阔的玄武大街</font>"."<br>";
 
 } elseif ($dty==4) {
 
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-  //地名
+//地名
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=2;
@@ -1139,30 +1041,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>朝阳门</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-
-
-
-
 
 
 include("./ini/zt_ini.php");
@@ -1242,25 +1120,7 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>朱雀大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
- ///////////////////////////////////////插入图片 /////////////////////////////
+///////////////////////////////////////插入图片 /////////////////////////////
 if ($tpbl==1) {
 $img='pic/mapx/map6.png';
 	echo '<img src="'.$img.' "alt="图片"/〉';
@@ -1396,25 +1256,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>朱雀大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-    //cmd及超链接值
+//cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -1493,26 +1335,7 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>朱雀大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
 $cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
- 
- $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
 $npc[]=18;//需要改动
@@ -1595,26 +1418,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>南城门</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
   
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-  
-
 include("./ini/zt_ini.php");
 $wjddj=($iniFile->getItem('玩家信息','等级'));
 if ($wjddj<=159) {
@@ -1700,27 +1503,7 @@ $npc[]=0;
 echo "<font color=black>白虎大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
   //npc
   
- /////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-  
-  
-//cmd及超链接值
+ //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -1885,26 +1668,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>白虎大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-
-  //npc
+//npc
   
       //cmd及超链接值
 $cmid=$cmid+1;
@@ -1986,25 +1750,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>白虎大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
- ///////////////////////////////////////插入图片 /////////////////////////////
+///////////////////////////////////////插入图片 /////////////////////////////
 if ($tpbl==1) {
 $img='pic/mapx/map44.png';
 	echo '<img src="'.$img.' "alt="图片"/〉';
@@ -2074,26 +1820,7 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>白虎大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
   //npc
-  /////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-  
-//cmd及超链接值
+  //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=7;
@@ -2146,25 +1873,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>长安西门</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
- ///////////////////////////////////////插入图片 /////////////////////////////
+///////////////////////////////////////插入图片 /////////////////////////////
 if ($tpbl==1) {
 $img='pic/mapx/map40.png';
 	echo '<img src="'.$img.' "alt="图片"/〉';
@@ -2251,27 +1960,7 @@ $npc[]=0;
 echo "<font color=black>青龙大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
   //npc
   
- /////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-
-
-//cmd及超链接值
+ //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -2422,26 +2111,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>青龙大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-
-      //cmd及超链接值
+//cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=342;
@@ -2508,25 +2178,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>青龙大街</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
- ///////////////////////////////////////插入图片 /////////////////////////////
+///////////////////////////////////////插入图片 /////////////////////////////
 if ($tpbl==1) {
 $img='pic/mapx/map17.png';
 	echo '<img src="'.$img.' "alt="图片"/〉';
@@ -2608,26 +2260,7 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>东城门</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-include("./mb/mbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=607;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【天降秘宝】（活动）</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////天降秘宝活动////////////////////////////////
-
-  //npc
+//npc
       //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;

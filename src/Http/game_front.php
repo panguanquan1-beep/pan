@@ -364,6 +364,9 @@ if (DbIniStore::fileExists($file)) {
             echo '<font color="red">房屋系统正在重构，旧住宅、官宅及家具功能已全部停用。</font><br/>';
             echo '<font color="black">后续将通过新的数据库系统重新开放。</font><br/>';
             echo "<a href='xy.php?uid=" . (int) $wjid . "&&cmd=" . (int) $cmid . "&&sid=" . htmlspecialchars((string) $a1, ENT_QUOTES, 'UTF-8') . "'><font color='blue'>返回游戏</font></a><br/>";
+        } elseif ($route['action'] === 'activity_off') {
+            echo '<font color="red">' . \Hxxy\Module\Activity\Closed::WEN . '</font><br/>';
+            echo "<a href='xy.php?uid=" . (int) $wjid . "&&cmd=" . (int) $cmid . "&&sid=" . htmlspecialchars((string) $a1, ENT_QUOTES, 'UTF-8') . "'><font color='blue'>返回游戏</font></a><br/>";
         } elseif (DbIniStore::isFile($route['template'])) {
             try {
                 include $route['template'];

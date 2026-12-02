@@ -13,6 +13,11 @@ if (!class_exists('DbIniStore', false)) {
     unset($__dbini_root, $__dbini_parent);
 }
 
+if (isset($csm) && class_exists('Hxxy\\Module\\Activity\\Closed') && \Hxxy\Module\Activity\Closed::shiChuan((int)$csm)) {
+    echo "<font color=red>" . \Hxxy\Module\Activity\Closed::WEN . "</font><br>";
+    return;
+}
+
 
 if($csm ==100){
 //乌鸡国---夹脊关--26-7

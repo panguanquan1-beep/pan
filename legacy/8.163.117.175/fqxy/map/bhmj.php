@@ -53,27 +53,6 @@ $clj[]=20;
 $npc[]=176;
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>离开【百花秘境】</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-  
-
-
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -105,24 +84,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(3,4)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -157,27 +118,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(2,4)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-
-
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
@@ -214,24 +154,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(1,4)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -263,25 +185,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(1,3)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
@@ -318,25 +221,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(2,3)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
@@ -379,25 +263,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(3,3)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -439,25 +304,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(4,3)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -494,24 +340,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(4,2)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -546,25 +374,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(3,2)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
@@ -608,24 +417,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(2,2)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -668,25 +459,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(1,2)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -720,26 +492,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(1,1)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
@@ -775,25 +527,6 @@ echo "<font color=black>【百花秘境】(2,1)</font>"."<a href='xy.php?uid=$wj
 
 
 
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
 $cdid[]=$cmid;
@@ -828,25 +561,6 @@ $cdid[]=$cmid;
 $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(3,1)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
@@ -884,25 +598,6 @@ $clj[]=2;
 $npc[]=0;
 echo "<font color=black>【百花秘境】(4,1)</font>"."<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>刷新</font></a>"."<br>";
 
-
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
-include("./mb/bhmjmbbtime.php");//秘宝活动开启时间
-if ($hdtime==2) {
-$mbid="mb_".$dty."x".$dty;//必改值	
-$mbflie="mb".$mbid;
-include("./mb/mbtime.php");
-if ($mbxs==2) {
-//天降密宝
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=643;
-$npc[]=$mbid;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=red>【路边的野花】</font></a>"."<br>";
-} else{
-}
-} else{
-}
-/////////////////////////////////////////////////采花大盗活动////////////////////////////////
 
 echo "<font color=black>请选择出口</font>"."<br>";
 $cmid=$cmid+1;
