@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Hxxy\Http;
 
-use Hxxy\Auth\AccountService;
 use Hxxy\Auth\EnterService;
 use Hxxy\Bootstrap;
 use Hxxy\Config\AppConfig;
+use Hxxy\Player\IdService;
 use Hxxy\View\LoginPage;
 use Hxxy\View\PortalPage;
 use Hxxy\View\ZonePage;
@@ -71,23 +71,23 @@ final class Site
     public static function zone(?string $legacyRoot = null): void
     {
         Bootstrap::init($legacyRoot);
-        $wjid = (int) ($_GET['wjid'] ?? 0);
-        $pass = (string) ($_GET['pass'] ?? '');
-        $credential = AccountService::readCredential($wjid, $pass);
-        if (!$credential['ok']) {
+        LoginController::kai();
+        $wjid = LoginController::juesehao();
+        if (!IdService::isValidPlayerId($wjid)) {
             header('Location: login.php');
             exit;
         }
-        ZonePage::render($wjid, $pass, $credential['name'], AppConfig::zone2Url());
+        $name = (string) ($_SESSION['nicheng'] ?? '');
+        ZonePage::render($wjid, $name, AppConfig::zone2Url());
     }
 
     public static function enter(?string $legacyRoot = null): void
     {
         Bootstrap::init($legacyRoot);
+        LoginController::kai();
         try {
             EnterService::enter(
-                (int) ($_GET['wjid'] ?? 0),
-                (string) ($_GET['pass'] ?? ''),
+                LoginController::juesehao(),
                 (string) ($_GET['qy'] ?? '')
             );
         } catch (RuntimeException $e) {

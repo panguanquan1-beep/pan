@@ -11,6 +11,7 @@ require dirname(__DIR__) . '/src/autoload.php';
 
 use Hxxy\Auth\AccountService;
 use Hxxy\Auth\AuthService;
+use Hxxy\Player\IdService;
 use Hxxy\Module\Combat\BattlePage;
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
@@ -70,7 +71,7 @@ expect(BattlePage::Scene->value === 2, '逃跑仍回场景页');
 expect(Clock::isMaintenanceWindow(23, 50, 10000002), '23:50 维护');
 expect(!Clock::isMaintenanceWindow(23, 49, 10000002), '23:49 不维护');
 expect(!Clock::isMaintenanceWindow(0, 10, 10000002), '零点不维护');
-expect(!Clock::isMaintenanceWindow(23, 55, 10000001), '10000001 不受维护窗限制');
+expect(!Clock::isMaintenanceWindow(23, 55, IdService::START_PLAYER_ID), '起始角色号不受维护窗限制');
 expect(Clock::reuseSid(1200) && !Clock::reuseSid(1201), '进区复用 sid 的窗口是 1200');
 expect(Clock::sessionAlive(1799) && !Clock::sessionAlive(1800), '游戏内发呆 1800 秒下线');
 
@@ -85,7 +86,12 @@ expect(!str_starts_with($hash, md5('abc12345')), '新密码不再是 md5');
 expect(AuthService::jy('ab', '12345678', true) === '账号只能为3-30位字母、数字或下划线', '新注册拒绝过短账号');
 expect(AuthService::jy('abc', '1234567', true) !== null, '新注册密码短于 8 位拒绝');
 expect(AuthService::jy('abc_01', '12345678', true) === null, '新注册格式通过');
-expect(AuthService::jsh(1) === 10000001, '玩家号仍是 uid 加一千万');
+expect(IdService::nextUid(0) === IdService::START_UID, '空表时账号从起始号起');
+expect(IdService::nextUid(IdService::START_UID) === IdService::START_UID + 1, '下一个账号由 IdService 给出');
+expect(IdService::playerId(IdService::START_UID) === IdService::START_PLAYER_ID, '角色号与账号一一对应');
+expect(IdService::uidFromPlayerId(IdService::START_PLAYER_ID) === IdService::START_UID, '角色号能换回账号');
+expect(IdService::isValidPlayerId(IdService::START_PLAYER_ID), '起始角色号合法');
+expect(!IdService::isValidPlayerId(IdService::START_PLAYER_ID - 1), '比起始号小的不是角色');
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');

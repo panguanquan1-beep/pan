@@ -6,6 +6,7 @@ namespace Hxxy\Auth;
 
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
+use Hxxy\Player\IdService;
 
 /**
  * 选区之后的进游戏。账号行不存在就回登录，不再插入默认口令。
@@ -13,16 +14,12 @@ use Hxxy\Http\Clock;
  */
 final class EnterService
 {
-    public static function enter(int $wjid, string $pass, string $zone): void
+    public static function enter(int $wjid, string $zone): void
     {
-        if ($wjid <= 10000000 || $pass === '' || $zone === '') {
+        if (!IdService::isValidPlayerId($wjid) || $zone === '') {
             self::redirect('login.php');
         }
-        $credential = AccountService::readCredential($wjid, $pass);
-        if (!$credential['ok']) {
-            self::redirect('login.php?r=' . rawurlencode('请重新登录'));
-        }
-        $realUid = $wjid >= 10000000 ? $wjid - 10000000 : $wjid;
+        $realUid = IdService::uidFromPlayerId($wjid);
         if (!AccountService::accountExists($realUid)) {
             self::redirect('login.php?r=' . rawurlencode('请重新登录'));
         }

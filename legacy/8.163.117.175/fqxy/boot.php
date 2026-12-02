@@ -30,3 +30,4 @@ if ($autoload === '') {
 }
 
 require $autoload;
+\Hxxy\Http\LoginController::kai();

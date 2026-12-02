@@ -8,7 +8,7 @@ namespace Hxxy\Http;
  * 两套时间都按旧代码的算法，不合并。
  * 进区复用 sid：年月日折算后相差不超过 1200。
  * 游戏内发呆：真实 Unix 时间相差达到 1800 秒就下线。
- * 维护窗：只有 23:50–23:59，玩家 10000001 除外。
+ * 维护窗：只有 23:50–23:59，起始角色号除外。
  */
 final class Clock
 {
@@ -34,7 +34,7 @@ final class Clock
 
     public static function isMaintenanceWindow(int $hour, int $minute, int $wjid): bool
     {
-        if ($wjid === 10000001) {
+        if ($wjid === \Hxxy\Player\IdService::START_PLAYER_ID) {
             return false;
         }
         return $hour >= 23 && $minute >= 50;

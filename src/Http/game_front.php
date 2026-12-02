@@ -114,7 +114,11 @@ $cmd = '';
 $uid = '';
 $a1 = $_GET['sid'] ?? '';
 $cmd = $_GET['cmd'] ?? '';
-$wjid = $_GET['uid'] ?? '';
+\Hxxy\Http\LoginController::kai();
+$wjid = \Hxxy\Http\LoginController::juesehao();
+if (!\Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
+    xy_go_login('请重新登录');
+}
 $cdid = [];
 $clj = [];
 $npc = [];
@@ -147,7 +151,7 @@ if (DbIniStore::fileExists($file)) {
 
     $__noticeClick = (isset($_GET['skip_notice']) && (string) $_GET['skip_notice'] === '1')
         || (isset($_GET['temp_skip']) && (string) $_GET['temp_skip'] === '1');
-    if (!$__noticeClick && $cmd !== '' && (int) $wjid > 10000000) {
+    if (!$__noticeClick && $cmd !== '' && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
         include './ini/user_ini.php';
         $__noticeClj = (int) $iniFile->getItem('超链接值', $cmd);
         if ($__noticeClj === 766 || $__noticeClj === 767) {
@@ -157,7 +161,7 @@ if (DbIniStore::fileExists($file)) {
 
     if ($stime3 > 100 || $__noticeClick) {
         $stime = microtime(true);
-        if ($wjid > 10000000) {
+        if (\Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
             include './ini/user_ini.php';
             $ininame = 'ache/' . $wjid . '/user.ini';
             $iniFile = new iniFile($ininame);
@@ -212,7 +216,7 @@ if (DbIniStore::fileExists($file)) {
             xy_go_login('账号异常，请重新登录');
         }
 
-        if (($cmd == 1 || $cmd === '1') && (int) $wjid > 10000000) {
+        if (($cmd == 1 || $cmd === '1') && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
             if (!class_exists('PlayerInit', false)) {
                 require_once AppConfig::legacyRoot() . '/lib/PlayerInit.php';
             }
@@ -233,7 +237,7 @@ if (DbIniStore::fileExists($file)) {
             if (!class_exists('Party', false)) {
                 require_once AppConfig::legacyRoot() . '/lib/Party.php';
             }
-            if ((int) $wjid > 10000000) {
+            if (\Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
                 Party::dropDueToOffline((int) $wjid);
             }
             xy_go_login('登录超时，请重新登录');
@@ -313,7 +317,7 @@ if (DbIniStore::fileExists($file)) {
         $cdid[] = '';
         $npc[] = '';
 
-        if (isset($wjid) && isset($a1) && (int) $wjid > 10000000) {
+        if (isset($wjid) && isset($a1) && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
             require_once AppConfig::legacyRoot() . '/lib/GongnengSet.php';
             if (GongnengSet::needVerify((int) $wjid, $a1)) {
                 $__qklAllow = false;
@@ -334,7 +338,7 @@ if (DbIniStore::fileExists($file)) {
             }
         }
 
-        if (isset($wjid) && (int) $wjid > 10000000 && isset($cmdd)) {
+        if (isset($wjid) && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid) && isset($cmdd)) {
             require_once AppConfig::legacyRoot() . '/lib/PkBattle.php';
             $__pkOpp = PkBattle::shouldPull((int) $wjid, (int) $cmdd);
             if ($__pkOpp > 0) {
@@ -391,7 +395,7 @@ if (DbIniStore::fileExists($file)) {
     include './ini/sjyz_ini.php';
     $iniFile->updItem('毫秒时间', ['时间' => $time]);
 
-    if ($wjid == 10000001) {
+    if ((int) $wjid === \Hxxy\Player\IdService::START_PLAYER_ID) {
         $ininame = 'ache/' . $wjid . '/user.ini';
         $iniFile = new iniFile($ininame);
         $yymid = $iniFile->getItem('最后页面id', '页面id');

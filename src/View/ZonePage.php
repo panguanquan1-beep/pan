@@ -9,13 +9,12 @@ namespace Hxxy\View;
  */
 final class ZonePage
 {
-    public static function render(int $wjid, string $pass, string $name, string $zone2Url): void
+    public static function render(int $wjid, string $name, string $zone2Url): void
     {
         header('Content-type: text/html; charset=utf-8');
-        $query = 'wjid=' . rawurlencode((string) $wjid) . '&pass=' . rawurlencode($pass) . '&qy=1';
         $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-        $zone2 = htmlspecialchars($zone2Url . '?' . $query, ENT_QUOTES, 'UTF-8');
-        $zone1 = 'enter.php?' . htmlspecialchars($query, ENT_QUOTES, 'UTF-8');
+        $zone2 = htmlspecialchars($zone2Url, ENT_QUOTES, 'UTF-8');
+        $zone1 = 'enter.php?qy=1';
         echo '<!DOCTYPE html><html><head>';
         echo '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />';
         echo '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />';

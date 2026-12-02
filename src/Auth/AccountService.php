@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hxxy\Auth;
 
 use Hxxy\Config\AppConfig;
+use Hxxy\Player\IdService;
 use Hxxy\Infrastructure\Db\ConnectionKind;
 use Hxxy\Infrastructure\Db\Database;
 use PDO;
@@ -78,7 +79,7 @@ final class AccountService
             $pass,
             '',
         ]);
-        $wjid = $uid + 10000000;
+        $wjid = IdService::playerId($uid);
         self::writeCredential($wjid, $pass, $check['username']);
         return ['wjid' => $wjid, 'name' => $check['username'], 'pass' => $pass];
     }
@@ -101,7 +102,7 @@ final class AccountService
             throw new RuntimeException('账号或密码错误');
         }
         $name = isset($row['name']) ? (string) $row['name'] : '';
-        $wjid = $uid + 10000000;
+        $wjid = IdService::playerId($uid);
         self::writeCredential($wjid, $pass, $name);
         return ['wjid' => $wjid, 'name' => $name, 'pass' => $pass];
     }
@@ -163,15 +164,16 @@ final class AccountService
     private static function nextUid(PDO $pdo): int
     {
         $max = $pdo->query('SELECT MAX(uid) AS m FROM o_user_list')->fetch();
-        $next = ($max === false || $max['m'] === null || $max['m'] === '') ? 1 : ((int) $max['m'] + 1);
+        $dangqian = ($max === false || $max['m'] === null || $max['m'] === '') ? 0 : (int) $max['m'];
+        $next = IdService::nextUid($dangqian);
         foreach ([
             AppConfig::legacyRoot() . '/ache',
             AppConfig::fqxyRoot() . '/ache',
         ] as $dir) {
             foreach ((array) glob($dir . '/1*', GLOB_ONLYDIR) as $path) {
-                $uid = (int) basename((string) $path) - 10000000;
-                if ($uid >= $next) {
-                    $next = $uid + 1;
+                $uid = (int) basename((string) $path);
+                if (IdService::isValidUid($uid) && IdService::nextUid($uid) > $next) {
+                    $next = IdService::nextUid($uid);
                 }
             }
         }
@@ -180,12 +182,12 @@ final class AccountService
             AppConfig::fqxyRoot() . '/ache',
         ] as $prefix) {
             foreach (\DbIniStore::pathsByPrefix($prefix) as $key) {
-                if (preg_match('#/(\d{8,})/#', '/' . $key . '/', $m) !== 1) {
+                if (preg_match('#/(\d{5,})/#', '/' . $key . '/', $m) !== 1) {
                     continue;
                 }
-                $uid = (int) $m[1] - 10000000;
-                if ($uid >= $next) {
-                    $next = $uid + 1;
+                $uid = (int) $m[1];
+                if (IdService::isValidUid($uid) && IdService::nextUid($uid) > $next) {
+                    $next = IdService::nextUid($uid);
                 }
             }
         }

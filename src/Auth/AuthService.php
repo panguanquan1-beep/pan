@@ -6,6 +6,7 @@ namespace Hxxy\Auth;
 
 use Hxxy\Infrastructure\Db\ConnectionKind;
 use Hxxy\Infrastructure\Db\Database;
+use Hxxy\Player\IdService;
 use PDO;
 use PDOException;
 
@@ -18,9 +19,6 @@ use PDOException;
  */
 final class AuthService
 {
-    /** 游戏里的玩家号 = 账号 uid + 这段数。 */
-    public const PIAN_YI = 10_000_000;
-
     /**
      * 账号不存在时也做一次校验，避免别人从响应快慢猜出账号在不在。
      * 这不是任何一个真实密码。
@@ -65,7 +63,7 @@ final class AuthService
             $nicheng = $zhanghao;
         }
 
-        return ZhangHao::cg(self::jsh($uid), $nicheng);
+        return ZhangHao::cg(IdService::playerId($uid), $nicheng);
     }
 
     /**
@@ -120,7 +118,7 @@ final class AuthService
             return ZhangHao::sb('注册失败，请确认 password 字段至少能存 255 个字符');
         }
 
-        return ZhangHao::cg(self::jsh($uid), $zhanghao);
+        return ZhangHao::cg(IdService::playerId($uid), $zhanghao);
     }
 
     /**
@@ -173,12 +171,6 @@ final class AuthService
         return (bool) $cha->fetch();
     }
 
-    /** 账号 uid 换成游戏里的玩家号。 */
-    public static function jsh(int $uid): int
-    {
-        return $uid + self::PIAN_YI;
-    }
-
     /** 下一个账号号。要放在注册事务里调用。 */
     private function xyh(): int
     {
@@ -187,6 +179,6 @@ final class AuthService
         )->fetch();
         $zuidai = is_array($hang) ? (int) ($hang['m'] ?? 0) : 0;
 
-        return $zuidai + 1;
+        return IdService::nextUid($zuidai);
     }
 }
