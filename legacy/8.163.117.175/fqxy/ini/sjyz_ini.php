@@ -41,7 +41,7 @@ DbIniStore::filePutContents($file,"[刷新时间]");
 $iniFile = new iniFile($file);
 # 添加一个分类并直接添加子项
 $iniFile->addItem('时间验证',['初始' => 123]);
-$__sjyzTime = (isset($time) && is_numeric($time)) ? $time : microtime(true);
+$__sjyzTime = (isset($time) && is_numeric($time)) ? $time : 0;
 $iniFile->addItem('毫秒时间',['时间' => $__sjyzTime]);
 
 

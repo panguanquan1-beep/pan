@@ -149,7 +149,49 @@ final class LegacyFileStream
 
     public function stream_lock(int $operation): bool
     {
-        return is_resource($this->fp) && flock($this->fp, $operation);
+        if (!is_resource($this->fp)) {
+            return false;
+        }
+        // 手机外部存储经常不支持 flock。抢不到锁时旧页面会整页显示「服务器开小差了」。
+        // 先试真正的锁；如果同一目录里新建的探针文件也锁不上，说明这个盘不支持锁，放行。
+        if (self::$lockSupported === false) {
+            return true;
+        }
+        if (@flock($this->fp, $operation)) {
+            self::$lockSupported = true;
+            return true;
+        }
+        if (($operation & LOCK_UN) === LOCK_UN) {
+            return true;
+        }
+        if (self::sameDiskCanLock($this->fp)) {
+            return false;
+        }
+        self::$lockSupported = false;
+        return true;
+    }
+
+    private static ?bool $lockSupported = null;
+
+    private static function sameDiskCanLock($fp): bool
+    {
+        $meta = @stream_get_meta_data($fp);
+        $uri = is_array($meta) ? (string) ($meta['uri'] ?? '') : '';
+        $dir = ($uri !== '' && dirname($uri) !== '') ? dirname($uri) : sys_get_temp_dir();
+        $probe = $dir . '/.flock-probe-' . getmypid() . '-' . mt_rand();
+        return (bool) self::native(static function () use ($probe) {
+            $handle = @fopen($probe, 'c+');
+            if (!is_resource($handle)) {
+                return false;
+            }
+            $ok = @flock($handle, LOCK_EX | LOCK_NB);
+            if ($ok) {
+                flock($handle, LOCK_UN);
+            }
+            fclose($handle);
+            @unlink($probe);
+            return $ok;
+        });
     }
 
     public function stream_truncate(int $new_size): bool
