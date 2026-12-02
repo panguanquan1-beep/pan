@@ -161,6 +161,17 @@ $jieYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/templa
 expect(is_string($jieYe) && !str_contains($jieYe, 'QuestDb::complete') && !str_contains($jieYe, 'QuestDb::acceptRef') && str_contains($jieYe, 'QuestService'), 'NPC 对话的接取和交任务走 QuestService');
 $shengLiRen = file_get_contents(dirname(__DIR__) . '/src/Module/Combat/VictoryPage.php');
 expect(is_string($shengLiRen) && !str_contains($shengLiRen, 'QuestDb::onKill'), '杀怪进度不在胜利页里另记一笔');
+expect(is_file(dirname(__DIR__) . '/src/Module/Equip/EquipmentService.php'), '穿脱装备有 EquipmentService');
+expect(method_exists(\Hxxy\Module\Equip\EquipmentService::class, 'ruKou') && method_exists(\Hxxy\Module\Equip\EquipmentService::class, 'xie'), '穿上和卸下都在 EquipmentService');
+$chuanDai = file_get_contents(dirname(__DIR__) . '/src/Module/Equip/EquipmentService.php');
+expect(is_string($chuanDai) && str_contains($chuanDai, 'faDaoJu') && str_contains($chuanDai, 'cheHuiWu') && str_contains($chuanDai, 'ztt.ini'), '宝石回包和清属性缓存都在穿脱事务里');
+expect(is_string($chuanDai) && !str_contains($chuanDai, 'UPDATE player_char') && !str_contains($chuanDai, 'INSERT INTO player_char'), '穿脱不写角色属性');
+$beiBaoDong = file_get_contents(dirname(__DIR__) . '/src/Player/BagDongzuo.php');
+expect(is_string($beiBaoDong) && str_contains($beiBaoDong, 'EquipmentService') && !str_contains($beiBaoDong, 'unsocket'), '背包使用穿装备不再在事务外拆宝石');
+$yongYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy703.php');
+expect(is_string($yongYe) && str_contains($yongYe, 'EquipmentService'), '背包使用页的穿装备走 EquipmentService');
+$xieYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy710.php');
+expect(is_string($xieYe) && str_contains($xieYe, 'EquipmentService') && !str_contains($xieYe, 'ItemDb'), '卸下页不再走 ItemDb');
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');

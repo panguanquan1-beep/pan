@@ -258,7 +258,7 @@ trait BagDongzuo
             return new UseJieguo('物品不存在！<br/>', 701, $category);
         }
         if ((int) $hang['category_id'] === 1) {
-            return $this->chuandai($playerId, $hang);
+            return (new \Hxxy\Module\Equip\EquipmentService($this))->chuanZaiSuo($playerId, (int) $hang['id'])->chengYong();
         }
         if ((int) $hang['punch_holes'] > 0) {
             return new UseJieguo($this->mingHtml($hang) . '不能直接使用<br/>', 701, 5);
@@ -641,56 +641,6 @@ trait BagDongzuo
         $this->jiCi($playerId, $hang, $eff);
 
         return new UseJieguo('使用成功！战斗时每回合自动回复hp' . $xue . '点，剩余' . $sheng . '次<br/>', 701, $category);
-    }
-
-    /** @param array<string,mixed> $hang */
-    private function chuandai(int $playerId, array $hang): UseJieguo
-    {
-        if ((int) $hang['slot_id'] <= 0) {
-            return new UseJieguo('这不是装备！<br/>');
-        }
-        if ($this->dengji($playerId) < (int) $hang['level_req']) {
-            return new UseJieguo('等级不足，需要等级' . (int) $hang['level_req'] . '级！<br/>');
-        }
-        $cao = (int) $hang['slot_id'];
-        $huan = 0;
-        $this->youxi->beginTransaction();
-        try {
-            $cha = $this->youxi->prepare('SELECT player_item_id FROM player_equip WHERE player_id = ? AND slot_id = ? FOR UPDATE');
-            $cha->execute([$playerId, $cao]);
-            $jiu = $cha->fetch();
-            if (is_array($jiu)) {
-                $huan = (int) $jiu['player_item_id'];
-                $this->youxi->prepare("UPDATE player_item SET location = 'bag' WHERE id = ?")->execute([$huan]);
-                $this->youxi->prepare('DELETE FROM player_equip WHERE player_id = ? AND slot_id = ?')->execute([$playerId, $cao]);
-            }
-            $bang = ((int) $hang['bind_type'] & 2) ? 1 : (int) $hang['bound'];
-            $geng = $this->youxi->prepare("UPDATE player_item SET location = 'equip', bound = ?, holes = max_holes WHERE id = ? AND player_id = ? AND location = 'bag'");
-            $geng->execute([$bang, (int) $hang['id'], $playerId]);
-            if ($geng->rowCount() !== 1) {
-                $this->youxi->rollBack();
-
-                return new UseJieguo('穿戴失败！<br/>');
-            }
-            $this->youxi->prepare('INSERT INTO player_equip (player_id, slot_id, player_item_id) VALUES (?, ?, ?)')->execute([$playerId, $cao, (int) $hang['id']]);
-            $this->jiLu($playerId, (int) $hang['item_id'], (int) $hang['id'], 'equip', '0', '1', 'equip');
-            $this->youxi->commit();
-        } catch (Throwable $e) {
-            if ($this->youxi->inTransaction()) {
-                $this->youxi->rollBack();
-            }
-            error_log('equip: ' . $e->getMessage());
-
-            return new UseJieguo('穿戴失败！<br/>');
-        }
-        if ($huan > 0 && class_exists('ItemDb')) {
-            foreach (\ItemDb::gems($huan) as $g) {
-                \ItemDb::unsocket($playerId, (int) $g['id']);
-            }
-        }
-        $this->qingZhuangtai($playerId);
-
-        return new UseJieguo('你装备了' . $this->mingHtml($hang) . '<br/>', 709, 0);
     }
 
     /** @param array<string,mixed> $hang */

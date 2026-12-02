@@ -1,7 +1,13 @@
 <?php
 
 $fen = isset($_GET['bagcat']) ? max(0, (int) $_GET['bagcat']) : 0;
-$jieguo = \Hxxy\Player\BagService::kai()->useItem((int) $wjid, (int) $npcc, (int) ($_GET['ipick'] ?? 0), $fen);
+$bao = \Hxxy\Player\BagService::kai();
+$zhuang = (new \Hxxy\Module\Equip\EquipmentService($bao))->ruKou((int) $wjid, (int) $npcc);
+if ($zhuang !== null) {
+    $jieguo = $zhuang->chengYong();
+} else {
+    $jieguo = $bao->useItem((int) $wjid, (int) $npcc, (int) ($_GET['ipick'] ?? 0), $fen);
+}
 
 if ($jieguo->zhengYe) {
     echo $jieguo->html;

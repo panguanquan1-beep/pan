@@ -357,4 +357,10 @@ final class BagService
     {
         return $this->wuMing($itemId);
     }
+
+    /** 再放进这么多负重会不会超过背包容量。0 不算超。口径和商店买入相同。 */
+    public function fuZhongBuGou(int $playerId, string $zaiJia): bool
+    {
+        return $this->chaoZhong($playerId, $zaiJia);
+    }
 }
