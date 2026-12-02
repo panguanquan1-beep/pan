@@ -406,6 +406,22 @@ if (is_string($liBao)) {
     }
 }
 expect(str_contains($liBaoPian, 'suoWan') && str_contains($liBaoPian, 'kaiShiWu') && str_contains($liBaoPian, 'faDaoJu') && str_contains($liBaoPian, 'FOR UPDATE') && !str_contains($liBaoPian, 'ItemDb::give'), 'VIP 礼包在锁里的同一笔事务发货并写标记');
+expect(\Hxxy\Module\Sign\SignInService::xinNian('202501', '202601') && !\Hxxy\Module\Sign\SignInService::xinNian('202601', '202601') && !\Hxxy\Module\Sign\SignInService::xinNian('', '202601'), '签到跨年会清零，同年月不清');
+expect(\Hxxy\Module\Sign\SignInService::LEI[1]['tian'] === 2 && \Hxxy\Module\Sign\SignInService::LEI[5]['tian'] === 25 && \Hxxy\Module\Sign\SignInService::HUO_DIAN === [20, 50, 100, 200, 300, 500, 700], '签到五档和活跃度档位保持原门槛');
+$qianFu = file_get_contents(dirname(__DIR__) . '/src/Module/Sign/SignInService.php');
+expect(is_string($qianFu) && str_contains($qianFu, 'suoWan') && str_contains($qianFu, 'FOR UPDATE') && str_contains($qianFu, 'faDaoJu') && str_contains($qianFu, 'faYinLiang') && str_contains($qianFu, 'cheHuiWu'), '签到和活跃度在锁里发放，失败就回滚');
+foreach ([
+    'src/Module/Sign/views/sign_in.php',
+    'src/Module/Sign/views/active.php',
+    'src/Module/Sign/views/fuli.php',
+] as $shiTu) {
+    $wen = file_get_contents(dirname(__DIR__) . '/' . $shiTu);
+    expect(is_string($wen) && !str_contains($wen, 'mysql_query') && !str_contains($wen, 'ItemDb') && !str_contains($wen, 'PlayerDb') && !str_contains($wen, 'FuliActive'), $shiTu . ' 只负责画，不查库');
+}
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy307.php'), 'pages/fuli.php'), '福利中心旧页只打开新视图');
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy411.php'), 'pages/sign_tier.php'), '累计签到旧页只打开新领取');
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy763.php'), 'pages/street.php'), '福利动作旧页只打开新分发');
+expect(str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy302.php'), 'pages/sign_day.php') && !str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy302.php'), 'qd_pz.php'), '每日签到不再走旧的签到脚本');
 
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";

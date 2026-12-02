@@ -647,10 +647,17 @@ class StreetFeat
             return;
         }
         if (strpos($arg, 'fuli_claim_') === 0) {
-            $r = FuliActive::claimTier($wjid, (int)substr($arg, 11));
-            if (is_array($r)) {
-                foreach ($r as $line) echo $line . "<br/>";
-            } else echo $r . "<br/>";
+            if (!class_exists('Hxxy\\Module\\Sign\\SignInService', false)) {
+                $zi = dirname(__DIR__, 3) . '/src/autoload.php';
+                if (is_file($zi)) {
+                    require_once $zi;
+                }
+            }
+            $jie = \Hxxy\Module\Sign\SignInService::kai()->lingHuo((int)$wjid, (int)substr($arg, 11));
+            foreach ($jie->hang as $hang) {
+                echo '<font color=' . htmlspecialchars((string)$hang['se'], ENT_QUOTES, 'UTF-8') . '>'
+                    . htmlspecialchars((string)$hang['wen'], ENT_QUOTES, 'UTF-8') . '</font><br/>';
+            }
             echo self::a('返回福利中心', 307, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
             echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
             return;

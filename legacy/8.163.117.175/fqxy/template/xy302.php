@@ -1,4 +1,8 @@
 <?php
+if ((int) ($npcc ?? 0) === 30) {
+    require dirname(__DIR__, 4) . '/src/Module/Sign/pages/sign_day.php';
+    return;
+}
 require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
 
 
@@ -1399,47 +1403,6 @@ echo "<font color=red>对不起！此项材料任务已完成十次了请明日�
 } else{	
 echo "<font color=red>对不起！你的等级不足以来接取此项材料任务（".$rwdjyq."级以上）</font>"."<br>";
 } 
-
-
-
-} elseif ($npcc==30) {//每日签到占用
-
-include("./ini/qd_ini.php");
-include("./ini/hd_ini.php");
-$hdtime=($iniFile->getItem('活动时间',$npcc));
-$hdlq=1;
-if ($hdtime=="") {//如果没有值则添加新数据
-include("./yxpz/hd_pz.php");
-include("./ini/hd_ini.php");//重新获取缓存数据
-$hdtime=($iniFile->getItem('活动时间',$npcc));
-$hdlq=2;
-} else{	
-}
-
-
-
-
-$nowtime=date('Y-m-d H:i:s');
-$hdtime1 = substr($hdtime,0,10); 
-$nowtime1 = substr($nowtime,0,10); 	
-if($hdtime1!=$nowtime1&&$hdtime1!=""||$hdlq==2){//今天不是今天数据验证
-include("./sql/mysql.php");//调用数据库连接 
-$q2="hd".$wjid;
-$strsql = "update $q2 set hdtime='$nowtime' where hdid=$npcc";//物品id号必改值
-$result = PlayerSqlCompat::query($strsql);
-include("./ini/hd_ini.php");
-$iniFile->updItem('活动时间', [$npcc => $nowtime]);
-echo "<font color=red>恭喜你！签到成功！！</font>"."<br>";	
-
-include("./yxpz/qd_pz.php");//执行签到代码
-
-
-
-
-} else{	
-echo "<font color=red>对不起！你今日已经签到过了</font></br>"; 
-} 
-
 
 
 
