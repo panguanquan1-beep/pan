@@ -36,6 +36,9 @@ $q2="all_user";
 PlayerSqlCompat::query("set names utf8");
 $sql1=PlayerSqlCompat::query("select * from $q2 where wjid=$wjid and fl=1",$conn);
 $info1=@mysql_fetch_array($sql1);
+if (!is_array($info1)) {
+$info1=array('wjname'=>'','wjid'=>'','wjtime'=>'','utime'=>'','yj'=>'');
+}
 $uname=$info1[wjname];
 $wjuserid=$info1[wjid];
 $wjtime=$info1[wjtime];
@@ -68,6 +71,9 @@ $q2="all_user";
 PlayerSqlCompat::query("set names utf8");
 $sql1=PlayerSqlCompat::query("select * from $q2 where wjid=$wjid and fl=2",$conn);
 $info1=@mysql_fetch_array($sql1);
+if (!is_array($info1)) {
+$info1=array('wjname'=>'','wjid'=>'','wjtime'=>'','utime'=>'','yj'=>'');
+}
 $uname=$info1[wjname];
 $wjuserid=$info1[wjid];
 $wjtime=$info1[wjtime];

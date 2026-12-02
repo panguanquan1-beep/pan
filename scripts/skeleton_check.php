@@ -78,6 +78,8 @@ include $bare;
 $fromInclude = ob_get_clean();
 @unlink($bare);
 expect($got === 'ok', 'legacy 目录里的旧写法能被 include');
+$pz01 = file_get_contents($fqxy . '/pz/pz01.php');
+expect(is_string($pz01) && str_contains($pz01, "'dcmid值' => \$a5"), '开局页保存链接编号时使用变量 $a5');
 
 $lockDir = $fqxy . '/acher/hdjc';
 $lockFile = $lockDir . '/all_ip';

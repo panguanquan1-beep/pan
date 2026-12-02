@@ -80,6 +80,7 @@ if ($lastNoticeDate != $today && $jcok_temp && !$tempSkip) {
 }
 // ========================================================
 //检测封号
+$fhbl = 0;
 include("./ini/alluser_ini.php");
 
 $jy01=($iniFile->getItem('封号信息','永久'));
