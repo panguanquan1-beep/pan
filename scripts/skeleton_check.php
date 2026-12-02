@@ -10,6 +10,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/src/autoload.php';
 
 use Hxxy\Auth\AccountService;
+use Hxxy\Module\Combat\BattlePage;
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
 use Hxxy\Http\LinkBook;
@@ -56,6 +57,14 @@ expect(PageRouter::inRefreshWhitelist(701), '背包页仍允许停在原地');
 expect(!PageRouter::inRefreshWhitelist(703), '使用物品不是可重放的停留页');
 expect(!PageRouter::inRefreshWhitelist(2), '页号 2 不在白名单');
 expect(class_exists('CurrencyDb'), '银两类可以按名字加载');
+expect(BattlePage::deathReturn(0) === [0, 0], '渔村死亡回渔村广场');
+expect(BattlePage::deathReturn(1) === [1, 0], '其他地图死亡回长安十字街头');
+expect(BattlePage::formatExpLine('<font color=black>获得：16经验</font><br>') === '经验+16<br/>', '胜利页经验行');
+expect(BattlePage::formatExpLine('恭喜你！升级了<br>') === '恭喜你！升级了<br>', '升级句子保持原样');
+expect(BattlePage::Round->value === 348, '出手页号仍是 348');
+expect(BattlePage::Victory->value === 350, '胜利页号仍是 350');
+expect(BattlePage::Death->value === 349, '死亡页号仍是 349');
+expect(BattlePage::Scene->value === 2, '逃跑仍回场景页');
 
 expect(Clock::isMaintenanceWindow(23, 50, 10000002), '23:50 维护');
 expect(!Clock::isMaintenanceWindow(23, 49, 10000002), '23:49 不维护');
