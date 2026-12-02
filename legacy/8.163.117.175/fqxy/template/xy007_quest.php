@@ -448,9 +448,10 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             echo iv_link('继续', 7, $npcc, $__pv['extra']) . "<br/>";
             $__qHandled = true;
         } else {
-            $__t = array($__pv['text'] !== '' ? $__pv['text'] : $__tq['talk_text'], QuestDb::talkCommit($wjid, $__tq));
+            $__shuo = \Hxxy\Module\Quest\QuestService::kai()->shuo((int) $wjid, (int) $__tq['id']);
+            $__t = array($__pv['text'] !== '' ? $__pv['text'] : $__tq['talk_text'], $__shuo->html);
             echo "东海渔村<br/>" . $__h($__t[0]) . "<br/>";
-            foreach ($__t[1] as $__l) echo iv_h($__l) . "<br/>";
+            echo $__t[1];
             echo $__foot;
             $__qHandled = true;
         }
@@ -458,8 +459,14 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
     if (!$__qHandled && empty($__ktmHold)) { // KAITIANMEN_HOLD_ONTALK
         // yucun-chuanpiao：码头船夫(1393)——「前往长安城」已完成却没拿到船票的玩家，在这里补发 1007 的接取物品（船票/村长的信等），只发一次
         $__preLines = ((int)$__nid === 1393 && method_exists('QuestDb', 'repairSailTicket')) ? QuestDb::repairSailTicket($wjid) : array();
-        $__preOut = function () use (&$__preLines) { foreach ($__preLines as $__pl) echo iv_h($__pl) . "<br/>"; $__preLines = array(); };
-        QuestDb::onTalk($wjid, $__nid);
+        $__preOut = function () use (&$__preLines) {
+            foreach ($__preLines as $__pl) {
+                if (is_string($__pl) && strpos($__pl, '<') !== false) echo $__pl;
+                else echo iv_h($__pl) . '<br/>';
+            }
+            $__preLines = array();
+        };
+        \Hxxy\Module\Quest\QuestService::kai()->biao((int) $wjid, (int) $__nid);
         $__qc = QuestDb::completableAt($wjid, $__nid);
         foreach ($__qc as $__k => $__q) if (!empty($__q['done_level']) && $__lv < (int)$__q['done_level']) unset($__qc[$__k]);
         $__qa = $__qc ? array() : QuestDb::availableAt($wjid, $__lv, $__nid);
@@ -475,7 +482,8 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 echo iv_link('继续', 7, $npcc, $__pvDone['extra']) . "<br/>";
                 $__qHandled = true;
             } else {
-            $__r = QuestDb::complete($wjid, $__q['id']);
+            $__jiao = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $__q['id']);
+            $__r = ($__jiao->shouCi || $__jiao->ma === 'jiao' || $__jiao->ma === 'man' || $__jiao->ma === 'kou' || $__jiao->ma === 'mang') ? ($__jiao->html === '' ? array() : array($__jiao->html)) : false;
             if ($__r !== false && $__doneSrc === '' && !$__r) { // 无对白的交接环节：直接进入下一环
                 $__qc = array(); $__qa = QuestDb::availableAt($wjid, $__lv, $__nid);
             } elseif ($__r !== false) {
@@ -486,7 +494,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                     $__doneShow = $__pgN ? $__pgN[count($__pgN) - 1] : $__q['descr'];
                 }
                 echo $__area($__q); $__preOut(); echo ($__doneShow !== '' ? $__h($__doneShow) . "<br/>" : '');
-                foreach ($__r as $__l) echo iv_h($__l) . "<br/>";
+                foreach ($__r as $__l) echo $__l;
                 // 参考服：同一段对话未结束才显示「继续」（1001 初见后接 螃蟹泛滥，以及下方白名单）。
                 // 最后一页只给 返回NPC / 返回游戏；交完后需回场景再点 NPC 接下一环。
                 if ($__needContinue($__q['id'])) {
@@ -507,7 +515,8 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 $__pagesD = QuestDb::talkPages($__q['descr']);
                 echo $__area($__q) . $__h($__pagesD ? $__pagesD[count($__pagesD) - 1] : $__q['descr']) . "<br/>";
                 // yucun-chuanpiao：在发布 NPC 处补发自动接取时没发的接取奖励（经验/物品），船夫处再列出补发的船票
-                if (method_exists('QuestDb', 'grantPendingAt')) $__preLines = array_merge($__preLines, QuestDb::grantPendingAt($wjid, $__nid));
+                $__bu = \Hxxy\Module\Quest\QuestService::kai()->buFa((int) $wjid, (int) $__nid);
+                if ($__bu !== '') $__preLines[] = $__bu;
                 $__preOut();
                 $__progress = QuestDb::progress($wjid, $__q);
                 if ($__q['goal_type'] !== 'none' && $__q['goal_type'] !== 'skill') {
@@ -534,7 +543,8 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 echo iv_link('继续', 7, $npcc, $__pvAcc['extra']) . "<br/>";
                 $__qHandled = true;
             } else {
-            $__r = QuestDb::acceptRef($wjid, $__q);
+            $__jie = \Hxxy\Module\Quest\QuestService::kai()->jie((int) $wjid, (int) $__q['id'], true);
+            $__r = $__jie->ok ? ($__jie->html === '' ? array() : array($__jie->html)) : false;
             // 只有「没有任务说明、也没有奖励」的纯交接环节才直接跳到下一环；
             // 以前只看 done_text，1001 村长的担心、1004 打猎心得 这种有说明没奖励的任务会被吞掉、页面什么都不显示。
             if ($__r !== false && trim((string)$__q['descr']) === '' && $__q['done_text'] === '' && !$__r) { // 无对白的交接环节：直接进入下一环
@@ -542,20 +552,20 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             } elseif ($__r !== false) {
                 $__talkDone = false;
                 if ($__q['goal_type'] === 'talk' && QuestDb::talkTarget($__q) === (int)$__nid) {
-                    QuestDb::onTalk($wjid, $__nid);
-                    $__c = QuestDb::complete($wjid, $__q['id']);
-                    if ($__c !== false) { $__r = array_merge($__r, $__c); $__talkDone = true; }
+                    \Hxxy\Module\Quest\QuestService::kai()->biao((int) $wjid, (int) $__nid);
+                    $__c = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $__q['id']);
+                    if ($__c->shouCi || $__c->ma === 'man' || $__c->ma === 'kou') { $__r[] = $__c->html; $__talkDone = $__c->shouCi || $__c->ma === 'jiao'; }
                 }
                 // 参考服：把桂花酒交给醉道士时自动失去，不需要先在背包里使用；有酒则接取后立刻进入对白。
                 if ((int)$__q['id'] === 1021 && $__q['goal_type'] === 'item' && QuestDb::progress($wjid, $__q) >= QuestDb::needQty($__q)) {
-                    $__c = QuestDb::complete($wjid, $__q['id']);
-                    if ($__c !== false) { $__r = array_merge($__r, $__c); $__talkDone = true; }
+                    $__c = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $__q['id']);
+                    if ($__c->shouCi || $__c->ma === 'man' || $__c->ma === 'kou') { $__r[] = $__c->html; $__talkDone = $__c->shouCi; }
                 }
                 // 已在交任务 NPC 处、且物品已在包里：接取后立刻交（如回春药店交仙露）。
                 if (!$__talkDone && $__q['goal_type'] === 'item' && QuestDb::turnInNpc($__q) === (int)$__nid
                     && QuestDb::progress($wjid, $__q) >= QuestDb::needQty($__q)) {
-                    $__c = QuestDb::complete($wjid, $__q['id']);
-                    if ($__c !== false) { $__r = array_merge($__r, $__c); $__talkDone = true; }
+                    $__c = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $__q['id']);
+                    if ($__c->shouCi || $__c->ma === 'man' || $__c->ma === 'kou') { $__r[] = $__c->html; $__talkDone = $__c->shouCi; }
                 }
                 $__accShow = $__pvAcc['text'] !== '' ? $__pvAcc['text'] : $__q['descr'];
                 if ($__talkDone) {
@@ -564,7 +574,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                     elseif (isset($__q['done_text']) && $__q['done_text'] !== '') $__accShow = $__q['done_text'];
                 }
                 echo $__area($__q); $__preOut(); echo $__h($__accShow) . "<br/>";
-                foreach ($__r as $__l) echo iv_h($__l) . "<br/>";
+                foreach ($__r as $__l) echo $__l;
 if ($__needContinue($__q['id'])) {
                     // 1001 与 1002，以及参考服录到的同 NPC 多页对白：这一页之后点继续进入下一环
                     echo iv_link('继续', 7, $npcc) . "<br/>";

@@ -153,6 +153,14 @@ $siWang = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/templ
 expect(is_string($siWang) && str_contains($siWang, 'DeathPage::render'), '死亡页仍是满血送回');
 $yuGuai = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy010.php');
 expect(is_string($yuGuai) && str_contains($yuGuai, 'faLing'), '新的一场战斗才发令牌');
+expect(is_file(dirname(__DIR__) . '/src/Module/Quest/QuestService.php'), '任务结算有 QuestService');
+expect(method_exists(\Hxxy\Module\Quest\QuestService::class, 'jiao') && method_exists(\Hxxy\Module\Quest\QuestService::class, 'jiShaNei'), '交任务和杀怪进度都在 QuestService');
+$jiaoYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy750.php');
+expect(is_string($jiaoYe) && !str_contains($jiaoYe, 'QuestDb::complete') && str_contains($jiaoYe, 'QuestService'), '任务列表的交任务不再走旧的 complete');
+$jieYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy007_quest.php');
+expect(is_string($jieYe) && !str_contains($jieYe, 'QuestDb::complete') && !str_contains($jieYe, 'QuestDb::acceptRef') && str_contains($jieYe, 'QuestService'), 'NPC 对话的接取和交任务走 QuestService');
+$shengLiRen = file_get_contents(dirname(__DIR__) . '/src/Module/Combat/VictoryPage.php');
+expect(is_string($shengLiRen) && !str_contains($shengLiRen, 'QuestDb::onKill'), '杀怪进度不在胜利页里另记一笔');
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');

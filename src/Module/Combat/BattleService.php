@@ -173,6 +173,7 @@ final class BattleService
 
                 return new BattleJieguo(false, false, '银两发放失败！<br/>', '', 0, 0, '0', 0);
             }
+            $diaoHtml .= (new \Hxxy\Module\Quest\QuestService($this->bao))->jiShaNei($playerId, $npcIds);
             $cun = $jingHtml . "你赢了这场战斗<br/>" . $diaoHtml;
             $db->prepare(
                 "UPDATE player_state_kv SET seq = 1 WHERE player_id = ? AND domain = '" . self::YU . "' AND section_name = 'token' AND field_name = 'id'"

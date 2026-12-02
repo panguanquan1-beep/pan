@@ -218,7 +218,7 @@ final class VictoryPage
 
 
         echo "你赢了这场战斗<br/>";
-        $__dropOut = $__zhanJie->diaoHtml;
+        $__dropOut = $__zhanJie->diaoHtml . \Hxxy\Module\Quest\QuestService::kai()->jiaoSha((int) $wjid);
         // 姻缘考验房【拾得】【寒山】082/084：每天首次击杀随机掉 50~100 个【50万夫妻声望】
         require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/YinyuanBoss.php');
         foreach ($__gbAllKilled as $__gbKid) {
@@ -246,7 +246,6 @@ final class VictoryPage
         $__gbSeen = array();
         $__wcsFloorKilled = 0;
         foreach ($__gbAllKilled as $__gbKid) {
-            QuestDb::onKill($wjid, (int)$__gbKid);
             require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/WucaiTrial.php';
             require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcStore.php';
             $__mrow = NpcStore::combat((int)$__gbKid);
@@ -266,11 +265,6 @@ final class VictoryPage
             foreach ($__fb['drops'] as $__fbLine) $__dropOut .= htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach (Zhuanzhi39::onKill($wjid, (int)$__gbKid) as $__km) echo htmlspecialchars($__km, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach (Zhuanzhi79::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0]) as $__km) echo htmlspecialchars($__km, ENT_QUOTES, "UTF-8") . "<br/>";
-        }
-        foreach ($__gbAllKilled as $__gbKid) {
-            if (isset($__gbSeen[(int)$__gbKid])) continue;
-            $__gbSeen[(int)$__gbKid] = 1;
-            foreach (QuestDb::killMsgs($wjid, (int)$__gbKid) as $__km) echo htmlspecialchars($__km, ENT_QUOTES, "UTF-8") . "<br/>";
         }
         echo $__dropOut;
 

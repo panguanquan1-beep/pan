@@ -1064,6 +1064,46 @@ trait BagDongzuo
         return $sheng;
     }
 
+    /** 按物品号从背包扣。不够、或只有上锁的格子时，一个都不扣。 */
+    protected function kouWuPinNei(int $playerId, int $itemId, string $n, string $reason): bool
+    {
+        $n = $this->shu($n);
+        if ($itemId <= 0 || $this->bi($n, '1') < 0) {
+            return false;
+        }
+        $cha = $this->youxi->prepare(
+            "SELECT id, qty FROM player_item
+             WHERE player_id = ? AND location = 'bag' AND item_id = ? AND locked = 0
+             ORDER BY id FOR UPDATE"
+        );
+        $cha->execute([$playerId, $itemId]);
+        $hang = $cha->fetchAll();
+        $he = '0';
+        foreach ($hang as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $he = $this->jia($he, $this->shu((string) $row['qty']));
+        }
+        if ($this->bi($he, $n) < 0) {
+            return false;
+        }
+        $sheng = $n;
+        foreach ($hang as $row) {
+            if (!is_array($row) || $this->bi($sheng, '1') < 0) {
+                break;
+            }
+            $you = $this->shu((string) $row['qty']);
+            $kou = $this->bi($you, $sheng) <= 0 ? $you : $sheng;
+            if ($this->kou($playerId, (int) $row['id'], $kou, $reason) === false) {
+                return false;
+            }
+            $sheng = $this->jian($sheng, $kou);
+        }
+
+        return $this->bi($sheng, '0') === 0;
+    }
+
     protected function gaiYinliang(int $playerId, string $delta): bool
     {
         $delta = trim($delta);

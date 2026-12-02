@@ -332,6 +332,17 @@ final class BagService
         return $this->faWu($playerId, $itemId, $shuLiang, $yuanYin);
     }
 
+    public function kouWuPin(int $playerId, int $itemId, string $shuLiang, string $yuanYin): bool
+    {
+        return $this->kouWuPinNei($playerId, $itemId, $shuLiang, $yuanYin);
+    }
+
+    /** @return array{ok:bool,up:int,level:int,exp:string,bag:int} */
+    public function faJingYanXian(int $playerId, string $jingYan, int $zuiDuo, bool $diuYu): array
+    {
+        return $this->jiaJingyan($playerId, $jingYan, $zuiDuo, $diuYu);
+    }
+
     public function faYinLiang(int $playerId, string $bian): bool
     {
         return $this->gaiYinliang($playerId, $bian);

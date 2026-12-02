@@ -92,7 +92,9 @@ case 'qd': // 142 任务对话（点开即接）
     $q = QuestDb::def($arg);
     if ($q && (int)$q['giver_npc'] > 0) $q = null; // NPC 任务只能在 NPC 处接
     if ($q && page_lock()) {
-        if (!QuestDb::accept($wjid, $q['id'], (int)pv_info($wjid)['等级']) && $q['kind'] === '阵营' && !QuestDb::state($wjid, $q['id'])) echo "你还没有加入阵营！" . iv_link('加入阵营', 760, 0) . "<br/>";
+        $__jie = \Hxxy\Module\Quest\QuestService::kai()->jie((int) $wjid, (int) $q['id'], false);
+        if ($__jie->ma === 'zhen') echo "你还没有加入阵营！" . iv_link('加入阵营', 760, 0) . "<br/>";
+        elseif ($__jie->ma === 'man' || $__jie->ma === 'mang') echo $__jie->html;
         page_unlock();
     }
     if (!$q) { echo "没有这个任务<br/>"; } else {
@@ -171,8 +173,8 @@ case 'wc': // 完成任务领奖
     echo "[我的任务]<br/>";
     if ($key === 'wc' && $q && (int)$q['giver_npc'] > 0) $q = null; // NPC 任务在 NPC 处交
     if ($key === 'wc' && $q && page_lock()) {
-        $r = QuestDb::complete($wjid, $q['id']); page_unlock();
-        echo $r === false ? "任务尚未完成！<br/>" : "完成任务【" . iv_h($q['name']) . "】<br/>" . implode('<br/>', array_map('iv_h', $r)) . "<br/>";
+        $r = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $q['id']); page_unlock();
+        echo $r->yeMian((string) $q['name']);
         echo iv_link('返回任务列表', 750, 'renwu') . "<br/>----------<br/>" . $back;
         break;
     }
@@ -210,14 +212,18 @@ case 'nj': // NPC 处交任务
     echo "<font color=red>" . iv_h(QuestDb::npcName($nid)) . "</font><br/>";
     if (!$here) { echo "这里没有这个任务<br/>"; }
     elseif ($key === 'nq') {
-        if ((int)$q['giver_npc'] === $nid && page_lock()) { QuestDb::accept($wjid, $q['id'], (int)pv_info($wjid)['等级']); page_unlock(); }
+        if ((int)$q['giver_npc'] === $nid && page_lock()) {
+            $__jie = \Hxxy\Module\Quest\QuestService::kai()->jie((int) $wjid, (int) $q['id'], false);
+            if ($__jie->ma === 'man' || $__jie->ma === 'mang' || $__jie->ma === 'zhen') echo $__jie->html;
+            page_unlock();
+        }
         $s = QuestDb::state($wjid, $q['id']);
         echo "【" . iv_h($q['name']) . "】<br/>" . $qh($q['descr']) . "<br/>";
         echo ($s && $s['state'] === 'active') ? "（已接受，可在" . iv_link('任务', 750, 'rw_' . $q['id']) . "中查看进度）<br/>" : "你现在还不能接这个任务<br/>";
     } else {
         $r = false;
-        if (QuestDb::turnInNpc($q) === $nid && page_lock()) { $r = QuestDb::complete($wjid, $q['id']); page_unlock(); }
-        echo $r === false ? "任务尚未完成！<br/>" : "完成任务【" . iv_h($q['name']) . "】<br/>" . implode('<br/>', array_map('iv_h', $r)) . "<br/>";
+        if (QuestDb::turnInNpc($q) === $nid && page_lock()) { $r = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $q['id']); page_unlock(); }
+        echo $r === false ? "任务尚未完成！<br/>" : $r->yeMian((string) $q['name']);
         if ($r !== false && $q['next_id'] && ($nq = QuestDb::def($q['next_id'])) && (int)$nq['giver_npc'] === $nid) echo iv_link(iv_h(QuestDb::title($nq)) . '(可接)', 750, 'nq_' . $nq['id'] . '_' . $nid) . "<br/>";
     }
     echo "----------<br/>" . $backScene;

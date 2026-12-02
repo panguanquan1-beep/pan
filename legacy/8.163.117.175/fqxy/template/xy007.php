@@ -75,7 +75,7 @@ if (page_lock()) {
         $__qHandled = true;
         $npcNoFooter = true;
     } else {
-    include(__DIR__ . "/xy007_quest.php"); // 参考服式任务对话（有任务时代替 NPC 普通页）
+    include(__DIR__ . "/xy007_quest.php"); // 接任务、对话、交任务走 QuestService
     }
     if (!empty($__zz79Go) || !empty($GLOBALS['__ktmGo'])) {
         page_unlock();
