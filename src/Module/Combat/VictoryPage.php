@@ -243,7 +243,6 @@ final class VictoryPage
         require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestCargoChest.php');
         include_once(\Hxxy\Config\AppConfig::fqxyRoot() . '/wp/player_view.php');
         $__gbPos = explode(',', pv_pos($wjid) . ',');
-        $__gbSeen = array();
         $__wcsFloorKilled = 0;
         foreach ($__gbAllKilled as $__gbKid) {
             require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/WucaiTrial.php';
