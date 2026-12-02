@@ -40,10 +40,9 @@ class GuardToken
 
     public static function bagQty($wjid)
     {
-        if (!class_exists('ItemDb', false)) {
-            require_once __DIR__ . '/ItemDb.php';
-        }
-        return ItemDb::qty($wjid, self::ITEM_ID, 'bag');
+        $n = \Hxxy\Player\BagService::kai()->legacyQty($wjid, self::ITEM_ID, 'bag');
+
+        return is_int($n) ? $n : (int) $n;
     }
 
     /**
@@ -210,9 +209,6 @@ class GuardToken
         if (self::isInPlayerParty($wjid)) {
             return 0;
         }
-        if (!class_exists('ItemDb', false)) {
-            require_once __DIR__ . '/ItemDb.php';
-        }
         $qty = self::bagQty($wjid);
         if ($qty < self::AUTO_MIN) {
             return 0;
@@ -221,8 +217,9 @@ class GuardToken
         $need = self::MAX_SHEN;
         $got = 0;
         $i = 0;
+        $bao = \Hxxy\Player\BagService::kai();
         while ($i < $need) {
-            if (ItemDb::consume($wjid, self::ITEM_ID, 1, 'use:guard_token_auto', 'guard_token_auto') === false) {
+            if ($bao->legacyConsume($wjid, self::ITEM_ID, 1, 'use:guard_token_auto', 'guard_token_auto') === false) {
                 break;
             }
             $got++;

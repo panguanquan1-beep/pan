@@ -4,8 +4,6 @@ require_once __DIR__ . '/wan.php';
 /**
  * 角色数据（DB）：小开关 player_kv、命石 player_mingshi
  */
-require_once __DIR__ . '/ItemDb.php';
-
 class PlayerDb
 {
     // 命石：每级1点；每点 hp+625 攻击+400 防御+500 魔攻+375（参考 406）
@@ -14,10 +12,15 @@ class PlayerDb
         'def' => array('防之命石', '防御', 500), 'mag' => array('魔之命石', '魔攻', 375),
     );
 
+    private static function ku()
+    {
+        return \Hxxy\Infrastructure\Db\Database::gameMysqli();
+    }
+
     private static function q($sql, $types = '', $params = array())
     {
-        $st = ItemDb::conn()->prepare($sql);
-        if (!$st) { error_log('PlayerDb prepare: ' . ItemDb::conn()->error); return false; }
+        $st = self::ku()->prepare($sql);
+        if (!$st) { error_log('PlayerDb prepare: ' . self::ku()->error); return false; }
         if ($types !== '') { $refs = array($types); foreach ($params as $k => $v) $refs[] = &$params[$k]; call_user_func_array(array($st, 'bind_param'), $refs); }
         if (!$st->execute()) { error_log('PlayerDb execute: ' . $st->error); $st->close(); return false; }
         return $st;
@@ -40,7 +43,7 @@ class PlayerDb
             $done = true;
             return true;
         }
-        $db = ItemDb::conn();
+        $db = self::ku();
         if (!$db) return false;
         if (class_exists('PatchFlag', false) && PatchFlag::has($db, $flag)) {
             $done = true;

@@ -8,8 +8,6 @@
  * 同一请求内的多次 save() 只更新内存并标记脏数据，在请求结束时一次性写入，
  * 避免旧 iniFile::updItem 每改一个键就 DELETE+全量 INSERT 一遍。
  */
-require_once __DIR__ . '/ItemDb.php';
-
 class PlayerStateDb
 {
     private static $cache = array();
@@ -18,6 +16,11 @@ class PlayerStateDb
     private static function cacheKey($pid, $domain)
     {
         return (int)$pid . '/' . (string)$domain;
+    }
+
+    private static function ku()
+    {
+        return \Hxxy\Infrastructure\Db\Database::gameMysqli();
     }
 
     private static function registerFlush()
@@ -42,7 +45,7 @@ class PlayerStateDb
         if ($pid <= 0 || !in_array($domain, array('zt', 'ztt', 'yl'), true)) return false;
         $ck = self::cacheKey($pid, $domain);
         if (isset(self::$cache[$ck])) return !empty(self::$cache[$ck]['exists']);
-        $st = ItemDb::conn()->prepare('SELECT 1 FROM player_state_kv WHERE player_id=? AND domain=? LIMIT 1');
+        $st = self::ku()->prepare('SELECT 1 FROM player_state_kv WHERE player_id=? AND domain=? LIMIT 1');
         if (!$st) return false;
         $st->bind_param('is', $pid, $domain);
         $ok = $st->execute();
@@ -58,8 +61,8 @@ class PlayerStateDb
         if ($pid <= 0 || !in_array($domain, array('zt', 'ztt', 'yl'), true)) return array();
         $ck = self::cacheKey($pid, $domain);
         if (isset(self::$cache[$ck])) return self::$cache[$ck]['data'];
-        $st = ItemDb::conn()->prepare('SELECT section_name,field_name,field_value FROM player_state_kv WHERE player_id=? AND domain=? ORDER BY seq,section_name,field_name');
-        if (!$st) { error_log('PlayerStateDb load prepare: ' . ItemDb::conn()->error); return array(); }
+        $st = self::ku()->prepare('SELECT section_name,field_name,field_value FROM player_state_kv WHERE player_id=? AND domain=? ORDER BY seq,section_name,field_name');
+        if (!$st) { error_log('PlayerStateDb load prepare: ' . self::ku()->error); return array(); }
         $st->bind_param('is', $pid, $domain);
         if (!$st->execute()) { error_log('PlayerStateDb load execute: ' . $st->error); $st->close(); return array(); }
         $res = $st->get_result();
@@ -147,7 +150,7 @@ class PlayerStateDb
         if (isset(self::$cache[$ck]['persisted']) && self::dataEqual(self::$cache[$ck]['persisted'], $data)) {
             return true;
         }
-        $db = ItemDb::conn();
+        $db = self::ku();
         $join = class_exists('DbIniStore', false) && method_exists('DbIniStore', 'joiningTransaction') && DbIniStore::joiningTransaction();
         if (!$join) {
             if (!$db->begin_transaction()) { error_log('PlayerStateDb transaction start failed: ' . $db->error); return false; }
@@ -222,7 +225,7 @@ class PlayerStateDb
         if ($pid <= 0 || !in_array($domain, array('zt', 'ztt', 'yl'), true)) return false;
         $ck = self::cacheKey($pid, $domain);
         unset(self::$cache[$ck]);
-        $st = ItemDb::conn()->prepare('DELETE FROM player_state_kv WHERE player_id=? AND domain=?');
+        $st = self::ku()->prepare('DELETE FROM player_state_kv WHERE player_id=? AND domain=?');
         if (!$st) return false;
         $st->bind_param('is', $pid, $domain);
         $ok = $st->execute();
@@ -235,7 +238,7 @@ class PlayerStateDb
         $pid = (int)$pid;
         if ($pid <= 0) return false;
         foreach (array('zt', 'ztt', 'yl') as $domain) unset(self::$cache[self::cacheKey($pid, $domain)]);
-        $st = ItemDb::conn()->prepare('DELETE FROM player_state_kv WHERE player_id=?');
+        $st = self::ku()->prepare('DELETE FROM player_state_kv WHERE player_id=?');
         if (!$st) return false;
         $st->bind_param('i', $pid);
         $ok = $st->execute();

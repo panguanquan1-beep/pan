@@ -58,6 +58,61 @@ trait BagJiu
         }
     }
 
+    public function legacyQty(mixed $pid, mixed $item, mixed $loc = 'bag'): int|string
+    {
+        $pid = (int) $pid;
+        $item = (int) $item;
+        $wei = strtolower(preg_replace('/[^a-z_]/', '', (string) $loc) ?? '');
+        if ($wei === '') {
+            $wei = 'bag';
+        }
+        if ($pid <= 0 || $item <= 0) {
+            return 0;
+        }
+
+        return $this->shuLiang($pid, $item, $wei);
+    }
+
+    public function legacyConsume(mixed $pid, mixed $item, mixed $n, mixed $reason = '', mixed $op = ''): bool
+    {
+        $pid = (int) $pid;
+        $item = (int) $item;
+        $liang = $this->shu((string) $n);
+        $yuan = (string) $reason;
+        $cao = (string) $op;
+        if ($cao !== '') {
+            $yuan .= ':' . $cao;
+        }
+        if ($pid <= 0 || $item <= 0 || $this->bi($liang, '1') < 0) {
+            return false;
+        }
+        $wai = $this->youxi->inTransaction();
+        if (!$wai) {
+            $this->kaiShiWu();
+        }
+        try {
+            $cheng = $this->kouWuPin($pid, $item, $liang, $yuan);
+            if (!$cheng) {
+                if (!$wai && $this->youxi->inTransaction()) {
+                    $this->cheHuiWu();
+                }
+
+                return false;
+            }
+            if (!$wai) {
+                $this->tiJiaoWu();
+            }
+
+            return true;
+        } catch (\Throwable) {
+            if (!$wai && $this->youxi->inTransaction()) {
+                $this->cheHuiWu();
+            }
+
+            return false;
+        }
+    }
+
     /** @return array{bag:string,warehouse:string} */
     public function legacyBalances(mixed $pid): array
     {
