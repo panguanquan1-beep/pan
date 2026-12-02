@@ -170,6 +170,33 @@ foreach (glob(dirname(__DIR__) . '/public/*.php') ?: [] as $file) {
 }
 expect($hits === [], '新代码里没有补账号用的 123456');
 
+$front = file_get_contents(dirname(__DIR__) . '/src/Http/game_front.php');
+$quiet = '';
+if (is_string($front)) {
+    $depth = 0;
+    $on = false;
+    foreach (explode("\n", $front) as $line) {
+        if (!$on && str_contains($line, 'function xy_quiet_legacy_notice')) {
+            $on = true;
+        }
+        if (!$on) {
+            continue;
+        }
+        $quiet .= $line . "\n";
+        $depth += substr_count($line, '{') - substr_count($line, '}');
+        if ($depth === 0 && str_contains($quiet, '{')) {
+            break;
+        }
+    }
+}
+expect($quiet !== '', '入口收起原来的 Notice');
+if ($quiet !== '') {
+    eval($quiet);
+    expect(xy_quiet_legacy_notice(E_WARNING, 'Undefined array key "玩家名字"') === true, '未定义数组键不打到页面');
+    expect(xy_quiet_legacy_notice(E_WARNING, 'Undefined variable $cmid') === true, '未定义变量不打到页面');
+    expect(xy_quiet_legacy_notice(E_WARNING, 'include(./wj/ztt.php): Failed to open stream: No such file or directory') === false, '文件打不开仍然显示');
+}
+
 if ($failed > 0) {
     echo "合计失败 {$failed} 项\n";
     exit(1);

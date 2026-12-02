@@ -45,6 +45,33 @@ if (!function_exists('xy_write_cmd_links')) {
 
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
+// PHP 5 里这些是 Notice，旧入口用 E_ALL & ~E_NOTICE 藏起来。PHP 8 升成 Warning 后会铺满页面。
+if (!function_exists('xy_quiet_legacy_notice')) {
+    function xy_quiet_legacy_notice(int $severity, string $message): bool
+    {
+        if ($severity !== E_WARNING && $severity !== E_NOTICE && $severity !== E_DEPRECATED) {
+            return false;
+        }
+        $prefixes = [
+            'Undefined variable',
+            'Undefined array key',
+            'Undefined index',
+            'Undefined offset',
+            'Undefined property',
+            'Trying to access array offset',
+            'Attempt to read property',
+            'Attempt to modify property',
+            'Trying to get property',
+        ];
+        foreach ($prefixes as $prefix) {
+            if (strncmp($message, $prefix, strlen($prefix)) === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+set_error_handler('xy_quiet_legacy_notice');
 ob_start();
 header('Content-type: text/html; charset=utf-8');
 ?>
