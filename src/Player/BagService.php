@@ -287,4 +287,63 @@ final class BagService
 
         return $wen . '两';
     }
+
+    /** 战斗结算要用的同一条连接、同一把锁。事务由调用方开关。 */
+    public function suoWan(int $playerId): bool
+    {
+        return $this->suo($playerId);
+    }
+
+    public function jieWan(int $playerId): void
+    {
+        $this->jiesuo($playerId);
+    }
+
+    public function kaiShiWu(): void
+    {
+        $this->youxi->beginTransaction();
+    }
+
+    public function tiJiaoWu(): void
+    {
+        $this->youxi->commit();
+    }
+
+    public function cheHuiWu(): void
+    {
+        if ($this->youxi->inTransaction()) {
+            $this->youxi->rollBack();
+        }
+    }
+
+    public function lianJie(): PDO
+    {
+        return $this->youxi;
+    }
+
+    /** @return array{ok:bool,up:int,level:int,exp:string,bag:int} */
+    public function faJingYan(int $playerId, string $jingYan): array
+    {
+        return $this->jiaJingyan($playerId, $jingYan, 0, false);
+    }
+
+    public function faDaoJu(int $playerId, int $itemId, string $shuLiang, string $yuanYin): string
+    {
+        return $this->faWu($playerId, $itemId, $shuLiang, $yuanYin);
+    }
+
+    public function faYinLiang(int $playerId, string $bian): bool
+    {
+        return $this->gaiYinliang($playerId, $bian);
+    }
+
+    public function xieJingYan(int $playerId, int $dengJi, string $jingYan, int $beiBao): void
+    {
+        $this->xieDengji($playerId, $dengJi, $jingYan, $beiBao);
+    }
+
+    public function wuPinMing(int $itemId): string
+    {
+        return $this->wuMing($itemId);
+    }
 }

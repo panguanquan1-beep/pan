@@ -142,6 +142,17 @@ foreach (['xy736.php', 'xy737.php', 'xy738.php', 'xy739.php'] as $yeMing) {
     expect(!str_contains($wen, 'buy_price'), $yeMing . ' 不再读 buy_price');
     expect(!str_contains($wen, 'iv_silver'), $yeMing . ' 不再用旧的银两读写');
 }
+expect(is_file(dirname(__DIR__) . '/src/Module/Combat/BattleService.php'), '普通怪结算有 BattleService');
+expect(method_exists(\Hxxy\Module\Combat\BattleService::class, 'jieSuan') && method_exists(\Hxxy\Module\Combat\BattleService::class, 'faLing'), '战斗令牌和单事务结算都在 BattleService');
+$shengLi = file_get_contents(dirname(__DIR__) . '/src/Module/Combat/VictoryPage.php');
+expect(is_string($shengLi) && !str_contains($shengLi, 'DropRoll::roll') && !str_contains($shengLi, 'ItemDb::give') && !str_contains($shengLi, 'ini_pzz023.php'), '胜利页不再各自发放经验和掉落');
+expect(str_contains($shengLi, 'jieSuan'), '胜利页走一次性结算');
+$chuShou = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy348.php');
+expect(is_string($chuShou) && str_contains($chuShou, 'RoundPage::render'), '出手页仍负责这一回合');
+$siWang = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy349.php');
+expect(is_string($siWang) && str_contains($siWang, 'DeathPage::render'), '死亡页仍是满血送回');
+$yuGuai = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy010.php');
+expect(is_string($yuGuai) && str_contains($yuGuai, 'faLing'), '新的一场战斗才发令牌');
 
 $rewritten = LegacySource::quoteBareKeys('<?php $row = ["ip" => "ok"]; $got = $row[ip];');
 expect(str_contains($rewritten, "\$row['ip']"), '未加引号的键会补上引号');

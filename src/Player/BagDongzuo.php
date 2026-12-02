@@ -1097,7 +1097,7 @@ trait BagDongzuo
     /**
      * @return array{ok:bool,up:int,level:int,exp:string,bag:int}
      */
-    private function jiaJingyan(int $playerId, string $n, int $zuiDuo, bool $diuYu): array
+    protected function jiaJingyan(int $playerId, string $n, int $zuiDuo, bool $diuYu): array
     {
         $n = $this->shu($n);
         $kong = ['ok' => false, 'up' => 0, 'level' => 0, 'exp' => '0', 'bag' => 0];
@@ -1403,7 +1403,7 @@ trait BagDongzuo
         ]);
     }
 
-    private function xieDengji(int $playerId, int $level, string $exp, int $bag): void
+    protected function xieDengji(int $playerId, int $level, string $exp, int $bag): void
     {
         $wenjian = 'ache/' . $playerId . '/zt.ini';
         if (class_exists('iniFile', false) && class_exists('DbIniStore', false) && \DbIniStore::fileExists($wenjian)) {
@@ -1723,7 +1723,7 @@ trait BagDongzuo
         return $out;
     }
 
-    private function wuMing(int $id): string
+    protected function wuMing(int $id): string
     {
         $cha = $this->youxi->prepare('SELECT name FROM item_def WHERE id = ?');
         $cha->execute([$id]);

@@ -127,6 +127,8 @@ require_once(__DIR__ . "/../../lib/WucaiTrial.php");
 WucaiTrial::resetBattleDamage($wjid);
 include_once("./wj/group_battle.php");
 gb_init_companions($iniFile, $npcc, $wjid); // 场上有 2～3 只同名怪时，有几率连打
+$__zhanLing = \Hxxy\Module\Combat\BattleService::kai()->faLing((int) $wjid);
+$iniFile->updItem('战斗令牌', ['值' => $__zhanLing]);
 // 参考服战斗开始页不显示怪物台词（docs/战斗页参考/01_战斗开始.html）
 // echo "<font color=black>$nname:$ntake</font>"."<br>";
 //第一次战斗宠物id写入

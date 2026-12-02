@@ -18,6 +18,26 @@ final class VictoryPage
         // 胜利页按参考服（西游踏凌霄）格式：生命-0 / 经验+N / 你赢了这场战斗 / 任务:… / 得到… / [返回游戏]
         // 参考页见 docs/战斗页参考/04_胜利.html、05_胜利_双头海龙.html
         echo "生命-0<br/>";
+        include("./ini/npc_ini.php");
+        $__zhan = \Hxxy\Module\Combat\BattleService::kai();
+        $__zhanLingRaw = $iniFile->getItem('战斗令牌', '值');
+        $__zhanLing = is_string($__zhanLingRaw) ? $__zhanLingRaw : '';
+        if ($__zhanLing === '') {
+            $__zhanLing = $__zhan->faLing((int) $wjid);
+            include("./ini/npc_ini.php");
+            $iniFile->updItem('战斗令牌', ['值' => $__zhanLing]);
+        }
+        $__zhanYi = $__zhan->yiJing((int) $wjid, $__zhanLing);
+        if ($__zhanYi !== null) {
+            echo $__zhanYi;
+            $cmid = $cmid + 1;
+            $cdid[] = $cmid;
+            $clj[] = 2;
+            $npc[] = 0;
+            echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='0'>返回游戏</a><br/>";
+
+            return;
+        }
         $zhblq=$npcc;
         // 群战：把其余倒下的怪经验并入本场；掉落和击杀任务按每只结算
         if (!isset($__gbAllKilled) || !is_array($__gbAllKilled) || count($__gbAllKilled) < 1) {
@@ -117,6 +137,8 @@ final class VictoryPage
         //爆装爆物爆经验代码
 
         //得到经验
+        $jy = 0;
+        $jyts = '';
         if ($npjy>0) {
         $jy=$npjy;//设置限制使用得到的经验
         //调用zf.ini是否存在
@@ -149,27 +171,54 @@ final class VictoryPage
             $jy = (int)$jy * (int)$__featMul;
             $jyts = (isset($jyts)?$jyts:'') . "（祝福经验x" . (int)$__featMul . "）";
         }
+        }
+        $__zhanQian = ($jyts !== '') ? ('祝福：' . $jyts . '<br/>') : '';
+        $__zhanGuai = array();
+        foreach ($__gbAllKilled as $__gbKid) {
+            $__zhanGuai[] = (int) $__gbKid;
+        }
+        $__zhanJie = $__zhan->jieSuan((int) $wjid, $__zhanLing, (string) (int) $jy, '0', $__zhanGuai, $__zhanQian);
+        if (!$__zhanJie->ok || !$__zhanJie->shouCi) {
+            echo $__zhanJie->jingHtml;
+            $cmid = $cmid + 1;
+            $cdid[] = $cmid;
+            $clj[] = 2;
+            $npc[] = 0;
+            echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='0'>返回游戏</a><br/>";
 
-        ob_start();
-        include("./pz/ini_pzz023.php");//调用ini缓存位置
-        $__expOut = ob_get_clean();
-        // 参考服写法「经验+N」，其它（升级、宠物经验等）原样保留
-        echo \Hxxy\Module\Combat\BattlePage::formatExpLine($__expOut);
-        } else{
+            return;
+        }
+        echo $__zhanJie->jingHtml;
+        if ($jy > 0) {
+            include("./ini/npc_ini.php");
+            $cwcz2 = ($iniFile->getItem('怪物编号', '初始'));
+            $cwidd = ($iniFile->getItem('怪物1号属性', '初始'));
+            if ($cwcz2 == 2 || $cwcz2 == 3) {
+                require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/PetSystem.php';
+                include("./wj/cwjfdj.php");
+                include("./ini/cw_ini.php");
+                $lvl = ($iniFile->getItem('宠物等级', $cwidd));
+                $jy1 = ($iniFile->getItem('宠物经验', $cwidd));
+                $lvl1 = \PetSystem::expNeed($lvl);
+                include("./pz/ini_pz012.php");
+            }
+        }
+        if ($__zhanJie->shengJi > 0) {
+            $inina = "ztt.ini";
+            $path = './ache/' . $wjid;
+            $file = $path . "/" . $inina;
+            if (function_exists('_unlink')) {
+                _unlink($file);
+            }
+            include("./wj/ztt.php");
+            include("./ini/zt_ini.php");
+            $iniFile->updItem('玩家信息', ['红' => $wjxx1['血'], '蓝' => $wjxx1['蓝']]);
         }
         //得到经验
 
 
-        //爆物品（新物品系统：monster_drop 表，掉落直接进背包；旧 $wpdz 掉落表引用的物品已删除，不再使用）
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/ItemDb.php');
         echo "你赢了这场战斗<br/>";
-        $__dropOut = ''; // 参考服掉落行在任务进度之后
-        foreach ($__gbAllKilled as $__gbKid) {
-            require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/DropRoll.php');
-            foreach (DropRoll::roll($wjid, (int)$__gbKid) as $__drop) {
-                $__dropOut .= "得到" . htmlspecialchars($__drop[0], ENT_QUOTES, 'UTF-8') . "x" . (int)$__drop[1] . "<br/>";
-            }
-        }
+        $__dropOut = $__zhanJie->diaoHtml;
         // 姻缘考验房【拾得】【寒山】082/084：每天首次击杀随机掉 50~100 个【50万夫妻声望】
         require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/YinyuanBoss.php');
         foreach ($__gbAllKilled as $__gbKid) {
