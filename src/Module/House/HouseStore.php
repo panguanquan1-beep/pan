@@ -169,8 +169,6 @@ final class HouseStore
     /** @return array<string,mixed> */
     private function guan(int $playerId): array
     {
-        require_once AppConfig::legacyRoot() . '/lib/ItemDb.php';
-        require_once AppConfig::legacyRoot() . '/lib/CurrencyDb.php';
         $ku = \ItemDb::conn();
         $wen = '';
         if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {

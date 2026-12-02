@@ -3,8 +3,6 @@
 /**
  * 0351 功能分发。活跃度领取走 SignInService，其余仍由 StreetFeat 处理。
  */
-require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/StreetFeat.php';
-
 $ininalock = $wjid . '_lock' . '.txt';
 include './ini/zsini.php';
 if ($zsspd == 1) {

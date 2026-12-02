@@ -499,13 +499,6 @@ final class SignInService
     private function guangBo(int $playerId, string $wen): void
     {
         try {
-            $wenJian = AppConfig::legacyRoot() . '/lib/ChatStore.php';
-            if (!class_exists(\ChatStore::class, false) && is_file($wenJian)) {
-                require_once $wenJian;
-            }
-            if (!class_exists(\ChatStore::class, false)) {
-                return;
-            }
             $html = "<font color='red'>[系统]恭喜玩家" . htmlspecialchars($this->ming($playerId) . $wen, ENT_QUOTES, 'UTF-8') . '</font>';
             \ChatStore::appendSys($html);
             \ChatStore::appendQueue($html);

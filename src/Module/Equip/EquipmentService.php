@@ -454,19 +454,14 @@ final class EquipmentService
             }
         }
         $tao = [];
-        if (class_exists(\ItemDb::class, false)) {
+        if (class_exists(\ItemDb::class)) {
             foreach (\ItemDb::setStatus($chuan) as $st) {
                 if (is_array($st)) {
                     $tao[] = (string) \ItemDb::setLine($st);
                 }
             }
         }
-        $jing = '';
-        $cheng = AppConfig::legacyRoot() . '/lib/AchieveDb.php';
-        if (is_file($cheng)) {
-            require_once $cheng;
-            $jing = (string) \AchieveDb::campRefineSquares($playerId);
-        }
+        $jing = (string) \AchieveDb::campRefineSquares($playerId);
 
         return [
             'tiShi' => isset($GLOBALS['ivTopMsg']) ? (string) $GLOBALS['ivTopMsg'] : '',
@@ -487,9 +482,7 @@ final class EquipmentService
         if (!function_exists('pv_info') && is_file($ren)) {
             require_once $ren;
         }
-        if (!class_exists(\ItemDb::class, false) && is_file($gen . '/lib/ItemDb.php')) {
-            require_once $gen . '/lib/ItemDb.php';
-        }
+        class_exists(\ItemDb::class);
     }
 
     /** @param array<string,mixed> $hang */

@@ -78,7 +78,7 @@ final class StatusPage
             $hui = (string) \ConditionalBadgeDb::render($playerId, $vip, (int) $qu($wjxx, '等级', '0'));
         }
         $tu = '';
-        if (class_exists(\AchieveDb::class, false) && class_exists(\RefImg::class, false)) {
+        if (class_exists(\AchieveDb::class) && class_exists(\RefImg::class, false)) {
             foreach (\AchieveDb::titles($playerId) as $hang) {
                 if (is_array($hang)) {
                     $tu .= \RefImg::title($hang['img'] ?? '', $hang['name'] ?? '');
@@ -107,7 +107,7 @@ final class StatusPage
         $menTu = class_exists(\RefImg::class, false)
             ? (string) \RefImg::menpai($wjxx['门派'] ?? 0, $wjxx['性别'] ?? 0, $playerId)
             : '';
-        $sha = class_exists(\PlayerDb::class, false) && \PlayerDb::get($playerId, 'shalu', '1') === '1';
+        $sha = \PlayerDb::get($playerId, 'shalu', '1') === '1';
         $mian = is_array($wjxx1) ? $wjxx1 : [];
         $zong = class_exists(\ItemDb::class, false) ? \ItemDb::equipTotals($playerId) : [];
         if (!is_array($zong)) {
@@ -288,10 +288,8 @@ final class StatusPage
             '/lib/RefImg.php',
             '/lib/VipIcon.php',
             '/lib/FactionCamp.php',
-            '/lib/AchieveDb.php',
             '/lib/ConditionalBadgeDb.php',
             '/lib/TitleDb.php',
-            '/lib/PlayerDb.php',
             '/fqxy/wp/item_view.php',
             '/lib/PlayerSqlCompat.php',
         ] as $wei) {

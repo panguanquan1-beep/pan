@@ -335,7 +335,6 @@ if (DbIniStore::fileExists($file)) {
         }
 
         if (isset($wjid) && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid) && isset($cmdd)) {
-            require_once AppConfig::legacyRoot() . '/lib/PkBattle.php';
             $__pkOpp = PkBattle::shouldPull((int) $wjid, (int) $cmdd);
             if ($__pkOpp > 0) {
                 $cmdd = 522;

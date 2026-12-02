@@ -14,13 +14,19 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-// 旧页面直接写 CurrencyDb:: 这类类名，很多模板没有 require。按 lib/类名.php 补上。
+// 旧页面直接写 ItemDb:: 这类类名。已经收进 src/Legacy 的，先加载代理，不再打开 lib 里的同名文件。
 spl_autoload_register(static function (string $class): void {
     if ($class === '' || str_contains($class, '\\')
         || $class === 'Dongtian' || $class === 'FeatQuest'
         || $class === 'InnSleep' || $class === 'NpcFunc' || $class === 'NpcBuy'
         || $class === 'PlayerInit' || $class === 'MenpaiGate'
         || $class === 'HouseButler' || $class === 'HouseFurnitureCatalog') {
+        return;
+    }
+    $dai = __DIR__ . '/Legacy/' . $class . '.php';
+    if (is_file($dai)) {
+        require_once $dai;
+
         return;
     }
     $root = \Hxxy\Config\AppConfig::legacyRoot();

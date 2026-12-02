@@ -86,6 +86,16 @@ foreach ([
 }
 expect(is_file(dirname(__DIR__) . '/src/Module/House/furniture_items.php'), '家具表在 src');
 expect(is_string($__zai) && str_contains($__zai, "\$class === 'HouseButler'") && str_contains($__zai, "\$class === 'HouseFurnitureCatalog'"), '自动加载不再去旧库找管家和家具表');
+expect(is_file(dirname(__DIR__) . '/src/Legacy/ItemDb.php'), '物品库代理在 src');
+$__wu = file_get_contents(dirname(__DIR__) . '/src/Legacy/ItemDb.php');
+expect(is_string($__wu) && !str_contains($__wu, 'legacyRoot(') && str_contains($__wu, 'faDaoJu'), '背包发放转到新背包，代理不走旧根目录');
+$__yin = file_get_contents(dirname(__DIR__) . '/src/Legacy/CurrencyDb.php');
+expect(is_string($__yin) && str_contains($__yin, 'faYinLiang') && !str_contains($__yin, 'legacyRoot('), '背包银两转到新背包');
+$__jing = file_get_contents(dirname(__DIR__) . '/src/Legacy/PlayerDb.php');
+expect(is_string($__jing) && str_contains($__jing, 'faJingYanXian'), '经验转到新背包');
+$__zhuan = file_get_contents($root . '/lib/ItemDb.php');
+expect(is_string($__zhuan) && !str_contains($__zhuan, 'class ItemDb'), '旧物品文件只剩转发');
+expect(is_string($__zai) && str_contains($__zai, '/Legacy/'), '自动加载先找代理');
 expect(PageRouter::resolve(2105)['template'] === 'template/xy787.php', '2101–2122 转到 xy787');
 expect(PageRouter::resolve(1)['template'] === 'template/xy001.php', '页号 1 仍是 xy001');
 expect(str_ends_with((string) PageRouter::resolve(32000)['template'], 'src/Module/Faction/pages/hall.php'), '32000 直接打开国家页');
@@ -257,7 +267,7 @@ $huiHe = file_get_contents(dirname(__DIR__) . '/src/Module/Combat/RoundPage.php'
 expect(is_string($huiHe) && str_contains($huiHe, 'kaiMen'), '出手页先消耗回合令牌');
 $kouLanYe = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/wj/sh05.php');
 expect(is_string($kouLanYe) && str_contains($kouLanYe, '__skillYiKou'), '已经扣过的蓝不会在旧公式里再扣一次');
-$xueShu = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/QuestDb.php');
+$xueShu = file_get_contents(dirname(__DIR__) . '/src/Legacy/QuestDb.php');
 $xuePian = substr($xueShu, (int) strpos($xueShu, 'function learnSkill'), 240);
 expect(str_contains($xuePian, 'SkillService') && !str_contains($xuePian, '10000000'), '学会技能走 SkillService，不再卡角色号');
 
@@ -511,7 +521,7 @@ foreach ([
 }
 $jieYin = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy772.php');
 expect(strpos($jieYin, 'camp_gate.php') !== false && strpos($jieYin, 'camp_gate.php') < strpos($jieYin, 'FactionCamp.php'), '入营退营在加载旧阵营类之前接手');
-$daShi = (string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/StreetFeat.php');
+$daShi = (string) file_get_contents(dirname(__DIR__) . '/src/Legacy/StreetFeat.php');
 $daShiPian = substr($daShi, (int) strpos($daShi, 'function guojiaDashi'), 400);
 expect(str_contains($daShiPian, 'country.php') && !str_contains($daShiPian, 'CountrySystem'), '玄武大街的国家大使只打开新国家页');
 expect(\Hxxy\Module\Faction\CountryStore::xiuFei(0, 1) === 10 && \Hxxy\Module\Faction\CountryStore::xiuFei(0, 2) === 21 && \Hxxy\Module\Faction\CountryStore::xiuYiHua(2) === 21, '修炼声望按原公式累加');
@@ -592,8 +602,8 @@ $bian = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Dungeon/EdgeP
 expect(str_contains($bian, 'suoWan') && str_contains($bian, 'kaiShiWu') && str_contains($bian, 'cheHuiWu') && str_contains($bian, 'FOR UPDATE') && !str_contains($bian, 'ItemDb') && !str_contains($bian, 'PlayerDb') && !str_contains($bian, 'FubenAlign'), '边缘击杀和传送在背包锁里入账');
 expect(str_contains($qiMen, 'kouChuan') && str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/fqxy/template/xy313.php'), 'kouChuan'), '炉口、枉死城、双龙桥、地府和任务传送先扣钱再走');
 $zhuanDui = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Job/ZhuanzhiStore.php');
-expect(str_contains($zhuanDui, 'function tuiJin') && str_contains($zhuanDui, 'function quShui') && str_contains((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/Zhuanzhi39.php'), 'tuiJin'), '转职中途经验和物品跟阶段在同一笔里');
-$chong = substr((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/FubenAlign.php'), (int) strpos((string) file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/FubenAlign.php'), 'function resetLjlHard'), 500);
+expect(str_contains($zhuanDui, 'function tuiJin') && str_contains($zhuanDui, 'function quShui') && str_contains((string) file_get_contents(dirname(__DIR__) . '/src/Legacy/Zhuanzhi39.php'), 'tuiJin'), '转职中途经验和物品跟阶段在同一笔里');
+$chong = substr((string) file_get_contents(dirname(__DIR__) . '/src/Legacy/FubenAlign.php'), (int) strpos((string) file_get_contents(dirname(__DIR__) . '/src/Legacy/FubenAlign.php'), 'function resetLjlHard'), 500);
 expect(str_contains($chong, 'chongLu') && !str_contains($chong, 'claimed'), '老君炉重置不再清掉已领取');
 expect(!is_file(dirname(__DIR__) . '/legacy/8.163.117.175/lib/Marriage.php'), '旧婚姻类已从仓库删掉');
 

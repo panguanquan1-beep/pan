@@ -169,7 +169,6 @@ final class VictoryPage
         } else{
         }
         //4倍经验
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/FuliActive.php';
         $__featMul = FuliActive::expMul($wjid);
         if ($__featMul > 1) {
             $jy = (int)$jy * (int)$__featMul;
@@ -198,7 +197,6 @@ final class VictoryPage
             $cwcz2 = ($iniFile->getItem('怪物编号', '初始'));
             $cwidd = ($iniFile->getItem('怪物1号属性', '初始'));
             if ($cwcz2 == 2 || $cwcz2 == 3) {
-                require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/PetSystem.php';
                 include("./wj/cwjfdj.php");
                 include("./ini/cw_ini.php");
                 $lvl = ($iniFile->getItem('宠物等级', $cwidd));
@@ -240,16 +238,11 @@ final class VictoryPage
         $npcc=$zhblq;
 
         //杀怪任务
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestDb.php');
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/PlayerDb.php');
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/Zhuanzhi39.php');
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/Zhuanzhi79.php');
         require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestCargoChest.php');
         include_once(\Hxxy\Config\AppConfig::fqxyRoot() . '/wp/player_view.php');
         $__gbPos = explode(',', pv_pos($wjid) . ',');
         $__wcsFloorKilled = 0;
         foreach ($__gbAllKilled as $__gbKid) {
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/WucaiTrial.php';
             require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcStore.php';
             $__mrow = NpcStore::combat((int)$__gbKid);
             if (WucaiTrial::isTowerNpc((int)$__gbKid)) {
@@ -258,13 +251,11 @@ final class VictoryPage
                 $__wcsFloorKilled = $__cur;
             }
             QuestCargoChest::onWin($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/IceTower.php';
             $__ice = IceTower::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__ice['task'] as $__iceLine) echo htmlspecialchars($__iceLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__ice['drops'] as $__iceLine) $__dropOut .= htmlspecialchars($__iceLine, ENT_QUOTES, "UTF-8") . "<br/>";
             $__fbJie = \Hxxy\Module\Dungeon\DungeonStore::kai()->jiSha($wjid, (int) $__gbKid, (int) $__gbPos[0], (int) $__gbPos[1]);
             \Hxxy\Module\Dungeon\DungeonPage::xian($__fbJie);
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/FubenAlign.php';
             $__fb = FubenAlign::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__fb['task'] as $__fbLine) echo htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__fb['drops'] as $__fbLine) $__dropOut .= htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
@@ -274,7 +265,6 @@ final class VictoryPage
         echo $__dropOut;
 
         // 伽蓝纳祥套 6 件技能「伽蓝广纳」：本场累计伤害 5% 转银两（打武财神再 +10%）
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/WucaiTrial.php';
         $__jl = WucaiTrial::jialanSilver($wjid, $__wcsFloorKilled > 0);
         if (!empty($__jl[1])) echo htmlspecialchars($__jl[1], ENT_QUOTES, "UTF-8") . "<br/>";
 

@@ -214,11 +214,9 @@ final class QuestBoard
                 if (!$q || !$s || $s['state'] !== 'active') {
                     echo '没有这个任务<br/>';
                 } elseif ($q['kind'] === '转职') {
-                    require_once AppConfig::legacyRoot() . '/lib/Zhuanzhi79.php';
                     if ((int) $q['id'] === (int) \Zhuanzhi79::QID) {
                         echo iv_h(\QuestDb::title($q)) . '<br/>' . \Zhuanzhi79::detail($wjid);
                     } else {
-                        require_once AppConfig::legacyRoot() . '/lib/Zhuanzhi39.php';
                         echo iv_h(\QuestDb::title($q)) . '<br/>' . \Zhuanzhi39::detail($wjid);
                     }
                 } else {

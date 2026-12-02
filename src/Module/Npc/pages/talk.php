@@ -50,13 +50,11 @@ if (page_lock()) {
         }
     }
 
-    require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/StreetFeat.php';
     if ($shui) {
         if (!isset($__qHandled)) {
             $__qHandled = false;
         }
     } elseif (isset($npcc) && ((int) $npcc === 30203 || (int) $npcc === 30204)) {
-        require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/FubenAlign.php';
         if ((int) $npcc === 30203) {
             echo '<font color=black>恶魔广场出现时间如下：</font><br/>';
             echo '<font color=black>每日时间：上午10:00～10:36，下午14:00～14:36，晚上20:00～20:36，凌时00:00～00:36</font><br/>';
@@ -86,9 +84,6 @@ if (page_lock()) {
         $__qHandled = true;
     }
     if (!$__qHandled && empty($shui)) {
-        if (!class_exists('KaitianmenQuest', false)) {
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/KaitianmenQuest.php';
-        }
         if (KaitianmenQuest::renderPlainXianzi($wjid, $npcc)) {
             $npcNoFooter = true;
         } else {
@@ -106,8 +101,6 @@ if (page_lock()) {
                             echo iv_link('南城客栈（免费）', 20, 500) . '<br/>';
                         } else {
                             $ti = '需要船票才能出航，请先向村长领取船票。';
-                            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestDb.php';
-                            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/ItemDb.php';
                             $ba = QuestDb::state($wjid, 1008);
                             $qi = QuestDb::state($wjid, 1007);
                             $piao = ItemDb::qty($wjid, 9402);
@@ -127,14 +120,9 @@ if (page_lock()) {
                 \Hxxy\Module\Npc\NpcShop::kai()->renderActions((int) $wjid, (int) $npcc);
                 if (!$ziYou) {
                     \Hxxy\Module\Npc\NpcDesk::kai()->renderXiaoerBuy((int) $npcc);
-                    require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/HunyuanBless.php';
                     HunyuanBless::renderNpcMenu($npcc);
-                    $hun = \Hxxy\Config\AppConfig::legacyRoot() . '/lib/XianhunUpgrade.php';
-                    if (is_file($hun)) {
-                        require_once $hun;
-                        if (class_exists('XianhunUpgrade', false)) {
-                            XianhunUpgrade::renderNpcMenu($npcc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
-                        }
+                    if (class_exists('XianhunUpgrade')) {
+                        XianhunUpgrade::renderNpcMenu($npcc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
                     }
                 }
             }

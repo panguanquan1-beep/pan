@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Hxxy\Module\Sign;
 
-use Hxxy\Config\AppConfig;
 use Hxxy\View\Lian;
 
 /** 福利中心。旧的 307 只打开这里。 */
@@ -13,23 +12,14 @@ final class FuliPage
     public static function xian(string $ye = '', bool $congDaShi = false): void
     {
         $wan = (int) ($GLOBALS['wjid'] ?? 0);
-        $gen = AppConfig::legacyRoot();
-        $qu = $gen . '/lib/FubenAlign.php';
-        if (is_file($qu)) {
-            require_once $qu;
-        }
-        if (class_exists(\FubenAlign::class, false) && \FubenAlign::qlInZone($wan)) {
+        if (\FubenAlign::qlInZone($wan)) {
             echo '本区域禁用该功能！<br/>';
             global $a1, $cmid, $cdid, $clj, $npc;
             \FubenAlign::echoBack($wan, $a1, $cmid, $cdid, $clj, $npc, 0);
 
             return;
         }
-        $ren = $gen . '/lib/QuestDb.php';
-        if (is_file($ren)) {
-            require_once $ren;
-        }
-        $deng = class_exists(\QuestDb::class, false) ? (int) \QuestDb::level($wan) : 0;
+        $deng = (int) \QuestDb::level($wan);
         $lian = new Lian();
         $ye = $ye !== '' ? $ye : (string) ($_GET['act'] ?? 'active');
         if (!in_array($ye, ['active', 'sign', 'privilege', 'promo'], true)) {
@@ -51,17 +41,11 @@ final class FuliPage
                 'yi' => in_array($id, $shu['ling'], true),
             ];
         }
-        $fu = $gen . '/lib/FuliActive.php';
-        if (is_file($fu)) {
-            require_once $fu;
-        }
         $ruYi = ['kai' => false, 'sheng' => ''];
-        if (class_exists(\FuliActive::class, false)) {
-            $ruYi['kai'] = \FuliActive::hasRuyi($wan);
-            $ruYi['sheng'] = \FuliActive::ruyiLeftText($wan);
-            if ($shu['ming'] === '') {
-                $shu['ming'] = \FuliActive::playerName($wan);
-            }
+        $ruYi['kai'] = \FuliActive::hasRuyi($wan);
+        $ruYi['sheng'] = \FuliActive::ruyiLeftText($wan);
+        if ($shu['ming'] === '') {
+            $shu['ming'] = \FuliActive::playerName($wan);
         }
         if ($shu['ming'] === '') {
             $shu['ming'] = '少侠';

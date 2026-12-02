@@ -619,14 +619,7 @@ final class PetService
 
     private function buJiNeng(int $playerId, string $chongId): void
     {
-        $wen = AppConfig::legacyRoot() . '/lib/PetSystem.php';
-        if (!is_file($wen)) {
-            return;
-        }
-        require_once $wen;
-        if (class_exists('PetSystem', false)) {
-            \PetSystem::grantDefaultSkills($playerId, $chongId);
-        }
+        \PetSystem::grantDefaultSkills($playerId, $chongId);
     }
 
     private function qingHuan(int $playerId, string $chongId = ''): void
@@ -727,11 +720,6 @@ final class PetService
             'lie' => ['shu' => '0/' . self::SHANG_XIAN, 'hang' => [], 'gua' => ['wen' => '挂牌宠物列表', 'ye' => 823, 'npc' => 0]],
             'hui' => ['wen' => '返回游戏', 'ye' => 2, 'npc' => 0],
         ];
-        $wen = AppConfig::legacyRoot() . '/lib/PetSystem.php';
-        if (!is_file($wen)) {
-            return $kong;
-        }
-        require_once $wen;
         \PetSystem::ensureSchema();
         $ini = \PetSystem::loadIni($playerId);
         \PetSystem::grantAllDefaults($playerId, $ini);
