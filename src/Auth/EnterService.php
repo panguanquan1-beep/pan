@@ -88,7 +88,6 @@ final class EnterService
             ]);
         }
 
-        require_once AppConfig::legacyRoot() . '/lib/GuardToken.php';
         \GuardToken::clearOnLogin($wjid, $sid);
         \GuardToken::deliverVipGift($wjid);
         \DbIniStore::flushAll();

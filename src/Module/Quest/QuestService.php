@@ -457,11 +457,8 @@ final class QuestService
     /** @param array<string,mixed> $q */
     private function wanHou(int $playerId, array $q): void
     {
-        if ((int) ($q['id'] ?? 0) === 1103 && is_file(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestCargoChest.php')) {
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestCargoChest.php';
-            if (class_exists('QuestCargoChest', false)) {
-                \QuestCargoChest::clear($playerId);
-            }
+        if ((int) ($q['id'] ?? 0) === 1103) {
+            \QuestCargoChest::clear($playerId);
         }
         $this->jiHuo($playerId, $q);
     }

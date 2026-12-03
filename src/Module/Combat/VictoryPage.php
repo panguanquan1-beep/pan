@@ -49,7 +49,6 @@ final class VictoryPage
             $__gbAllKilled = array((int)$zhblq);
         }
         if (count($__gbAllKilled) > 1) {
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcStore.php';
             $__gbExpSkipOne = true; // 第一只的经验已在 $npjy 里，其余每只再加（同名怪 id 相同，不能按 id 跳过）
             foreach ($__gbAllKilled as $__gbKid) {
                 if ($__gbExpSkipOne && (int)$__gbKid === (int)$zhblq) { $__gbExpSkipOne = false; continue; }
@@ -222,7 +221,6 @@ final class VictoryPage
         echo "你赢了这场战斗<br/>";
         $__dropOut = $__zhanJie->diaoHtml . \Hxxy\Module\Quest\QuestService::kai()->jiaoSha((int) $wjid);
         // 姻缘考验房【拾得】【寒山】082/084：每天首次击杀随机掉 50~100 个【50万夫妻声望】
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/YinyuanBoss.php');
         foreach ($__gbAllKilled as $__gbKid) {
             foreach (YinyuanBoss::onKill($wjid, (int)$__gbKid) as $__ybDrop) {
                 $__dropOut .= "得到" . htmlspecialchars($__ybDrop[0], ENT_QUOTES, 'UTF-8') . "x" . (int)$__ybDrop[1] . "<br/>";
@@ -238,12 +236,10 @@ final class VictoryPage
         $npcc=$zhblq;
 
         //杀怪任务
-        require_once(\Hxxy\Config\AppConfig::legacyRoot() . '/lib/QuestCargoChest.php');
         include_once(\Hxxy\Config\AppConfig::fqxyRoot() . '/wp/player_view.php');
         $__gbPos = explode(',', pv_pos($wjid) . ',');
         $__wcsFloorKilled = 0;
         foreach ($__gbAllKilled as $__gbKid) {
-            require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/NpcStore.php';
             $__mrow = NpcStore::combat((int)$__gbKid);
             if (WucaiTrial::isTowerNpc((int)$__gbKid)) {
                 $__cur = WucaiTrial::currentFloor($wjid);

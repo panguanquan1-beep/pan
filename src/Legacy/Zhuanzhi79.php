@@ -157,7 +157,7 @@ class Zhuanzhi79
     public static function monName($monsterId)
     {
         $id = (int)$monsterId;
-        require_once hxxy_wan() . '/lib/NpcStore.php';
+        require_once __DIR__ . '/NpcStore.php';
         $row = NpcStore::combat($id);
         if ($row && !empty($row['name'])) return $row['name'];
         $map = array(

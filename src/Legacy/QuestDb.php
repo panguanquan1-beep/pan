@@ -360,7 +360,7 @@ class QuestDb
         foreach (self::available($pid, $level) as $q) if ((int)$q['id'] === (int)$qid) {
             if ($q['kind'] === '阵营') { require_once __DIR__ . '/AchieveDb.php'; if (AchieveDb::camp($pid) === '') return false; }
             self::rows("INSERT INTO player_quest (player_id,quest_id,state,progress,done_at) VALUES (?,?,'active',0,NULL) ON DUPLICATE KEY UPDATE state='active',progress=0,accepted_at=NOW(),done_at=NULL", 'ii', array((int)$pid, (int)$qid));
-            if ((int)$qid === 1103) { require_once hxxy_wan() . '/lib/QuestCargoChest.php'; QuestCargoChest::clear($pid); }
+            if ((int)$qid === 1103) { require_once __DIR__ . '/QuestCargoChest.php'; QuestCargoChest::clear($pid); }
             // yucun-chuanpiao：主线自动接（交完上一环 / 任务页兜底）只写进度，不发接取奖励；
             // 记为「接取奖励待发」，在发布 NPC 处或交任务时补发（acceptRef 会立刻发掉并改为已发）。
             if (self::hasAcceptReward($q)) { require_once __DIR__ . '/PlayerDb.php'; PlayerDb::set($pid, 'qacc_' . (int)$qid, '0'); }
@@ -478,7 +478,7 @@ class QuestDb
     public static function goalName($q)
     {
         if ($q['goal_type'] === 'item') { $d = ItemDb::def((int)$q['goal_ref']); return $d ? $d['name'] : '物品'; }
-        if ($q['goal_type'] === 'kill') { require_once hxxy_wan() . '/lib/NpcStore.php'; $ids = self::goalRefs($q); $m = $ids ? NpcStore::combat((int)$ids[0]) : null; return $m ? ltrim($m['name'], '*') : '怪物'; }
+        if ($q['goal_type'] === 'kill') { require_once __DIR__ . '/NpcStore.php'; $ids = self::goalRefs($q); $m = $ids ? NpcStore::combat((int)$ids[0]) : null; return $m ? ltrim($m['name'], '*') : '怪物'; }
         if ($q['goal_type'] === 'talk') {
             $tid = self::talkTarget($q);
             return $tid > 0 ? '与' . self::npcName($tid) . '对话' : '';
@@ -528,7 +528,7 @@ class QuestDb
         $fu = \Hxxy\Module\Quest\QuestService::kai();
         if ($fu->shiDuo($q) && !$fu->quanBu($pid, $q)) return false;
         if (!empty($q['done_level']) && self::level($pid) < (int)$q['done_level']) return false;
-        if ((int)$qid === 1103) { require_once hxxy_wan() . '/lib/QuestCargoChest.php'; QuestCargoChest::clear($pid); }
+        if ((int)$qid === 1103) { require_once __DIR__ . '/QuestCargoChest.php'; QuestCargoChest::clear($pid); }
         $out = self::grantPendingAccept($pid, $q); // yucun-chuanpiao：自动接取没发的接取奖励，交任务时补上（如 1007 船票/村长的信/经验）
         $loseLines = array();
         if ($q['goal_type'] === 'item') {

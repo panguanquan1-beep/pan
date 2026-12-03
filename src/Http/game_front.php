@@ -231,9 +231,6 @@ if (DbIniStore::fileExists($file)) {
         $yy = @mktime((int) $b4, (int) $b5, (int) $b6, (int) $b2, (int) $b3, (int) $b1);
         $xxx = $yy ? ($xx - $yy) : 999999999;
         if (!Clock::sessionAlive((int) $xxx)) {
-            if (!class_exists('Party', false)) {
-                require_once AppConfig::legacyRoot() . '/lib/Party.php';
-            }
             if (\Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
                 Party::dropDueToOffline((int) $wjid);
             }
@@ -314,7 +311,6 @@ if (DbIniStore::fileExists($file)) {
         $npc[] = '';
 
         if (isset($wjid) && isset($a1) && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
-            require_once AppConfig::legacyRoot() . '/lib/GongnengSet.php';
             if (GongnengSet::needVerify((int) $wjid, $a1)) {
                 $__qklAllow = false;
                 $__cmdd = (int) $cmdd;

@@ -446,7 +446,7 @@ if ($quiet !== '') {
     expect(xy_quiet_legacy_notice(E_WARNING, 'include(./wj/ztt.php): Failed to open stream: No such file or directory') === false, '文件打不开仍然显示');
 }
 
-$liBao = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/GuardToken.php');
+$liBao = file_get_contents(dirname(__DIR__) . '/src/Legacy/GuardToken.php');
 $liBaoPian = '';
 if (is_string($liBao)) {
     $qi = strpos($liBao, 'function deliverVipGift');
@@ -456,6 +456,32 @@ if (is_string($liBao)) {
     }
 }
 expect(str_contains($liBaoPian, 'suoWan') && str_contains($liBaoPian, 'kaiShiWu') && str_contains($liBaoPian, 'faDaoJu') && str_contains($liBaoPian, 'FOR UPDATE') && !str_contains($liBaoPian, 'ItemDb::give'), 'VIP 礼包在锁里的同一笔事务发货并写标记');
+foreach ([
+    'QuestCargoChest',
+    'YinyuanBoss',
+    'Party',
+    'NpcStore',
+    'GuardToken',
+    'GongnengSet',
+] as $__lei) {
+    $__xin = file_get_contents(dirname(__DIR__) . '/src/Legacy/' . $__lei . '.php');
+    $__jiu = file_get_contents(dirname(__DIR__) . '/legacy/8.163.117.175/lib/' . $__lei . '.php');
+    expect(is_string($__xin) && str_contains($__xin, 'class ' . $__lei), $__lei . ' 的实现在 src');
+    expect(is_string($__jiu) && !str_contains($__jiu, 'class ' . $__lei) && str_contains($__jiu, 'src/Legacy/' . $__lei . '.php'), $__lei . ' 的旧文件只转发');
+}
+$__yinYuan = file_get_contents(dirname(__DIR__) . '/src/Legacy/YinyuanBoss.php');
+$__guai = file_get_contents(dirname(__DIR__) . '/src/Legacy/NpcStore.php');
+expect(is_string($__yinYuan) && !str_contains($__yinYuan, 'ItemDb::') && str_contains($__yinYuan, 'wuPinMing'), '姻缘怪不再调用 ItemDb');
+expect(is_string($__guai) && !str_contains($__guai, 'ItemDb::') && str_contains($__guai, 'gameMysqli'), '怪物表改走游戏库连接');
+foreach ([
+    'src/Http/game_front.php',
+    'src/Auth/EnterService.php',
+    'src/Module/Combat/VictoryPage.php',
+    'src/Module/Quest/QuestService.php',
+] as $__ru) {
+    $__nei = file_get_contents(dirname(__DIR__) . '/' . $__ru);
+    expect(is_string($__nei) && !str_contains($__nei, '/lib/Party.php') && !str_contains($__nei, '/lib/GongnengSet.php') && !str_contains($__nei, '/lib/GuardToken.php') && !str_contains($__nei, '/lib/NpcStore.php') && !str_contains($__nei, '/lib/YinyuanBoss.php') && !str_contains($__nei, '/lib/QuestCargoChest.php'), $__ru . ' 不再打开这六个旧类文件');
+}
 expect(\Hxxy\Module\Sign\SignInService::xinNian('202501', '202601') && !\Hxxy\Module\Sign\SignInService::xinNian('202601', '202601') && !\Hxxy\Module\Sign\SignInService::xinNian('', '202601'), '签到跨年会清零，同年月不清');
 expect(\Hxxy\Module\Sign\SignInService::LEI[1]['tian'] === 2 && \Hxxy\Module\Sign\SignInService::LEI[5]['tian'] === 25 && \Hxxy\Module\Sign\SignInService::HUO_DIAN === [20, 50, 100, 200, 300, 500, 700], '签到五档和活跃度档位保持原门槛');
 $qianFu = file_get_contents(dirname(__DIR__) . '/src/Module/Sign/SignInService.php');
