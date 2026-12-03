@@ -58,7 +58,7 @@ final class AppConfig
 
     /**
      * 旧站根目录，里面有 fqxy、css、images。
-     * 电脑上是项目里的 legacy/8.163.117.175。
+     * 电脑上是项目里的 web。
      * 手机上若把网站根指到这一层，入口会把实际目录传进来，路径键仍和旧存档一致。
      */
     public static function setLegacyRoot(string $root): void
@@ -71,7 +71,7 @@ final class AppConfig
         if (self::$legacyRoot !== null && self::$legacyRoot !== '') {
             return self::$legacyRoot;
         }
-        return self::projectRoot() . '/legacy/8.163.117.175';
+        return self::projectRoot() . '/web';
     }
 
     public static function fqxyRoot(): string
@@ -115,7 +115,7 @@ final class AppConfig
     {
         $list = [
             $projectRoot . '/.env',
-            $projectRoot . '/legacy/8.163.117.175/.env',
+            $projectRoot . '/web/.env',
         ];
         $script = (string) ($_SERVER['SCRIPT_FILENAME'] ?? '');
         if ($script !== '') {

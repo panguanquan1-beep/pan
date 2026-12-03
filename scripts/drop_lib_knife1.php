@@ -3,7 +3,7 @@
 /**
  * 删掉已经收进 src 的两个旧类。可以重复执行。
  */
-$root = dirname(__DIR__) . '/legacy/8.163.117.175/lib';
+$root = dirname(__DIR__) . '/web/lib';
 foreach (['Dongtian.php', 'FeatQuest.php'] as $name) {
     $path = $root . '/' . $name;
     if (!is_file($path)) {

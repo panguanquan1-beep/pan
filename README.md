@@ -47,7 +47,7 @@ src/
 
 1. 在 `src/Module/` 下新建一个目录，例如 `src/Module/Marriage/MarriageService.php`。类名用 `Hxxy\Module\Marriage\MarriageService`。`autoload.php` 会按这个名字找到文件，不用再写 require。
 2. 要动背包、银两、经验时，调用 `BagService`，并先拿它的锁（方法名是 `suoWan`）。同一笔事务里要么全部成功，要么全部取消。不要在新代码里调用 `ItemDb`、`PlayerDb`、`CurrencyDb`。
-3. 页号保持不变。找到原来的 `legacy/8.163.117.175/fqxy/template/xy页号.php`，改成调用你的服务，再把返回的文字打出来。
+3. 页号保持不变。找到原来的 `web/fqxy/template/xy页号.php`，改成调用你的服务，再把返回的文字打出来。
 4. 登录、会话、页号分发放在 `src/Auth` 和 `src/Http`。新的数据库连接方式放在 `src/Infrastructure/Db`。不要再写一套 ini 读写。
 5. 改完在项目根目录执行 `php scripts/skeleton_check.php`。它不连数据库，用来确认页号和关键入口没有被改丢。
 
@@ -75,7 +75,7 @@ VIP3 的【至臻·站岗灵符】在登录时发放。`GuardToken::deliverVipGi
 
 ## 旧目录还在干什么
 
-`legacy/8.163.117.175/` 是原来的网站。手机上 KSWEB 的网站根就指到这里，图片和页面才能对上。
+`web/` 是原来的网站。手机上 KSWEB 的网站根就指到这里，图片和页面才能对上。
 
 | 位置 | 作用 |
 | --- | --- |
@@ -120,9 +120,9 @@ cp .env.example .env
 
 ## 在安卓 KSWEB 上跑
 
-1. 用文件管理器把整个项目拷进内部存储，例如 `/mnt/sdcard/htdocs/hxxy`。这一层里要同时看得到 `src`、`.env` 和 `legacy`。
+1. 用文件管理器把整个项目拷进内部存储，例如 `/mnt/sdcard/htdocs/hxxy`。这一层里要同时看得到 `src`、`.env` 和 `web`。
 2. 打开 `.env`，主机写 `127.0.0.1`，端口 `3306`，用户 `root`。密码按 KSWEB 里 MySQL 的设置填。库名多半是 `hxxy` 和 `xxjyuser`。
-3. 打开 KSWEB，进 Lighttpd，把根目录改成 `.../hxxy/legacy/8.163.117.175`。这一层里有 `fqxy`、`css`、`images`。`.env` 不在网站根下，浏览器下载不到。
+3. 打开 KSWEB，进 Lighttpd，把根目录改成 `.../hxxy/web`。这一层里有 `fqxy`、`css`、`images`。`.env` 不在网站根下，浏览器下载不到。
 4. PHP 版本选 **8.5**。改完后把 PHP 关掉再打开。
 5. 打开 Lighttpd、PHP、MySQL。手机浏览器访问 `http://localhost:8080/`，点进入游戏。端口以 KSWEB 主页上 Lighttpd 那一行为准。
 

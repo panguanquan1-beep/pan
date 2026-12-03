@@ -12,7 +12,7 @@
  *   php scripts/delete_shell_templates.php --yes
  */
 
-$genGen = dirname(__DIR__) . '/legacy/8.163.117.175/';
+$genGen = dirname(__DIR__) . '/web/';
 $gen = $genGen . 'fqxy/template/';
 $ke = [
     'xy011.php', 'xy012.php', 'xy187.php', 'xy307.php', 'xy411.php',

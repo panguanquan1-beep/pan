@@ -17,21 +17,10 @@ function hxxy_wan(): string
 
             return $found;
         }
-        if (is_dir($d . '/legacy')) {
-            $names = scandir($d . '/legacy');
-            if (is_array($names)) {
-                foreach ($names as $name) {
-                    if ($name === '.' || $name === '..') {
-                        continue;
-                    }
-                    $cand = $d . '/legacy/' . $name;
-                    if (is_dir($cand . '/fqxy') && is_dir($cand . '/lib')) {
-                        $found = $cand;
+        if (is_dir($d . '/web/fqxy') && is_dir($d . '/web/lib')) {
+            $found = $d . '/web';
 
-                        return $found;
-                    }
-                }
-            }
+            return $found;
         }
         $p = dirname($d);
         if ($p === $d) {
@@ -39,7 +28,7 @@ function hxxy_wan(): string
         }
         $d = $p;
     }
-    $found = dirname(__DIR__, 2) . '/legacy/8.163.117.175';
+    $found = dirname(__DIR__, 2) . '/web';
 
     return $found;
 }

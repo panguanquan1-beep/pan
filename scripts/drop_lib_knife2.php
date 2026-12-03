@@ -3,7 +3,7 @@
 /**
  * 删掉已经收进 src 的客栈、NPC、进游戏补档、门派、管家和家具表。可以重复执行。
  */
-$root = dirname(__DIR__) . '/legacy/8.163.117.175/lib';
+$root = dirname(__DIR__) . '/web/lib';
 foreach ([
     'InnSleep.php',
     'NpcFunc.php',
