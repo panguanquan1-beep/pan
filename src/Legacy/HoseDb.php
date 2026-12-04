@@ -1,7 +1,7 @@
 <?php
 /**
  * 《西游踏凌霄》住宅系统数据层 V1，兼容 PHP 5.6。
- * 不读取旧 INI；只读取 xy_house_* / xy_furniture_* 新表。
+ * 不读取旧 INI；只读取 xy_house_* / xy_furniture_* 1新表。
  */
 class HouseDb
 {
