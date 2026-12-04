@@ -84,8 +84,10 @@ class DbIniStore
         }
         $path = $normIn;
         if (!preg_match('#^(?:/|[A-Za-z]:/)#', $path)) {
-            $path = getcwd() . '/' . $path;
+            $cwd = getcwd();
+            $path = ($cwd === false ? '' : str_replace('\\', '/', $cwd)) . '/' . $path;
         }
+        $path = self::mapPlayToLegacy($path);
         $parent = realpath(dirname($path));
         if ($parent !== false) {
             $path = $parent . '/' . basename($path);
@@ -99,6 +101,29 @@ class DbIniStore
         }
         self::$reqCache['pk:' . $cacheKey] = $out;
         return $out;
+    }
+
+    /** 页面改到 src/Game 之后，相对的 ache/ 仍要落成原来的 fqxy/ache 键。 */
+    private static function mapPlayToLegacy($path)
+    {
+        $path = str_replace('\\', '/', (string) $path);
+        $play = \Hxxy\Config\AppConfig::projectRoot() . '/src/Game';
+        $root = rtrim(str_replace('\\', '/', (string) self::root()), '/');
+        if ($root === '') {
+            return $path;
+        }
+        $legacy = $root . '/fqxy';
+        $bases = [$play];
+        $real = realpath($play);
+        if ($real !== false) {
+            $bases[] = str_replace('\\', '/', $real);
+        }
+        foreach ($bases as $base) {
+            if ($base !== '' && ($path === $base || str_starts_with($path, $base . '/'))) {
+                return $legacy . substr($path, strlen($base));
+            }
+        }
+        return $path;
     }
 
     public static function isIniPath($path): bool

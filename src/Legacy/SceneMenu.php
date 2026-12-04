@@ -10,7 +10,7 @@ class SceneMenu
             return (int)QuestDb::level($pid);
         }
         if (!function_exists('iv_player_level')) {
-            $iv = dirname(__DIR__, 2) . '/web' . '/fqxy/wp/item_view.php';
+            $iv = dirname(__DIR__, 2) . '/src/Game/Item/item_view.php';
             if (is_file($iv)) {
                 include_once $iv;
             }
@@ -30,7 +30,7 @@ class SceneMenu
             return '<font color=gray>畅玩</font>';
         }
         if (!function_exists('iv_link')) {
-            include_once dirname(__DIR__, 2) . '/web' . '/fqxy/wp/item_view.php';
+            include_once dirname(__DIR__, 2) . '/src/Game/Item/item_view.php';
         }
         return iv_link('商城', 53, 0);
     }

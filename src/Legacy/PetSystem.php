@@ -137,7 +137,7 @@ ON DUPLICATE KEY UPDATE
         global $wjid, $iniFile;
         $old = $wjid;
         $wjid = (int)$pid;
-        include "./ini/cw_ini.php";
+        include "./State/cw_ini.php";
         $wjid = $old;
         self::syncExt($pid, $iniFile);
         return $iniFile;
@@ -300,7 +300,7 @@ ON DUPLICATE KEY UPDATE
         $pid = (int)$pid;
         $lv = 0;
         if (!class_exists('iniFile', false)) {
-            $ic = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $ic = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($ic)) include_once $ic;
         }
         if (class_exists('iniFile', false)) {
@@ -324,7 +324,7 @@ ON DUPLICATE KEY UPDATE
         $oldJ = isset($jfdj) ? $jfdj : null;
         $oldW = isset($wjjfdj) ? $wjjfdj : null;
         $oldW1 = isset($wjjfdj1) ? $wjjfdj1 : null;
-        include "./wj/cwjfdj.php";
+        include "./Battle/cwjfdj.php";
         $cap = isset($jfdj) ? (int)$jfdj : 0;
         if ($oldJ !== null) $jfdj = $oldJ;
         if ($oldW !== null) $wjjfdj = $oldW;
@@ -445,7 +445,7 @@ ON DUPLICATE KEY UPDATE
         $wjid = (int)$pid;
         $zbid = $petId;
         $cwidd = $petId;
-        include "./wj/cwztt.php";
+        include "./Battle/cwztt.php";
         $maxhp = 0;
         if (isset($cwxx1['血'])) $maxhp = (int)$cwxx1['血'];
         if ($ini) {
@@ -469,7 +469,7 @@ ON DUPLICATE KEY UPDATE
         $wjid = (int)$pid;
         $zbid = $petId;
         $cwidd = $petId;
-        include "./wj/cwztt.php";
+        include "./Battle/cwztt.php";
         $wjid = $oldW;
         if ($oldZ !== null) $zbid = $oldZ;
         if ($oldIni !== null) $iniFile = $oldIni;
@@ -674,7 +674,7 @@ ON DUPLICATE KEY UPDATE
         $cwid = $speciesCwid;
 
         $cwd = getcwd();
-        $cwDir = hxxy_wan() . '/fqxy/cw';
+        $cwDir = hxxy_play() . '/Pet';
         if (is_dir($cwDir)) {
             chdir($cwDir);
         }
@@ -737,7 +737,7 @@ ON DUPLICATE KEY UPDATE
             }
         }
 
-        $mysql = hxxy_wan() . '/fqxy/sql/mysql.php';
+        $mysql = hxxy_play() . '/Sql/mysql.php';
         if (is_file($mysql)) {
             include $mysql;
         }
@@ -819,7 +819,7 @@ ON DUPLICATE KEY UPDATE
         $pid = (int)$pid;
         $max = 0;
         if (!class_exists('iniFile', false)) {
-            $ic = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $ic = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($ic)) include_once $ic;
         }
         if (class_exists('iniFile', false) && $pid > 0) {
@@ -870,7 +870,7 @@ ON DUPLICATE KEY UPDATE
         $ini = null;
         // 尽量只读默认技能，避免再同步一遍
         if (!class_exists('iniFile', false)) {
-            $ic = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $ic = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($ic)) include_once $ic;
         }
         $name = '';
@@ -878,8 +878,8 @@ ON DUPLICATE KEY UPDATE
         $oldWjid = isset($wjid) ? $wjid : null;
         $oldIni = isset($iniFile) ? $iniFile : null;
         $wjid = (int)$pid;
-        if (is_file('./ini/cw_ini.php')) {
-            include './ini/cw_ini.php';
+        if (is_file('./State/cw_ini.php')) {
+            include './State/cw_ini.php';
             if (isset($iniFile) && is_object($iniFile)) {
                 $name = (string)$iniFile->getItem('宠物默认技能', $petId);
             }
@@ -937,7 +937,7 @@ ON DUPLICATE KEY UPDATE
 
     public static function echoBackGame()
     {
-        include_once "./core/helpers.php";
+        include_once "./Front/helpers.php";
         echo cmd_a('返回游戏', 2, 0) . "<br/>";
     }
 
@@ -950,7 +950,7 @@ ON DUPLICATE KEY UPDATE
 
     public static function echoAltar($petId)
     {
-        include_once "./core/helpers.php";
+        include_once "./Front/helpers.php";
         echo "<font color=black>这里便是水陆大会的【神龙祭台】</font><br/>";
         echo "<font color=black>召唤各种神龙将会为你的宠物提供强大的属性！</font><br/>";
         $rows = array(
@@ -968,7 +968,7 @@ ON DUPLICATE KEY UPDATE
 
     public static function echoToolRow($ini, $petId)
     {
-        include_once "./core/helpers.php";
+        include_once "./Front/helpers.php";
         $name = self::displayName($ini, $petId);
         echo cmd_a('水晶珠(测试)', self::PAGE_BEAD, $petId);
         echo "<font color=black>|</font>";
@@ -1039,8 +1039,8 @@ ON DUPLICATE KEY UPDATE
 
     public static function echoPetBody($pid, $ini, $petId, $showOutPrefix)
     {
-        include_once "./core/helpers.php";
-        include_once "./wp/item_view.php";
+        include_once "./Front/helpers.php";
+        include_once "./Item/item_view.php";
         $st = self::stats($pid, $petId);
         $lv = (int)self::item($ini, '宠物等级', $petId, 1);
         $hp = (int)self::item($ini, '宠物hp', $petId, 0);
@@ -1102,7 +1102,7 @@ ON DUPLICATE KEY UPDATE
 
     public static function echoPetList($ini, $viewId)
     {
-        include_once "./core/helpers.php";
+        include_once "./Front/helpers.php";
         $ids = self::petIds($ini);
         $n = count($ids);
         echo "<font color=black>你有宠物：" . $n . "/" . self::CAP . "</font><br/>";
@@ -1127,7 +1127,7 @@ ON DUPLICATE KEY UPDATE
     /** 综合页：当前宠物详情 + 工具/修炼/祭台 + 列表 */
     public static function echoMainPage($pid, $petId, $msg)
     {
-        include_once "./core/helpers.php";
+        include_once "./Front/helpers.php";
         self::ensureSchema();
         $ini = self::loadIni($pid);
         self::grantAllDefaults($pid, $ini);
@@ -1607,7 +1607,7 @@ ON DUPLICATE KEY UPDATE
 
     public static function echoBeadPage($pid, $petId)
     {
-        include_once "./core/helpers.php";
+        include_once "./Front/helpers.php";
         $ini = self::loadIni($pid);
         if (!self::validPet($ini, $petId)) {
             echo "<font color=black>宠物有误！！请联系GM解决此问题</font><br/>";

@@ -46,7 +46,7 @@ class TiangongItems
         if (class_exists('ItemDb', false) && method_exists('ItemDb', 'hasConn') && ItemDb::hasConn()) {
             return $cached = true;
         }
-        $f = dirname(__DIR__, 2) . '/web/config/app.php';
+        $f = dirname(__DIR__, 2) . '/config/app.php';
         if (!is_file($f)) return $cached = false;
         if (!extension_loaded('mysqli') || !class_exists('mysqli')) return $cached = false;
         $c = include $f;

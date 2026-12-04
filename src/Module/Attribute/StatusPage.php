@@ -12,7 +12,7 @@ final class StatusPage
 {
     public static function xian(): void
     {
-        $yin = AppConfig::legacyRoot() . '/fqxy/core/page_bootstrap.php';
+        $yin = AppConfig::playRoot() . '/Front/page_bootstrap.php';
         if (is_file($yin)) {
             require_once $yin;
         }
@@ -41,12 +41,12 @@ final class StatusPage
         $wjid = $playerId;
         $gen = AppConfig::legacyRoot();
         $kong = self::kong($playerId);
-        if (!is_file('./ini/zt_ini.php') || !is_file('./wj/ztt.php')) {
+        if (!is_file('./State/zt_ini.php') || !is_file('./Battle/ztt.php')) {
             return $kong;
         }
-        include './ini/zt_ini.php';
-        include './wj/ztt.php';
-        include './ini/zt_ini.php';
+        include './State/zt_ini.php';
+        include './Battle/ztt.php';
+        include './State/zt_ini.php';
         $wjxx = is_object($iniFile) ? $iniFile->getCategory('玩家信息') : [];
         if (!is_array($wjxx)) {
             $wjxx = [];
@@ -153,7 +153,7 @@ final class StatusPage
         $deng = (int) $qu($wjxx, '等级', '0');
         $xu = ($deng + 1) * ($deng + 1) * ($deng + 1) * ($deng + 2) + 200;
         if (!function_exists('fmt_silver')) {
-            $bangZhu = $gen . '/fqxy/core/helpers.php';
+            $bangZhu = AppConfig::playRoot() . '/Front/helpers.php';
             if (is_file($bangZhu)) {
                 require_once $bangZhu;
             }
@@ -221,8 +221,8 @@ final class StatusPage
         global $wjid, $iniFile, $conn;
         $wjid = $playerId;
         $ming = [];
-        if (is_file('./ini/tx_ini.php')) {
-            include './ini/tx_ini.php';
+        if (is_file('./State/tx_ini.php')) {
+            include './State/tx_ini.php';
             if (is_object($iniFile)) {
                 $qu = $iniFile->getCategory('头衔名字');
                 if (is_array($qu)) {
@@ -283,13 +283,11 @@ final class StatusPage
 
     private static function yin(string $gen): void
     {
-        foreach ([
-            '/fqxy/wp/item_view.php',
-        ] as $wei) {
-            if (is_file($gen . $wei)) {
-                require_once $gen . $wei;
-            }
+        $wen = AppConfig::playRoot() . '/Item/item_view.php';
+        if (is_file($wen)) {
+            require_once $wen;
         }
+        unset($gen);
         class_exists('PlayerSqlCompat');
         class_exists('RuyiDb');
         class_exists('RefImg');

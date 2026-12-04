@@ -16,13 +16,13 @@ final class RoundPage
         global $__gbAllKilled, $yymid, $cljpost;
         
         //////////pk和死亡
-        include("./yq/yq5.php");	
+        include("./Invite/yq5.php");	
 
 
 
         //阻塞代码防止出现脏数据
         $ininalock=$wjid."_lock".".txt";
-        include("./ini/zsini.php");
+        include("./State/zsini.php");
         if($zsspd==1){
 
 
@@ -38,10 +38,10 @@ final class RoundPage
 
         //人物
         $jnidd=$npcc;	
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $npcc=($iniFile->getItem('怪物编号','1号'));
         //获取返回战斗页面
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $yymid=($iniFile->getItem('怪物2号属性','初始'));
         $cljpost=$yymid;
         //获取返回战斗页面
@@ -56,7 +56,7 @@ final class RoundPage
                 $dxsh = 0;
                 $wjsh = 0;
                 self::rangKai();
-                include("./wj/battle_continue.php");
+                include("./Battle/battle_continue.php");
                 return;
             }
             $GLOBALS['__skillChiSuo'] = true;
@@ -72,18 +72,18 @@ final class RoundPage
             });
         }
         if ($cljpost==130){//世界boss
-        include("./npc/bossxx.php");
+        include("./Dialogue/bossxx.php");
         } else{	
-        include("./npc/npcxx.php");
+        include("./Dialogue/npcxx.php");
 
         }
 
-        include("./wp/jnxx.php");
+        include("./Item/jnxx.php");
         $dgts="<font color=black>你对".$nname."使用了一招".$jnmz."</font>"."<br>";
 
-        include("./wj/sh01.php");//调用怪物和自己基础数据
-        include_once("./wj/group_battle.php");
-        include("./ini/npc_ini.php");
+        include("./Battle/sh01.php");//调用怪物和自己基础数据
+        include_once("./Battle/group_battle.php");
+        include("./State/npc_ini.php");
         $__gbSlots = gb_slots($iniFile);
         $__gbTarget = gb_first_living($__gbSlots);
         if ($__gbTarget < 1) $__gbTarget = 1;
@@ -95,8 +95,8 @@ final class RoundPage
         foreach ($__gbSlots as $__gbI => $__gbS) {
             if ((int)$__gbS['hp'] > 0) $__gbAliveStart[] = (int)$__gbI;
         }
-        include("./wj/sh02.php");//运算伤害数据（打当前目标槽，并让该槽反击）
-        include("./wj/sect_skill_multi.php");//新师门群攻：同步攻击其余目标（熟练度只加一次）
+        include("./Battle/sh02.php");//运算伤害数据（打当前目标槽，并让该槽反击）
+        include("./Battle/sect_skill_multi.php");//新师门群攻：同步攻击其余目标（熟练度只加一次）
         // 其余仍存活的怪也各打玩家一回合（参考群战 HP:a,b,c）
         if (!isset($GLOBALS['__gbDmgMap']) || !is_array($GLOBALS['__gbDmgMap'])) {
             $GLOBALS['__gbDmgMap'] = array($__gbTarget => isset($dxsh) ? (int)$dxsh : 0);
@@ -105,25 +105,25 @@ final class RoundPage
         foreach ($__gbAliveStart as $__gbI) {
             if ($__gbI == $__gbTarget) continue;
             if (!isset($__gbSlots[$__gbI]['attr'])) continue;
-            include("./ini/npc_ini.php");
+            include("./State/npc_ini.php");
             $__gbCheckAttr = $iniFile->getCategory('怪物' . (int)$__gbI . '号属性');
             if (!isset($__gbCheckAttr['hp']) || (int)$__gbCheckAttr['hp'] <= 0) continue;
             $guaiwu = $__gbCheckAttr;
-            include("./wj/sh03.php");
+            include("./Battle/sh03.php");
             $GLOBALS['__gbAtkNames'][] = $nname;
         }
         //人物
 
 
         //宠物
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $cwcz2=($iniFile->getItem('怪物编号','初始'));//宠物出战状态
         //获取宠物属性
 
         if($cwcz2==2){
         $cwidd=($iniFile->getItem('怪物1号属性','初始'));//宠物出战id
-        include("./wj/cwsh01.php");//调用怪物和宠物基础数据
-        include("./wj/cwsh02.php");//运算伤害数据
+        include("./Battle/cwsh01.php");//调用怪物和宠物基础数据
+        include("./Battle/cwsh02.php");//运算伤害数据
         } else{
         } 
 
@@ -143,7 +143,7 @@ final class RoundPage
 
 
 
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $__gbSlotsNow = gb_slots($iniFile);
         $__gbAllDead = gb_all_dead($__gbSlotsNow);
         $__gbAllKilled = array();
@@ -152,9 +152,9 @@ final class RoundPage
         }
 
 
-        include_once("./wj/battle_return.php");
+        include_once("./Battle/battle_return.php");
         br_recover_and_retarget();
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $yymid=($iniFile->getItem('怪物2号属性','初始'));
         $cljpost=$yymid;
         // 世界BOSS血量写在 boss_ini，槽位 hp 可能仍是开场值，不能只用群战全灭判断
@@ -162,30 +162,30 @@ final class RoundPage
             if ($dxssh!=="" && $dxssh!==null && $dxssh<=0) {
                 $__gbAllDead = true;
             } else {
-                include("./ini/boss_ini.php");
+                include("./State/boss_ini.php");
                 $__bossHp=($iniFile->getItem('世界BOSS属性','血'));
                 if ($__bossHp!=="" && $__bossHp!==null && $__bossHp<=0) {
                     $__gbAllDead = true;
                     if ($dxssh==="" || $dxssh===null) $dxssh=$__bossHp;
                 }
-                include("./ini/npc_ini.php");
+                include("./State/npc_ini.php");
             }
         } else {
-            include("./ini/npc_ini.php");
+            include("./State/npc_ini.php");
             $__gbSlotsNow = gb_slots($iniFile);
             $__gbAllDead = gb_all_dead($__gbSlotsNow);
         }
 
-        include("./wj/battle_regen.php"); // 保命丹类：每回合自动回血（存活且未全歼时）
+        include("./Battle/battle_regen.php"); // 保命丹类：每回合自动回血（存活且未全歼时）
         if($wjssh!=""&&$wjssh<=0){//自己死亡
         \Hxxy\Module\Combat\DeathPage::render();
         //不走xy.php直接调用xy文件需要加pz01配置
-        include("./pz/pz01.php");
+        include("./Table/pz01.php");
         } elseif ($__gbAllDead){//全部对手倒下才算赢（群战可能打死一只还有下一只）
 
 
         //获取返回战斗页面
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $yymid=($iniFile->getItem('怪物2号属性','初始'));
         $cljpost=$yymid;
         //获取返回战斗页面
@@ -198,7 +198,7 @@ final class RoundPage
 
         include("template/xy387.php");
         //不走xy.php直接调用xy文件需要加pz01配置
-        include("./pz/pz01.php");
+        include("./Table/pz01.php");
 
 
 
@@ -207,7 +207,7 @@ final class RoundPage
 
         \Hxxy\Module\Combat\VictoryPage::render();
         //不走xy.php直接调用xy文件需要加pz01配置
-        include("./pz/pz01.php");
+        include("./Table/pz01.php");
         }
 
 
@@ -222,12 +222,12 @@ final class RoundPage
 
         } elseif ($dxssh!=""&&$wjssh!=""&&$wjssh>0&&$dxssh>0) {//正在战斗未分出胜负
         self::rangKai();
-        include("./wj/battle_continue.php");
+        include("./Battle/battle_continue.php");
         } else{	
 
         if($mppppd==1){
         self::rangKai();
-        include("./wj/battle_continue.php");
+        include("./Battle/battle_continue.php");
         } else{	
         echo "<font color=black>对不起！战斗信息有误！联系GM解决</font>"."<br>";
         //cmd及超链接值
@@ -248,7 +248,7 @@ final class RoundPage
 
         $bugtime = microtime(true);  
         $ip = $_SERVER['REMOTE_ADDR'];
-        include("./ini/bug_ini.php");
+        include("./State/bug_ini.php");
         $bugtime1=($iniFile->getItem('bug检测','初始'));
         $bugtime3=($bugtime-$bugtime1)*1000;
         if($bugtime3<=1500){
@@ -290,7 +290,7 @@ final class RoundPage
             $GLOBALS['__skillYiKou'] = false;
         }
         if ($zsspd == 1 && is_resource($fp)) {
-            include("./ini/jsini.php");
+            include("./State/jsini.php");
         }
     }
 }

@@ -81,8 +81,8 @@ final class QuestBoard
                     $g = explode(',', $q['menu_goto']);
                     $uf = new \iniFile('ache/' . $wjid . '/user.ini');
                     $uf->updItem('地图坐标', ['x' => (int) $g[0], 'y' => (int) $g[1]]);
-                    include AppConfig::fqxyRoot() . '/template/xy002.php';
-                    include './ini/jsini.php';
+                    include AppConfig::playRoot() . '/Page/xy002.php';
+                    include './State/jsini.php';
 
                     return null;
                 }

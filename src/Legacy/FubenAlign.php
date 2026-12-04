@@ -5521,7 +5521,7 @@ class FubenAlign
             return;
         }
         if (!class_exists('iniFile', false)) {
-            $p = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $p = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($p)) {
                 require_once $p;
             }

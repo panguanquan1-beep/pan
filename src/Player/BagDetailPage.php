@@ -13,7 +13,7 @@ final class BagDetailPage
     public static function xian(): void
     {
         $ye = BagService::kai()->xiangqing((int) ($GLOBALS['wjid'] ?? 0), (int) ($GLOBALS['npcc'] ?? 0), $_GET);
-        $wen = AppConfig::legacyRoot() . '/fqxy/wj/battle_return.php';
+        $wen = AppConfig::playRoot() . '/Battle/battle_return.php';
         if (!function_exists('br_target') && is_file($wen)) {
             require_once $wen;
         }

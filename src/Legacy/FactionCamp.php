@@ -439,7 +439,7 @@ class FactionCamp
             foreach ($paths as $fp) {
                 if (!is_dir(dirname($fp))) continue;
                 if (!class_exists('iniFile', false)) {
-                    $iniClass = dirname(__DIR__, 2) . '/web' . '/fqxy/class/iniclass.php';
+                    $iniClass = dirname(__DIR__, 2) . '/src/Game/Runtime/iniclass.php';
                     if (is_file($iniClass)) require_once $iniClass;
                 }
                 if (!class_exists('iniFile', false)) break;
@@ -545,10 +545,10 @@ class FactionCamp
             // fall through to a simple include? just tell xy to open 771
             $GLOBALS['cmdd'] = 771;
             $GLOBALS['npcc'] = 0;
-            if (is_file(dirname(__DIR__, 2) . '/web/fqxy/template/xy771.php')) {
+            if (is_file(dirname(__DIR__, 2) . '/src/Game/Page/xy771.php')) {
                 ob_start();
                 $__wjid = $wjid;
-                include dirname(__DIR__, 2) . '/web/fqxy/template/xy771.php';
+                include dirname(__DIR__, 2) . '/src/Game/Page/xy771.php';
                 return ob_get_clean();
             }
             return '卖东西<br/>' . self::backGame($wjid, $a1, $cmid, $cdid, $clj, $npc);

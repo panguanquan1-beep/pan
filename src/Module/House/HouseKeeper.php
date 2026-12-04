@@ -48,7 +48,7 @@ final class HouseKeeper
         $ownerId = isset($house['owner_player_id']) ? (int)$house['owner_player_id'] : 0;
         if ($ownerId <= 0) return '';
         if (!function_exists('pv_info')) {
-            $pv = AppConfig::fqxyRoot() . '/wp/player_view.php';
+            $pv = AppConfig::playRoot() . '/Item/player_view.php';
             if (is_file($pv)) {
                 include_once $pv;
             }
@@ -579,7 +579,7 @@ final class HouseKeeper
         if ($withButler) self::backButler($wjid, $sid, $cmid, $cdid, $clj, $npc);
         echo self::link('返回游戏', 2, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
         echo "<font color=black>----------------------</font>" . "<br>";
-        include AppConfig::fqxyRoot() . '/template/fhgame.php';
+        include AppConfig::playRoot() . '/Page/fhgame.php';
     }
 
     public static function requireOwnerHouse($wjid)
@@ -647,7 +647,7 @@ final class HouseKeeper
         echo "<br>";
         echo self::link('返回游戏', 2, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
         echo "<font color=black>----------------------</font>" . "<br>";
-        include AppConfig::fqxyRoot() . '/template/fhgame.php';
+        include AppConfig::playRoot() . '/Page/fhgame.php';
     }
 
     public static function renderInventory($wjid, $sid, &$cmid, &$cdid, &$clj, &$npc, $flash)
@@ -723,7 +723,7 @@ final class HouseKeeper
         }
         echo self::link('返回游戏', 2, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
         echo "<font color=black>----------------------</font>" . "<br>";
-        include AppConfig::fqxyRoot() . '/template/fhgame.php';
+        include AppConfig::playRoot() . '/Page/fhgame.php';
     }
 
     private static function ku()

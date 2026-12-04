@@ -512,19 +512,19 @@ class FubenAutoAtk
 
         // 先交还场景页持有的锁，再载入会自行加锁的 xy010（同 xy763 开战）。
         // 没有持锁时不要 include jsini，否则会打出「服务器开小差了」。
-        if ($zsspd == 1 && is_resource($fp) && is_file('./ini/jsini.php')) {
-            include './ini/jsini.php';
+        if ($zsspd == 1 && is_resource($fp) && is_file('./State/jsini.php')) {
+            include './State/jsini.php';
             $GLOBALS['zsspd'] = $zsspd;
             $GLOBALS['fp'] = $fp;
         }
-        if (is_file('./ini/user_ini.php')) {
-            include './ini/user_ini.php';
+        if (is_file('./State/user_ini.php')) {
+            include './State/user_ini.php';
             if (isset($iniFile) && is_object($iniFile)) {
                 $iniFile->updItem('最后页面id', array('页面id' => 7));
             }
         }
         ob_start();
-        include './template/xy010.php';
+        include './Page/xy010.php';
         self::$fightHtml = ob_get_clean();
         self::$fightStarted = true;
         $GLOBALS['cmid'] = $cmid;

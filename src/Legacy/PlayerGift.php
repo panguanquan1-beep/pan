@@ -57,7 +57,7 @@ class PlayerGift
 
     public static function receiverLabel($oid, $fallbackName)
     {
-        include_once dirname(__DIR__, 2) . '/web' . '/fqxy/wp/player_view.php';
+        include_once dirname(__DIR__, 2) . '/src/Game/Item/player_view.php';
         $p = function_exists('pv_info') ? pv_info($oid) : null;
         $name = $fallbackName;
         $title = '';
@@ -117,7 +117,7 @@ class PlayerGift
         if ((int)$row['qty'] < $qty) {
             return '数量不足';
         }
-        include_once dirname(__DIR__, 2) . '/web' . '/fqxy/wp/item_view.php';
+        include_once dirname(__DIR__, 2) . '/src/Game/Item/item_view.php';
         list($bagCap) = iv_bag_cap($oid);
         $need = (int)$row['weight'] * $qty;
         if (ItemDb::weight($oid, 'bag') + $need > $bagCap) {

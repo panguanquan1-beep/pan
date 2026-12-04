@@ -20,7 +20,7 @@ class RefImg
     {
         if (self::$files === null) {
             self::$files = array();
-            foreach ((array)@glob(dirname(__DIR__, 2) . '/web/fqxy/img/ref/*.*') as $f) {
+            foreach ((array)@glob(dirname(__DIR__, 2) . '/public/img/ref/*.*') as $f) {
                 $b = basename($f); $i = strrpos($b, '.');
                 if (substr($b, $i) !== '.json') self::$files[substr($b, 0, $i)] = $b;
             }

@@ -28,7 +28,7 @@ class Party
 
     public static function ensureOnlineFn()
     {
-        $f = hxxy_wan() . '/fqxy/core/player_online.php';
+        $f = hxxy_play() . '/Front/player_online.php';
         if (is_file($f)) {
             include_once $f;
         }

@@ -88,7 +88,7 @@ class TiangongMap
             'down' => self::ex('南天门', 39),
             'left' => self::ex('毗沙宫', 31),
             'right' => self::ex('朱雀殿', 35),
-        ), array(), './rwmap/tg0.php', '一座天宫忽隐忽现于云遮雾绕之中。');
+        ), array(), './Quest/tg0.php', '一座天宫忽隐忽现于云遮雾绕之中。');
 
         $add(1, '彩虹楼', array(
             'up' => self::ex('朝会殿', 2),
@@ -142,7 +142,7 @@ class TiangongMap
             'down' => self::ex('御花园', 22),
         ), array(
             $npc('tg_pantao', '进入【蟠桃园】'),
-        ), './rwmap/tg23.php');
+        ), './Quest/tg23.php');
 
         $add(6, '云路', array(
             'up' => self::ex('兜率宫', 24),

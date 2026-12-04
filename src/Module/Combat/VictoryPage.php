@@ -18,7 +18,7 @@ final class VictoryPage
         // 胜利页按参考服（西游踏凌霄）格式：生命-0 / 经验+N / 你赢了这场战斗 / 任务:… / 得到… / [返回游戏]
         // 参考页见 docs/战斗页参考/04_胜利.html、05_胜利_双头海龙.html
         echo "生命-0<br/>";
-        include("./ini/npc_ini.php");
+        include("./State/npc_ini.php");
         $__zhan = \Hxxy\Module\Combat\BattleService::kai();
         $__zhanLingRaw = $iniFile->getItem('战斗令牌', '值');
         $__zhanLing = is_string($__zhanLingRaw) ? $__zhanLingRaw : '';
@@ -64,11 +64,11 @@ final class VictoryPage
         if ($npcc==341||$npcc==344||$npcc==345||$npcc==348||$npcc==350||$npcc==352||$npcc==354||$npcc==356||$npcc==359||$npcc==362||$npcc==368||$npcc==371||$npcc==374||$npcc==377||$npcc==380
         ||$npcc==385||$npcc==388||$npcc==391||$npcc==394||$npcc==397||$npcc==400||$npcc==403||$npcc==408||$npcc==412||$npcc==415||$npcc==418||$npcc==426||$npcc==435||$npcc==437||$npcc==439||$npcc==441||$npcc==444
         ||$npcc==642) {
-        include("./ini/user_ini.php");
+        include("./State/user_ini.php");
         # 获取一个分类下某个子项的值
         $dtx=($iniFile->getItem('地图坐标','x'));
         $dty=($iniFile->getItem('地图坐标','y'));
-        include("./ini/qyboss_ini.php");
+        include("./State/qyboss_ini.php");
         //写入boss时间
         $enddate=date('Y-m-d H:i:s');
 
@@ -80,12 +80,12 @@ final class VictoryPage
 
         //宠物加时间
         if ($npcc==719||$npcc==720||$npcc==721||$npcc==722||$npcc==723||$npcc==724||$npcc==725||$npcc==726||$npcc==727||$npcc==728||$npcc==729||$npcc==731) {
-        include("./ini/user_ini.php");
+        include("./State/user_ini.php");
         # 获取一个分类下某个子项的值
         $bosid=$npcc;
         $dtx=($iniFile->getItem('地图坐标','x'));
         $dty=($iniFile->getItem('地图坐标','y'));
-        include("./ini/qycw_ini.php");
+        include("./State/qycw_ini.php");
         //写入boss时间
         $enddate=date('Y-m-d H:i:s');
         $iniFile->updItem('boss', [$npcc => $enddate]);	
@@ -104,7 +104,7 @@ final class VictoryPage
 
 
         if ($npcc==638) {//vip练级区域怪物
-        include("./ini/zt_ini.php");
+        include("./State/zt_ini.php");
         //按照等级区分经验
         $wjdj=($iniFile->getItem('玩家信息','等级'));
         if ($wjdj>=1&&$wjdj<=30) {
@@ -145,11 +145,11 @@ final class VictoryPage
         if ($npjy>0) {
         $jy=$npjy;//设置限制使用得到的经验
         //调用zf.ini是否存在
-        include("./ini/zf_ini.php");
+        include("./State/zf_ini.php");
         //2倍经验
         $wwpid1=398;
         $zfsj=3600;
-        include("./pz/pz05.php");
+        include("./Table/pz05.php");
         if ($ztzf==1) {
         $zfjy=$npjy*2;
         $jy=$zfjy;
@@ -160,7 +160,7 @@ final class VictoryPage
         //4倍经验
         $wwpid1=399;
         $zfsj=3600;
-        include("./pz/pz05.php");
+        include("./Table/pz05.php");
         if ($ztzf==1) {
         $zfjy=$npjy*4+$zfjy;
         $jy=$zfjy;
@@ -192,16 +192,16 @@ final class VictoryPage
         }
         echo $__zhanJie->jingHtml;
         if ($jy > 0) {
-            include("./ini/npc_ini.php");
+            include("./State/npc_ini.php");
             $cwcz2 = ($iniFile->getItem('怪物编号', '初始'));
             $cwidd = ($iniFile->getItem('怪物1号属性', '初始'));
             if ($cwcz2 == 2 || $cwcz2 == 3) {
-                include("./wj/cwjfdj.php");
-                include("./ini/cw_ini.php");
+                include("./Battle/cwjfdj.php");
+                include("./State/cw_ini.php");
                 $lvl = ($iniFile->getItem('宠物等级', $cwidd));
                 $jy1 = ($iniFile->getItem('宠物经验', $cwidd));
                 $lvl1 = \PetSystem::expNeed($lvl);
-                include("./pz/ini_pz012.php");
+                include("./Table/ini_pz012.php");
             }
         }
         if ($__zhanJie->shengJi > 0) {
@@ -211,8 +211,8 @@ final class VictoryPage
             if (function_exists('_unlink')) {
                 _unlink($file);
             }
-            include("./wj/ztt.php");
-            include("./ini/zt_ini.php");
+            include("./Battle/ztt.php");
+            include("./State/zt_ini.php");
             $iniFile->updItem('玩家信息', ['红' => $wjxx1['血'], '蓝' => $wjxx1['蓝']]);
         }
         //得到经验
@@ -236,7 +236,7 @@ final class VictoryPage
         $npcc=$zhblq;
 
         //杀怪任务
-        include_once(\Hxxy\Config\AppConfig::fqxyRoot() . '/wp/player_view.php');
+        include_once(\Hxxy\Config\AppConfig::playRoot() . '/Item/player_view.php');
         $__gbPos = explode(',', pv_pos($wjid) . ',');
         $__wcsFloorKilled = 0;
         foreach ($__gbAllKilled as $__gbKid) {
@@ -278,7 +278,7 @@ final class VictoryPage
 
 
         //杀怪通天塔boss重要
-        include("./wj/ttt_kill.php");
+        include("./Battle/ttt_kill.php");
 
 
 

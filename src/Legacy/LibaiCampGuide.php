@@ -209,10 +209,10 @@ class LibaiCampGuide
             return false;
         }
         if (!function_exists('iv_link')) {
-            include_once dirname(__DIR__, 2) . '/web' . '/fqxy/wp/item_view.php';
+            include_once dirname(__DIR__, 2) . '/src/Game/Item/item_view.php';
         }
         if (!function_exists('iv_h')) {
-            include_once dirname(__DIR__, 2) . '/web' . '/fqxy/wp/item_view.php';
+            include_once dirname(__DIR__, 2) . '/src/Game/Item/item_view.php';
         }
         $rewards = self::completeNow($wjid, $lv);
         $name = (string)$playerName;

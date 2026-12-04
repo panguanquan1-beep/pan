@@ -608,12 +608,12 @@ final class EquipmentService
 
     private function yinJiu(): void
     {
-        $gen = AppConfig::legacyRoot();
-        $wu = $gen . '/fqxy/wp/item_view.php';
+        $gen = AppConfig::playRoot();
+        $wu = $gen . '/Item/item_view.php';
         if (is_file($wu)) {
             require_once $wu;
         }
-        $ren = $gen . '/fqxy/wp/player_view.php';
+        $ren = $gen . '/Item/player_view.php';
         if (!function_exists('pv_info') && is_file($ren)) {
             require_once $ren;
         }

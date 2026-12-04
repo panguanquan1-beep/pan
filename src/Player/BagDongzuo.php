@@ -822,14 +822,14 @@ trait BagDongzuo
             }
         }
         $mu = getcwd();
-        $gen = AppConfig::fqxyRoot();
+        $gen = AppConfig::playRoot();
         if (is_dir($gen)) {
             chdir($gen);
         }
         $r = $hang;
         $wjid = $playerId;
         ob_start();
-        include $gen . '/template/' . $ye;
+        include $gen . '/Page/' . $ye;
         $html = (string) ob_get_clean();
         if (is_string($mu) && $mu !== '') {
             chdir($mu);
@@ -846,12 +846,12 @@ trait BagDongzuo
      */
     private function jiuXiaoguo(int $playerId, array $hang, int $category): UseJieguo
     {
-        $wen = AppConfig::fqxyRoot() . '/wp/item_use.php';
+        $wen = AppConfig::playRoot() . '/Item/item_use.php';
         if (!is_file($wen)) {
             return new UseJieguo('该物品暂无使用效果！<br/>', 701, $category);
         }
         $mu = getcwd();
-        $gen = AppConfig::fqxyRoot();
+        $gen = AppConfig::playRoot();
         if (is_dir($gen)) {
             chdir($gen);
         }

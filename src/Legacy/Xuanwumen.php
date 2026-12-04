@@ -419,7 +419,7 @@ class Xuanwumen
     public static function renderShop($defaultKey)
     {
         global $npcc, $wjid, $a1;
-        include_once dirname(__DIR__, 2) . '/web/fqxy/wp/item_view.php';
+        include_once dirname(__DIR__, 2) . '/src/Game/Item/item_view.php';
         $decoded = self::decode(isset($npcc) ? $npcc : 0, $defaultKey);
         $key = $decoded[0];
         $act = $decoded[1];

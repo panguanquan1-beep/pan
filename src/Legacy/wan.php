@@ -32,3 +32,9 @@ function hxxy_wan(): string
 
     return $found;
 }
+
+/** 玩家点开的页面现在在 src/Game，不再到网站目录里找。 */
+function hxxy_play(): string
+{
+    return dirname(__DIR__, 2) . '/src/Game';
+}

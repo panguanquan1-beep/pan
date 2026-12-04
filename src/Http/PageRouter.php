@@ -102,10 +102,11 @@ final class PageRouter
             if (\Hxxy\Module\Activity\Closed::shiYe($cmdd)) {
                 return ['action' => 'activity_off'];
             }
+            $ye = dirname(__DIR__, 2) . '/src/Game/Page/';
             if ($cmdd >= 2101 && $cmdd <= 2122) {
-                return ['action' => 'template', 'template' => 'template/xy787.php'];
+                return ['action' => 'template', 'template' => $ye . 'xy787.php'];
             }
-            return ['action' => 'template', 'template' => sprintf('template/xy%03d.php', $cmdd)];
+            return ['action' => 'template', 'template' => $ye . sprintf('xy%03d.php', $cmdd)];
         }
         return ['action' => 'missing'];
     }

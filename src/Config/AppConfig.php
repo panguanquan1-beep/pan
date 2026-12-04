@@ -79,6 +79,12 @@ final class AppConfig
         return self::legacyRoot() . '/fqxy';
     }
 
+    /** 玩家页面、地图和对白的 PHP。目录按职责分，不沿用旧站那套文件夹。 */
+    public static function playRoot(): string
+    {
+        return self::projectRoot() . '/src/Game';
+    }
+
     /** @return array{host:string,port:int,user:string,pass:string,game_db:string,account_db:string} */
     public static function db(): array
     {

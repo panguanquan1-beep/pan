@@ -595,7 +595,7 @@ final class PetService
     private function wuZhong(int $wuZhong): ?array
     {
         $mu = getcwd();
-        $dir = AppConfig::legacyRoot() . '/fqxy/cw';
+        $dir = AppConfig::playRoot() . '/Pet';
         if (!is_dir($dir)) {
             return null;
         }

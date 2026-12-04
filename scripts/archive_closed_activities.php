@@ -7,7 +7,7 @@
 $root = dirname(__DIR__);
 require $root . '/src/Module/Activity/Closed.php';
 
-$src = $root . '/web/fqxy/template';
+$src = $root . '/src/Game/Page';
 $dst = $src . '/_archive';
 if (!is_dir($dst) && !mkdir($dst, 0755, true) && !is_dir($dst)) {
     fwrite(STDERR, "建不起归档目录\n");

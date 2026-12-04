@@ -25,7 +25,7 @@ class GongnengSet
         );
         if ($pid <= 0) return $out;
         $wjid = $pid;
-        include_once hxxy_wan() . '/fqxy/ini/xtsz_ini.php';
+        include_once hxxy_play() . '/State/xtsz_ini.php';
         $file = 'ache/' . $pid . '/xtsz.ini';
         if (!class_exists('iniFile', false)) return $out;
         $iniFile = new iniFile($file);
@@ -44,7 +44,7 @@ class GongnengSet
         $pid = (int)$pid;
         if ($pid <= 0 || $key === '') return;
         $wjid = $pid;
-        include_once hxxy_wan() . '/fqxy/ini/xtsz_ini.php';
+        include_once hxxy_play() . '/State/xtsz_ini.php';
         $file = 'ache/' . $pid . '/xtsz.ini';
         $iniFile = new iniFile($file);
         $iniFile->updItem('显示设置', array($key => (string)$val));

@@ -453,7 +453,7 @@ class GuardToken
         }
         $root = hxxy_wan();
         $cands = array(
-            $root . '/fqxy/class/iniclass.php',
+            hxxy_play() . '/Runtime/iniclass.php',
             $root . '/class/iniclass.php',
         );
         $i = 0;

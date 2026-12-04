@@ -378,7 +378,7 @@ final class SkillService
         $jnidd = $skillId;
         $jnmz = '';
         $jnms = '';
-        $wen = AppConfig::legacyRoot() . '/fqxy/wp/jnxx.php';
+        $wen = AppConfig::playRoot() . '/Item/jnxx.php';
         if (is_file($wen)) {
             include $wen;
         }
@@ -567,8 +567,7 @@ final class SkillService
 
     private function zaiGongShi(): void
     {
-        $gen = AppConfig::legacyRoot();
-        $suan = $gen . '/fqxy/wj/combat/DamageCalculator.php';
+        $suan = AppConfig::playRoot() . '/Battle/combat/DamageCalculator.php';
         if (!function_exists('combat_official_skill') && is_file($suan)) {
             require_once $suan;
         }

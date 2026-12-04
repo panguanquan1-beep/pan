@@ -24,7 +24,7 @@ class QuestTravel
             return MapStore::loc($dtx, $dty) !== null;
         }
 
-        $mapRoot = dirname(__DIR__, 2) . '/web' . '/fqxy/map';
+        $mapRoot = dirname(__DIR__, 2) . '/src/Game/World';
         $mapFileMapPath = $mapRoot . '/map_file_map.php';
         if (!DbIniStore::isFile($mapFileMapPath)) return false;
         $mapFileMap = include $mapFileMapPath;

@@ -29,7 +29,7 @@ class PkBattle
         }
         $jnidd = $jnid;
         $jnmz = '';
-        $jnxx = hxxy_wan() . '/fqxy/wp/jnxx.php';
+        $jnxx = hxxy_play() . '/Item/jnxx.php';
         if (is_file($jnxx)) {
             include $jnxx;
         }
@@ -102,7 +102,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $jn = hxxy_wan() . '/fqxy/ini/jn_ini.php';
+        $jn = hxxy_play() . '/State/jn_ini.php';
         $jnlvl = 0;
         if (is_file($jn)) {
             include $jn;
@@ -115,7 +115,7 @@ class PkBattle
         }
         $wjid = $saveWj;
         $iniFile = $saveIni;
-        $calc = hxxy_wan() . '/fqxy/wj/combat/DamageCalculator.php';
+        $calc = hxxy_play() . '/Battle/combat/DamageCalculator.php';
         if (is_file($calc)) {
             include_once $calc;
         }
@@ -128,7 +128,7 @@ class PkBattle
     /** 官方技能基础倍率（与 sh02/pk01 的 $shxs 同一来源） */
     public static function skillBaseMul($jnid)
     {
-        $calc = hxxy_wan() . '/fqxy/wj/combat/DamageCalculator.php';
+        $calc = hxxy_play() . '/Battle/combat/DamageCalculator.php';
         if (is_file($calc)) {
             include_once $calc;
         }
@@ -140,7 +140,7 @@ class PkBattle
 
     public static function skillType($jnid)
     {
-        $calc = hxxy_wan() . '/fqxy/wj/combat/DamageCalculator.php';
+        $calc = hxxy_play() . '/Battle/combat/DamageCalculator.php';
         if (is_file($calc)) {
             include_once $calc;
         }
@@ -190,7 +190,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $owner;
-        $f = hxxy_wan() . '/fqxy/ini/pkbl_ini.php';
+        $f = hxxy_play() . '/State/pkbl_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -231,7 +231,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/pkbl_ini.php';
+        $f = hxxy_play() . '/State/pkbl_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -286,7 +286,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/pkbl_ini.php';
+        $f = hxxy_play() . '/State/pkbl_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -391,7 +391,7 @@ class PkBattle
         if ($pid <= 10000000) {
             return true;
         }
-        $f = hxxy_wan() . '/fqxy/core/player_online.php';
+        $f = hxxy_play() . '/Front/player_online.php';
         if (is_file($f)) {
             include_once $f;
         }
@@ -412,7 +412,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/user_ini.php';
+        $f = hxxy_play() . '/State/user_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -434,7 +434,7 @@ class PkBattle
         if ($pid <= 10000000) {
             return;
         }
-        $official = hxxy_wan() . '/fqxy/wj/pk_official.php';
+        $official = hxxy_play() . '/Battle/pk_official.php';
         if (is_file($official)) {
             include_once $official;
         }
@@ -469,7 +469,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/user_ini.php';
+        $f = hxxy_play() . '/State/user_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -536,7 +536,7 @@ class PkBattle
         if (!empty($GLOBALS['__pkSilverDone'])) {
             return isset($GLOBALS['__pkSilverGain']) ? $GLOBALS['__pkSilverGain'] : 0;
         }
-        $itemView = hxxy_wan() . '/fqxy/wp/item_view.php';
+        $itemView = hxxy_play() . '/Item/item_view.php';
         if (is_file($itemView)) {
             require_once $itemView;
         }
@@ -634,7 +634,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/user_ini.php';
+        $f = hxxy_play() . '/State/user_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -658,7 +658,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/pkbl_ini.php';
+        $f = hxxy_play() . '/State/pkbl_ini.php';
         if (is_file($f)) {
             include $f;
         }
@@ -701,7 +701,7 @@ class PkBattle
         $saveWj = isset($wjid) ? $wjid : null;
         $saveIni = isset($iniFile) ? $iniFile : null;
         $wjid = $pid;
-        $f = hxxy_wan() . '/fqxy/ini/npc_ini.php';
+        $f = hxxy_play() . '/State/npc_ini.php';
         if (is_file($f)) {
             include $f;
         }

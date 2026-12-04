@@ -728,7 +728,7 @@ class QuestDb
         $dbCount = $res ? (int)$res->fetch_row()[0] : 0;
         $st->close();
         if (!class_exists('iniFile', false)) {
-            $iniClass = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $iniClass = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($iniClass)) require_once $iniClass;
         }
         if (!class_exists('iniFile', false)) return true;

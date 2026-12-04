@@ -113,7 +113,7 @@ final class LoginController
         }
         $yemian = $yemian === 'zc' ? 'zc' : 'dl';
         $lingpai = $this->lingpai();
-        $shitu = AppConfig::fqxyRoot() . '/login.php';
+        $shitu = AppConfig::playRoot() . '/login.php';
         include $shitu;
     }
 

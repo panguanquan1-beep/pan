@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../config/app.php";
+require_once dirname(__DIR__, 2) . '/config/app.php';
 if (!class_exists('CountrySystem', false)) {
     (static function () {
         $d = __DIR__;

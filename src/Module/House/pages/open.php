@@ -5,7 +5,7 @@
  */
 
 $ininalock = $wjid . '_lock.txt';
-include './ini/zsini.php';
+include './State/zsini.php';
 if (isset($zsspd) && (int) $zsspd === 1) {
     $mian = \Hxxy\Module\House\HouseStore::kai()->daKai((int) $wjid, (int) $cmdd, $npcc ?? 0);
     $lian = new \Hxxy\View\Lian();
@@ -16,4 +16,4 @@ if (isset($zsspd) && (int) $zsspd === 1) {
     }
     include 'fhgame.php';
 }
-include './ini/jsini.php';
+include './State/jsini.php';

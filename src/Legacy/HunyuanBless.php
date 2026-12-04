@@ -117,7 +117,7 @@ class HunyuanBless
             $ztFile = 'ache/' . $pid . '/zt.ini';
             $zttFile = 'ache/' . $pid . '/ztt.ini';
             if (!class_exists('iniFile', false)) {
-                $p = hxxy_wan() . '/fqxy/class/iniclass.php';
+                $p = hxxy_play() . '/Runtime/iniclass.php';
                 if (is_file($p)) require_once $p;
             }
             if (!class_exists('iniFile', false)) {
@@ -125,7 +125,7 @@ class HunyuanBless
                 return 0;
             }
             // 让 zt_ini 走标准加载（含 DbIniStore）
-            $ztIni = hxxy_wan() . '/fqxy/ini/zt_ini.php';
+            $ztIni = hxxy_play() . '/State/zt_ini.php';
             if (is_file($ztIni)) {
                 include $ztIni;
                 $ini = isset($GLOBALS['iniFile']) ? $GLOBALS['iniFile'] : null;
@@ -139,7 +139,7 @@ class HunyuanBless
             $cur = (int)$ini->getItem('玩家信息', '蓝');
             $max = $cur + $add;
             $ztt = null;
-            $zttIni = hxxy_wan() . '/fqxy/ini/ztt_ini.php';
+            $zttIni = hxxy_play() . '/State/ztt_ini.php';
             if (is_file($zttIni)) {
                 include $zttIni;
                 $ztt = isset($GLOBALS['iniFile']) ? $GLOBALS['iniFile'] : null;
@@ -225,7 +225,7 @@ class HunyuanBless
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
         if (!class_exists('iniFile', false)) {
-            $p = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $p = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($p)) require_once $p;
         }
         if (!class_exists('iniFile', false)) return;
@@ -242,7 +242,7 @@ class HunyuanBless
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
         if (!class_exists('iniFile', false)) {
-            $p = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $p = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($p)) require_once $p;
         }
         if (!class_exists('iniFile', false)) return;
@@ -255,7 +255,7 @@ class HunyuanBless
     {
         if (!self::shopOf($legacy)) return;
         if (!function_exists('iv_link')) {
-            $p = hxxy_wan() . '/fqxy/wp/item_view.php';
+            $p = hxxy_play() . '/Item/item_view.php';
             if (is_file($p)) include_once $p;
         }
         if (!function_exists('iv_link')) return;

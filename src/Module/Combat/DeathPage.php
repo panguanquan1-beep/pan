@@ -26,14 +26,14 @@ final class DeathPage
 
 
         //被干死恢复满血满蓝
-        include("./ini/zt_ini.php");
+        include("./State/zt_ini.php");
         $iniFile->updItem('玩家信息', ['红' => $wjxx1['血'],'蓝' => $wjxx1['蓝']]);
 
 
 
         // 默认：死后回到长安十字街头(1,0)，满血满蓝，不扣经验。
         // 东海渔村（dtx=0，含潮水洞穴等新手区域）必须回渔村广场(0,0)，不能送到长安。
-        include("./ini/user_ini.php");
+        include("./State/user_ini.php");
         $__rvX = (int)$iniFile->getItem('地图坐标', 'x');
         $__rvY = (int)$iniFile->getItem('地图坐标', 'y');
         // 传送回城前：若死在噩梦深渊内，灵气清零（不改层数进度）。

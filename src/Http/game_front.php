@@ -11,7 +11,7 @@ use Hxxy\Http\Clock;
 use Hxxy\Http\LinkBook;
 use Hxxy\Http\PageRouter;
 
-chdir(AppConfig::fqxyRoot());
+chdir(AppConfig::playRoot());
 
 if (!function_exists('xy_go_login')) {
     function xy_go_login($reason)
@@ -123,7 +123,7 @@ $cdid = [];
 $clj = [];
 $npc = [];
 
-require_once AppConfig::fqxyRoot() . '/core/player_online.php';
+require_once AppConfig::playRoot() . '/Front/player_online.php';
 
 $inina = 'user.ini';
 $path = 'ache/' . $wjid;
@@ -138,13 +138,13 @@ if (!DbIniStore::fileExists($file)) {
 
 if (DbIniStore::fileExists($file)) {
     $stime1 = microtime(true);
-    include 'class/iniclass.php';
-    include './ini/sjyz_ini.php';
+    include 'Runtime/iniclass.php';
+    include './State/sjyz_ini.php';
     $stime2 = $iniFile->getItem('毫秒时间', '时间');
     if (!is_numeric($stime2)) {
         $stime2 = '0';
     }
-    include './wp/funk1.php';
+    include './Item/funk1.php';
     $stime1 = calc((string) $stime1, '1000', 'mul');
     $stime2 = calc((string) $stime2, '1000', 'mul');
     $stime3 = calc((string) $stime1, (string) $stime2, 'sub');
@@ -152,7 +152,7 @@ if (DbIniStore::fileExists($file)) {
     $__noticeClick = (isset($_GET['skip_notice']) && (string) $_GET['skip_notice'] === '1')
         || (isset($_GET['temp_skip']) && (string) $_GET['temp_skip'] === '1');
     if (!$__noticeClick && $cmd !== '' && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
-        include './ini/user_ini.php';
+        include './State/user_ini.php';
         $__noticeClj = (int) $iniFile->getItem('超链接值', $cmd);
         if ($__noticeClj === 766 || $__noticeClj === 767) {
             $__noticeClick = true;
@@ -162,7 +162,7 @@ if (DbIniStore::fileExists($file)) {
     if ($stime3 > 100 || $__noticeClick) {
         $stime = microtime(true);
         if (\Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
-            include './ini/user_ini.php';
+            include './State/user_ini.php';
             $ininame = 'ache/' . $wjid . '/user.ini';
             $iniFile = new iniFile($ininame);
 
@@ -261,7 +261,7 @@ if (DbIniStore::fileExists($file)) {
                 if (!$__mpShow) {
                     $__dtxMp = (int) $iniFile->getItem('地图坐标', 'x');
                     $__userIniMp = $iniFile;
-                    include './ini/zt_ini.php';
+                    include './State/zt_ini.php';
                     $__mpv = $iniFile->getItem('玩家信息', '门派');
                     $__lvm = (int) $iniFile->getItem('玩家信息', '等级');
                     $iniFile = $__userIniMp;
@@ -273,7 +273,7 @@ if (DbIniStore::fileExists($file)) {
                     $cmdd = 2;
                     $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);
                 } else {
-                    include './ini/zt_ini.php';
+                    include './State/zt_ini.php';
                     $jcmz = $iniFile->getItem('玩家信息', '玩家名字');
                     if ($jcmz == '') {
                         $cmdd = 298;
@@ -301,7 +301,7 @@ if (DbIniStore::fileExists($file)) {
             }
         }
 
-        include './ini/user_ini.php';
+        include './State/user_ini.php';
         $bugstime1 = calc($stime1, '10', 'mul');
         $bugx = $iniFile->getItem('地图坐标', 'x');
         $bugy = $iniFile->getItem('地图坐标', 'y');
@@ -380,13 +380,13 @@ if (DbIniStore::fileExists($file)) {
         $etime = microtime(true);
         $total = substr((string) ($etime - $stime), 0, 5) * 1000;
     } else {
-        include './ini/user_ini.php';
+        include './State/user_ini.php';
         $iniFile->updItem('验证信息', ['cmid值' => 2]);
         include 'shuax.php';
     }
 
     $time = microtime(true);
-    include './ini/sjyz_ini.php';
+    include './State/sjyz_ini.php';
     $iniFile->updItem('毫秒时间', ['时间' => $time]);
 
     if ((int) $wjid === \Hxxy\Player\IdService::START_PLAYER_ID) {

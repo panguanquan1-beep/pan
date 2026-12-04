@@ -301,7 +301,7 @@ final class NpcDesk
     private function lianJie(): void
     {
         if (!function_exists('iv_link')) {
-            include_once AppConfig::fqxyRoot() . '/wp/item_view.php';
+            include_once AppConfig::playRoot() . '/Item/item_view.php';
         }
     }
 

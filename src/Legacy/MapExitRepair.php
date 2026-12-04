@@ -33,7 +33,7 @@ class MapExitRepair
         }
 
         $patchFile = __DIR__ . '/map_exit_patch_0424.php';
-        $mapFile = dirname(__DIR__, 2) . '/web' . '/fqxy/map/map_file_map.php';
+        $mapFile = dirname(__DIR__, 2) . '/src/Game/World/map_file_map.php';
         if (!is_file($patchFile) || !is_file($mapFile)) {
             return;
         }
@@ -186,7 +186,7 @@ class MapExitRepair
 
     private static function upsertOfficialDirs($db, $dtx, $key)
     {
-        $file = dirname(__DIR__, 2) . '/web' . '/fqxy/map/data/' . $key . '.php';
+        $file = dirname(__DIR__, 2) . '/src/Game/World/data/' . $key . '.php';
         if (!is_file($file)) {
             return false;
         }

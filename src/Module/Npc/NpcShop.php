@@ -123,7 +123,7 @@ final class NpcShop
             return;
         }
         if (!function_exists('iv_link')) {
-            include_once \Hxxy\Config\AppConfig::fqxyRoot() . '/wp/item_view.php';
+            include_once \Hxxy\Config\AppConfig::playRoot() . '/Item/item_view.php';
         }
         $npcId = $this->duiZhao()[$legacy];
         $lv = NpcDesk::kai()->playerLevel($pid);

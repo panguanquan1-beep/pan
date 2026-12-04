@@ -73,7 +73,7 @@ class PlayerBless
                 'line' => '★神之玄武★正在为{name}护法',
                 'detail_title' => '神之玄武正为他护法。',
                 'detail_lines' => array('在PK中降低对手10%的物理攻击', '在PK中降低对手10%的魔法攻击'),
-                'img' => '/fqxy/pic/bless/xuanwu.jpg',
+                'img' => '/pic/bless/xuanwu.jpg',
             ),
             'baihu' => array(
                 'type' => 'guard',
@@ -89,7 +89,7 @@ class PlayerBless
                 'line' => '★神之白虎★正在为{name}护法',
                 'detail_title' => '神之白虎正为他护法。',
                 'detail_lines' => array('在战斗中提升暴击伤害25%'),
-                'img' => '/fqxy/pic/bless/baihu.jpg',
+                'img' => '/pic/bless/baihu.jpg',
             ),
             'zhuque' => array(
                 'type' => 'guard',
@@ -114,7 +114,7 @@ class PlayerBless
                     '攻击+680000 魔攻+480000 防御+880000',
                     '【朱雀祝福】：在跨服战场时你的额外血量属性临时翻为原本2.34倍！（仅跨服战场生效）',
                 ),
-                'img' => '/fqxy/pic/bless/zhuque.jpg',
+                'img' => '/pic/bless/zhuque.jpg',
             ),
             'ahyr' => array(
                 'type' => 'guard',
@@ -143,7 +143,7 @@ class PlayerBless
                     '攻击+480000 魔攻+380000 防御+660000',
                     'HP上限+12666666',
                 ),
-                'img' => '/fqxy/pic/bless/ahyr2.jpg',
+                'img' => '/pic/bless/ahyr2.jpg',
             ),
         );
     }

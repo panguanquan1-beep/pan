@@ -5,35 +5,35 @@
  * 页脚在 views/foot.php。
  */
 
-$gen = \Hxxy\Config\AppConfig::fqxyRoot();
-include_once $gen . '/core/helpers.php';
-include_once $gen . '/core/page_bootstrap.php';
+$gen = \Hxxy\Config\AppConfig::playRoot();
+include_once $gen . '/Front/helpers.php';
+include_once $gen . '/Front/page_bootstrap.php';
 
 if (page_lock()) {
     if (isset($_GET['nact']) && $_GET['nact'] === 'tp') {
-        include_once $gen . '/wp/item_view.php';
+        include_once $gen . '/Item/item_view.php';
         $chuan = \Hxxy\Module\Npc\NpcDesk::kai()->doTeleport((int) $wjid, (int) $npcc, isset($_GET['tid']) ? (int) $_GET['tid'] : 0);
         if ($chuan === true) {
             page_unlock();
-            include $gen . '/template/xy002.php';
+            include $gen . '/Page/'xy002.php';
 
             return;
         }
         echo '<font color=black>' . $chuan . '</font><br/>';
     }
     if (isset($_GET['nact']) && $_GET['nact'] === 'buyletter') {
-        include_once $gen . '/wp/item_view.php';
+        include_once $gen . '/Item/item_view.php';
         $mai = \Hxxy\Module\Npc\NpcDesk::kai()->buyCunzhangLetter((int) $wjid, (int) $npcc);
         if ($mai !== '') {
             echo '<font color=black>' . $mai . '</font><br/>';
         }
     }
     if (isset($_GET['nact']) && is_string($_GET['nact']) && str_starts_with($_GET['nact'], 'nb_')) {
-        include_once $gen . '/wp/item_view.php';
+        include_once $gen . '/Item/item_view.php';
         $mai = \Hxxy\Module\Npc\NpcShop::kai()->handle((int) $wjid, (int) $npcc, $_GET['nact']);
         if ($mai === true) {
             page_unlock();
-            include $gen . '/template/xy002.php';
+            include $gen . '/Page/'xy002.php';
 
             return;
         }
@@ -71,11 +71,11 @@ if (page_lock()) {
         $__qHandled = true;
         $npcNoFooter = true;
     } else {
-        include $gen . '/template/xy007_quest.php';
+        include $gen . '/Page/'xy007_quest.php';
     }
     if (!empty($__zz79Go) || !empty($GLOBALS['__ktmGo'])) {
         page_unlock();
-        include $gen . '/template/xy002.php';
+        include $gen . '/Page/'xy002.php';
 
         return;
     }
@@ -91,7 +91,7 @@ if (page_lock()) {
             $zhong = (\Hxxy\Module\Npc\NpcDesk::kai()->renderIntro((int) $wjid, (int) $npcc) === 'mid');
             if (!$zhong) {
                 if (!$ziYou) {
-                    include $gen . '/npc/npc_dispatch.php';
+                    include $gen . '/Dialogue/npc_dispatch.php';
                     KaitianmenQuest::renderNpcLinks($wjid, $npcc);
                     $wei = explode(',', pv_pos($wjid) . ',');
                     $chuanFu = ((int) $npcc === 30321 || ((int) $npcc === 7 && in_array((int) $wei[0], [0, 91], true) && in_array((int) $wei[1], [5, 6], true)));
@@ -129,7 +129,7 @@ if (page_lock()) {
         }
     }
 
-    include './ini/npc_ini.php';
+    include './State/npc_ini.php';
     $gwid = $iniFile->getItem('怪物编号', '1号');
     if ($gwid != $npcc) {
         $iniFile->updItem('怪物编号', ['1号' => $npcc]);
@@ -137,6 +137,6 @@ if (page_lock()) {
     if (empty($npcNoFooter) && empty($__qHandled)) {
         include dirname(__DIR__) . '/views/foot.php';
     }
-    include 'fhgame.php';
+    include \Hxxy\Config\AppConfig::playRoot() . '/Page/fhgame.php';
     page_unlock();
 }

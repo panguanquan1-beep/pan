@@ -174,7 +174,7 @@ class KaitianmenQuest
     public static function foot($npcc)
     {
         if (!function_exists('iv_link')) {
-            include_once hxxy_wan() . '/fqxy/wp/item_view.php';
+            include_once hxxy_play() . '/Item/item_view.php';
         }
         return iv_link('返回上一级', 7, $npcc, '&&npcplain=1') . "<br/>" . iv_link('返回游戏', 2, 0, '', '0') . "<br/>";
     }
@@ -185,7 +185,7 @@ class KaitianmenQuest
             class_exists('QuestDb');
         }
         if (!function_exists('iv_h')) {
-            include_once hxxy_wan() . '/fqxy/wp/item_view.php';
+            include_once hxxy_play() . '/Item/item_view.php';
         }
         return str_replace('&lt;br/&gt;', '<br/>', iv_h(QuestDb::sub($s, $name)));
     }
@@ -193,7 +193,7 @@ class KaitianmenQuest
     public static function playerName($pid)
     {
         if (!function_exists('pv_info')) {
-            include_once hxxy_wan() . '/fqxy/wp/player_view.php';
+            include_once hxxy_play() . '/Item/player_view.php';
         }
         $me = pv_info($pid);
         return isset($me['玩家名字']) ? $me['玩家名字'] : '';
@@ -382,7 +382,7 @@ class KaitianmenQuest
     private static function renderTurninPage($wjid, $npcc, $q3, $name)
     {
         if (!function_exists('iv_link')) {
-            include_once hxxy_wan() . '/fqxy/wp/item_view.php';
+            include_once hxxy_play() . '/Item/item_view.php';
         }
         self::acceptTurnin($wjid);
         echo "开封<br/>";
@@ -430,7 +430,7 @@ class KaitianmenQuest
         }
         self::acceptTurnin($wjid);
         if (!class_exists('iniFile', false)) {
-            $iniClass = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $iniClass = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($iniClass)) {
                 require_once $iniClass;
             }
@@ -447,10 +447,10 @@ class KaitianmenQuest
             class_exists('QuestDb');
         }
         if (!function_exists('pv_pos')) {
-            include_once hxxy_wan() . '/fqxy/wp/player_view.php';
+            include_once hxxy_play() . '/Item/player_view.php';
         }
         if (!function_exists('iv_link')) {
-            include_once hxxy_wan() . '/fqxy/wp/item_view.php';
+            include_once hxxy_play() . '/Item/item_view.php';
         }
         $pos = explode(',', pv_pos($wjid) . ',');
         $nid = QuestDb::npcAt((int)$legacy, (int)$pos[0], (int)$pos[1]);
@@ -551,7 +551,7 @@ class KaitianmenQuest
         $x = $pos[0];
         $y = $pos[1];
         if (!class_exists('iniFile', false)) {
-            $iniClass = hxxy_wan() . '/fqxy/class/iniclass.php';
+            $iniClass = hxxy_play() . '/Runtime/iniclass.php';
             if (is_file($iniClass)) {
                 require_once $iniClass;
             }
@@ -596,10 +596,10 @@ class KaitianmenQuest
             class_exists('QuestDb');
         }
         if (!function_exists('pv_pos')) {
-            include_once hxxy_wan() . '/fqxy/wp/player_view.php';
+            include_once hxxy_play() . '/Item/player_view.php';
         }
         if (!function_exists('iv_link')) {
-            include_once hxxy_wan() . '/fqxy/wp/item_view.php';
+            include_once hxxy_play() . '/Item/item_view.php';
         }
         $pos = explode(',', pv_pos($wjid) . ',');
         $dtx = (int)$pos[0];
@@ -632,7 +632,7 @@ class KaitianmenQuest
     public static function plainXianziHtml($legacy, $showEntry, $tps)
     {
         if (!function_exists('iv_link')) {
-            include_once hxxy_wan() . '/fqxy/wp/item_view.php';
+            include_once hxxy_play() . '/Item/item_view.php';
         }
         $h = "通天塔<br/>";
         $h .= "天宫可是个好地方，你想上去吗？<br/>";

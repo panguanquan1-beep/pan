@@ -78,6 +78,7 @@ final class PlayerBootstrap
     private function jiNeng(int $wjid): void
     {
         $fqxyDir = AppConfig::fqxyRoot();
+        $play = AppConfig::playRoot();
         $jnFile = $fqxyDir . '/ache/' . $wjid . '/jn.ini';
         if (\DbIniStore::fileExists($jnFile)) {
             return;
@@ -85,8 +86,8 @@ final class PlayerBootstrap
         $oldWjid = $GLOBALS['wjid'] ?? null;
         $oldCwd = getcwd();
         $GLOBALS['wjid'] = $wjid;
-        chdir($fqxyDir);
-        include $fqxyDir . '/ini/jn_ini.php';
+        chdir($play);
+        include $play . '/State/jn_ini.php';
         if (is_string($oldCwd) && $oldCwd !== '') {
             chdir($oldCwd);
         }

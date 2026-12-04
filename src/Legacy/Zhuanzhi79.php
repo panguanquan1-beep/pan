@@ -64,7 +64,7 @@ class Zhuanzhi79
 
     private static function info($pid)
     {
-        require_once hxxy_wan() . '/fqxy/wp/player_view.php';
+        require_once hxxy_play() . '/Item/player_view.php';
         return pv_info($pid);
     }
     private static function name($pid) { $i = self::info($pid); return $i['玩家名字']; }

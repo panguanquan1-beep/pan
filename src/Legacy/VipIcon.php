@@ -10,9 +10,9 @@ class VipIcon
         $i = (int)$lv;
         if ($i < 1) return '';
         if ($i > 22) $i = 22;
-        $dir = dirname(__DIR__, 2) . '/web' . '/fqxy/pic/vip/';
-        if (is_file($dir . 'vip' . $i . '_hd.png')) return '/fqxy/pic/vip/vip' . $i . '_hd.png';
-        return '/fqxy/pic/vip/vip' . $i . '.' . ($i <= 14 ? 'gif' : 'png');
+        $dir = dirname(__DIR__, 2) . '/public/pic/vip/';
+        if (is_file($dir . 'vip' . $i . '_hd.png')) return '/pic/vip/vip' . $i . '_hd.png';
+        return '/pic/vip/vip' . $i . '.' . ($i <= 14 ? 'gif' : 'png');
     }
     const STYLE = 'width:18px;height:18px;vertical-align:middle;';
     public static function tag($lv, $alt = '')

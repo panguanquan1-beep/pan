@@ -57,7 +57,7 @@ final class Lian
     /** @return array{page:int,npc:mixed} */
     private function huiMu(): array
     {
-        $wen = AppConfig::legacyRoot() . '/fqxy/wj/battle_return.php';
+        $wen = AppConfig::playRoot() . '/Battle/battle_return.php';
         if (!function_exists('br_target') && is_file($wen)) {
             require_once $wen;
         }
@@ -74,7 +74,7 @@ final class Lian
         if (function_exists('cmd_link')) {
             return;
         }
-        $wen = AppConfig::legacyRoot() . '/fqxy/core/helpers.php';
+        $wen = AppConfig::playRoot() . '/Front/helpers.php';
         if (is_file($wen)) {
             require_once $wen;
         }

@@ -4,7 +4,7 @@
  * PHP 5.6 兼容。
  */
 if (!class_exists('iniFile', false)) {
-    $__ini = dirname(__DIR__, 2) . '/web' . '/fqxy/class/iniclass.php';
+    $__ini = dirname(__DIR__, 2) . '/src/Game/Runtime/iniclass.php';
     if (is_file($__ini)) require_once $__ini;
 }
 
@@ -969,7 +969,7 @@ class CountrySystem
 
     private static function warPlayerPos($pid)
     {
-        if (!class_exists('iniFile', false)) require_once dirname(__DIR__, 2) . '/web' . '/fqxy/class/iniclass.php';
+        if (!class_exists('iniFile', false)) require_once dirname(__DIR__, 2) . '/src/Game/Runtime/iniclass.php';
         $path = dirname(__DIR__, 2) . '/web' . '/fqxy/ache/' . (int)$pid . '/user.ini';
         $ini = new iniFile($path);
         $x = (int)$ini->getItem('地图坐标', 'x');
