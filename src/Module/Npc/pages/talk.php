@@ -15,7 +15,7 @@ if (page_lock()) {
         $chuan = \Hxxy\Module\Npc\NpcDesk::kai()->doTeleport((int) $wjid, (int) $npcc, isset($_GET['tid']) ? (int) $_GET['tid'] : 0);
         if ($chuan === true) {
             page_unlock();
-            include $gen . '/Page/'xy002.php';
+            include $gen . '/Page/xy002.php';
 
             return;
         }
@@ -33,7 +33,7 @@ if (page_lock()) {
         $mai = \Hxxy\Module\Npc\NpcShop::kai()->handle((int) $wjid, (int) $npcc, $_GET['nact']);
         if ($mai === true) {
             page_unlock();
-            include $gen . '/Page/'xy002.php';
+            include $gen . '/Page/xy002.php';
 
             return;
         }
@@ -71,11 +71,11 @@ if (page_lock()) {
         $__qHandled = true;
         $npcNoFooter = true;
     } else {
-        include $gen . '/Page/'xy007_quest.php';
+        include $gen . '/Page/xy007_quest.php';
     }
     if (!empty($__zz79Go) || !empty($GLOBALS['__ktmGo'])) {
         page_unlock();
-        include $gen . '/Page/'xy002.php';
+        include $gen . '/Page/xy002.php';
 
         return;
     }

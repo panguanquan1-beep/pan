@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Hxxy\Http;
 
 use Hxxy\Auth\AuthService;
-use Hxxy\Config\AppConfig;
 use Hxxy\Player\IdService;
 use RuntimeException;
 
@@ -111,10 +110,7 @@ final class LoginController
         if (!defined('HX_DENGLU_SHITU')) {
             define('HX_DENGLU_SHITU', true);
         }
-        $yemian = $yemian === 'zc' ? 'zc' : 'dl';
-        $lingpai = $this->lingpai();
-        $shitu = AppConfig::playRoot() . '/login.php';
-        include $shitu;
+        \Hxxy\View\LoginPage::render($yemian === 'zc' ? 'reg' : 'login', $cuowu, $zhanghao);
     }
 
     private function lingpai(): string

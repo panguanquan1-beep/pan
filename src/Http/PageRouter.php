@@ -95,7 +95,7 @@ final class PageRouter
         if (isset(self::ZHI[$cmdd])) {
             return ['action' => 'template', 'template' => dirname(__DIR__, 2) . '/' . self::ZHI[$cmdd]];
         }
-        if ($cmdd === 32000 || ($cmdd >= 1 && $cmdd <= 9999)) {
+        if ($cmdd >= 1 && $cmdd <= 9999) {
             if (in_array($cmdd, self::HOUSE_OFF, true)) {
                 return ['action' => 'house_off'];
             }
@@ -103,10 +103,10 @@ final class PageRouter
                 return ['action' => 'activity_off'];
             }
             $ye = dirname(__DIR__, 2) . '/src/Game/Page/';
-            if ($cmdd >= 2101 && $cmdd <= 2122) {
-                return ['action' => 'template', 'template' => $ye . 'xy787.php'];
+            $mo = ($cmdd >= 2101 && $cmdd <= 2122) ? $ye . 'xy787.php' : $ye . sprintf('xy%03d.php', $cmdd);
+            if (is_file($mo)) {
+                return ['action' => 'template', 'template' => $mo];
             }
-            return ['action' => 'template', 'template' => $ye . sprintf('xy%03d.php', $cmdd)];
         }
         return ['action' => 'missing'];
     }

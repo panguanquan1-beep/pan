@@ -97,7 +97,10 @@ input:focus{ border-color:#66AFE9!important; outline:0; box-shadow:inset 0 1px 1
 <?php
 error_reporting(E_ALL & ~E_NOTICE);
 
-include 'aqbf.php';
+$__aq = AppConfig::playRoot() . '/aqbf.php';
+if (is_file($__aq)) {
+    include $__aq;
+}
 
 $ip1 = $_SERVER['REMOTE_ADDR'] ?? '';
 $ip2 = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
@@ -123,7 +126,10 @@ $cdid = [];
 $clj = [];
 $npc = [];
 
-require_once AppConfig::playRoot() . '/Front/player_online.php';
+$__online = AppConfig::playRoot() . '/Front/player_online.php';
+if (is_file($__online)) {
+    require_once $__online;
+}
 
 $inina = 'user.ini';
 $path = 'ache/' . $wjid;

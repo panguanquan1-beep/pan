@@ -42,12 +42,7 @@ $fqxy = AppConfig::fqxyRoot();
 $play = AppConfig::playRoot();
 DbIniStore::setRoot($root);
 
-$cwd = getcwd();
-chdir($play);
-$gameKey = DbIniStore::pathKey('ache/10000001/user.ini');
-if ($cwd !== false) {
-    chdir($cwd);
-}
+$gameKey = DbIniStore::pathKey($play . '/ache/10000001/user.ini');
 $loginKey = DbIniStore::pathKey($root . '/ache/10000001/user.ini');
 expect($gameKey === 'fqxy/ache/10000001/user.ini', '游戏会话路径键 fqxy/ache');
 expect($loginKey === 'ache/10000001/user.ini', '登录凭证路径键 ache');
