@@ -14,6 +14,12 @@ class HouseDb
         self::$schemaReady = null;
     }
 
+    /** 管理页用来确认房屋表已经齐。缺表时返回 false，不在这里建表。 */
+    public static function installSchema()
+    {
+        return self::schemaReady();
+    }
+
     public static function schemaReady()
     {
         if (self::$schemaReady !== null) return self::$schemaReady;
