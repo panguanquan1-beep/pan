@@ -23,7 +23,6 @@ include("./pz/ini_pz07.php");//调用ini缓存位置
 if($wpsy==2){
 $__newHealUsed=0;
 if (!class_exists('ItemDb', false)) {
-require_once __DIR__ . '/../../lib/ItemDb.php';
 }
 $__dHeal = class_exists('ItemDb', false) ? ItemDb::def($npcc) : null;
 if ($__dHeal && isset($__dHeal['effect_type']) && $__dHeal['effect_type'] === 'heal' && ItemDb::qty($wjid, $npcc, 'bag') >= $sl) {

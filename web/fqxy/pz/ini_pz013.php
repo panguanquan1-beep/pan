@@ -1,6 +1,5 @@
 <?php
 // 银两扣除通用入口：仅以 all_yl 中的实时余额为准。
-require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $__silver_cost = isset($wwpsl) ? preg_replace('/\\D/', '', (string)$wwpsl) : '0';
 if ($__silver_cost === '') $__silver_cost = '0';
 $result = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . $__silver_cost, 'bag');

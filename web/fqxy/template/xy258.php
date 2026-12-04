@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/../../lib/CurrencyDb.php';
 
 /**
  * 钱庄存款页

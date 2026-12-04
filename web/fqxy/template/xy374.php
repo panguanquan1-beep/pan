@@ -25,14 +25,16 @@ if (!class_exists('PetEquipSystem', false)) {
 }
 
 if (!class_exists('DbIniStore', false)) {
-    $__dbini_root = __DIR__;
-    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
-        $__dbini_parent = dirname($__dbini_root);
-        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
-        $__dbini_root = $__dbini_parent;
-    }
-    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
-    unset($__dbini_root, $__dbini_parent);
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
 }
 
 $ininalock=$wjid."_lock".".txt";

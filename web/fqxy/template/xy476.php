@@ -3,7 +3,6 @@
  * 底栏【腾云】：有腾云符才扣 1 张并进入实录目的地菜单。
  * PHP 5.6。腾云符物品 ID=2。
  */
-require_once __DIR__ . '/../../lib/ItemDb.php';
 if (!class_exists('TengyunDest', false)) {
     (static function () {
         $d = __DIR__;

@@ -1,14 +1,16 @@
 <?php
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {
-    $__dbini_root = __DIR__;
-    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
-        $__dbini_parent = dirname($__dbini_root);
-        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
-        $__dbini_root = $__dbini_parent;
-    }
-    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
-    unset($__dbini_root, $__dbini_parent);
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
 }
 
 // 金银山（〖活动〗金银山山神 → 进入金银山寻宝）
@@ -16,7 +18,6 @@ if (!class_exists('DbIniStore', false)) {
 // 7至尊金顶单次 9至尊金顶产出表（至尊金顶十连已取消）
 // 兑换动作从 10 起，不与 0-9 冲突
 
-require_once __DIR__ . '/../../lib/ItemDb.php';
 
 $ininalock = $wjid . "_lock" . ".txt";
 include("./ini/zsini.php");

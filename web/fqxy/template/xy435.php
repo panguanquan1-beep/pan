@@ -14,14 +14,16 @@ if (!class_exists('PlayerSqlCompat', false)) {
 
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {
-    $__dbini_root = __DIR__;
-    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
-        $__dbini_parent = dirname($__dbini_root);
-        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
-        $__dbini_root = $__dbini_parent;
-    }
-    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
-    unset($__dbini_root, $__dbini_parent);
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
 }
 
 
@@ -58,7 +60,6 @@ $fb2=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 include("./ini/sw_ini.php");
 $fb3=($iniFile->getItem('声望值','西游声望'));
 // 金豆统一使用新物品系统 item_def.id=9322；条件全部满足后才扣金豆，扣除失败视为不足
-require_once __DIR__ . '/../../lib/ItemDb.php';
 $fb4=(int)ItemDb::qty($wjid, 9322);
 if($fb1>=$fbb1&&$fb2>=$fbb2&&$fb3>=$fbb3&&$fb4>=$fbb4&&ItemDb::consume($wjid, 9322, $fbb4, 'xiulian')!==false){
 include("./sql/mysql.php");//调用数据库连接 

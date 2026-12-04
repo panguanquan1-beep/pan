@@ -1,14 +1,16 @@
 <?php
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {
-    $__dbini_root = __DIR__;
-    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
-        $__dbini_parent = dirname($__dbini_root);
-        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
-        $__dbini_root = $__dbini_parent;
-    }
-    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
-    unset($__dbini_root, $__dbini_parent);
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
 }
 
 require_once __DIR__ . '/bootstrap.php';
@@ -126,7 +128,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif ($action === 'player_give_item') {
             $item = (int)(isset($_POST['item_id']) ? $_POST['item_id'] : 0);
             $qty = gm_safe_int(isset($_POST['qty']) ? $_POST['qty'] : 1, 1, 999999, 1);
-            require_once XYGM_ROOT . '/lib/ItemDb.php';
             $result = \Hxxy\Player\BagService::kai()->legacyGive($pid, $item, $qty, 'GM后台发放', $user['username']);
             $ok = $result !== false;
             $message = $ok ? '物品已发放到玩家背包。' : '发放失败：请确认物品定义、玩家物品表和背包数据均已初始化。';

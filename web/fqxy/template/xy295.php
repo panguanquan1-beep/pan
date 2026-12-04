@@ -62,7 +62,6 @@ if($npcc ==0){
 	$uf->updItem('开局',array('完成'=>'1'));
 	$uf->updItem('地图坐标',array('x'=>'0','y'=>'1')); // 村长家（渔村广场为 0,0）
 	if ($uf->getItem('开局','礼包') != '1') {
-		require_once __DIR__ . '/../../lib/ItemDb.php';
 		class_exists('PlayerDb');
 		class_exists('QuestDb');
 		$gifts = array();
@@ -105,7 +104,6 @@ if($npcc ==0){
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>进入游戏</font></a><br>";
 } elseif ($npcc == 4 || $npcc == 6 || $npcc == 8) {
     // 10级拜师：4=龙宫(门派2)，6=将军府(门派1)，8=方寸山(门派4)。
-    require_once __DIR__ . '/../../lib/ItemDb.php';
 
     $__mpMap = array(4 => 2, 6 => 1, 8 => 4);
     $__mpNew = (int)$__mpMap[(int)$npcc];

@@ -1,14 +1,16 @@
 <?php
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {
-    $__dbini_root = __DIR__;
-    while ($__dbini_root && !is_file($__dbini_root . '/config/app.php')) {
-        $__dbini_parent = dirname($__dbini_root);
-        if ($__dbini_parent === $__dbini_root) { $__dbini_root = false; break; }
-        $__dbini_root = $__dbini_parent;
-    }
-    if ($__dbini_root && is_file($__dbini_root . '/lib/DbIniStore.php')) require_once $__dbini_root . '/lib/DbIniStore.php';
-    unset($__dbini_root, $__dbini_parent);
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
 }
 
 /**
@@ -16,8 +18,6 @@ if (!class_exists('DbIniStore', false)) {
  * 页面ID：701背包 702详情 703使用/穿上 704丢弃 705丢弃全部 706批量使用 707批量执行 708上锁
  *        709我的装备 710卸下 711空部位选择 712挂出销售 713装备精炼 714挂牌列表 715打孔 716卸宝石 717镶嵌选择 718镶嵌执行
  */
-require_once(__DIR__ . "/../../lib/ItemDb.php");
-require_once(__DIR__ . "/../../lib/CurrencyDb.php");
 if (!class_exists('FactionCampItems', false)) {
     (static function () {
         $d = __DIR__;

@@ -4,7 +4,6 @@
  * 仅写 player_item，不改角色属性；每件带 special_json 过期标记。
  * 运行：php tools/grant_guan_temp_set.php
  */
-require_once dirname(__DIR__) . '/lib/ItemDb.php';
 
 $db = ItemDb::conn();
 $itemIds = array(11506, 11507, 11508, 11509, 11510, 11511);

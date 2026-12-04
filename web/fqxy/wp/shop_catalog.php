@@ -5,7 +5,6 @@
  * 物品按名称在 item_def 中查找（找不到 => 暂未开放兑换，不会扣金豆）。
  */
 if (!function_exists('shop_tabs')) {
-    require_once __DIR__ . '/../../lib/ItemDb.php';
 
     define('SHOP_BEAN_ID', 9322);   // 〖金豆〗
     define('SHOP_WNG_NAME', '【万能果】');

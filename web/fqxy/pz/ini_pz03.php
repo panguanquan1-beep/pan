@@ -1,6 +1,5 @@
 <?php
 // 银两增加通用入口：所有奖励直接写入共享 all_yl 表，不再经由 yl.ini 缓存。
-require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $__silver_gain = isset($wwpsl) ? preg_replace('/\\D/', '', (string)$wwpsl) : '0';
 if ($__silver_gain === '') $__silver_gain = '0';
 $result = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, $__silver_gain, 'bag');

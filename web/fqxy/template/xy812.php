@@ -12,7 +12,6 @@ if (!class_exists('PlayerGift', false)) {
     })();
     class_exists('PlayerGift');
 }
-require_once __DIR__ . '/../../lib/ItemDb.php';
 include_once __DIR__ . '/../wp/item_view.php';
 
 $ininalock = $wjid . "_lock" . ".txt";

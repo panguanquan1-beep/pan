@@ -16,8 +16,6 @@ if (!class_exists('HouseDb', false)) {
     })();
     class_exists('HouseDb');
 }
-require_once dirname(dirname(__DIR__)) . '/lib/ItemDb.php';
-require_once dirname(dirname(__DIR__)) . '/lib/CurrencyDb.php';
 class_exists('PlayerStore');
 
 if (!function_exists('hm_h')) {

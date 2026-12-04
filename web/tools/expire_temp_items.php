@@ -4,7 +4,6 @@
  * 规则：删除临时装备本身，但先把已镶嵌宝石卸回背包（ItemDb::unsocket），绝不回收宝石。
  * 建议 cron：每 10 分钟执行一次。
  */
-require_once dirname(__DIR__) . '/lib/ItemDb.php';
 
 $db = ItemDb::conn();
 $now = time();

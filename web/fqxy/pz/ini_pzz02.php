@@ -1,6 +1,5 @@
 <?php
 // 满足条件后的银两扣除：直接更新共享数据库，不再同步 yl.ini。
-require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $manzu1 = isset($manzu1) ? $manzu1 : '';
 if (isset($pdmz) && (int)$pdmz === 2 && isset($ylkc) && (int)$ylkc === 2) {
     $result = \Hxxy\Player\BagService::kai()->legacyAdjust((int)$wjid, '-' . (string)$kcyl01, 'bag');

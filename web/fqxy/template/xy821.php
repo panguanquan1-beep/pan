@@ -1,7 +1,6 @@
 <?php
 // 给宠物使用物品：背包列表（仅已有宠物使用效果的物品可点）
 class_exists('PetSystem');
-require_once __DIR__ . '/../../lib/ItemDb.php';
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";
 

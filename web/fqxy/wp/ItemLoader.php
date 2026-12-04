@@ -8,7 +8,6 @@ if (!isset($npcc)) {
     return;
 }
 $npcc = (int)$npcc;
-require_once __DIR__ . '/../../lib/ItemDb.php';
 $__d = ItemDb::def($npcc);
 if (!$__d) {
     foreach (ItemDb::defs() as $__r) {

@@ -22,7 +22,6 @@ if($sl>=1&&$sl<=1000){
 $wp3pd=$wpjd*$sl;
 
 // 金豆统一使用新物品系统 item_def.id=9322
-require_once __DIR__ . '/../../lib/ItemDb.php';
 $yl=(int)ItemDb::qty($wjid, 9322);
 if($wp3pd<=$yl){
 include("./ini/bbrl_ini.php");

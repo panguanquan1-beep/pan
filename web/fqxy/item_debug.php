@@ -3,7 +3,6 @@
 // 访问：/fqxy/item_debug.php?gmkey=<gm_secret>  或 已登录GM会话 / ?wjid=..&pass=..
 require_once __DIR__ . '/../class/gm_auth.php';
 $gm = gm_require();
-require_once __DIR__ . '/../lib/ItemDb.php';
 header('Content-Type: text/html; charset=utf-8');
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 $msg = '';

@@ -17,7 +17,18 @@ if (PHP_SAPI !== 'cli') {
 }
 set_time_limit(0);
 ignore_user_abort(true);
-require_once $root . '/lib/DbIniStore.php';
+if (!class_exists('DbIniStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
+}
 class_exists('PlayerStore');
 class_exists('PlayerStateDb');
 

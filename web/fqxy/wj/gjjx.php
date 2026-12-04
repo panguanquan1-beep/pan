@@ -17,7 +17,6 @@ if($sll!=0){
 if($sl>=1000000){
 if($sl<=10000000000){
 
-require_once __DIR__ . '/../../lib/CurrencyDb.php';
 $yl=\Hxxy\Player\BagService::kai()->legacyBalance($wjid, 'bag');
 
 

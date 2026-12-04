@@ -92,7 +92,6 @@ if ($__at !== '') echo $__at . "<br/>";
 $__gjName = ($g('帮派名字') !== '' && (int)$g('帮派id', 0) >= 1) ? $p['帮派名字'] : '';
 $__gjLv = 0;
 if ($__gjName !== '' && (int)$g('帮派id', 0) >= 1) {
-    require_once __DIR__ . '/../../lib/ItemDb.php';
     $__gjSt = ItemDb::conn()->prepare('SELECT bpdj,bpmz FROM all_bp WHERE bpid=? LIMIT 1');
     if ($__gjSt) {
         $__gjId = (int)$p['帮派id'];

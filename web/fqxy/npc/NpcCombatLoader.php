@@ -174,9 +174,8 @@ if (!$njingang && isset($npcc) && (int)$npcc > 0) {
             $njingang = 1;
         }
     }
-    if (!$njingang && !class_exists('EmsyAbyssData', false)) {
-        $__eaF = __DIR__ . '/../../lib/EmsyAbyssData.php';
-        if (is_file($__eaF)) require_once $__eaF;
+    if (!$njingang) {
+        class_exists('EmsyAbyssData');
     }
     if (!$njingang && class_exists('EmsyAbyssData', false) && method_exists('EmsyAbyssData', 'bossRow')) {
         $__er = EmsyAbyssData::bossRow($npcc);

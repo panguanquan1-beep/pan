@@ -1,6 +1,5 @@
 <?php
 // GM 发放物品 → 新物品系统 player_item（背包）
-require_once(__DIR__."/../../lib/ItemDb.php");
 $wpid=(int)$wpid; $wpsl=(int)$wpsl; $wjid=(int)$wjid;
 $__def=ItemDb::def($wpid);
 if($__def && $wpsl>=1 && $wpsl<=5000000 && $wjid>=10000001 && $wjid<=20000000){

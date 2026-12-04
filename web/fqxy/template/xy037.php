@@ -21,7 +21,6 @@ if (class_exists('EmsyAbyss', false) && EmsyAbyss::huichengBlock($__emsyDtx, $__
 }
 include_once("./wp/item_view.php");
 include_once("./core/page_bootstrap.php");
-require_once(__DIR__ . "/../../lib/ItemDb.php");
 
 $ivTopMsg = '';
 $itemUseOk = false;

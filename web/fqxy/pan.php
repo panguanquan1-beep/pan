@@ -17,7 +17,6 @@ if (!class_exists('RuyiDb', false)) {
     })();
     class_exists('RuyiDb');
 }
-require_once __DIR__ . '/../lib/ItemDb.php'; // 👈 新增引入物品类
 
 $msg = '';
 $action = isset($_POST['action']) ? $_POST['action'] : (isset($_GET['action']) ? $_GET['action'] : '');

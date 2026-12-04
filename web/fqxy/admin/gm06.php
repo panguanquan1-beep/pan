@@ -14,7 +14,6 @@ if($wpid>=1&&$wpid<=5000){
 //调用zt.ini是否存在
 include("./ini/zt_ini.php");
 $wjname=($iniFile->getItem('玩家信息','玩家名字'));
-require_once(__DIR__."/../../lib/ItemDb.php");
 $__def=ItemDb::def((int)$wpid);
 $wpmz=$__def?$__def["name"]:"";
 $wpfl=$__def?$__def["category_id"]:0;

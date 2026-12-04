@@ -441,7 +441,6 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
     // 128：松树林(2，3) ？捡起银杏果（官方物品名 银杏果，不是任务必点【五彩神鹿】）
     if (!$__qHandled && ($__full === '？捡起银杏果' || (int)$__nid === 1586)) {
         class_exists('PlayerDb');
-        require_once dirname(__FILE__) . '/../../lib/ItemDb.php';
         if (PlayerDb::get($wjid, 'pick_yinxingguo', '') !== '1') {
             $__yxg = 0;
             $__dbx = ItemDb::conn();

@@ -1,6 +1,5 @@
 <?php
 // 背包已迁到 DB（ItemDb）：按名字找到 item_def 的物品，用 DB 判断/扣除；找不到才走旧 ini 逻辑
-require_once(__DIR__ . "/../../lib/ItemDb.php");
 if (!function_exists('pz_db_item')) {
     function pz_db_item($name) {
         static $c = array(); if (isset($c[$name])) return $c[$name];

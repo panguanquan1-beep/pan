@@ -1,7 +1,6 @@
 <?php
 // Phase E：为有等级但缺战斗属性的怪物按同等级（最近等级）怪物的中位数补全属性（仅补 NULL 字段）
 if (php_sapi_name() !== 'cli') exit;
-require_once __DIR__ . '/../lib/ItemDb.php';
 $db = ItemDb::conn();
 $stats = array('hp','atk','matk','def','mdef','ice_atk','fire_atk','thunder_atk','ice_def','fire_def','thunder_def');
 $by = array();

@@ -3,7 +3,18 @@
  * 历史 iniFile API 的数据库适配器。
  * 保留方法签名以兼容旧页面；所有内容只读写 hxxy.game_state_store，不访问 .ini 文件。
  */
-require_once __DIR__ . '/../../lib/DbIniStore.php';
+if (!class_exists('DbIniStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('DbIniStore');
+}
 class_exists('PlayerStore');
 
 if (!class_exists('iniFile', false)) {
