@@ -14,7 +14,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-// 旧页面直接写 ItemDb:: 这类类名。已经收进 src/Legacy 的，先加载代理，不再打开 lib 里的同名文件。
+// 旧页面直接写 ItemDb:: 这类类名。类文件在 src/Legacy，不再打开网站目录。
 spl_autoload_register(static function (string $class): void {
     if ($class === '' || str_contains($class, '\\')
         || $class === 'Dongtian' || $class === 'FeatQuest'
@@ -26,13 +26,6 @@ spl_autoload_register(static function (string $class): void {
     $dai = __DIR__ . '/Legacy/' . $class . '.php';
     if (is_file($dai)) {
         require_once $dai;
-
-        return;
-    }
-    $root = \Hxxy\Config\AppConfig::legacyRoot();
-    $file = $root . '/lib/' . $class . '.php';
-    if (is_file($file)) {
-        require_once $file;
     }
 });
 

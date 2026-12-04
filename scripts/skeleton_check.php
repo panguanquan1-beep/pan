@@ -328,6 +328,9 @@ $classRef = LegacySource::quoteBareKeys('<?php $a = Foo::bar();');
 expect(str_contains($classRef, 'Foo::bar'), '类名保持原样');
 $inString = LegacySource::quoteBareKeys('<?php echo "$row[wjid]";');
 expect(str_contains($inString, '{$row[\'wjid\']}'), '双引号里的数组键改成花括号写法');
+expect(LegacySource::shouldRewrite($play . '/Page/xy002.php', 'r'), '玩家页面里的旧写法仍会在引入时补引号');
+expect(LegacySource::shouldRewrite(dirname(__DIR__) . '/src/Legacy/PlayerDb.php', 'r'), '搬进 src 的旧类仍会在引入时补引号');
+expect(!LegacySource::shouldRewrite(dirname(__DIR__) . '/src/Http/game_front.php', 'r'), '新入口不被当成旧页面改写');
 
 $bare = $root . '/_skel_bare.php';
 file_put_contents($bare, "<?php\n\$row = ['ip' => 'ok'];\n\$got = \$row[ip];\n");
@@ -550,7 +553,7 @@ expect(\Hxxy\Module\Faction\CountryStore::juanYinShu(1) === '15000000000' && \Hx
 expect(preg_match('/^\d{4}-\d{2}$/', \Hxxy\Module\Faction\CountryStore::zhouJian(gmmktime(12, 0, 0, 6, 15, 2026))) === 1, '城战周键是年加周序号');
 $yingFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CampStore.php');
 $guoFu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CountryStore.php');
-$lieFu = (string) file_get_contents(dirname(__DIR__) . '/web/sql_schema/083_country_columns.sql');
+$lieFu = (string) file_get_contents(dirname(__DIR__) . '/sql_schema/083_country_columns.sql');
 expect(str_contains($yingFu, 'suoWan') && str_contains($yingFu, 'kaiShiWu') && str_contains($yingFu, 'cheHuiWu') && str_contains($yingFu, 'FOR UPDATE') && !str_contains($yingFu, 'ItemDb') && !str_contains($yingFu, 'PlayerDb'), '阵营在背包锁里改身份和贡献');
 expect(str_contains($guoFu, 'suoWan') && str_contains($guoFu, 'kaiShiWu') && str_contains($guoFu, 'cheHuiWu') && str_contains($guoFu, 'kouWuPin') && str_contains($guoFu, 'faYinLiang') && str_contains($guoFu, 'faDaoJu') && str_contains($guoFu, 'FOR UPDATE') && !str_contains($guoFu, 'ItemDb') && !str_contains($guoFu, 'PlayerDb'), '国家扣物品、银两和改状态在同一笔事务');
 expect(str_contains($lieFu, 'country_claim ADD COLUMN qty INT NOT NULL DEFAULT 0') && str_contains($lieFu, 'country_war_city ADD COLUMN last_week VARCHAR(10) NOT NULL DEFAULT'), '国家表补上数量和结算周');

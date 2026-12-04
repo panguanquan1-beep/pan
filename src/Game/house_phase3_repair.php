@@ -22,7 +22,7 @@ require_once __DIR__ . '/GmDesk/bootstrap.php';
 gm_require_super();
 header('Content-Type: text/html; charset=utf-8');
 $root = dirname(__DIR__, 2);
-$sqlFile = $root . '/web/sql_schema/027_house_system.sql';
+$sqlFile = $root . '/sql_schema/027_house_system.sql';
 $doneFile = __DIR__ . '/house_phase3_repair.done';
 $phrase = 'REPAIR_NEW_HOUSE_SCHEMA_AND_CLEAR_LEGACY_DATA';
 $message = '';

@@ -196,7 +196,7 @@ final class RoundPage
 
 
 
-        include("template/xy387.php");
+        include(\Hxxy\Config\AppConfig::playRoot() . '/Page/xy387.php');
         //不走xy.php直接调用xy文件需要加pz01配置
         include("./Table/pz01.php");
 

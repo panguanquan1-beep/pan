@@ -10,7 +10,7 @@ use Hxxy\Config\AppConfig;
  * 旧页面在 PHP 8 里有两类写法会中断，这里只改写法，不改判断。
  * 1. $row[ip]、 $row[血] 这种没加引号的键。全大写的常量名不动。
  * 2. a5 这种没定义的常量。PHP 5 会把它当成字符串 "a5" 继续跑，PHP 8 会直接停。
- * 读取 legacy 目录里的 .php 时，在编译前换成加引号的写法，模板文件本身不改。
+ * 读取旧页面和搬进 src 的旧类时，在编译前换成加引号的写法，文件本身不改。
  */
 final class LegacySource
 {
@@ -47,8 +47,24 @@ final class LegacySource
         if (!str_ends_with($path, '.php')) {
             return false;
         }
-        $root = AppConfig::legacyRoot();
-        return $root !== '' && str_starts_with($path, $root . '/');
+        $path = str_replace('\\', '/', $path);
+        foreach (self::rewriteRoots() as $root) {
+            if ($root !== '' && str_starts_with($path, $root . '/')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return list<string> */
+    private static function rewriteRoots(): array
+    {
+        $project = AppConfig::projectRoot();
+        return [
+            AppConfig::legacyRoot(),
+            $project . '/src/Game',
+            $project . '/src/Legacy',
+        ];
     }
 
     public static function quoteBareKeys(string $code): string

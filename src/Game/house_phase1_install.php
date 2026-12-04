@@ -18,7 +18,7 @@ if (session_id() === '') session_start();
 header('Content-Type: text/html; charset=utf-8');
 $root = dirname(__DIR__, 2);
 $configFile = $root . '/config/app.php';
-$sqlFile = $root . '/web/sql_schema/027_house_system.sql';
+$sqlFile = $root . '/sql_schema/027_house_system.sql';
 $message = '';
 $ok = false;
 if (!DbIniStore::fileExists($configFile) || !DbIniStore::fileExists($sqlFile)) {

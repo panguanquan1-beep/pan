@@ -39,7 +39,7 @@ final class StatusPage
     {
         global $wjid, $iniFile, $conn, $wjxx, $wjxx1;
         $wjid = $playerId;
-        $gen = AppConfig::legacyRoot();
+        $gen = AppConfig::playRoot();
         $kong = self::kong($playerId);
         if (!is_file('./State/zt_ini.php') || !is_file('./Battle/ztt.php')) {
             return $kong;
@@ -51,8 +51,9 @@ final class StatusPage
         if (!is_array($wjxx)) {
             $wjxx = [];
         }
-        if (is_file('wj/zfzt.php')) {
-            include 'wj/zfzt.php';
+        $zf = AppConfig::playRoot() . '/Battle/zfzt.php';
+        if (is_file($zf)) {
+            include $zf;
         }
         self::yin($gen);
         $qu = static function (array $a, string $k, string $d = '0'): string {

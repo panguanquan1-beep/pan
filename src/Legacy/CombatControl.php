@@ -29,7 +29,7 @@ class CombatControl
     {
         if (is_array($playerStats) && isset($playerStats['门派'])) return (int)$playerStats['门派'];
         if (class_exists('DbIniStore')) {
-            $path = dirname(__DIR__, 2) . '/web/fqxy/ache/' . (int)$pid . '/zt.ini';
+            $path = dirname(__DIR__, 2) . '/src/Game/ache/' . (int)$pid . '/zt.ini';
             $d = DbIniStore::load($path);
             if (isset($d['玩家信息']['门派'])) return (int)$d['玩家信息']['门派'];
         }

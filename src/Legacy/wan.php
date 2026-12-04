@@ -1,7 +1,7 @@
 <?php
 
 /**
- * 旧类搬进 src/Legacy 之后，用这个函数找到仍留在站点里的 fqxy 和 lib。
+ * 存档键的前缀。返回值要带 /web，这样 fqxy/ache 仍对上原来的记录。
  * 不走 AppConfig，避免代理层再绕回旧根目录配置。
  */
 function hxxy_wan(): string
