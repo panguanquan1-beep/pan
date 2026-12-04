@@ -76,10 +76,6 @@ class TiangongItems
             return true;
         }
         if (!self::dbAvailable()) return false;
-        if (!class_exists('ItemDb', false)) {
-            $f = dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-            if (is_file($f)) require_once $f;
-        }
         if (!class_exists('ItemDb', false)) return false;
         $db = ItemDb::conn();
         if (!$db) return false;
@@ -129,10 +125,6 @@ class TiangongItems
         $name = (string)$name;
         if ($name === '') return 0;
         if ($db === null) {
-            if (!class_exists('ItemDb', false)) {
-                $f = dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-                if (is_file($f)) require_once $f;
-            }
             if (!class_exists('ItemDb', false)) return 0;
             $db = @ItemDb::conn();
         }

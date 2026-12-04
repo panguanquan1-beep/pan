@@ -72,7 +72,6 @@ class VipPackCorrect
     public static function leftoverRows($pid)
     {
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $pid = (int)$pid;
         $all = ItemDb::bagList($pid, 0, 'bag', true);
@@ -163,7 +162,6 @@ class VipPackCorrect
             class_exists('PlayerBless');
         }
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         PlayerBless::ensureItems();
 

@@ -1,6 +1,5 @@
 <?php
 /** Phase D：地图/NPC 读取（DB），返回与旧 data/*.php 相同结构的数组 */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('MapExitRepair');
 
 class MapStore

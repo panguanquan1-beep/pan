@@ -9,7 +9,7 @@ if (!class_exists('PlayerSqlCompat', false)) {
     class_exists('PlayerSqlCompat');
 }
 if (!class_exists('DbIniStore', false)) {
-    require_once hxxy_wan() . '/lib/DbIniStore.php';
+    class_exists('DbIniStore');
 }
 if (!class_exists('PetEquipSystem', false)) {
     class_exists('PetEquipSystem');

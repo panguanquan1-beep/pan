@@ -703,10 +703,7 @@ class QuestDb
     {
         $pid = (int)$pid;
         if ($pid <= 0) return;
-        if (!class_exists('DbIniStore', false)) {
-            $p = hxxy_wan() . '/lib/DbIniStore.php';
-            if (is_file($p)) require_once $p;
-        }
+        class_exists('DbIniStore');
         if (!class_exists('DbIniStore', false)) return;
         $paths = array(
             hxxy_wan() . '/fqxy/ache/' . $pid . '/jn.ini',

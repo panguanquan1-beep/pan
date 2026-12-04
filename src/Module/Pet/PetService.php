@@ -624,12 +624,7 @@ final class PetService
 
     private function qingHuan(int $playerId, string $chongId = ''): void
     {
-        if (!class_exists('DbIniStore', false)) {
-            $wen = AppConfig::legacyRoot() . '/lib/DbIniStore.php';
-            if (is_file($wen)) {
-                require_once $wen;
-            }
-        }
+        class_exists('DbIniStore');
         if (!class_exists('DbIniStore', false)) {
             return;
         }

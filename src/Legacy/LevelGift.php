@@ -211,7 +211,6 @@ class LevelGift
     public static function claim($pid, $lv)
     {
         class_exists('PlayerDb');
-        require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         $pid = (int)$pid;
         $lv = (int)$lv;
         $out = array('ok' => false, 'tips' => array(), 'gains' => array());

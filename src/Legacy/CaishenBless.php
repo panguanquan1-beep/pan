@@ -17,9 +17,7 @@
  * 数据：player_kv 的 csxf_pt（已购买总点数，上限25000）、csxf_hp/csxf_def/csxf_atk/csxf_mag（已分配点数）
  * 加成：在 fqxy/wj/ztt.php 重算属性时并入（血/防/攻/魔），战斗与状态页同时生效
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('PlayerDb');
-require_once dirname(__DIR__, 2) . '/web/lib/CurrencyDb.php';
 
 class CaishenBless
 {

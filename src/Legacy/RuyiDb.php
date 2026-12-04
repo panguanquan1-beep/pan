@@ -3,7 +3,6 @@
  * 如意回馈系统核心数据类
  */
 class_exists('PlayerDb');
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php'; // 领奖励发物品必须用到
 
 class RuyiDb
 {

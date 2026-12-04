@@ -13,7 +13,6 @@
  * 否则下一次点击会被 xy.php 判成“非法刷新”（页面ID 334）。所以按钮的 cmd 由 npc_dispatch 申请后传进来。
  */
 class_exists('PlayerDb');
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class BailpiaoFurnace
 {

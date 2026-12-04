@@ -250,10 +250,7 @@ class PrestigeExchange
     private static function writePrestigeIni($pid, $name, $value)
     {
         if ($name === '' || $name === null) return;
-        if (!class_exists('DbIniStore', false)) {
-            $p = dirname(__DIR__, 2) . '/web/lib/DbIniStore.php';
-            if (is_file($p)) require_once $p;
-        }
+        class_exists('DbIniStore');
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
         if (!class_exists('iniFile', false)) {
@@ -267,10 +264,6 @@ class PrestigeExchange
 
     private static function ensureDeps()
     {
-        if (!class_exists('ItemDb', false)) {
-            $p = dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-            if (is_file($p)) require_once $p;
-        }
         class_exists('XianhunUpgrade');
     }
 }

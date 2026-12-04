@@ -44,10 +44,6 @@ class PetEquipSystem
 
     public static function db()
     {
-        if (!class_exists('ItemDb', false)) {
-            $__f = dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-            if (is_file($__f)) require_once $__f;
-        }
         return ItemDb::conn();
     }
 
@@ -80,10 +76,7 @@ class PetEquipSystem
 
     private static function clearCache($pid, $petId)
     {
-        if (!class_exists('DbIniStore', false)) {
-            $__f = dirname(__DIR__, 2) . '/web/lib/DbIniStore.php';
-            if (is_file($__f)) require_once $__f;
-        }
+        class_exists('DbIniStore');
         if (class_exists('DbIniStore')) {
             $base = dirname(__DIR__, 2) . '/web' . '/fqxy/ache/' . (int)$pid;
             DbIniStore::unlinkPath($base . '/cwzbb_' . $petId . '.ini');

@@ -15,8 +15,7 @@
  * 状态存战斗 ini（npc_ini）的「战斗控制」分组：
  *   怪物 = "stun|2" / "freeze|3" / "paralyze|1"；玩家被控制时 玩家 = "stun|1"
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-if (is_file(dirname(__DIR__, 2) . '/web/lib/DbIniStore.php')) require_once dirname(__DIR__, 2) . '/web/lib/DbIniStore.php';
+class_exists('DbIniStore');
 
 class CombatControl
 {

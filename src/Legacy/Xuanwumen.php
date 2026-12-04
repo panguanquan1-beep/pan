@@ -3,9 +3,7 @@
  * 玄武门商人：丫币商店、宝石升级、财神兑换（文案按参考服原页）。
  * 丫币与本服「西游币」共用余额（RuyiDb::getXiyouCoin）。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('RuyiDb');
-require_once dirname(__DIR__, 2) . '/web/lib/CurrencyDb.php';
 
 class Xuanwumen
 {

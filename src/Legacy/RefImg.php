@@ -2,7 +2,7 @@
 /**
  * 参考站图片（fqxy/img/ref/，已按真实格式改扩展名，KSWEB/Apache 直接按扩展名给正确 Content-Type）。
  * 参考 HTML 写法：<img src="g1570_xxx.img" alt="..."/>，这里输出同样的 alt 和位置，只把 src 换成本地文件。
- * 场景横幅 / NPC 头像 / 小地图 的名字映射见 lib/ref_img_map.php（由 reference/pages 提取），供地图重建使用。
+ * 场景横幅 / NPC 头像 / 小地图 的名字映射见同目录 ref_img_map.php（由 reference/pages 提取），供地图重建使用。
  */
 class RefImg
 {
@@ -12,7 +12,7 @@ class RefImg
 
     private static function m()
     {
-        if (self::$map === null) self::$map = include(dirname(__DIR__, 2) . '/web/lib/ref_img_map.php');
+        if (self::$map === null) self::$map = include(__DIR__ . '/ref_img_map.php');
         return self::$map;
     }
     /** 参考文件名主干(如 g1570_vip10 / wh / th) -> 本地真实文件名；没有返回 '' */
@@ -51,7 +51,6 @@ class RefImg
             return false;
         }
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $eq = ItemDb::equipped($pid);
         if (!is_array($eq)) {
@@ -84,7 +83,6 @@ class RefImg
         }
         $theme = '';
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $eq = ItemDb::equipped($pid);
         if (is_array($eq)) {

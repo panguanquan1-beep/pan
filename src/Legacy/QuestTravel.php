@@ -1,9 +1,6 @@
 <?php
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
-if (!class_exists('DbIniStore', false)) {
-    $__f = dirname(__DIR__, 2) . '/web/lib/DbIniStore.php';
-    if (is_file($__f)) require_once $__f;
-}
+class_exists('DbIniStore');
 
 /**
  * 任务快速前往：验证目的地是否存在于游戏当前实际加载的地图中。

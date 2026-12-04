@@ -32,7 +32,6 @@ class HundunEggNotice
 
     public static function hasEggItem($pid)
     {
-        require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         $pid = (int)$pid;
         return ItemDb::qty($pid, self::ITEM_ID, 'bag') > 0
             || ItemDb::qty($pid, self::ITEM_ID, 'warehouse') > 0;
@@ -75,7 +74,6 @@ class HundunEggNotice
         if (self::ruyiLevel($pid) < 9) {
             return 'low';
         }
-        require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         class_exists('PetSystem');
         PetSystem::ensureHundunEgg();
         $after = \Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_ID, 1, 'ruyi9_hundun_egg', 'notice');

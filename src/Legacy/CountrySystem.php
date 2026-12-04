@@ -3,8 +3,6 @@
  * 国家系统（新版，独立于旧帮派国战）
  * PHP 5.6 兼容。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-require_once dirname(__DIR__, 2) . '/web/lib/CurrencyDb.php';
 if (!class_exists('iniFile', false)) {
     $__ini = dirname(__DIR__, 2) . '/web' . '/fqxy/class/iniclass.php';
     if (is_file($__ini)) require_once $__ini;
@@ -833,7 +831,7 @@ class CountrySystem
 
     private static function warResetGateFiles()
     {
-        require_once dirname(__DIR__, 2) . '/web/lib/DbIniStore.php';
+        class_exists('DbIniStore');
         $root = dirname(__DIR__, 2) . '/web';
         foreach (array(1, 2) as $bid) {
             $path = $root . '/fqxy/acher/all_boss/boss_' . $bid . '.ini';

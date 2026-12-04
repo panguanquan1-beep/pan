@@ -221,10 +221,7 @@ class HunyuanBless
 
     private static function syncPrestigeIni($pid, $name)
     {
-        if (!class_exists('DbIniStore', false)) {
-            $root = dirname(__DIR__);
-            if (is_file($root . '/lib/DbIniStore.php')) require_once $root . '/lib/DbIniStore.php';
-        }
+        class_exists('DbIniStore');
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
         if (!class_exists('iniFile', false)) {
@@ -241,10 +238,7 @@ class HunyuanBless
 
     private static function writePrestigeIni($pid, $name, $value)
     {
-        if (!class_exists('DbIniStore', false)) {
-            $root = dirname(__DIR__);
-            if (is_file($root . '/lib/DbIniStore.php')) require_once $root . '/lib/DbIniStore.php';
-        }
+        class_exists('DbIniStore');
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
         if (!class_exists('iniFile', false)) {

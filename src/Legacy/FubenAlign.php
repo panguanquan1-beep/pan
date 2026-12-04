@@ -5515,12 +5515,7 @@ class FubenAlign
         if ($name === '' || $name === null) {
             return;
         }
-        if (!class_exists('DbIniStore', false)) {
-            $p = hxxy_wan() . '/lib/DbIniStore.php';
-            if (is_file($p)) {
-                require_once $p;
-            }
-        }
+        class_exists('DbIniStore');
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) {
             return;

@@ -75,7 +75,6 @@ class LibaiCampGuide
             class_exists('QuestDb');
         }
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $c = ItemDb::conn();
         if (!$c) {
@@ -271,7 +270,6 @@ class LibaiCampGuide
         $pid = (int)$pid;
         $qid = (int)$qid;
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $c = ItemDb::conn();
         if (!$c) {

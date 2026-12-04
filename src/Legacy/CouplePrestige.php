@@ -7,7 +7,6 @@
  *
  * PHP 5.6 兼容。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class CouplePrestige
 {
@@ -67,10 +66,7 @@ class CouplePrestige
     /** 把 DB 最新的夫妻声望写回 sw.ini 缓存（缓存不存在则由 sw_ini.php 自行从库生成） */
     private static function syncIni($pid)
     {
-        if (!class_exists('DbIniStore', false)) {
-            $root = dirname(__DIR__, 2) . '/web';
-            if (is_file($root . '/lib/DbIniStore.php')) require_once $root . '/lib/DbIniStore.php';
-        }
+        class_exists('DbIniStore');
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile('ache/' . (int)$pid . '/sw.ini')) return;
         if (!class_exists('iniFile', false)) {
             $p = dirname(__DIR__, 2) . '/web' . '/class/iniclass.php';

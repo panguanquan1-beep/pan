@@ -8,7 +8,6 @@
  * 1. 放入 fqxy/pic/achievement/{key}.png 与同名 {key}_hd.png
  * 2. 在 ConditionalBadgeDb::$GM_DEFS 增加一行（ensureDefs 会 INSERT IGNORE）
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class ConditionalBadgeDb
 {

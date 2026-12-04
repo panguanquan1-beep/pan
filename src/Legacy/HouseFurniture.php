@@ -4,7 +4,6 @@
  * 不再在进入大厅时自动摆放家具。PHP 5.6 兼容。
  */
 class_exists('HouseDb');
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class HouseFurniture
 {

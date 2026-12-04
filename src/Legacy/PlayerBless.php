@@ -178,7 +178,6 @@ class PlayerBless
             return 0;
         }
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         return ItemDb::bonusValue((int)$pid, $d['count_key']);
     }
@@ -198,7 +197,6 @@ class PlayerBless
             return '';
         }
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $cur = ItemDb::bonusValue($pid, $d['count_key']);
         if (empty($d['stack']) && $cur > 0) {
@@ -420,7 +418,6 @@ ON DUPLICATE KEY UPDATE
             return true;
         }
         if (!class_exists('ItemDb', false)) {
-            require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
         }
         $db = ItemDb::conn();
         if (!$db) {

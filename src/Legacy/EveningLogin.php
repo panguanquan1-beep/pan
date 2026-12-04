@@ -4,7 +4,6 @@
  * PHP 5.6。
  */
 class_exists('PlayerDb');
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('FuliActive');
 
 class EveningLogin

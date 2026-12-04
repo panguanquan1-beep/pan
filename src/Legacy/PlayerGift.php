@@ -3,7 +3,6 @@
  * 查看玩家：赠送物品（v3开放）。先进详情再按输入数量赠送，拾取绑定/上锁/挂牌中的不可送。
  * PHP 5.6。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('PlayerDb');
 
 class PlayerGift

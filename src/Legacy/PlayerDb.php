@@ -323,7 +323,7 @@ class PlayerDb
     {
         $rel = 'ache/' . (int)$pid . '/zt.ini';
         $abs = hxxy_wan() . '/fqxy/ache/' . (int)$pid . '/zt.ini';
-        if (!class_exists('DbIniStore', false)) require_once hxxy_wan() . '/lib/DbIniStore.php';
+        class_exists('DbIniStore');
         if (DbIniStore::fileExists($rel) || DbIniStore::isFile($rel)) return $rel;
         if (DbIniStore::fileExists($abs) || DbIniStore::isFile($abs)) return $abs;
         return $rel;
@@ -332,7 +332,7 @@ class PlayerDb
     private static function openZtIni($pid)
     {
         $base = hxxy_wan() . '/fqxy';
-        if (!class_exists('DbIniStore', false)) require_once hxxy_wan() . '/lib/DbIniStore.php';
+        class_exists('DbIniStore');
         if (!class_exists('iniFile', false) && is_file($base . '/class/iniclass.php')) {
             require_once $base . '/class/iniclass.php';
         }
@@ -686,7 +686,7 @@ class PlayerDb
         $fqxy = hxxy_wan() . '/fqxy';
         if (!is_dir($fqxy)) return false;
         if (!class_exists('DbIniStore', false)) {
-            require_once hxxy_wan() . '/lib/DbIniStore.php';
+            class_exists('DbIniStore');
         }
         $cwd = getcwd();
         $saved = array();

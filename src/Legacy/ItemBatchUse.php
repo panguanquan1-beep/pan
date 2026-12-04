@@ -15,7 +15,6 @@
  *
  * PHP 5.6 兼容。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('PlayerDb');
 
 class ItemBatchUse

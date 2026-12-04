@@ -98,10 +98,6 @@ class FactionCampItems
             return true;
         }
         if (!function_exists('mysqli_report')) return false;
-        if (!class_exists('ItemDb', false)) {
-            $f = dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-            if (is_file($f)) require_once $f;
-        }
         if (!class_exists('ItemDb', false)) return false;
         $db = ItemDb::conn();
         if (!$db) return false;

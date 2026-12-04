@@ -16,7 +16,7 @@
  */
 require_once __DIR__ . '/wan.php';
 if (!class_exists('DbIniStore', false)) {
-    require_once hxxy_wan() . '/lib/DbIniStore.php';
+    class_exists('DbIniStore');
 }
 
 class GuardToken

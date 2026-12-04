@@ -6,8 +6,7 @@ require_once __DIR__ . '/wan.php';
  * 聊天消息只保留 30 分钟，读取或写入时清理过期条目。
  * PHP 5.6 兼容。
  */
-require_once hxxy_wan() . '/lib/DbIniStore.php';
-
+class_exists('DbIniStore');
 class ChatStore
 {
     const RETAIN = 1800;

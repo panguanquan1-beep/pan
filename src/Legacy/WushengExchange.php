@@ -5,7 +5,6 @@
  * 清单与价格存库（wcs_exchange：item_id / token_id / qty / cost / label / sort），改表即可调整。
  * 支持「批量兑换」：先选数量，再一次性扣费、发物。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 class_exists('PlayerDb');
 
 class WushengExchange

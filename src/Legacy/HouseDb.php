@@ -3,8 +3,6 @@
  * 《西游踏凌霄》住宅系统数据层 V1，兼容 PHP 5.6。
  * 不读取旧 INI；只读取 xy_house_* / xy_furniture_* 新表。
  */
-require_once dirname(__DIR__, 2) . '/web' . '/lib/ItemDb.php';
-
 class HouseDb
 {
     private static function db() { return ItemDb::conn(); }

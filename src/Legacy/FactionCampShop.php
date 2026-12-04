@@ -299,10 +299,6 @@ class FactionCampShop
         $prefer = self::xuanyuanPreferredId();
         if ($db === null) {
             if (!function_exists('mysqli_report')) return 0;
-            if (!class_exists('ItemDb', false)) {
-                $f = dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-                if (is_file($f)) require_once $f;
-            }
             if (!class_exists('ItemDb', false) || !method_exists('ItemDb', 'conn')) return 0;
             $db = @ItemDb::conn();
         }

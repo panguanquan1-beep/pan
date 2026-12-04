@@ -6,8 +6,6 @@
  *   qty_max 为空/没有该列时仍按 qty 固定（不替任何怪编造范围）
  * - npc_id=0 的行对所有怪生效（原表约定）
  */
-if (!class_exists('ItemDb', false)) require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
-
 class DropRoll
 {
     private static $hasMax = null;

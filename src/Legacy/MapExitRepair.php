@@ -4,7 +4,6 @@
  * 只改 map_exit.to_dty（冰晶塔会补回缺失的官方方向出口）。
  * 绝不处理枉死城（dtx=47 / wsc）。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class MapExitRepair
 {
@@ -33,7 +32,7 @@ class MapExitRepair
             return;
         }
 
-        $patchFile = dirname(__DIR__, 2) . '/web/lib/map_exit_patch_0424.php';
+        $patchFile = __DIR__ . '/map_exit_patch_0424.php';
         $mapFile = dirname(__DIR__, 2) . '/web' . '/fqxy/map/map_file_map.php';
         if (!is_file($patchFile) || !is_file($mapFile)) {
             return;

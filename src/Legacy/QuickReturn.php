@@ -16,7 +16,6 @@
  *
  * 回城卷照旧扣 1 张（在 item_use.php 里先扣后换算）。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class QuickReturn
 {

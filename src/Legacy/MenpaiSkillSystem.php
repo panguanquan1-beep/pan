@@ -7,7 +7,6 @@
  * 官方技能 4 排山倒海、5 举火烧天势、7 风波未宁、8 风波十二叉、11 天师正道、12 五雷咒保持原编号。
  * 熟练度每次成功施放 +1；1-8级；等级提升只影响技能最终倍率。
  */
-require_once dirname(__DIR__, 2) . '/web/lib/ItemDb.php';
 
 class MenpaiSkillSystem
 {
