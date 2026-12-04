@@ -10,7 +10,7 @@ namespace Hxxy\View;
  */
 final class LoginPage
 {
-    public static function render(string $tab, string $error, string $username): void
+    public static function render(string $tab, string $error, string $username, string $lingpai = ''): void
     {
         header('Content-type: text/html; charset=utf-8');
         $isReg = $tab === 'reg';
@@ -46,16 +46,17 @@ final class LoginPage
         echo '.footlinks a{color:#0066cc;text-decoration:none;margin:0 10px;}';
         echo '</style></head><body><div class="wrap"><div class="tabs">';
         echo '<a class="' . ($isReg ? 'off' : 'on') . '" href="login.php">登录</a>';
-        echo '<a class="' . ($isReg ? 'on' : 'off') . '" href="login.php?tab=reg">注册</a>';
+        echo '<a class="' . ($isReg ? 'on' : 'off') . '" href="login.php?yemian=zc">注册</a>';
         echo '</div><div class="panel">';
         echo '<div class="announce' . $errClass . '">' . $noticeHtml . '</div>';
+        $ling = htmlspecialchars($lingpai, ENT_QUOTES, 'UTF-8');
         if (!$isReg) {
             echo '<form method="post" action="login.php" id="fLogin" autocomplete="on">';
-            echo '<input type="hidden" name="tab" value="login" /><input type="hidden" name="act" value="login" />';
+            echo '<input type="hidden" name="dongzuo" value="dl" /><input type="hidden" name="lingpai" value="' . $ling . '" />';
             echo '<div class="card"><div class="row"><label>账　号:</label>';
-            echo '<input type="text" name="username" id="uLogin" placeholder="ID/用户名" value="' . $user . '" /></div>';
+            echo '<input type="text" name="zhanghao" id="uLogin" placeholder="ID/用户名" value="' . $user . '" /></div>';
             echo '<div class="row"><label>密　码:</label>';
-            echo '<input type="password" name="password" id="pLogin" placeholder="请输入密码(区分大小写)" />';
+            echo '<input type="password" name="mima" id="pLogin" placeholder="请输入密码(区分大小写)" />';
             echo '<button type="button" class="eye" onclick="togglePw(\'pLogin\',this)" aria-label="显示密码">👁</button></div></div>';
             echo '<div class="remember"><label><input type="checkbox" id="remember" /> 记住密码</label></div>';
             echo '<div class="redtip">出现无效请求可刷新页面或用手机自带浏览器登陆后保存书签复制到自动浏览器</div>';
@@ -63,12 +64,12 @@ final class LoginPage
             echo '<div class="bluetip"></div>';
             echo '<div class="footlinks"><a href="#">忘记密码？</a> | <a href="#">用户中心</a></div></form>';
         } else {
-            echo '<form method="post" action="login.php?tab=reg" id="fReg" autocomplete="off">';
-            echo '<input type="hidden" name="tab" value="reg" /><input type="hidden" name="act" value="register" />';
+            echo '<form method="post" action="login.php?yemian=zc" id="fReg" autocomplete="off">';
+            echo '<input type="hidden" name="dongzuo" value="zc" /><input type="hidden" name="lingpai" value="' . $ling . '" />';
             echo '<div class="card"><div class="row"><label>账　号:</label>';
-            echo '<input type="text" name="username" id="uReg" placeholder="用户名，3-30个字符" value="' . $user . '" /></div>';
+            echo '<input type="text" name="zhanghao" id="uReg" placeholder="用户名，3-30个字符" value="' . $user . '" /></div>';
             echo '<div class="row"><label>密　码:</label>';
-            echo '<input type="password" name="password" id="pReg" placeholder="请输入密码(区分大小写)" />';
+            echo '<input type="password" name="mima" id="pReg" placeholder="请输入密码(区分大小写)" />';
             echo '<button type="button" class="eye" onclick="togglePw(\'pReg\',this)" aria-label="显示密码">👁</button></div></div>';
             echo '<div class="redtip">请求无效请刷新再试；请勿恶意或批量注册。</div>';
             echo '<button class="btn" type="submit" name="submit" value="1">注　册</button>';
