@@ -84,7 +84,7 @@ foreach ([
 expect(is_file(dirname(__DIR__) . '/src/Module/House/furniture_items.php'), '家具表在 src');
 expect(is_string($__zai) && str_contains($__zai, "\$class === 'HouseButler'") && str_contains($__zai, "\$class === 'HouseFurnitureCatalog'"), '自动加载不再去旧库找管家和家具表');
 $__wu = file_get_contents(dirname(__DIR__) . '/src/Legacy/ItemDb.php');
-expect(is_string($__wu) && !str_contains($__wu, 'class ItemDb') && !str_contains($__wu, 'legacyRoot('), '物品旧类已不再定义');
+expect(is_string($__wu) && str_contains($__wu, 'function conn') && str_contains($__wu, 'function def') && !str_contains($__wu, 'function give') && !str_contains($__wu, 'legacyRoot('), '物品类只保留查库，发放不再在这里');
 $__yin = file_get_contents(dirname(__DIR__) . '/src/Legacy/CurrencyDb.php');
 expect(is_string($__yin) && !str_contains($__yin, 'class CurrencyDb'), '银两旧类已不再定义');
 expect(method_exists(\Hxxy\Player\BagService::class, 'legacyGive') && method_exists(\Hxxy\Player\BagService::class, 'legacyAdjust'), '发放和银两走背包服务');
@@ -102,7 +102,7 @@ expect(PageRouter::inRefreshWhitelist(319), '319 仍在非法刷新白名单');
 expect(PageRouter::inRefreshWhitelist(701), '背包页仍允许停在原地');
 expect(!PageRouter::inRefreshWhitelist(703), '使用物品不是可重放的停留页');
 expect(!PageRouter::inRefreshWhitelist(2), '页号 2 不在白名单');
-expect(!class_exists('CurrencyDb') && !class_exists('ItemDb'), '物品和银两旧类不再按名字加载');
+expect(!class_exists('CurrencyDb') && class_exists('ItemDb') && method_exists('ItemDb', 'conn') && !method_exists('ItemDb', 'give'), '银两旧类不再加载，物品类只查库');
 expect(BattlePage::deathReturn(0) === [0, 0], '渔村死亡回渔村广场');
 expect(BattlePage::deathReturn(1) === [1, 0], '其他地图死亡回长安十字街头');
 expect(BattlePage::formatExpLine('<font color=black>获得：16经验</font><br>') === '经验+16<br/>', '胜利页经验行');
