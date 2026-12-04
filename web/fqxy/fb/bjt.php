@@ -7,7 +7,18 @@
  * 方丈的灵魂（兑换）
  */
 class_exists('IceTower');
-require_once __DIR__ . '/../../lib/RefImg.php';
+if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
 
 echo '<font color=#8B0000>[国家挑战副本]</font><br/>';
 

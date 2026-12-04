@@ -2,7 +2,18 @@
 // 如意9补领【混沌战神宠物蛋】。点击公告即发放，领过不再显示。PHP 5.6。
 include_once __DIR__ . '/../wp/item_view.php';
 include_once __DIR__ . '/../core/page_bootstrap.php';
-require_once __DIR__ . '/../../lib/HundunEggNotice.php';
+if (!class_exists('HundunEggNotice', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HundunEggNotice');
+}
 
 $__res = 'fail';
 if (page_lock()) {

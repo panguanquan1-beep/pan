@@ -12,7 +12,7 @@ require_once __DIR__ . '/ItemDb.php';
 class_exists('PlayerDb');
 class_exists('Lunhui');
 class_exists('WucaiTrial');
-require_once hxxy_wan() . '/lib/HouseDb.php';
+class_exists('HouseDb');
 require_once __DIR__ . '/CurrencyDb.php';
 
 class StreetFeat
@@ -154,7 +154,7 @@ class StreetFeat
     public static function levelGift($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0)
     {
         echo "【升级送豪礼】<br/>";
-        require_once hxxy_wan() . '/lib/LevelGift.php';
+        class_exists('LevelGift');
         $lv = Lunhui::level($wjid);
         LevelGift::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc, $lv);
         echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";

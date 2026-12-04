@@ -157,8 +157,16 @@ if (isset($nname) && strpos((string)$nname, '[金刚]') !== false) {
 }
 if (!$njingang && isset($npcc) && (int)$npcc > 0) {
     if (!class_exists('TttOfficial', false)) {
-        $__tttF = __DIR__ . '/../../lib/TttOfficial.php';
-        if (is_file($__tttF)) require_once $__tttF;
+        (static function () {
+            $d = __DIR__;
+            for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                $p = dirname($d);
+                if ($p === $d) break;
+                $d = $p;
+            }
+            if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+        })();
+        class_exists('TttOfficial');
     }
     if (class_exists('TttOfficial', false) && method_exists('TttOfficial', 'midInfo')) {
         $__ti = TttOfficial::midInfo($npcc);

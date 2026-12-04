@@ -210,8 +210,16 @@ if (!function_exists('combat_attr')) {
         }
         if ($npcId > 0) {
             if (!class_exists('TttOfficial', false)) {
-                $f = dirname(__DIR__) . '/../../lib/TttOfficial.php';
-                if (is_file($f)) require_once $f;
+                (static function () {
+                    $d = __DIR__;
+                    for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                        $p = dirname($d);
+                        if ($p === $d) break;
+                        $d = $p;
+                    }
+                    if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+                })();
+                class_exists('TttOfficial');
             }
             if (class_exists('TttOfficial', false) && method_exists('TttOfficial', 'midInfo')) {
                 $info = TttOfficial::midInfo($npcId);

@@ -3,7 +3,18 @@
 include_once("./wp/item_view.php");
 include_once("./core/page_bootstrap.php");
 class_exists('PetSystem');
-require_once __DIR__ . '/../../lib/PetEquipSystem.php';
+if (!class_exists('PetEquipSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PetEquipSystem');
+}
 
 $p = explode('_', (string)$npcc);
 $cwRowId = isset($p[0]) ? (int)$p[0] : 0;

@@ -159,11 +159,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($amount <= 0) {
                 $message = '西游币数量不正确。';
             } else {
-                $ruyiFile = XYGM_ROOT . '/lib/RuyiDb.php';
-                if (!is_file($ruyiFile)) {
-                    $message = '找不到游戏核心文件 lib/RuyiDb.php。';
+                class_exists('RuyiDb');
+                if (!class_exists('RuyiDb', false)) {
+                    $message = '如意回馈核心类未能加载。';
                 } else {
-                    require_once $ruyiFile;
                     $newBalance = RuyiDb::addXiyouCoin($pid, $amount);
                     $ok = ((int)RuyiDb::getXiyouCoin($pid) === (int)$newBalance);
                     $message = $ok ? ('西游币已发放，当前余额：' . (int)$newBalance) : '西游币发放失败，请检查 player_kv。';
@@ -536,7 +535,18 @@ foreach (array('player_char'=>'玩家','item_def'=>'物品','xy_house_def'=>'住
 <?php elseif($page==='players'): ?>
 <div class="panel"><div class="panel-head"><h2>查找玩家</h2><span class="muted">支持玩家 ID 或角色名称</span></div><form method="get" class="search-row"><input type="hidden" name="page" value="players"><input name="q" value="<?php echo gm_h(isset($_GET['q'])?$_GET['q']:''); ?>" placeholder="输入玩家 ID 或昵称"><button class="btn primary">搜索</button></form>
 <?php $playerRows=gm_player_rows(isset($_GET['q'])?trim($_GET['q']):''); if($playerRows): ?><div class="table-wrap"><table><thead><tr><th>玩家 ID</th><th>昵称</th><th>等级</th><th>VIP</th><th>银两</th><th>操作</th></tr></thead><tbody><?php foreach($playerRows as $pr): ?><tr><td><?php echo (int)$pr['player_id']; ?></td><td><?php echo gm_h($pr['name']); ?></td><td><?php echo (int)$pr['level']; ?></td><td><?php echo (int)$pr['vip']; ?></td><td><?php echo gm_h(isset($pr['silver_bag'])?$pr['silver_bag']:'-'); ?></td><td><a class="text-link" href="index.php?page=players&player_id=<?php echo (int)$pr['player_id']; ?>">查看 / 管理</a></td></tr><?php endforeach; ?></tbody></table></div><?php elseif(gm_table_exists('player_char')||gm_table_exists('all_zt')): ?><p class="empty">没有找到玩家记录。</p><?php else: ?><div class="notice warn">暂未发现 player_char 或 all_zt 玩家表。请先运行角色数据迁移，或检查当前 hxxy 数据库。</div><?php endif; ?></div>
-<?php if(isset($_GET['player_id'])): $pid=(int)$_GET['player_id'];$detail=gm_player_detail($pid); $xybBalance=null; if($detail && is_file(XYGM_ROOT.'/lib/RuyiDb.php')){ require_once XYGM_ROOT.'/lib/RuyiDb.php'; if(class_exists('RuyiDb')) $xybBalance=(int)RuyiDb::getXiyouCoin($pid);} ?>
+<?php if(isset($_GET['player_id'])): $pid=(int)$_GET['player_id'];$detail=gm_player_detail($pid); $xybBalance=null; if($detail && class_exists('RuyiDb')){ if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+} if(class_exists('RuyiDb')) $xybBalance=(int)RuyiDb::getXiyouCoin($pid);} ?>
 <div class="panel"><div class="panel-head"><h2>玩家资料</h2><span class="tag">ID <?php echo $pid; ?></span></div><?php if($detail): ?><div class="detail-grid"><?php foreach($detail as $k=>$v): if(in_array($k,array('updated_at')))continue; ?><div><small><?php echo gm_h($k); ?></small><b><?php echo gm_h($v); ?></b></div><?php endforeach; ?></div><?php else: ?><p class="empty">玩家资料不存在。</p><?php endif; ?></div>
 <?php if($detail && $canWrite): ?><div class="forms-grid"><div class="panel"><h2>增加银两</h2><form method="post"><?php echo gm_token_field(); ?><input type="hidden" name="return_page" value="players"><input type="hidden" name="action" value="player_add_silver"><input type="hidden" name="player_id" value="<?php echo $pid; ?>"><label>增加数量<input type="number" min="1" max="2000000000" name="amount" required></label><button class="btn primary">确认增加银两</button></form></div><div class="panel"><h2>增加金豆</h2><form method="post"><?php echo gm_token_field(); ?><input type="hidden" name="return_page" value="players"><input type="hidden" name="action" value="player_add_beans"><input type="hidden" name="player_id" value="<?php echo $pid; ?>"><label>增加数量<input type="number" min="1" max="2000000000" name="amount" required></label><button class="btn primary">确认增加金豆</button></form></div><div class="panel"><h2>增加西游币</h2><form method="post"><?php echo gm_token_field(); ?><input type="hidden" name="return_page" value="players"><input type="hidden" name="action" value="player_add_xiyou"><input type="hidden" name="player_id" value="<?php echo $pid; ?>"><label>增加数量<?php if($xybBalance!==null): ?><span class="muted">（当前余额：<?php echo (int)$xybBalance; ?>）</span><?php endif; ?><input type="number" min="1" max="2000000000" name="amount" required></label><button class="btn primary">确认增加西游币</button></form></div><div class="panel"><h2>增加经验</h2><form method="post"><?php echo gm_token_field(); ?><input type="hidden" name="return_page" value="players"><input type="hidden" name="action" value="player_add_exp"><input type="hidden" name="player_id" value="<?php echo $pid; ?>"><label>增加经验<input type="number" min="1" max="2000000000" name="amount" required></label><button class="btn primary">确认增加经验</button></form></div><div class="panel"><h2>设置 VIP</h2><form method="post"><?php echo gm_token_field(); ?><input type="hidden" name="return_page" value="players"><input type="hidden" name="action" value="player_set_vip"><input type="hidden" name="player_id" value="<?php echo $pid; ?>"><label>VIP 等级<input type="number" min="0" max="999" name="vip" value="<?php echo isset($detail['vip'])?(int)$detail['vip']:0; ?>" required></label><button class="btn primary">保存 VIP 等级</button></form></div><div class="panel"><h2>发放物品</h2><form method="post"><?php echo gm_token_field(); ?><input type="hidden" name="return_page" value="players"><input type="hidden" name="action" value="player_give_item"><input type="hidden" name="player_id" value="<?php echo $pid; ?>"><label>物品 ID<input type="number" min="1" name="item_id" required></label><label>数量<input type="number" min="1" max="999999" name="qty" value="1" required></label><button class="btn primary">发放到背包</button></form></div></div><?php endif; ?>
 <?php endif; ?>

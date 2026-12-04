@@ -86,9 +86,19 @@ function map_editor_ensure_tables()
         }
         if (!$existed && gm_table_exists($name)) $created[] = $name;
     }
-    $repair = dirname(dirname(__DIR__)) . '/lib/MapExitRepair.php';
-    if (is_file($repair)) {
-        require_once $repair;
+    if (!class_exists('MapExitRepair', false)) {
+        (static function () {
+            $d = __DIR__;
+            for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                $p = dirname($d);
+                if ($p === $d) break;
+                $d = $p;
+            }
+            if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+        })();
+        class_exists('MapExitRepair');
+    }
+    if (class_exists('MapExitRepair', false)) {
         if (class_exists('MapExitRepair')) {
             MapExitRepair::ensure();
         }

@@ -5,7 +5,18 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 // 引入咱们写的类 (注意这里的路径多了一个 ../)
-require_once __DIR__ . '/../lib/RuyiDb.php';
+if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 require_once __DIR__ . '/../lib/ItemDb.php'; // 👈 新增引入物品类
 
 $msg = '';

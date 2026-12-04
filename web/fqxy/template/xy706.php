@@ -31,7 +31,18 @@ if (!$r || $r['location'] !== 'bag' || !$r['batch_use']) {
     $clj[] = 707;
     $npc[] = $r['id'];
     // 本次最多能用几个：背包拥有 / 总限用剩余 / 每日剩余 / 系列剩余 取最小
-    require_once __DIR__ . '/../../lib/ItemBatchUse.php';
+    if (!class_exists('ItemBatchUse', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('ItemBatchUse');
+}
     $__e706b = $__d['use_effect'] ? json_decode($__d['use_effect'], true) : array();
     if (!is_array($__e706b)) $__e706b = array();
     $__cap = ItemBatchUse::maxUsable($wjid, $r, $__d, $__e706b);

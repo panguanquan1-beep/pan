@@ -333,9 +333,17 @@ if (!function_exists('pk_official_action_line')) {
     {
         $jnid = (int)$jnid;
         $name = trim((string)$fallback);
-        $lib = dirname(__FILE__) . '/../../lib/MenpaiSkillSystem.php';
-        if (!class_exists('MenpaiSkillSystem', false) && is_file($lib)) {
-            require_once $lib;
+        if (!class_exists('MenpaiSkillSystem', false)) {
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('MenpaiSkillSystem');
         }
         if (class_exists('MenpaiSkillSystem', false) && method_exists('MenpaiSkillSystem', 'isSectSkill')
             && MenpaiSkillSystem::isSectSkill($jnid)) {

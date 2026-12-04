@@ -37,7 +37,18 @@ $__controlStatus = '';
 $__controlNpcId = 0;
 $__controlFloor = 0;
 if (isset($iniFile) && is_object($iniFile) && isset($wjid) && (int)$wjid > 10000000) {
-    require_once __DIR__ . '/../../lib/CombatControl.php';
+    if (!class_exists('CombatControl', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CombatControl');
+}
     $__controlSlot = isset($GLOBALS['__gbTarget']) ? (int)$GLOBALS['__gbTarget'] : 1;
     if ($__controlSlot < 1 || $__controlSlot > 3) $__controlSlot = 1;
     $__controlNpcId = (int)$iniFile->getItem('怪物编号', $__controlSlot . '号');

@@ -5,7 +5,18 @@
  * 本文件只把伤害分发给其余存活怪物，不再次增加熟练度，也不重复触发怪物反击。
  * 若开场未把场上同名怪全部拉进战斗，这里会补进空槽后再打（最多 3 只）。
  */
-require_once __DIR__ . '/../../lib/MenpaiSkillSystem.php';
+if (!class_exists('MenpaiSkillSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MenpaiSkillSystem');
+}
 include_once __DIR__ . '/group_battle.php';
 
 $__gbFirstTarget = isset($GLOBALS['__gbTarget']) ? (int)$GLOBALS['__gbTarget'] : 1;
@@ -42,7 +53,18 @@ if (MenpaiSkillSystem::isMulti($__gbSkillId)) {
         if (!is_array($guaiwu) || !$guaiwu) continue;
 
         // 额外目标只结算玩家伤害，不再让它们重复反击。
-        require_once __DIR__ . '/../../lib/MenpaiSkillSystem.php';
+        if (!class_exists('MenpaiSkillSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MenpaiSkillSystem');
+}
         $d = MenpaiSkillSystem::skill($__gbSkillId);
         $levelForBonus = isset($__skillLevelBefore) ? (int)$__skillLevelBefore : (isset($jnlvl) ? (int)$jnlvl : 1);
         $GLOBALS['__formula_opts'] = MenpaiSkillSystem::formulaOpts($__gbSkillId, $levelForBonus, false);

@@ -610,10 +610,7 @@ class PkBattle
             return false;
         }
         $name = '';
-        $ms = hxxy_wan() . '/lib/MapStore.php';
-        if (is_file($ms)) {
-            require_once $ms;
-        }
+        class_exists('MapStore');
         if (class_exists('MapStore', false)) {
             $loc = MapStore::loc($dtx, $dty, 0);
             if (is_array($loc) && isset($loc['name'])) {

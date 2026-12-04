@@ -40,7 +40,18 @@ class_exists('AchieveDb');
 $__cr = AchieveDb::campRefineEffect($wjid);
 $zbhp += $__cr['hp']; $zbgj += $__cr['atk']; $zbfy += $__cr['def']; $zbmg += $__cr['matk'];
 // 称号物品加成（title_def，占位值见 docs/titles.md）
-require_once(__DIR__ . "/../../lib/TitleDb.php");
+if (!class_exists('TitleDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('TitleDb');
+}
 $__tt = TitleDb::effect($wjid);
 $zbhp += $__tt['hp']; $zbgj += $__tt['atk']; $zbfy += $__tt['def']; $zbmg += $__tt['matk'];
 $zbbf = $__eqt['def_ice']; $zbhf = $__eqt['def_fire']; $zblf = $__eqt['def_thunder'];
@@ -153,7 +164,18 @@ $dyfy=$max*$keydysycs[$i]+$dyfy;
 
 ///////////////////////////////////////////////住宅属性（新数据库家具系统）/////////////////////////////
 // 不再读取旧 jj.ini / 家具定义 INI。只统计真正摆放在住宅里的家具。
-require_once(__DIR__ . "/../../lib/HouseDb.php");
+if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
 $__houseFurnitureBonus = HouseDb::placedFurnitureBonus($wjid);
 $jjhpsx = isset($__houseFurnitureBonus['hp']) ? (float)$__houseFurnitureBonus['hp'] : 0;
 $jjmpsx = isset($__houseFurnitureBonus['mp']) ? (float)$__houseFurnitureBonus['mp'] : 0;
@@ -219,7 +241,18 @@ $csdjgj = $__di['atk'];
 $csdjmg = $__di['matk'];
 $csdjfy = $__di['def'];
 
-require_once(__DIR__ . "/../../lib/CaishenBless.php");
+if (!class_exists('CaishenBless', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CaishenBless');
+}
 $__csxfEff = CaishenBless::effect($wjid);
 if (!class_exists('Party', false)) {
     }
@@ -318,7 +351,18 @@ $iniFile->addCategory('玩家信息', [
 }
 
 $wjxx1 = $__mian;
-require_once __DIR__ . "/../../lib/CountrySystem.php";
+if (!class_exists('CountrySystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CountrySystem');
+}
 CountrySystem::applyToStats($wjxx1, (int)$wjid);
 $GLOBALS['__ztt_item_ext'] = true;
 if (isset($iniFile) && is_object($iniFile)) {

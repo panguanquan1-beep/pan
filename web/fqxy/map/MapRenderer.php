@@ -296,7 +296,18 @@ $npc[]  = $__npcId;
 // 参考：<a><img 头像 alt=NPC名/>NPC名</a>（仅同名 NPC、开图片时）
 $face = '';
 if (empty($n['img']) && (int)$tpbl === 1) { 
-    require_once(__DIR__ . '/../../lib/RefImg.php'); 
+    if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+} 
     $face = RefImg::npc(strip_tags($name)); 
 }
 $nm = $color !== '' ? "<font color={$color}>{$name}</font>" : $name;
@@ -316,14 +327,36 @@ if ($color !== '' && strpos($color, 'flash:') === 0) {
 // 注意：不要删掉或用开关关掉这段，见 docs/图片不要关.md。
 $questMark = '';
 if ((!isset($n['cmd']) || (int)$n['cmd'] === 7) && isset($n['id'])) {
-    require_once(__DIR__ . '/../../lib/QuestNpcUi.php');
+    if (!class_exists('QuestNpcUi', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestNpcUi');
+}
     include_once(__DIR__ . '/../wp/player_view.php');
     $__mp = explode(',', pv_pos($wjid) . ',');
     $questMark = QuestNpcUi::markerAt($wjid, (int)$n['id'], (int)$__mp[0], (int)$__mp[1], (int)$tpbl);
 }
 $promoBang = '';
         if (!empty($n['promo_icon'])) {
-            require_once(__DIR__ . '/../../lib/RefImg.php');
+            if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
             $promoBang = RefImg::tag($n['promo_icon'], '感叹号');
         }
         echo $questMark . "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'>{$promoBang}{$face}{$nm}</a>" . "<br/>";
@@ -448,7 +481,18 @@ $promoBang = '';
             return;
         }
         try {
-            require_once __DIR__ . '/../../lib/HouseDb.php';
+            if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
             if (!class_exists('HouseDb') || !HouseDb::schemaReady()) {
                 return;
             }
@@ -486,7 +530,18 @@ $promoBang = '';
             $state = $ini->getCategory('住宅状态');
             $instanceId = isset($state['instance_id']) ? (int)$state['instance_id'] : 0;
             if ($instanceId <= 0) return array('ok' => false, 'locked' => true);
-            require_once __DIR__ . '/../../lib/HouseDb.php';
+            if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
             $house = HouseDb::houseByInstance($instanceId);
             if (!$house || !HouseDb::canVisitHouse($house, (int)$wjid)) return array('ok' => false, 'locked' => true);
             $ok = HouseDb::roomAccess($house['house_type'], $roomByDty[$target]);
@@ -507,9 +562,19 @@ $promoBang = '';
             if ($mapDtx === null) $mapDtx = (int)$__cp[0];
             if ($mapDty === null) $mapDty = (int)$__cp[1];
         }
-        $__aa = __DIR__ . '/../../lib/FubenAutoAtk.php';
-        if (is_file($__aa)) {
-            require_once $__aa;
+        if (!class_exists('FubenAutoAtk', false)) {
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('FubenAutoAtk');
+        }
+        if (class_exists('FubenAutoAtk', false)) {
             if (class_exists('FubenAutoAtk', false)) {
                 $GLOBALS['wjid'] = $wjid;
                 $GLOBALS['a1'] = $a1;
@@ -526,20 +591,75 @@ $promoBang = '';
                 }
             }
         }
-        require_once(__DIR__ . '/../../lib/QuestHeiyi.php');
+        if (!class_exists('QuestHeiyi', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestHeiyi');
+}
         $npcs = QuestCargoChest::applyToNpcs($npcs, $wjid, $mapDtx, $mapDty);
         $npcs = QuestHeiyi::applyToNpcs($npcs, $wjid, $mapDtx, $mapDty);
         $playerLv = self::getPlayerLevel($wjid);
         self::$mobNameCount = array();
 
         // 场景最顶部：晚间礼包公告（时限内未领时显示），再接升级公告、如意9补领蛋
-        require_once __DIR__ . '/../../lib/EveningLogin.php';
+        if (!class_exists('EveningLogin', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('EveningLogin');
+}
         EveningLogin::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc);
-        require_once __DIR__ . '/../../lib/VipPackCorrect.php';
+        if (!class_exists('VipPackCorrect', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipPackCorrect');
+}
         VipPackCorrect::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc);
-        require_once __DIR__ . '/../../lib/HundunEggNotice.php';
+        if (!class_exists('HundunEggNotice', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HundunEggNotice');
+}
         HundunEggNotice::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc);
-        require_once __DIR__ . '/../../lib/LevelGift.php';
+        if (!class_exists('LevelGift', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('LevelGift');
+}
         LevelGift::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc, $playerLv);
         class_exists('Zhuanzhi79');
         Zhuanzhi79::renderBanner($wjid);
@@ -571,7 +691,18 @@ $promoBang = '';
 
         // 没配图的场景：按同名取参考场景图（lib/ref_img_map.php），位置与参考一致：标题行下独占一行（在所有 NPC 之前）
         if (empty($loc['img']) && empty($loc['imgs']) && (int)$tpbl === 1 && isset($loc['name'])) {
-            require_once(__DIR__ . '/../../lib/RefImg.php');
+            if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
             $ri = RefImg::scene(preg_replace('/\(危\)|\(\d+,\d+\)/u', '', strip_tags($loc['name'])));
             if ($ri !== '') echo $ri . '<br/>';
         }
@@ -644,9 +775,19 @@ $promoBang = '';
             include($gwInclude);
             $__gwHtml = self::formatGwMonsters(ob_get_clean());
         }
-        $__aa = __DIR__ . '/../../lib/FubenAutoAtk.php';
-        if (is_file($__aa)) {
-            require_once $__aa;
+        if (!class_exists('FubenAutoAtk', false)) {
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('FubenAutoAtk');
+        }
+        if (class_exists('FubenAutoAtk', false)) {
             if (class_exists('FubenAutoAtk', false)) {
                 $__gwHtml = FubenAutoAtk::emitMonsters($__gwHtml, $mapDtx, $mapDty, $wjid, $wjid, $a1, $cmid, $cdid, $clj, $npc);
             }

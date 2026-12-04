@@ -1,7 +1,18 @@
 <?php
 // 宠物装备详情（对齐玩家物品详情 xy702）
 class_exists('PetSystem');
-require_once __DIR__ . '/../../lib/PetEquipSystem.php';
+if (!class_exists('PetEquipSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PetEquipSystem');
+}
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";
 

@@ -283,7 +283,7 @@ $xiuYe = file_get_contents(dirname(__DIR__) . '/web/fqxy/template/xy364.php');
 $huiYe = file_get_contents(dirname(__DIR__) . '/web/fqxy/template/xy818.php');
 expect(is_string($chuYe) && str_contains($chuYe, 'PetService') && is_string($xiuYe) && str_contains($xiuYe, 'PetService') && is_string($huiYe) && str_contains($huiYe, 'PetService'), '出战、休息、回收都走 PetService');
 expect(is_string($huiYe) && str_contains($huiYe, 'huiShou'), '回收页会检查背包再决定退不退装备');
-$chuanChong = file_get_contents(dirname(__DIR__) . '/web/lib/PetEquipSystem.php');
+$chuanChong = file_get_contents(dirname(__DIR__) . '/src/Legacy/PetEquipSystem.php');
 expect(is_string($chuanChong) && str_contains($chuanChong, "location='pet'"), '宠物装备使用专用位置');
 expect(is_string($kuaiJie) && str_contains($kuaiJie, '__hltBu'), '捕捉链接带回合令牌');
 $dan = file_get_contents(dirname(__DIR__) . '/web/fqxy/wp/item_use.php');
@@ -478,6 +478,14 @@ foreach ([
     'StreetFeat', 'WucaiTrial', 'XianhunUpgrade', 'Zhuanzhi39', 'Zhuanzhi79',
     'PlayerStore', 'PlayerStateDb', 'TianlaoLock', 'Lunhui', 'PatchFlag', 'BigQty',
     'PlayerSqlCompat', 'VipLjZone',
+    'BailpiaoFurnace', 'CaishenBless', 'CombatControl', 'ConditionalBadgeDb', 'CountrySystem',
+    'CouplePrestige', 'DropRoll', 'EveningLogin', 'FactionCamp', 'FactionCampItems', 'FactionCampShop',
+    'FubenAlignNeed', 'FubenAutoAtk', 'HouseDb', 'HouseFurniture', 'HundunEggNotice', 'ItemBatchUse',
+    'LevelGift', 'LibaiCampGuide', 'MapExitRepair', 'MapStore', 'MenpaiSkillSystem', 'PetEquipSystem',
+    'PlayerBless', 'PlayerGift', 'PrestigeExchange', 'QuestHeiyi', 'QuestMainlineVis', 'QuestNpcUi',
+    'QuestTravel', 'QuickReturn', 'RefImg', 'RuyiDb', 'SceneMenu', 'TengyunDest', 'TiangongItems',
+    'TiangongMap', 'TiangongReward', 'TitleDb', 'TttOfficial', 'TttOfficialData', 'VipIcon',
+    'VipPackCorrect', 'WushengExchange', 'Xuanwumen',
 ] as $__lei) {
     expect(class_exists($__lei), $__lei . ' 从 src 自动加载');
     expect(!is_file($root . '/lib/' . $__lei . '.php'), $__lei . ' 不再留在网站目录');
@@ -555,7 +563,7 @@ foreach ([
     expect($wen !== '' && !str_contains($wen, 'CountrySystem') && !str_contains($wen, 'FactionCamp') && !str_contains($wen, 'AchieveDb'), $men . ' 不再调用旧的阵营或国家类');
 }
 $jieYin = (string) file_get_contents(dirname(__DIR__) . '/web/fqxy/template/xy772.php');
-expect(strpos($jieYin, 'camp_gate.php') !== false && strpos($jieYin, 'camp_gate.php') < strpos($jieYin, 'FactionCamp.php'), '入营退营在加载旧阵营类之前接手');
+expect(strpos($jieYin, 'camp_gate.php') !== false && strpos($jieYin, 'camp_gate.php') < strpos($jieYin, "class_exists('FactionCamp')"), '入营退营在加载旧阵营类之前接手');
 $daShi = (string) file_get_contents(dirname(__DIR__) . '/src/Legacy/StreetFeat.php');
 $daShiPian = substr($daShi, (int) strpos($daShi, 'function guojiaDashi'), 400);
 expect(str_contains($daShiPian, 'country.php') && !str_contains($daShiPian, 'CountrySystem'), '玄武大街的国家大使只打开新国家页');
@@ -599,7 +607,7 @@ $menYe = (string) file_get_contents(dirname(__DIR__) . '/web/fqxy/template/xy387
 $shaYe = (string) file_get_contents(dirname(__DIR__) . '/web/fqxy/template/xy523.php');
 expect(str_contains($menYe, 'poMen') && !str_contains($menYe, 'CountrySystem') && str_contains($shaYe, 'jiSha') && !str_contains($shaYe, 'CountrySystem'), '攻城破门和击杀积分走 CountryStore');
 $qiMen = (string) file_get_contents(dirname(__DIR__) . '/web/fqxy/template/xy772.php');
-expect(strpos($qiMen, 'camp_shop.php') !== false && strpos($qiMen, 'camp_shop.php') < strpos($qiMen, 'FactionCampShop.php'), '阵营商店在加载旧商店类之前接手');
+expect(strpos($qiMen, 'camp_shop.php') !== false && strpos($qiMen, 'camp_shop.php') < strpos($qiMen, "class_exists('FactionCampShop')"), '阵营商店在加载旧商店类之前接手');
 $shangShi = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/views/camp_shop.php');
 expect($shangShi !== '' && !str_contains($shangShi, 'SELECT') && !str_contains($shangShi, 'FactionCamp'), '阵营商店视图只负责画');
 $shangKu = (string) file_get_contents(dirname(__DIR__) . '/src/Module/Faction/CampShang.php');

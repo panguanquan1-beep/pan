@@ -28,7 +28,18 @@ elseif ((int)$jnlvl == 11) $kcmp = 70;
 //调用大数运算
 include("./wp/func1.php");
 if (!class_exists('PlayerBless', false)) {
-    require_once __DIR__ . '/../../lib/PlayerBless.php';
+    if (!class_exists('PlayerBless', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PlayerBless');
+}
 }
 // 只在本请求缩放一次：对方有玄武则降我的攻，自己有玄武则降对方反击的攻
 if (isset($ckid) && $ckid) {
@@ -37,7 +48,18 @@ if (isset($ckid) && $ckid) {
 if (isset($wjid) && $wjid) {
     PlayerBless::scalePkAttack($nmaxgj, $nmaxmg, $wjid);
 }
-require_once __DIR__ . '/../../lib/MenpaiSkillSystem.php';
+if (!class_exists('MenpaiSkillSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MenpaiSkillSystem');
+}
 $__newSectSkillId = isset($jnid) ? (int)$jnid : (isset($npcc) ? (int)$npcc : 0);
 if (MenpaiSkillSystem::isSectSkill($__newSectSkillId)) {
     $__skillInfo = MenpaiSkillSystem::skill($__newSectSkillId);

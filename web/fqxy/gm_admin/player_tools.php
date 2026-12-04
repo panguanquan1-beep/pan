@@ -45,12 +45,34 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif($action==='give_xiyou'){
   $amount=gm_safe_int(isset($_POST['amount'])?$_POST['amount']:0,1,2000000000,0);
   if($amount<=0)$msg='西游币数量不正确。';
-  elseif(!is_file(XYGM_ROOT.'/lib/RuyiDb.php'))$msg='找不到游戏核心文件 lib/RuyiDb.php。';
-  else{require_once XYGM_ROOT.'/lib/RuyiDb.php';$newBalance=RuyiDb::addXiyouCoin($pid,$amount);$ok=((int)RuyiDb::getXiyouCoin($pid)===(int)$newBalance);$msg=$ok?'西游币已发放，当前余额：'.(int)$newBalance:'西游币发放失败，请检查 player_kv。';if($ok)gm_log('player_add_xiyou','玩家 '.$pid,'xiyou_coin +'.$amount.', balance='.(int)$newBalance);}
+  elseif(!class_exists('RuyiDb'))$msg='找不到游戏核心文件 lib/RuyiDb.php。';
+  else{if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}$newBalance=RuyiDb::addXiyouCoin($pid,$amount);$ok=((int)RuyiDb::getXiyouCoin($pid)===(int)$newBalance);$msg=$ok?'西游币已发放，当前余额：'.(int)$newBalance:'西游币发放失败，请检查 player_kv。';if($ok)gm_log('player_add_xiyou','玩家 '.$pid,'xiyou_coin +'.$amount.', balance='.(int)$newBalance);}
  }
 
  elseif($action==='give_gm_badge'||$action==='remove_gm_badge'){
-  require_once XYGM_ROOT.'/lib/ConditionalBadgeDb.php';
+  if (!class_exists('ConditionalBadgeDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('ConditionalBadgeDb');
+}
   $key=isset($_POST['badge_key'])?trim($_POST['badge_key']):'';
   $bname=ConditionalBadgeDb::badgeName($key);
   if(!ConditionalBadgeDb::isGmBadge($key))$msg='没有这个GM徽章。';
@@ -74,8 +96,30 @@ $logs=$player&&gm_table_exists('item_log')?gm_rows('SELECT l.*,d.name FROM item_
 $name=$player?(isset($player['name'])?$player['name']:(isset($player['username'])?$player['username']:'未命名')):'';
 $allTitles=gm_table_exists('title_def')?gm_rows('SELECT id,name FROM title_def ORDER BY sort,id','',array()):array();$allAch=gm_table_exists('achievement_def')?gm_rows('SELECT id,name FROM achievement_def ORDER BY id','',array()):array();
 $ruyiData=$player?gm_player_ruyi_data($pid):array('available'=>false,'error'=>'尚未选择玩家','points'=>null,'level'=>null,'stored_level'=>null,'claimed_tiers'=>'','next_points'=>null);
-$xybBalance=null;if($player&&is_file(XYGM_ROOT.'/lib/RuyiDb.php')){require_once XYGM_ROOT.'/lib/RuyiDb.php';if(class_exists('RuyiDb'))$xybBalance=(int)RuyiDb::getXiyouCoin($pid);}
-require_once XYGM_ROOT.'/lib/ConditionalBadgeDb.php';$gmBadgeDefs=ConditionalBadgeDb::gmDefs();$gmBadgeHolders=ConditionalBadgeDb::holders();
+$xybBalance=null;if($player&&class_exists('RuyiDb')){if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}if(class_exists('RuyiDb'))$xybBalance=(int)RuyiDb::getXiyouCoin($pid);}
+if (!class_exists('ConditionalBadgeDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('ConditionalBadgeDb');
+}$gmBadgeDefs=ConditionalBadgeDb::gmDefs();$gmBadgeHolders=ConditionalBadgeDb::holders();
 gm_extra_header('玩家资料与调试中心','player_tools.php');
 ?>
 <div class="panel extra-panel"><div class="panel-head"><h2>查找玩家</h2><span class="muted">输入玩家 ID 后查看背包、任务、称号和成就</span></div><form method="get" class="search-row"><input type="number" name="player_id" min="10000000" value="<?php echo $pid>0?$pid:''; ?>" placeholder="玩家 ID，例如 10000003" required><button class="btn primary">打开玩家</button></form></div>

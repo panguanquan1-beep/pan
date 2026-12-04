@@ -2,7 +2,18 @@
 // 已领过的回馈礼包更正：补发加持属性，收回如意精灵和怪物重伤致命卡。PHP 5.6。
 include_once __DIR__ . '/../wp/item_view.php';
 include_once __DIR__ . '/../core/page_bootstrap.php';
-require_once __DIR__ . '/../../lib/VipPackCorrect.php';
+if (!class_exists('VipPackCorrect', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipPackCorrect');
+}
 
 $__res = array('status' => 'fail', 'lines' => array());
 if (page_lock()) {

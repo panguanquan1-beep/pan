@@ -49,12 +49,31 @@ class MapMover
         $dtx = (int)$iniFile->getItem('地图坐标', 'x');
         $dty = (int)$iniFile->getItem('地图坐标', 'y');
 
-        require_once __DIR__ . '/../../lib/MapStore.php';
+        if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
         $__hasZone = MapStore::hasZone($dtx);
         if (!$__hasZone) {
             if (!class_exists('FubenAlignNeed', false)) {
-                $__needf = __DIR__ . '/../../lib/FubenAlignNeed.php';
-                if (is_file($__needf)) require_once $__needf;
+                (static function () {
+                    $d = __DIR__;
+                    for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                        $p = dirname($d);
+                        if ($p === $d) break;
+                        $d = $p;
+                    }
+                    if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+                })();
+                class_exists('FubenAlignNeed');
             }
             if (class_exists('FubenAlignNeed', false)) {
                 $__hasZone = FubenAlignNeed::hasVirtualZone($dtx);
@@ -87,15 +106,31 @@ class MapMover
         }
         if ((int)$dtx === 23) {
             if (!class_exists('TiangongMap', false)) {
-                $__tg = __DIR__ . '/../../lib/TiangongMap.php';
-                if (is_file($__tg)) require_once $__tg;
+                (static function () {
+                    $d = __DIR__;
+                    for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                        $p = dirname($d);
+                        if ($p === $d) break;
+                        $d = $p;
+                    }
+                    if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+                })();
+                class_exists('TiangongMap');
             }
             if (class_exists('TiangongMap', false) && TiangongMap::isZone($dtx) && $loc !== null) {
                 TiangongMap::fixLoc($loc, $dtx, $dty, (int)$wjid);
             }
             if (!class_exists('FactionCamp', false)) {
-                $__fc = __DIR__ . '/../../lib/FactionCamp.php';
-                if (is_file($__fc)) require_once $__fc;
+                (static function () {
+                    $d = __DIR__;
+                    for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                        $p = dirname($d);
+                        if ($p === $d) break;
+                        $d = $p;
+                    }
+                    if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+                })();
+                class_exists('FactionCamp');
             }
             if (class_exists('FactionCamp', false) && FactionCamp::isJieyindian($dtx, $dty)) {
                 FactionCamp::fixJieyindian($loc, (int)$wjid);
@@ -103,8 +138,16 @@ class MapMover
         }
         $__needFix = true;
         if (!class_exists('FubenAlignNeed', false)) {
-            $__needf = __DIR__ . '/../../lib/FubenAlignNeed.php';
-            if (is_file($__needf)) require_once $__needf;
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('FubenAlignNeed');
         }
         if (class_exists('FubenAlignNeed', false)) {
             $__needFix = FubenAlignNeed::needsFixLoc($dtx, $dty);
@@ -134,7 +177,18 @@ class MapMover
             if (isset($roomByDty[$newDty])) {
                 $state = $iniFile->getCategory('住宅状态');
                 $instanceId = isset($state['instance_id']) ? (int)$state['instance_id'] : 0;
-                require_once __DIR__ . '/../../lib/HouseDb.php';
+                if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
                 $house = $instanceId > 0 ? HouseDb::houseByInstance($instanceId) : null;
                 if (!$house || !HouseDb::canVisitHouse($house, (int)$wjid)) {
                     echo "<font color=red>住宅访问状态失效，请重新进入住宅。</font><br/>";

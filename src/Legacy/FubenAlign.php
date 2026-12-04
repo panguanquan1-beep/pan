@@ -593,10 +593,7 @@ class FubenAlign
             if (!empty($em['drops'])) $out['drops'] = array_merge($out['drops'], $em['drops']);
             if (!empty($em['task'])) $out['task'] = array_merge($out['task'], $em['task']);
         }
-        if (!class_exists('TttOfficial', false)) {
-            $__ttt = hxxy_wan() . '/lib/TttOfficial.php';
-            if (is_file($__ttt)) require_once $__ttt;
-        }
+        class_exists('TttOfficial');
         if (class_exists('TttOfficial', false) && (TttOfficial::isMid($monsterId) || TttOfficial::isZone($dtx))) {
             $tt = TttOfficial::onKill($pid, $monsterId, $dtx, $dty);
             if (!empty($tt['drops'])) $out['drops'] = array_merge($out['drops'], $tt['drops']);
@@ -1102,9 +1099,8 @@ class FubenAlign
         $dtx = (int)$dtx;
         $dty = (int)$dty;
         $pid = (int)$pid;
-        $aa = hxxy_wan() . '/lib/FubenAutoAtk.php';
-        if (is_file($aa)) {
-            require_once $aa;
+        class_exists('FubenAutoAtk');
+        if (class_exists('FubenAutoAtk', false)) {
             if (class_exists('FubenAutoAtk', false)) {
                 $auto = FubenAutoAtk::countdownHtml($dtx, $dty, $pid);
                 if ($auto !== '') {
@@ -1190,9 +1186,8 @@ class FubenAlign
         $kind = (int)$kind;
         if ($kind !== 1 && $kind !== 2) return '';
         $img = '';
-        $rf = hxxy_wan() . '/lib/RefImg.php';
-        if (is_file($rf)) {
-            require_once $rf;
+        class_exists('RefImg');
+        if (class_exists('RefImg', false)) {
             if (class_exists('RefImg', false)) {
                 $img = ($kind === 2) ? RefImg::wh() : RefImg::th();
             }
@@ -1997,36 +1992,24 @@ class FubenAlign
             }
         }
         if ($dtxN === 105 || $dtxN === 419 || $dtxN === 420 || $dtxN === 421) {
-            if (!class_exists('FactionCamp', false)) {
-                $__fc = hxxy_wan() . '/lib/FactionCamp.php';
-                if (is_file($__fc)) require_once $__fc;
-            }
+            class_exists('FactionCamp');
             if (class_exists('FactionCamp', false) && FactionCamp::isCampDtx($dtx)) {
                 FactionCamp::fixLoc($loc, $dtx, $dty, $pid);
                 return;
             }
         }
         if ($dtxN === 23) {
-            if (!class_exists('TiangongMap', false)) {
-                $__tg = hxxy_wan() . '/lib/TiangongMap.php';
-                if (is_file($__tg)) require_once $__tg;
-            }
+            class_exists('TiangongMap');
             if (class_exists('TiangongMap', false) && TiangongMap::isZone($dtx)) {
                 TiangongMap::fixLoc($loc, $dtx, $dty, $pid);
             }
-            if (!class_exists('FactionCamp', false)) {
-                $__fc = hxxy_wan() . '/lib/FactionCamp.php';
-                if (is_file($__fc)) require_once $__fc;
-            }
+            class_exists('FactionCamp');
             if (class_exists('FactionCamp', false) && FactionCamp::isJieyindian($dtx, $dty)) {
                 FactionCamp::fixJieyindian($loc, $pid);
             }
         }
         if ($dtxN === 143 || ($dtxN === 70 && $dtyN === 1)) {
-            if (!class_exists('TttOfficial', false)) {
-                $__ttt = hxxy_wan() . '/lib/TttOfficial.php';
-                if (is_file($__ttt)) require_once $__ttt;
-            }
+            class_exists('TttOfficial');
             if (class_exists('TttOfficial', false) && TttOfficial::handles($dtx, $dty)) {
                 TttOfficial::fixLoc($loc, $dtx, $dty, $pid);
                 if (TttOfficial::isZone($dtx)) return;
@@ -2992,9 +2975,8 @@ class FubenAlign
         $x = 33;
         $y = 4;
         self::writePlayerXY($pid, $x, $y);
-        $aa = hxxy_wan() . '/lib/FubenAutoAtk.php';
-        if (is_file($aa)) {
-            require_once $aa;
+        class_exists('FubenAutoAtk');
+        if (class_exists('FubenAutoAtk', false)) {
             if (class_exists('FubenAutoAtk', false)) {
                 FubenAutoAtk::markSeen($pid, $x, $y);
             }
@@ -3227,9 +3209,8 @@ class FubenAlign
         $x = (int)PlayerDb::get($pid, 'fb_' . $key . '_enter_dx', '0');
         $y = (int)PlayerDb::get($pid, 'fb_' . $key . '_enter_dy', '0');
         self::writePlayerXY($pid, $x, $y);
-        $aa = hxxy_wan() . '/lib/FubenAutoAtk.php';
-        if (is_file($aa)) {
-            require_once $aa;
+        class_exists('FubenAutoAtk');
+        if (class_exists('FubenAutoAtk', false)) {
             if (class_exists('FubenAutoAtk', false)) {
                 FubenAutoAtk::markSeen($pid, $x, $y);
             }
@@ -3798,9 +3779,8 @@ class FubenAlign
 
     public static function sssxBangHtml()
     {
-        $rf = hxxy_wan() . '/lib/RefImg.php';
-        if (is_file($rf)) {
-            require_once $rf;
+        class_exists('RefImg');
+        if (class_exists('RefImg', false)) {
             if (class_exists('RefImg', false)) {
                 $img = RefImg::th();
                 if ($img !== '') return $img;

@@ -73,8 +73,16 @@ function fb_go_scene($wjid, $dtx, $dty)
 // 必须在 fb_go_scene 定义之后再派发深渊入口，否则扣费后落地场景是空白页。
 // 点深渊 Boss 要走 FubenAutoAtk::startFight；这里先加载，避免开战类不存在而落到残页。
 if (!class_exists('FubenAutoAtk', false)) {
-    $__aa = dirname(__FILE__) . '/../../lib/FubenAutoAtk.php';
-    if (is_file($__aa)) require_once $__aa;
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
 }
 $__campMen = dirname(__DIR__, 4) . '/src/Module/Faction/pages/camp_gate.php';
 if (is_file($__campMen) && include $__campMen) {
@@ -85,12 +93,28 @@ if (strpos($__id, 'camp_shop_') === 0 || strpos($__id, 'camp_ex_') === 0) {
     return;
 }
 if (!class_exists('FactionCamp', false)) {
-    $__fc = dirname(__FILE__) . '/../../lib/FactionCamp.php';
-    if (is_file($__fc)) require_once $__fc;
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FactionCamp');
 }
 if (!class_exists('FactionCampShop', false)) {
-    $__fcs = dirname(__FILE__) . '/../../lib/FactionCampShop.php';
-    if (is_file($__fcs)) require_once $__fcs;
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FactionCampShop');
 }
 if (class_exists('FactionCamp', false)) {
     $__campOut = FactionCamp::handle772($__id, $wjid, $wjid, $a1, $cmid, $cdid, $clj, $npc);
@@ -100,8 +124,16 @@ if (class_exists('FactionCamp', false)) {
     }
 }
 if (!class_exists('TiangongReward', false)) {
-    $__tr = dirname(__FILE__) . '/../../lib/TiangongReward.php';
-    if (is_file($__tr)) require_once $__tr;
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('TiangongReward');
 }
 if (strpos($__id, 'tg_') === 0) {
     if ($__id === 'tg_ljl' || $__id === 'tg_laojun') {
@@ -156,7 +188,18 @@ if ($__id === 'ttt_up') {
 
 if ($__id === 'zyt_enter') {
     // 官方没有「你进入了… / 继续」页，立刻两波幽魂（每波两只），打完落到 (4，0)
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAlign::zytStartEnter($wjid);
     $GLOBALS['gb_force_count'] = 2;
     if (class_exists('FubenAutoAtk') && method_exists('FubenAutoAtk', 'startFight')) {
@@ -242,8 +285,19 @@ if (strpos($__id, 'zyt_mlao') === 0) {
     $dtx = 33; $dty = $__to; $ydtx = 33; $ydty = $__to; $cmdd = 2; $npcc = 0;
     $GLOBALS['dtx'] = 33; $GLOBALS['dty'] = $__to; $GLOBALS['ydtx'] = 33; $GLOBALS['ydty'] = $__to;
     $GLOBALS['cmdd'] = 2; $GLOBALS['npcc'] = 0; $GLOBALS['iniFile'] = $iniFile;
-    if (is_file(__DIR__ . '/../../lib/FubenAutoAtk.php')) {
-        require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (class_exists('FubenAutoAtk')) {
+        if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
         if (class_exists('FubenAutoAtk', false)) {
             FubenAutoAtk::markSeen((int)$wjid, 33, $__to);
         }
@@ -265,8 +319,19 @@ if (strpos($__id, 'zyt_from_mlao') === 0) {
     $dtx = 33; $dty = $__to; $ydtx = 33; $ydty = $__to; $cmdd = 2; $npcc = 0;
     $GLOBALS['dtx'] = 33; $GLOBALS['dty'] = $__to; $GLOBALS['ydtx'] = 33; $GLOBALS['ydty'] = $__to;
     $GLOBALS['cmdd'] = 2; $GLOBALS['npcc'] = 0; $GLOBALS['iniFile'] = $iniFile;
-    if (is_file(__DIR__ . '/../../lib/FubenAutoAtk.php')) {
-        require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (class_exists('FubenAutoAtk')) {
+        if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
         if (class_exists('FubenAutoAtk', false)) {
             FubenAutoAtk::markSeen((int)$wjid, 33, $__to);
         }
@@ -538,8 +603,19 @@ if ($__id === 'wsc_enter') {
     $dtx = 47; $dty = 0; $ydtx = 47; $ydty = 0; $cmdd = 2; $npcc = 0;
     $GLOBALS['dtx'] = 47; $GLOBALS['dty'] = 0; $GLOBALS['ydtx'] = 47; $GLOBALS['ydty'] = 0;
     $GLOBALS['cmdd'] = 2; $GLOBALS['npcc'] = 0; $GLOBALS['iniFile'] = $iniFile;
-    if (is_file(__DIR__ . '/../../lib/FubenAutoAtk.php')) {
-        require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (class_exists('FubenAutoAtk')) {
+        if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
         if (class_exists('FubenAutoAtk', false)) {
             FubenAutoAtk::markSeen((int)$wjid, 47, 0);
         }
@@ -729,7 +805,18 @@ if ($__id === 'ql_from_bridge') {
 if ($__id === 'psd_chu' || $__id === 'psd_ban') {
     $__mid = ($__id === 'psd_chu') ? 90180 : 90181;
     $GLOBALS['gb_force_count'] = 3;
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAutoAtk::startFight($__mid, $wjid);
     if (FubenAutoAtk::fightStarted()) {
         echo FubenAutoAtk::fightHtml();
@@ -812,7 +899,18 @@ if ($__id === 'psd_look') {
 
 if ($__id === 'sld_ling') {
     $__mid = FubenAlign::sldEnterLing($wjid);
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAutoAtk::startFight($__mid, $wjid);
     if (FubenAutoAtk::fightStarted()) {
         echo FubenAutoAtk::fightHtml();
@@ -830,7 +928,18 @@ if ($__id === 'lhdong_xunluo') {
 }
 
 if ($__id === 'lhdong_xunluo_atk') {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAutoAtk::startFight(FubenAlign::LHDONG_XUNLUO_ID, $wjid);
     if (FubenAutoAtk::fightStarted()) {
         echo FubenAutoAtk::fightHtml();
@@ -846,7 +955,18 @@ if ($__id === 'bglm_enter' || $__id === 'byd_enter') {
     $__dx = $__isBglm ? 46 : 50;
     $__dy = $__isBglm ? 1 : 0;
     $__key = $__isBglm ? 'bglm' : 'byd';
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAlign::gateEnterStart($wjid, $__key, 2, $__dx, $__dy);
     $GLOBALS['gb_force_count'] = 3;
     if (class_exists('FubenAutoAtk') && method_exists('FubenAutoAtk', 'startFight')) {
@@ -1298,7 +1418,18 @@ if ($__id === 'xyg_guard' || $__id === 'xyg_explore' || $__id === 'xyg_exchange'
 }
 
 if ($__id === 'jdd_enter') {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAlign::gateEnterStart($wjid, 'jdd', 1, FubenAlign::JDD_DTX, 0);
     if (class_exists('FubenAutoAtk') && method_exists('FubenAutoAtk', 'startFight')) {
         FubenAutoAtk::startFight(FubenAlign::JDD_XUNLUO_ID, $wjid);
@@ -1330,7 +1461,18 @@ if ($__id === 'jdd_duanwei') {
 }
 
 if ($__id === 'jdd_duanwei_atk') {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     FubenAutoAtk::startFight(FubenAlign::JDD_DUANWEI_ID, $wjid);
     if (FubenAutoAtk::fightStarted()) {
         echo FubenAutoAtk::fightHtml();
@@ -1362,7 +1504,18 @@ if ($__id === 'slx_mys' || $__id === 'slx_stone' || $__id === 'ly_bell'
     || $__id === 'qfd_mohe' || $__id === 'qfd_mohe_atk'
     || $__id === 'qfd_randeng' || $__id === 'qfd_randeng_atk'
     || $__id === 'qfd_baixiong' || $__id === 'qfd_baixiong_atk') {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     if (!function_exists('fb_warp_scene')) {
         function fb_warp_scene($wjid, $dtx, $dty) {
             if (!isset($GLOBALS['iniFile']) || !is_object($GLOBALS['iniFile'])) {
@@ -1480,7 +1633,18 @@ if ($__id === 'slx_mys' || $__id === 'slx_stone' || $__id === 'ly_bell'
 
 
 if (is_string($__id) && (strpos($__id, 'anku_') === 0 || strpos($__id, 'zdzy_') === 0 || strpos($__id, 'emgc_') === 0)) {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     if (!function_exists('fb_warp_scene')) {
         function fb_warp_scene($wjid, $dtx, $dty) {
             if (!isset($GLOBALS['iniFile']) || !is_object($GLOBALS['iniFile'])) {
@@ -1711,7 +1875,18 @@ if (is_string($__id) && (strpos($__id, 'anku_') === 0 || strpos($__id, 'zdzy_') 
 }
 
 if (is_string($__id) && (strpos($__id, 'cbd_') === 0 || strpos($__id, 'plzz_') === 0 || strpos($__id, 'smgd_') === 0 || strpos($__id, 'ylgc_') === 0 || $__id === 'gsw_enter' || $__id === 'gsw_water' || strpos($__id, 'lingzhi_') === 0)) {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     if (!function_exists('fb_warp_scene')) {
         function fb_warp_scene($wjid, $dtx, $dty) {
             if (!isset($GLOBALS['iniFile']) || !is_object($GLOBALS['iniFile'])) {

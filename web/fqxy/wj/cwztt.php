@@ -84,7 +84,18 @@ $keyzbrow[]=$zbrowc[$key];
 // 新系统装备（玩家物品实例）：按玩家同一套算法（ItemDb::rowAttrs + 套装）统一计算，
 // 含强化、镶嵌宝石、套装、暴击/闪避/命中/抗暴/吸血/独立攻防等；下面旧循环跳过这些行。
 if (!class_exists('PetEquipSystem', false)) {
-    require_once __DIR__ . '/../../lib/PetEquipSystem.php';
+    if (!class_exists('PetEquipSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PetEquipSystem');
+}
 }
 $__petEq = PetEquipSystem::totals($wjid, $cwidd);
 $__petNewIds = $__petEq['rowIds'];

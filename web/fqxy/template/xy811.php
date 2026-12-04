@@ -1,7 +1,18 @@
 <?php
 // 西游晚间登录礼包领取页。PHP 5.6。由玩家手动点领取，不自动发放。
 include_once __DIR__ . '/../wp/item_view.php';
-require_once __DIR__ . '/../../lib/EveningLogin.php';
+if (!class_exists('EveningLogin', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('EveningLogin');
+}
 
 $pid = isset($wjid) ? (int)$wjid : 0;
 $result = EveningLogin::claim($pid);

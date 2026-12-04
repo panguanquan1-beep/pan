@@ -5,7 +5,18 @@
 
 //调用大数运算
 include("./wp/func1.php");
-require_once __DIR__ . '/../../lib/MenpaiSkillSystem.php';
+if (!class_exists('MenpaiSkillSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MenpaiSkillSystem');
+}
 include_once __DIR__ . '/combat/DamageCalculator.php';
 $__newSectSkillId = isset($jnidd) ? (int)$jnidd : 0;
 // 师门技能现用 101-106；官方 4排山/5举火/7风波未宁/8风波十二叉/11天师正道/12五雷咒走下面旧分支。

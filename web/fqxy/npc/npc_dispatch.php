@@ -27,7 +27,18 @@ if (!isset($npcc)) {
 $npcc = (int)$npcc;
 
 // 新版国家系统：国家大使 1332、国家领地入口 1330、国家设施 NPC 32001-32024
-require_once __DIR__ . '/../../lib/CountrySystem.php';
+if (!class_exists('CountrySystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CountrySystem');
+}
 if ($npcc === 1330) {
     if (!CountrySystem::hasPortal((int)$wjid)) {
         echo "<font color=red>你还没有国家，无法进入国家领地。</font><br/>";
@@ -93,7 +104,18 @@ if (YinyuanBoss::isBoss($npcc)) {
 
 // 财神赐福（关帝庙(危)·武财神，legacy 30067）：财神点数购买/分配/重置
 if ($npcc === 30067) {
-    require_once __DIR__ . '/../../lib/CaishenBless.php';
+    if (!class_exists('CaishenBless', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CaishenBless');
+}
     $__csClaim = (isset($_GET['csxf']) && is_string($_GET['csxf'])) ? $_GET['csxf'] : '';
     CaishenBless::render((int)$wjid, $a1, $cmid, $cdid, $clj, $npc, $__csClaim);
     unset($__csClaim);
@@ -103,7 +125,18 @@ if ($npcc === 30067) {
 
 // 武圣-关羽（奖励兑换，legacy 30068）：用【关羽的印信】/【财神的金印章】兑换物资
 if ($npcc === 30068) {
-    require_once __DIR__ . '/../../lib/WushengExchange.php';
+    if (!class_exists('WushengExchange', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('WushengExchange');
+}
     $__wseAct = (isset($_GET['wse']) && is_string($_GET['wse'])) ? $_GET['wse'] : '';
     WushengExchange::render((int)$wjid, $a1, $cmid, $cdid, $clj, $npc, $__wseAct);
     unset($__wseAct);
@@ -113,7 +146,18 @@ if ($npcc === 30068) {
 
 // 白嫖炼丹炉（legacy 30001 / npc_def 1003）：独立逻辑，点一次给白嫖丹，次数越多给得越多、冷却越长。
 if ($npcc === 30001) {
-    require_once __DIR__ . '/../../lib/BailpiaoFurnace.php';
+    if (!class_exists('BailpiaoFurnace', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('BailpiaoFurnace');
+}
     // 按引擎规则申请一个“一次性命令号”给“点击炼丹”按钮用（复用旧号会被判非法刷新）
     $cmid = $cmid + 1;
     $cdid[] = $cmid;

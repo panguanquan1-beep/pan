@@ -240,7 +240,7 @@ class GuardToken
      */
     public static function vipLevel($wjid)
     {
-        require_once hxxy_wan() . '/lib/RuyiDb.php';
+        class_exists('RuyiDb');
         return (int)RuyiDb::getVipLevel((int)$wjid);
     }
 

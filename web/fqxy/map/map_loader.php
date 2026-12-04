@@ -8,12 +8,31 @@ require_once __DIR__ . '/MapRenderer.php';
 function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0, $fjmap = 0)
 {
     // Phase D：地图数据来自 DB（map_loc/map_exit/map_npc）
-    require_once __DIR__ . '/../../lib/MapStore.php';
+    if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
     $__hasZone = MapStore::hasZone($dtx);
     if (!$__hasZone) {
         if (!class_exists('FubenAlignNeed', false)) {
-            $__needf = __DIR__ . '/../../lib/FubenAlignNeed.php';
-            if (is_file($__needf)) require_once $__needf;
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('FubenAlignNeed');
         }
         if (class_exists('FubenAlignNeed', false)) {
             $__hasZone = FubenAlignNeed::hasVirtualZone($dtx);
@@ -47,15 +66,31 @@ function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$np
     // 天宫由 TiangongMap / 接引殿阵营修正直接处理，不必为此装入 FubenAlign。
     if ((int)$dtx === 23) {
         if (!class_exists('TiangongMap', false)) {
-            $__tg = __DIR__ . '/../../lib/TiangongMap.php';
-            if (is_file($__tg)) require_once $__tg;
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('TiangongMap');
         }
         if (class_exists('TiangongMap', false) && TiangongMap::isZone($dtx) && $loc !== null) {
             TiangongMap::fixLoc($loc, $dtx, $dty, (int)$wjid);
         }
         if (!class_exists('FactionCamp', false)) {
-            $__fc = __DIR__ . '/../../lib/FactionCamp.php';
-            if (is_file($__fc)) require_once $__fc;
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('FactionCamp');
         }
         if (class_exists('FactionCamp', false) && FactionCamp::isJieyindian($dtx, $dty)) {
             FactionCamp::fixJieyindian($loc, (int)$wjid);
@@ -63,8 +98,16 @@ function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$np
     }
     $__needFix = true;
     if (!class_exists('FubenAlignNeed', false)) {
-        $__needf = __DIR__ . '/../../lib/FubenAlignNeed.php';
-        if (is_file($__needf)) require_once $__needf;
+        (static function () {
+            $d = __DIR__;
+            for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                $p = dirname($d);
+                if ($p === $d) break;
+                $d = $p;
+            }
+            if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+        })();
+        class_exists('FubenAlignNeed');
     }
     if (class_exists('FubenAlignNeed', false)) {
         $__needFix = FubenAlignNeed::needsFixLoc($dtx, $dty);

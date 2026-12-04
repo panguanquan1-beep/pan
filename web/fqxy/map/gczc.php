@@ -4,7 +4,18 @@
  * 地图 74 已迁移为数据库地图：map_loc / map_exit / map_npc。
  * 本文件不再读取“夺仗”变量、不再强制修改玩家坐标，也不再加载旧 template/xy388.php。
  */
-require_once __DIR__ . '/../../lib/MapStore.php';
+if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
 require_once __DIR__ . '/MapRenderer.php';
 
 if (!isset($dtx) || $dtx === '' || $dtx === null) $dtx = 74;

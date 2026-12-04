@@ -316,7 +316,18 @@ include("./wj/gzwj.php");
 include_once("./wp/player_view.php");
 $ivMe = pv_pos($wjid); $ivSeen = array();
 foreach (pv_all_ids() as $ivId) { if ($ivId != $wjid && pv_pos($ivId) === $ivMe) { $ivP = pv_info($ivId); if ($ivP) { $ivSeen[] = iv_h($ivP['玩家名字']); $ivVip = (int)(isset($ivP['vip等级']) ? $ivP['vip等级'] : 0); } } }
-require_once(__DIR__ . "/../../lib/RefImg.php");
+if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
 if (count($ivSeen) === 1 && !empty($ivVip)) $ivSeen[0] = RefImg::vip($ivVip) . $ivSeen[0];
 if ($ivSeen) echo "你看到:" . iv_link(implode(',', array_slice($ivSeen, 0, 3)) . (count($ivSeen) > 3 ? '...' : ''), 750, 'seen') . "<br/>";
 } 

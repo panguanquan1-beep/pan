@@ -148,7 +148,18 @@ $cdid[]=$cmid;
 $clj[]=108;
 $npc[]=$wjfyid;
 echo "<font color=black>[私聊]</font>";
-require_once __DIR__.'/../lib/VipIcon.php'; $img=VipIcon::src($wjfyvip);
+if (!class_exists('VipIcon', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipIcon');
+} $img=VipIcon::src($wjfyvip);
 echo '<img src="'.$img.'" style="width:18px;height:18px;" alt="图片"/〉';
 echo "<br>";
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>".$wjfymz."</font></a>";
@@ -202,12 +213,34 @@ $clj[]=108;
 $npc[]=$wjfyid;
 echo "<font color=black>[系统]</font>";
 if($wjfyvip>=0&&$wjfyvip<=998){
-require_once __DIR__.'/../lib/VipIcon.php'; $img=VipIcon::src($wjfyvip);
+if (!class_exists('VipIcon', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipIcon');
+} $img=VipIcon::src($wjfyvip);
 echo '<img src="'.$img.'" style="width:18px;height:18px;" alt="图片"/>';
 echo "<font color=black>".$wjfymz.$wjfy."</font><br>";
 } else{	
 if($wjfyvip==999){
-require_once __DIR__.'/../lib/VipIcon.php'; $img=VipIcon::src($wjfyvip);
+if (!class_exists('VipIcon', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipIcon');
+} $img=VipIcon::src($wjfyvip);
 echo '<img src="'.$img.'" style="width:18px;height:18px;" alt="图片"/>';		
 } else{}
 echo "<font color=red>".$wjfymz.$wjfy."</font><br>";
@@ -274,7 +307,18 @@ include("./wj/gzwj.php");
 include_once("./wp/player_view.php");
 $ivMe = pv_pos($wjid); $ivSeen = array();
 foreach (pv_all_ids() as $ivId) { if ($ivId != $wjid && pv_pos($ivId) === $ivMe) { $ivP = pv_info($ivId); if ($ivP) { $ivSeen[] = iv_h($ivP['玩家名字']); $ivVip = (int)(isset($ivP['vip等级']) ? $ivP['vip等级'] : 0); } } }
-require_once(__DIR__ . "/../../lib/RefImg.php");
+if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
 if (count($ivSeen) === 1 && !empty($ivVip)) $ivSeen[0] = RefImg::vip($ivVip) . $ivSeen[0];
 if ($ivSeen) echo "你看到:" . iv_link(implode(',', array_slice($ivSeen, 0, 3)) . (count($ivSeen) > 3 ? '...' : ''), 750, 'seen') . "<br/>";
 }
@@ -283,7 +327,7 @@ if ($ivSeen) echo "你看到:" . iv_link(implode(',', array_slice($ivSeen, 0, 3)
 $ivSeenHtml = ob_get_clean();
 echo str_replace('<!--SEEN-->', $ivSeenHtml, $ivMapHtml);
 include_once("./wp/item_view.php");
-require_once (is_file(dirname(__FILE__) . '/../../lib/SceneMenu.php') ? dirname(__FILE__) . '/../../lib/SceneMenu.php' : dirname(__FILE__) . '/../lib/SceneMenu.php'); // KAITIANMEN_MALL_LINK
+class_exists('SceneMenu'); // KAITIANMEN_MALL_LINK
 $ivNa = function ($t) { return iv_link($t, 746, 2); };
 $ivS = "&nbsp;|&nbsp;";
 echo iv_link('拍卖市场', 692, 0) . "|" . $ivNa('基础操作屏蔽') . "<br/>";

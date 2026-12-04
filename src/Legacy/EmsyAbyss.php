@@ -1255,9 +1255,7 @@ class EmsyAbyss
     {
         $n = self::midFloor($mid);
         // 点怪必须真正开战（官方一层 raw 00021 是战斗页：技能、自己、查看、逃跑）。
-        // 以前只在 FubenAutoAtk 已被加载时才 startFight；xy772 派发前没 require，
-        // 于是落到下面只有台词+HP+「查看」的测试桩，玩家点怪就看到残页。
-        $aa = hxxy_wan() . '/lib/FubenAutoAtk.php';
+        // 以前只在 FubenAutoAtk 已被加载时才 startFight；xy772 派发前没 class_exists('FubenAutoAtk');
         if ($n && is_file($aa)) {
             require_once $aa;
         }

@@ -15,10 +15,54 @@ if (!class_exists('VipLjZone', false)) {
     })();
     class_exists('VipLjZone');
 }
-require_once __DIR__ . '/../../lib/EveningLogin.php';
-require_once __DIR__ . '/../../lib/HundunEggNotice.php';
-require_once __DIR__ . '/../../lib/VipPackCorrect.php';
-require_once __DIR__ . '/../../lib/LevelGift.php';
+if (!class_exists('EveningLogin', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('EveningLogin');
+}
+if (!class_exists('HundunEggNotice', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HundunEggNotice');
+}
+if (!class_exists('VipPackCorrect', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipPackCorrect');
+}
+if (!class_exists('LevelGift', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('LevelGift');
+}
 class_exists('Zhuanzhi79');
 include_once __DIR__ . '/../wp/item_view.php';
 

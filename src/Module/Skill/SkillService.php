@@ -572,9 +572,6 @@ final class SkillService
         if (!function_exists('combat_official_skill') && is_file($suan)) {
             require_once $suan;
         }
-        $men = $gen . '/lib/MenpaiSkillSystem.php';
-        if (!class_exists('MenpaiSkillSystem', false) && is_file($men)) {
-            require_once $men;
-        }
+        class_exists('MenpaiSkillSystem');
     }
 }

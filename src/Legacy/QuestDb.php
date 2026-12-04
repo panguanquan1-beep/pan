@@ -237,9 +237,7 @@ class QuestDb
         static $done = false;
         if ($done) return;
         $done = true;
-        $f = hxxy_wan() . '/lib/LibaiCampGuide.php';
-        if (!is_file($f)) return;
-        require_once $f;
+        class_exists('LibaiCampGuide');
         if (class_exists('LibaiCampGuide', false)) {
             LibaiCampGuide::ensure();
         }

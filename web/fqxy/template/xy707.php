@@ -14,7 +14,18 @@ if (page_lock()) {
     $r = ItemDb::row($wjid, $rowId);
     $__nm = ($r && isset($r['name'])) ? $r['name'] : '';
 
-    require_once __DIR__ . '/../../lib/ItemBatchUse.php';
+    if (!class_exists('ItemBatchUse', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('ItemBatchUse');
+}
     $bu = ItemBatchUse::run($wjid, $rowId, $want, iv_player_level($wjid));
 
     if (!empty($bu['ok'])) {

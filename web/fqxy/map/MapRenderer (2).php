@@ -174,7 +174,18 @@ $npc[]  = isset($n['id']) ? intval($n['id']) : 0;
 // 参考：<a><img 头像 alt=NPC名/>NPC名</a>（仅同名 NPC、开图片时）
 $face = '';
 if (empty($n['img']) && (int)$tpbl) { 
-    require_once(__DIR__ . '/../../lib/RefImg.php'); 
+    if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+} 
     $face = RefImg::npc(strip_tags($name)); 
 }
 $nm = $color !== '' ? "<font color={$color}>{$name}</font>" : $name; 
@@ -204,7 +215,18 @@ $nm = $color !== '' ? "<font color={$color}>{$name}</font>" : $name;
             return;
         }
         try {
-            require_once __DIR__ . '/../../lib/HouseDb.php';
+            if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
             if (!class_exists('HouseDb') || !HouseDb::schemaReady()) {
                 return;
             }
@@ -258,7 +280,18 @@ $nm = $color !== '' ? "<font color={$color}>{$name}</font>" : $name;
 
         // 没配图的场景：按同名取参考场景图（lib/ref_img_map.php），位置与参考一致：标题行下独占一行（在所有 NPC 之前）
         if (empty($loc['img']) && empty($loc['imgs']) && (int)$tpbl && isset($loc['name'])) {
-            require_once(__DIR__ . '/../../lib/RefImg.php');
+            if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
             $ri = RefImg::scene(preg_replace('/\(危\)|\(\d+,\d+\)/u', '', strip_tags($loc['name'])));
             if ($ri !== '') echo $ri . '<br/>';
         }

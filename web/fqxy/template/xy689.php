@@ -1,6 +1,17 @@
 <?php
 include_once("./core/helpers.php");
-require_once(__DIR__ . "/../../lib/RuyiDb.php");
+if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 
 // 被每月领取页嵌套引入时，外层已经加锁
 if (empty($ruyi_center_nested)) {

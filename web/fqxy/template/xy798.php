@@ -6,10 +6,32 @@
 $ininalock = $wjid . "_lock" . ".txt";
 include("./ini/zsini.php");
 if ($zsspd == 1) {
-    require_once __DIR__ . '/../../lib/Xuanwumen.php';
+    if (!class_exists('Xuanwumen', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('Xuanwumen');
+}
     $entered = false;
     try {
-        require_once __DIR__ . '/../../lib/HouseDb.php';
+        if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
         if (class_exists('HouseDb') && HouseDb::schemaReady()) {
             $houses = HouseDb::officialHousesAt('1', '5');
             if ($houses) {

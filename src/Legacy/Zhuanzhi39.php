@@ -318,7 +318,7 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
         $s = self::stage($pid);
         $i = self::info($pid);
         if ((int)$i['等级'] < 39 || self::zhuanzhi($pid) >= 1 || $s !== 0) return;
-        require_once hxxy_wan() . '/lib/RefImg.php';
+        class_exists('RefImg');
         $img = RefImg::tag('g1570_gth', '感叹号');
         echo '<font color="red">' . $img . '【重要】您已经达到39级可以回师门找师傅进行转职获得属性提升！（【十字街头张果老传送】龙宫：紫云公主，将军府：秦安，方寸山：云阳真人）</font>';
         $def = null;

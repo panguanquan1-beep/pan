@@ -63,7 +63,18 @@ if (!function_exists('gb_encounter_intro')) {
     function gb_same_count_on_map($wjid, $monsterId)
     {
         include_once __DIR__ . '/../wp/player_view.php';
-        require_once __DIR__ . '/../../lib/MapStore.php';
+        if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
         $monsterId = (int)$monsterId;
         $pos = explode(',', pv_pos($wjid) . ',');
         $dtx = (int)$pos[0];

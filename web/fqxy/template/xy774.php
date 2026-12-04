@@ -61,8 +61,16 @@ function fb_go_scene($wjid, $dtx, $dty)
 $__raw = isset($npcc) ? (string)$npcc : '';
 if (strpos($__raw, 'ttt_') === 0) {
     if (!class_exists('TttOfficial', false)) {
-        $__ttt = dirname(__FILE__) . '/../../lib/TttOfficial.php';
-        if (is_file($__ttt)) require_once $__ttt;
+        (static function () {
+            $d = __DIR__;
+            for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                $p = dirname($d);
+                if ($p === $d) break;
+                $d = $p;
+            }
+            if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+        })();
+        class_exists('TttOfficial');
     }
     if (class_exists('TttOfficial', false) && TttOfficial::handle774($__raw, (int)$wjid, (int)$wjid, $a1, $cmid, $cdid, $clj, $npc)) {
         return;
@@ -132,8 +140,19 @@ $GLOBALS['iniFile'] = $iniFile;
 
 // 仅当官方实测「返回入口不立刻开战」时 markSeen（冰晶塔 00113）。
 // 变异竹林从虎穴返回入口会立刻打彩蝶护卫，不能 markSeen。
-if (FubenAlign::returnMarkSeen($__id) && is_file(__DIR__ . '/../../lib/FubenAutoAtk.php')) {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+if (FubenAlign::returnMarkSeen($__id) && class_exists('FubenAutoAtk')) {
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     if (class_exists('FubenAutoAtk', false)) {
         FubenAutoAtk::markSeen((int)$wjid, $__x, $__y);
     }

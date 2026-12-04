@@ -5,7 +5,18 @@ include_once("./wp/item_view.php");
 include_once(__DIR__ . "/xy750_gongneng.php");
 include_once("./wp/player_view.php");
 class_exists('QuestDb');
-require_once __DIR__ . '/../../lib/QuestTravel.php';
+if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
 $pp = explode('_', (string)$npcc, 2);
 $key = $pp[0]; $arg = isset($pp[1]) ? $pp[1] : '';
 $na = function ($t) use ($key) { return iv_link($t, 746, '750_' . $key); };
@@ -104,7 +115,18 @@ case 'seen': // 134 你看到
     $me = pv_pos($wjid);
     echo "你周围的玩家有：<br/>";
     $n = 0;
-    require_once __DIR__ . '/../../lib/RuyiDb.php';
+    if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
     foreach (pv_all_ids() as $id) {
         if ($id == $wjid || !xy_player_is_online($id) || pv_pos($id) !== $me) continue;
         $p = pv_info($id); if (!$p) continue;
@@ -120,10 +142,32 @@ case 'seen': // 134 你看到
     break;
 case 'map': // 127 查看地图
     $pos = explode(',', pv_pos($wjid));
-    require_once __DIR__ . '/../../lib/MapStore.php';
+    if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
     $loc = MapStore::loc((int)$pos[0], (int)$pos[1]);
     if (!$loc) $loc = array('name' => '未知地点');
-    require_once __DIR__ . '/../../lib/RefImg.php';
+    if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
     $mm = RefImg::minimap(preg_replace('/\(危\)/u', '', strip_tags($loc['name']))); // 参考 971：小地图独占首行
     if ($mm !== '') echo $mm . "<br/>";
     echo iv_h($loc['name']) . "<br/>当前位置:(" . (int)$pos[0] . "，" . (int)$pos[1] . ")<br/>";

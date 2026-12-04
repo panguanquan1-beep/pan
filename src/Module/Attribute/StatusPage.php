@@ -284,12 +284,6 @@ final class StatusPage
     private static function yin(string $gen): void
     {
         foreach ([
-            '/lib/RuyiDb.php',
-            '/lib/RefImg.php',
-            '/lib/VipIcon.php',
-            '/lib/FactionCamp.php',
-            '/lib/ConditionalBadgeDb.php',
-            '/lib/TitleDb.php',
             '/fqxy/wp/item_view.php',
         ] as $wei) {
             if (is_file($gen . $wei)) {
@@ -297,5 +291,11 @@ final class StatusPage
             }
         }
         class_exists('PlayerSqlCompat');
+        class_exists('RuyiDb');
+        class_exists('RefImg');
+        class_exists('VipIcon');
+        class_exists('FactionCamp');
+        class_exists('ConditionalBadgeDb');
+        class_exists('TitleDb');
     }
 }

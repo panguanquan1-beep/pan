@@ -1,6 +1,17 @@
 <?php
 /** 住宅页面共用函数；PHP 5.6 兼容。 */
-require_once dirname(dirname(__DIR__)) . '/lib/HouseDb.php';
+if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
 require_once __DIR__ . '/../core/helpers.php';
 
 if (!function_exists('xy_house_h')) {

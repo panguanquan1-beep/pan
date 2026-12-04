@@ -6,12 +6,45 @@
  */
 $itemUseOk = false;
 $itemPickPending = false;
-require_once(__DIR__ . "/../../lib/TitleDb.php");
+if (!class_exists('TitleDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('TitleDb');
+}
 class_exists('QuestDb');
-require_once(__DIR__ . "/../../lib/CountrySystem.php");
+if (!class_exists('CountrySystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CountrySystem');
+}
 class_exists('PetSystem');
 if (!class_exists('PlayerBless', false)) {
-    require_once __DIR__ . '/../../lib/PlayerBless.php';
+    if (!class_exists('PlayerBless', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PlayerBless');
+}
 }
 PlayerBless::ensureItems();
 class_exists('EmsyAbyss');
@@ -89,7 +122,18 @@ if (isset($__d['effect_type']) && $__d['effect_type'] === 'reduce_emz') {
     $__emzNow = (int)$iniFile->getItem('玩家信息', '恶名值');
 }
 if (isset($__d['effect_type']) && $__d['effect_type'] === 'house_scepter') {
-    require_once __DIR__ . '/../../lib/HouseFurniture.php';
+    if (!class_exists('HouseFurniture', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseFurniture');
+}
     $__scepterDeny = HouseFurniture::useScepterPrecheck($wjid);
 }
 if (!$__d['usable'] || $__d['effect_type'] === '') {
@@ -170,7 +214,18 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
             $__fromX = (int)$__f->getItem('地图坐标', 'x');
             $__fromY = (int)$__f->getItem('地图坐标', 'y');
             // 张果老（npc 1005）能传送到的地点，快速回城统一回十字街头(1,0)；其它地点回本区域中心(dty=0)
-            require_once(dirname(dirname(__DIR__)) . '/lib/QuickReturn.php');
+            if (!class_exists('QuickReturn', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuickReturn');
+}
             list($__toX, $__toY) = QuickReturn::target($__fromX, $__fromY, isset($wjid) ? $wjid : 0);
             $__f->updItem('地图坐标', array('x' => $__toX, 'y' => $__toY));
             echo "失去" . iv_h($__d['name']) . "x1<br/>";
@@ -312,7 +367,18 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
                 }
             }
 // === 新增如意回馈逻辑 ===
-require_once __DIR__ . '/../../lib/RuyiDb.php';
+if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 // 1. 加如意积分
 if (!empty($__eff['ruyi_points'])) {
     RuyiDb::addPoints($wjid, (int)$__eff['ruyi_points']);
@@ -452,7 +518,18 @@ if (!empty($__eff['daily_amount'])) {
             $itemUseOk = true;
             break;
         case 'house_scepter':
-            require_once __DIR__ . '/../../lib/HouseFurniture.php';
+            if (!class_exists('HouseFurniture', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseFurniture');
+}
             if (HouseFurniture::useScepterPlace($wjid)) {
                 echo "失去" . iv_h($__d['name']) . "x1<br/>【帝王权杖】已放置在主人房。<br/>";
                 $itemUseOk = true;
@@ -466,7 +543,18 @@ if (!empty($__eff['daily_amount'])) {
                 echo "该物品暂无使用效果！<br/>";
                 break;
             }
-            require_once __DIR__ . '/../../lib/CouplePrestige.php';
+            if (!class_exists('CouplePrestige', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CouplePrestige');
+}
             if (CouplePrestige::add($wjid, $__swAdd)) {
                 echo "失去" . iv_h($__d['name']) . "x1<br/>获得" . $__swAdd . "夫妻声望！！<br/>";
                 $itemUseOk = true;

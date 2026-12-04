@@ -444,10 +444,7 @@ class XianhunUpgrade
     {
         $dtx = (int)$dtx;
         $dty = (int)$dty;
-        if (!class_exists('FactionCamp', false)) {
-            $__fc = hxxy_wan() . '/lib/FactionCamp.php';
-            if (is_file($__fc)) require_once $__fc;
-        }
+        class_exists('FactionCamp');
         if (class_exists('FactionCamp', false) && FactionCamp::skipXianhunTgLink($dtx, $dty)) {
             return;
         }
@@ -484,10 +481,7 @@ class XianhunUpgrade
         class_exists('ItemDb');
         class_exists('CurrencyDb');
 
-        if (!class_exists('TiangongReward', false)) {
-            $__tr = hxxy_wan() . '/lib/TiangongReward.php';
-            if (is_file($__tr)) require_once $__tr;
-        }
+        class_exists('TiangongReward');
         if (class_exists('TiangongReward', false) && TiangongReward::handle809($wjid, $npcc, $a1, $cmid, $cdid, $clj, $npc)) {
             return;
         }

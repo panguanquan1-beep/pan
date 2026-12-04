@@ -3,7 +3,18 @@
  * 腾云符目的地跳转（菜单由 xy476 / teleport_menu 画出）。
  * PHP 5.6。
  */
-require_once __DIR__ . '/../../lib/TengyunDest.php';
+if (!class_exists('TengyunDest', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('TengyunDest');
+}
 class_exists('TianlaoLock');
 
 $ininalock = $wjid . "_lock" . ".txt";

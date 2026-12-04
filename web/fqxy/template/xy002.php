@@ -281,7 +281,18 @@ $cdid[]=$cmid;
 $clj[]=108;
 $npc[]=$wjfyid;
 echo "<font color=black>[系统]</font>";
-require_once(__DIR__ . "/../../lib/RuyiDb.php");
+if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 if($wjfyvip>=0&&$wjfyvip<=998){
 $__sv=(int)RuyiDb::getVipLevel($wjfyid);
 if($__sv>0){ echo '<img src="'.RuyiDb::vipImg($__sv).'" alt="VIP'.$__sv.'" style="width:18px;height:18px;vertical-align:middle;"/>'; }
@@ -332,8 +343,30 @@ $__houseUserIni = new iniFile('ache/' . (int)$wjid . '/user.ini');
 $__houseActionDone = false;
 if ($__houseActionParam !== '' && (strpos($__houseActionParam, 'house_enter_') === 0 || $__houseActionParam === 'house_leave_origin' || $__houseActionParam === 'house_leave_cross' || $__houseActionParam === 'house_leave_kf')) {
     try {
-        require_once __DIR__ . '/../../lib/HouseDb.php';
-        require_once __DIR__ . '/../../lib/MapStore.php';
+        if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
+        if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
         if (!HouseDb::schemaReady()) {
             echo "<font color=red>住宅数据库尚未安装完整，暂时无法进入住宅。</font><br/>";
             $__houseActionDone = true;
@@ -412,7 +445,18 @@ if ($__houseActionParam !== '' && (strpos($__houseActionParam, 'house_enter_') =
 // 住宅坐标不得在没有有效实例权限时停留，避免旧坐标或手动改值进入公共住宅区。
 if ((int)$__houseUserIni->getItem('地图坐标', 'x') === 92 && !$__houseActionDone) {
     try {
-        require_once __DIR__ . '/../../lib/HouseDb.php';
+        if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
         $__houseState = $__houseUserIni->getCategory('住宅状态');
         $__currentHouseId = isset($__houseState['instance_id']) ? (int)$__houseState['instance_id'] : 0;
         $__currentHouse = $__currentHouseId > 0 ? HouseDb::houseByInstance($__currentHouseId) : null;
@@ -436,8 +480,19 @@ if ((int)$__houseUserIni->getItem('地图坐标', 'x') === 92 && !$__houseAction
 ob_start();
 include("./map/mapid.php");
 $ivMapHtml = ob_get_clean();
-if (is_file(__DIR__ . '/../../lib/FubenAutoAtk.php')) {
-    require_once __DIR__ . '/../../lib/FubenAutoAtk.php';
+if (class_exists('FubenAutoAtk')) {
+    if (!class_exists('FubenAutoAtk', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FubenAutoAtk');
+}
     if (class_exists('FubenAutoAtk', false) && FubenAutoAtk::takeFightHtml()) {
         include("./ini/jsini.php");
         return;
@@ -493,7 +548,18 @@ if($dtx==74){
 include("./wj/gzwj.php");
 } else{
 include_once("./wp/player_view.php");
-require_once(__DIR__ . "/../../lib/RuyiDb.php");
+if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 $ivMe = pv_pos($wjid); $ivSeen = array();
 foreach (pv_all_ids() as $ivId) {
     if ($ivId != $wjid && xy_player_is_online($ivId) && pv_pos($ivId) === $ivMe) {
@@ -523,7 +589,7 @@ include("./wj/fjwj.php");
 $ivSeenHtml = ob_get_clean();
 echo str_replace('<!--SEEN-->', $ivSeenHtml, $ivMapHtml);
 include_once("./wp/item_view.php");
-require_once (is_file(dirname(__FILE__) . '/../../lib/SceneMenu.php') ? dirname(__FILE__) . '/../../lib/SceneMenu.php' : dirname(__FILE__) . '/../lib/SceneMenu.php'); // KAITIANMEN_MALL_LINK
+class_exists('SceneMenu'); // KAITIANMEN_MALL_LINK
 $ivNa = function ($t) { return iv_link($t, 746, 2); };
 $ivS = "|"; 
 echo iv_link('拍卖市场', 692, 0) . "|" . $ivNa('基础操作屏蔽') . "<br/>";

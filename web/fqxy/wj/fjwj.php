@@ -310,7 +310,18 @@ $wjgjzw=($iniFile->getItem('国家职务名字值'.$dtx.'x'.$dty,$v));
 	 echo "<font color=black>,</font>";
 	  } 
 	  
-	  	require_once(__DIR__ . "/../../lib/RuyiDb.php");
+	  	if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 	  	$wjvip = (int)RuyiDb::getVipLevel($v);
 	  	if ($wjvip > 0) {
 echo '<img src="' . RuyiDb::vipImg($wjvip) . '" alt="VIP' . $wjvip . '" style="width:18px;height:18px;vertical-align:middle;"/>';

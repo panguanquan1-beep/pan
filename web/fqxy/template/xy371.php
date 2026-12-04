@@ -47,7 +47,18 @@ echo "<font color=red>你成功要将".$cwmz1."放生了！</font>"."<br>";
 }
 
 //执行代码
-require_once(__DIR__ . '/../../lib/PetEquipSystem.php');
+if (!class_exists('PetEquipSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PetEquipSystem');
+}
 // 放生宠物前，先把宠物身上的玩家实例装备退回背包
 PetEquipSystem::restoreAll($wjid, $cwidd);
 include("./sql/mysql.php");//调用数据库连接 

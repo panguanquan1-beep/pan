@@ -1,7 +1,18 @@
 <?php
 // NPC 对话页：参考服(西游踏凌霄)式任务对话——点 NPC 时若有可交/可接任务，直接显示任务对话页（代替 NPC 普通页）
 class_exists('QuestDb');
-require_once __DIR__ . '/../../lib/QuestTravel.php';
+if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
 include_once(__DIR__ . "/../wp/item_view.php");
 include_once(__DIR__ . "/../wp/player_view.php");
 $__qHandled = false;
@@ -255,7 +266,18 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
     $__area = function ($q) { return $q['area'] !== '' ? iv_h($q['area']) . "<br/>" : ''; };
     // 0442：80 级后第一次点李白，当场谈话并完成引导（优先于开天门入口 / 国家传送页）
     if (!$__qHandled && empty($_GET['ktm']) && empty($_GET['npcplain'])) {
-        require_once dirname(__FILE__) . '/../../lib/LibaiCampGuide.php';
+        if (!class_exists('LibaiCampGuide', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('LibaiCampGuide');
+}
         if (LibaiCampGuide::render($wjid, $npcc, $__nid, $__lv, $__nm)) {
             $__qHandled = true;
         }

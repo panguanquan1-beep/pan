@@ -17,7 +17,7 @@ class Party
     public static function vipImgHtml($pid)
     {
         if (!class_exists('RuyiDb', false)) {
-            require_once hxxy_wan() . '/lib/RuyiDb.php';
+            class_exists('RuyiDb');
         }
         $vip = (int)RuyiDb::getVipLevel((int)$pid);
         if ($vip <= 0) {

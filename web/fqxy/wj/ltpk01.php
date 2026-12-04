@@ -21,7 +21,18 @@ elseif ((int)$jnlvl == 11) $kcmp = 70;
 
 //调用大数运算
 include("./wp/func1.php");
-require_once __DIR__ . '/../../lib/MenpaiSkillSystem.php';
+if (!class_exists('MenpaiSkillSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MenpaiSkillSystem');
+}
 $__newSectSkillId = (int)$jnid;
 if (MenpaiSkillSystem::isSectSkill($__newSectSkillId)) {
     $__skillInfo = MenpaiSkillSystem::skill($__newSectSkillId);

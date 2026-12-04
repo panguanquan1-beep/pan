@@ -11,7 +11,18 @@ if (!class_exists('PlayerSqlCompat', false)) {
     })();
     class_exists('PlayerSqlCompat');
 }
-require_once(__DIR__ . '/../../lib/PetEquipSystem.php');
+if (!class_exists('PetEquipSystem', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PetEquipSystem');
+}
 
 if (!class_exists('DbIniStore', false)) {
     $__dbini_root = __DIR__;

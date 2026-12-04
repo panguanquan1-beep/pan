@@ -2,7 +2,18 @@
 // 升级公告领取页（clj=797，npc=档位等级）
 include_once("./wp/item_view.php");
 include_once("./core/page_bootstrap.php");
-require_once(__DIR__ . "/../../lib/LevelGift.php");
+if (!class_exists('LevelGift', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('LevelGift');
+}
 
 $__gift = array('ok' => false, 'tips' => array(), 'gains' => array());
 if (page_lock()) {

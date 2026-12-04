@@ -447,14 +447,14 @@ function gm_player_ruyi_data($pid)
         $out['error'] = '缺少 player_kv 数据表';
         return $cache[$pid] = $out;
     }
-    $ruyiFile = XYGM_ROOT . '/lib/RuyiDb.php';
-    if (!is_file($ruyiFile)) {
-        $out['error'] = '找不到游戏核心文件 lib/RuyiDb.php';
+    class_exists('RuyiDb');
+    class_exists('PlayerDb');
+    if (!class_exists('RuyiDb', false)) {
+        $out['error'] = '如意回馈核心类未能加载';
         return $cache[$pid] = $out;
     }
 
     try {
-        require_once $ruyiFile;
         if (!class_exists('RuyiDb') || !class_exists('PlayerDb')) {
             $out['error'] = '如意回馈核心类未能加载';
             return $cache[$pid] = $out;

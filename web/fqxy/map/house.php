@@ -4,7 +4,18 @@
  * 由原版 template/xy002.php 直接 include；不单独占用页面ID，不增加独立住宅路由。
  * PHP 5.6 兼容。住宅内部房间、管家对话、家具操作均在本文件中分发。
  */
-require_once dirname(dirname(__DIR__)) . '/lib/HouseDb.php';
+if (!class_exists('HouseDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('HouseDb');
+}
 require_once dirname(dirname(__DIR__)) . '/lib/ItemDb.php';
 require_once dirname(dirname(__DIR__)) . '/lib/CurrencyDb.php';
 class_exists('PlayerStore');

@@ -12,7 +12,7 @@ if (!class_exists('DbIniStore', false)) {
     require_once hxxy_wan() . '/lib/DbIniStore.php';
 }
 if (!class_exists('PetEquipSystem', false)) {
-    require_once hxxy_wan() . '/lib/PetEquipSystem.php';
+    class_exists('PetEquipSystem');
 }
 
 class PetSystem
@@ -1227,7 +1227,7 @@ ON DUPLICATE KEY UPDATE
     public static function menpaiSkillBookList()
     {
         if (!class_exists('MenpaiSkillSystem', false)) {
-            require_once hxxy_wan() . '/lib/MenpaiSkillSystem.php';
+            class_exists('MenpaiSkillSystem');
         }
         $out = array();
         foreach (MenpaiSkillSystem::all() as $id => $sk) {
@@ -1269,7 +1269,7 @@ ON DUPLICATE KEY UPDATE
             return $cat[$id]['desc'];
         }
         if (!class_exists('MenpaiSkillSystem', false)) {
-            require_once hxxy_wan() . '/lib/MenpaiSkillSystem.php';
+            class_exists('MenpaiSkillSystem');
         }
         $sk = MenpaiSkillSystem::skill($id);
         if ($sk && !empty($sk['desc'])) return $sk['desc'];
@@ -1283,7 +1283,7 @@ ON DUPLICATE KEY UPDATE
     public static function skillWeaponText($jnid)
     {
         if (!class_exists('MenpaiSkillSystem', false)) {
-            require_once hxxy_wan() . '/lib/MenpaiSkillSystem.php';
+            class_exists('MenpaiSkillSystem');
         }
         $sk = MenpaiSkillSystem::skill((int)$jnid);
         if ($sk && !empty($sk['weapon'])) return $sk['weapon'];

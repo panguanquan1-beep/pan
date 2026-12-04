@@ -19,8 +19,16 @@ if (!class_exists('DbIniStore', false)) {
 require_once(__DIR__ . "/../../lib/ItemDb.php");
 require_once(__DIR__ . "/../../lib/CurrencyDb.php");
 if (!class_exists('FactionCampItems', false)) {
-    $__fci = __DIR__ . '/../../lib/FactionCampItems.php';
-    if (is_file($__fci)) require_once $__fci;
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('FactionCampItems');
 }
 if (class_exists('FactionCampItems', false)) FactionCampItems::ensure();
 class_exists('EmsyAbyss');
@@ -133,8 +141,16 @@ if (!function_exists('iv_link')) {
         $out = '';
         $__hideHp = false;
         if (!class_exists('FactionCampItems', false)) {
-            $__fcis = dirname(__DIR__) . '/../lib/FactionCampItems.php';
-            if (is_file($__fcis)) require_once $__fcis;
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
+                }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('FactionCampItems');
         }
         if (class_exists('FactionCampItems', false) && class_exists('ItemDb', false)) {
             $__d0 = ItemDb::def((int)$itemId);
@@ -230,7 +246,18 @@ if (!function_exists('iv_link')) {
         if (!defined('IV_PAGE_SIZE')) define('IV_PAGE_SIZE', 20);
         if ($wjid) {
             // 如意回馈「每页物品属性数量」特权（1-100，如意5以上可设置）优先
-            require_once dirname(__DIR__) . '/../lib/RuyiDb.php';
+            if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
             $ry = RuyiDb::getPageSize((int)$wjid);
             if ($ry >= 1 && $ry <= 100) return $ry;
             $gn = GongnengSet::listSize((int)$wjid);

@@ -24,7 +24,18 @@ if ($zsspd == 1) {
     $zzFree = false;
     if (preg_match('/^zz79(_[a-z0-9]+)?$/', $arg)) {
         class_exists('Zhuanzhi79');
-        require_once __DIR__ . '/../../lib/QuestTravel.php';
+        if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
         $zzT = Zhuanzhi79::travel($wjid, $arg);
         if ($zzT && QuestTravel::locationExists($zzT[0], $zzT[1])) {
             if ((int)$zzT[2] > 0) $travel = array('dtx' => $zzT[0], 'dty' => $zzT[1], 'fee' => (int)$zzT[2], 'zz' => 1);
@@ -33,7 +44,18 @@ if ($zsspd == 1) {
     } else if (preg_match('/^zz39(_m[0-9]|_qs)?$/', $arg)) {
         // 39级转职：快速进行任务(100/500两) 与对白「继续」(免费) 的传送，目的地由任务阶段决定
         class_exists('Zhuanzhi39');
-        require_once __DIR__ . '/../../lib/QuestTravel.php';
+        if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
         $zzT = Zhuanzhi39::travel($wjid, $arg);
         if ($zzT && QuestTravel::locationExists($zzT[0], $zzT[1])) {
             if ((int)$zzT[2] > 0) $travel = array('dtx' => $zzT[0], 'dty' => $zzT[1], 'fee' => (int)$zzT[2], 'zz' => 1);
@@ -42,7 +64,18 @@ if ($zsspd == 1) {
     } else  if (preg_match('/^q_([1-9][0-9]{0,8})$/', $arg, $match)) {
         $qid = (int)$match[1];
         class_exists('QuestDb');
-        require_once __DIR__ . '/../../lib/QuestTravel.php';
+        if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
 
         $quest = QuestDb::def($qid);
         $state = QuestDb::state($wjid, $qid);
@@ -62,7 +95,18 @@ if ($zsspd == 1) {
         $taskResult = @PlayerSqlCompat::query($taskSql, $conn);
         $taskRow = $taskResult ? mysql_fetch_assoc($taskResult) : false;
         if ($taskRow && (int)$taskRow['rwbl'] === 2 && (int)$taskRow['yisg'] < max(1, (int)$taskRow['ysg'])) {
-            require_once __DIR__ . '/../../lib/QuestTravel.php';
+            if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
             if (QuestTravel::locationExists(0, 28)) {
                 $travel = array('dtx' => 0, 'dty' => 28, 'fee' => 100);
             }
@@ -71,7 +115,18 @@ if ($zsspd == 1) {
         // 兼容原版 ksrw.php / sgrw.php 的快速前往链接。
         // 注意：xy.php 通过 cmid 从玩家 user.ini 的“超链接npc值”读取 npcc，
         // 浏览器只提交 cmid，不会直接提交下面的坐标和费用；这里仍校验地图落点。
-        require_once __DIR__ . '/../../lib/QuestTravel.php';
+        if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
         $legacyX = (int)$match[1];
         $legacyY = (int)$match[2];
         $legacyFee = (int)$match[3];
@@ -90,7 +145,18 @@ if ($zsspd == 1) {
         $destY = (int)$travel['dty'];
 
         // 最后一道落点校验，必须在扣费之前。
-        require_once __DIR__ . '/../../lib/QuestTravel.php';
+        if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
         if ($fee <= 0 || !QuestTravel::locationExists($destX, $destY)) {
             echo "<font color=red>快速任务目标地点不存在，未扣除银两。</font><br/>";
         } else {

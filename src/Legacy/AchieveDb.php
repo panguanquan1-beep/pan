@@ -43,7 +43,7 @@ public static function value($pid, $type)
 {
     // 如意VIP等级
     if ($type === 'vip') {
-        require_once hxxy_wan() . '/lib/RuyiDb.php';
+        class_exists('RuyiDb');
         return (int)RuyiDb::getVipLevel($pid);
     }
 

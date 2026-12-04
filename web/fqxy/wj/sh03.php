@@ -21,7 +21,18 @@ if (!function_exists('calc')) {
 }
 
 // 击晕/冰冻：怪物被控时本回合不行动
-require_once __DIR__ . '/../../lib/CombatControl.php';
+if (!class_exists('CombatControl', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('CombatControl');
+}
 $__ccCtrlMsgs = array();
 $__ccSkip = false;
 if (isset($iniFile)) $__ccSkip = CombatControl::monsterBlocked($iniFile, $__ccCtrlMsgs);

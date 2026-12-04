@@ -6,8 +6,30 @@
 include_once("./core/helpers.php");
 include_once("./wj/group_battle.php");
 include_once("./wp/player_view.php");
-require_once __DIR__ . "/../../lib/MapStore.php";
-require_once __DIR__ . "/../../lib/RefImg.php";
+if (!class_exists('MapStore', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('MapStore');
+}
+if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
 
 class_exists('WucaiTrial');
 // 场景在试炼场时，点击任何守卫都归一到塔怪编号，避免旧链接/旧缓存带 9314、31120 等编号进来。

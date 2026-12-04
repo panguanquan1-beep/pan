@@ -13,7 +13,18 @@ $g = function ($k, $d = '') use ($p) { return (isset($p[$k]) && $p[$k] !== '') ?
 // ID 后面括号改为所属阵营（阐教/截教），未入营不加括号；头衔行仍用门派。
 $__ying = \Hxxy\Module\Faction\CampStore::kai()->duYing((int)$oid);
 $__idCamp = ($__ying === '阐教' || $__ying === '截教') ? '(' . $__ying . ')' : '';
-require_once(__DIR__ . "/../../lib/RuyiDb.php");
+if (!class_exists('RuyiDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RuyiDb');
+}
 $vip = RuyiDb::getVipLevel($oid);
 // 逐行对照参考 257_a2_player1 / 310_zl_player
 if (!empty($__partyInviteTip)) {
@@ -22,16 +33,49 @@ if (!empty($__partyInviteTip)) {
 echo "ID:" . $oid;
 if ($__idCamp !== '') echo '<font color="red">' . $__idCamp . '</font>';
 echo iv_link('【查看装备】', 743, $oid) . "<br/>";
-require_once(__DIR__ . "/../../lib/RefImg.php");
+if (!class_exists('RefImg', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('RefImg');
+}
 // 显示如意VIP图标
 $vip_img = '';
 if ($vip > 0) {
-    require_once(__DIR__ . "/../../lib/VipIcon.php");
+    if (!class_exists('VipIcon', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipIcon');
+}
     $vip_img = VipIcon::tag($vip) . ' ';
 }
 echo $vip_img . "昵称:" . iv_h($p['玩家名字']) . "(" . $xb . ")头衔:" . \Hxxy\Module\Menpai\Gate::touxian((int)$p['门派'], (int)$p['等级'], isset($p['转职'])?(int)$p['转职']:0) . "（" . iv_h($g('官职', '无')) . "）<br/>";
 // 他人查看资料时，也显示该玩家符合条件的自动徽章
-require_once(__DIR__ . "/../../lib/ConditionalBadgeDb.php");
+if (!class_exists('ConditionalBadgeDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('ConditionalBadgeDb');
+}
 
 $__cb = ConditionalBadgeDb::render(
     $oid,
@@ -64,7 +108,18 @@ if ($__gjName !== '' && (int)$g('帮派id', 0) >= 1) {
     }
 }
 echo "国家：" . ($__gjName !== '' ? iv_h($__gjName) . ($__gjLv > 0 ? '(' . $__gjLv . '级)' : '') : '无') . "<br/>";
-require_once(__DIR__ . "/../../lib/TitleDb.php");
+if (!class_exists('TitleDb', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('TitleDb');
+}
 $__tl = TitleDb::line($oid); if ($__tl !== '') echo $__tl . "<br/>"; // 参考 257：国家行之后
 echo "================<br/>";
 if ($g('配偶名字') !== '') echo iv_h($p['配偶名字']) . "的伴侣<br/>";
@@ -156,7 +211,18 @@ echo "Ta的魅力值" . (int)$g('魅力', 0) . "<br/>";
 echo "砸鸡蛋（暂未开放）|送白玫瑰（暂未开放）|送粉玫瑰（暂未开放）|送红玫瑰（暂未开放）|送蓝玫瑰（暂未开放）<br/>";
 echo "【娱乐互动】向TA发起21点邀请（暂未开放）<br/>";
 if (!class_exists('PlayerBless', false)) {
-    require_once __DIR__ . '/../../lib/PlayerBless.php';
+    if (!class_exists('PlayerBless', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PlayerBless');
+}
 }
 echo PlayerBless::renderProfileLines($oid, $p['玩家名字']);
 foreach (array('火', '冰', '雷') as $d) echo "ta已经召唤0条{$d}神龙对他进行加持~<br/>";
