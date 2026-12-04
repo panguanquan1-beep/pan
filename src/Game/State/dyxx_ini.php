@@ -53,9 +53,10 @@ include("./Sql/mysql.php");//调用数据库连接
 $q2="dyxx".$wjid;
 PlayerSqlCompat::query("set names utf8");
 $str="select * from $q2";
-$result=PlayerSqlCompat::query($str) or die('SQL语句有误');
+$result=PlayerSqlCompat::query($str);
 //把有值的数据存入一个数组
 $m=0;
+if ($result) {
 
 
 
@@ -83,6 +84,8 @@ $iniFile->addCategory('物品使用次数', [$row[wpid]=> $row[sycs]]);
 
 }
 
+
+}
 
 }
 $iniFile = new iniFile($file);

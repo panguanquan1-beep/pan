@@ -1,6 +1,6 @@
 <?php
 if ((int) ($npcc ?? 0) === 30) {
-    require dirname(__DIR__, 4) . '/src/Module/Sign/pages/sign_day.php';
+    require dirname(__DIR__, 3) . '/src/Module/Sign/pages/sign_day.php';
     return;
 }
 if (!class_exists('PlayerSqlCompat', false)) {

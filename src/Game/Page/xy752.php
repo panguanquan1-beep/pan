@@ -20,7 +20,7 @@ case 'jindan':
     break;
 case 'shalu': // 杀戮开关
     if (page_lock()) { PlayerDb::set($wjid, 'shalu', PlayerDb::get($wjid, 'shalu', '1') === '1' ? '0' : '1'); page_unlock(); }
-    require dirname(__DIR__, 4) . '/src/Module/Attribute/pages/status.php';
+    require dirname(__DIR__, 3) . '/src/Module/Attribute/pages/status.php';
     break;
 case 'mingshi':
     $lv = (int)$p['等级'];

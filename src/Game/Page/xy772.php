@@ -84,12 +84,12 @@ if (!class_exists('FubenAutoAtk', false)) {
     })();
     class_exists('FubenAutoAtk');
 }
-$__campMen = dirname(__DIR__, 4) . '/src/Module/Faction/pages/camp_gate.php';
+$__campMen = dirname(__DIR__, 3) . '/src/Module/Faction/pages/camp_gate.php';
 if (is_file($__campMen) && include $__campMen) {
     return;
 }
 if (strpos($__id, 'camp_shop_') === 0 || strpos($__id, 'camp_ex_') === 0) {
-    require dirname(__DIR__, 4) . '/src/Module/Faction/pages/camp_shop.php';
+    require dirname(__DIR__, 3) . '/src/Module/Faction/pages/camp_shop.php';
     return;
 }
 if (!class_exists('FactionCamp', false)) {

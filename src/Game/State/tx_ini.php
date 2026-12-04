@@ -54,9 +54,9 @@ include("./Sql/mysql.php");//调用数据库连接
 $q2="tx".$wjid;
 PlayerSqlCompat::query("set names utf8");
 $str="select * from $q2";
-$result=PlayerSqlCompat::query($str) or die('SQL语句有误');
+$result=PlayerSqlCompat::query($str);
 $m=0;
-while(!!$row=mysql_fetch_array($result)){
+if ($result) while(!!$row=mysql_fetch_array($result)){
 $m=$m+1;
 $npcc=$row[txid];
 $iniFile->addCategory('序列', [$row[txid]=>$m ]);

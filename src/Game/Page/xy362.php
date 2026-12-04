@@ -12,7 +12,7 @@ if (isset($zsspd) && (int) $zsspd === 1) {
     $__msg = isset($__cw_msg) ? (string) $__cw_msg : '';
     $__view = isset($npcc) ? (string) $npcc : '';
     $chongYe = \Hxxy\Module\Pet\PetService::kai()->getPetListViewData((int) $wjid, $__view, $__msg);
-    include dirname(__DIR__, 4) . "/src/Module/Pet/views/pet_list.php";
+    include dirname(__DIR__, 3) . "/src/Module/Pet/views/pet_list.php";
 }
 
 if ($__cw_need_unlock) {

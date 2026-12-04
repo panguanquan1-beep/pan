@@ -108,14 +108,14 @@ class PlayerSqlCompat
         if (!$map) return array();
         $parts = array();
         foreach ($map as $p => $t) $parts[] = preg_quote($p, '/');
-        $pattern = '/(?<![a-zA-Z0-9_])(' . implode('|', $parts) . ')([0-9]{8,})(?![a-zA-Z0-9_])/i';
+        $pattern = '/(?<![a-zA-Z0-9_])(' . implode('|', $parts) . ')([0-9]{5,})(?![a-zA-Z0-9_])/i';
         if (!preg_match_all($pattern, $sql, $matches, PREG_OFFSET_CAPTURE)) return array();
         $out = array();
         foreach ($matches[0] as $i => $whole) {
             $p = strtolower($matches[1][$i][0]);
             $pidText = $matches[2][$i][0];
             $pid = (int)$pidText;
-            if ($pid <= 10000000 || !isset($map[$p])) continue;
+            if ($pid < 10000 || !isset($map[$p])) continue;
             $pos = $whole[1];
             $len = strlen($whole[0]);
             $ctx = self::contextBefore($sql, $pos, $len);

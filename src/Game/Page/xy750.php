@@ -61,7 +61,7 @@ if ($__gnDone) {
     if ($html === null) {
         return;
     }
-    include dirname(__DIR__, 4) . '/src/Module/Quest/views/board.php';
+    include dirname(__DIR__, 3) . '/src/Module/Quest/views/board.php';
 } else
 switch ($key) {
 case 'gongneng': // 065 功能（对照参考服，去掉阵营|成就）

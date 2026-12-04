@@ -184,9 +184,10 @@ $sql = "insert into $q2 (id,xlid,xldj)  values('$maxidd','$xlidd','0')";
 $q2="xl".$wjid;
 PlayerSqlCompat::query("set names utf8");
 $str="select * from $q2";
-$result=PlayerSqlCompat::query($str) or die('SQL语句有误');
+$result=PlayerSqlCompat::query($str);
 //把有值的数据存入一个数组
 $m=0;
+if ($result) {
 
 
 
@@ -199,9 +200,7 @@ $m=0;
 
 $iniFile->addCategory('修炼等级', [$row[xlid]=> $row[xldj]]);
 
-
-
-
+}
 
 }
 
