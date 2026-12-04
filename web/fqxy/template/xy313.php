@@ -1,5 +1,16 @@
 <?php
-require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+if (!class_exists('PlayerSqlCompat', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PlayerSqlCompat');
+}
 
 // 任务快速前往：新任务只接受任务编号；村长旧新手任务保留一个受状态校验的专用入口。
 // 不接受客户端传入任意坐标和费用，防止伪造低价或任意传送。

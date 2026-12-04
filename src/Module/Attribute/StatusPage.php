@@ -291,11 +291,11 @@ final class StatusPage
             '/lib/ConditionalBadgeDb.php',
             '/lib/TitleDb.php',
             '/fqxy/wp/item_view.php',
-            '/lib/PlayerSqlCompat.php',
         ] as $wei) {
             if (is_file($gen . $wei)) {
                 require_once $gen . $wei;
             }
         }
+        class_exists('PlayerSqlCompat');
     }
 }

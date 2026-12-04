@@ -1,5 +1,16 @@
 <?php
-require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+if (!class_exists('PlayerSqlCompat', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('PlayerSqlCompat');
+}
 
 // 重建技能缓存时不要改掉战斗里正在用的 $jnidd / $jnmz。
 // 龙宫玩家表里最后一项通常是 104 风波十二叉（单体）；若这里把 $jnidd 改成 104，

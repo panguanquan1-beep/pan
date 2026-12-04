@@ -307,7 +307,18 @@ function gn_do_hm_del($tid)
         $xlh = $iniFile->getItem('序列', $tid);
         $fl = $xlh ? (int)$iniFile->getItem('好友分类', $xlh) : 0;
         if ($xlh && $fl === 2) {
-            require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
+            if (!class_exists('PlayerSqlCompat', false)) {
+                (static function () {
+                    $d = __DIR__;
+                    for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                        $p = dirname($d);
+                        if ($p === $d) break;
+                        $d = $p;
+                    }
+                    if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+                })();
+                class_exists('PlayerSqlCompat');
+            }
             include "./sql/mysql.php";
             $q2 = "hy" . $pid;
             $xlh_e = (int)$xlh;

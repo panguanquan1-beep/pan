@@ -609,7 +609,7 @@ class StreetFeat
         }
         if ($arg === 'ruyi_vip_refresh' || $arg === 'ruyi_use_zone' || $arg === 'ruyi_use_enter' || $arg === 'ruyi_use_leave'
             || $arg === 'ruyi_atk_confirm' || $arg === 'ruyi_atk_fight') {
-            require_once hxxy_wan() . '/lib/VipLjZone.php';
+            class_exists('VipLjZone');
             return VipLjZone::dispatch($arg, $wjid, $a1, $cmid, $cdid, $clj, $npc);
         }
         if (strpos($arg, 'ruyi_use_') === 0) {
@@ -640,7 +640,7 @@ class StreetFeat
                 self::renderRuyiList($wjid, $a1, $cmid, $cdid, $clj, $npc);
             } else echo "只有尊贵的VIP玩家才能使用！<br/>";
         } elseif ($act === 'bless') {
-            require_once hxxy_wan() . '/lib/VipLjZone.php';
+            class_exists('VipLjZone');
             if (VipLjZone::blessActive($pid)) {
                 return VipLjZone::dispatch('ruyi_use_enter', $wjid, $a1, $cmid, $cdid, $clj, $npc);
             }

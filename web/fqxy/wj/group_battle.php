@@ -274,14 +274,22 @@ if (!function_exists('gb_encounter_intro')) {
         }
         // VIP 练级区刷新开战：官方实录为 1 或 3 只（未见 2 只）。
         // 仅当本请求由 ruyi_vip_refresh 打了标记时覆盖；点名进入不标记，仍按地图计数（该区为 1）。
-        $vipFile = __DIR__ . '/../../lib/VipLjZone.php';
-        if (is_file($vipFile)) {
-            require_once $vipFile;
-            if (class_exists('VipLjZone', false) && method_exists('VipLjZone', 'takeRefreshPack')) {
-                $vipPack = (int)VipLjZone::takeRefreshPack();
-                if ($vipPack === 1 || $vipPack === 3) {
-                    $count = $vipPack;
+        if (!class_exists('VipLjZone', false)) {
+            (static function () {
+                $d = __DIR__;
+                for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+                    $p = dirname($d);
+                    if ($p === $d) break;
+                    $d = $p;
                 }
+                if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+            })();
+            class_exists('VipLjZone');
+        }
+        if (class_exists('VipLjZone', false) && method_exists('VipLjZone', 'takeRefreshPack')) {
+            $vipPack = (int)VipLjZone::takeRefreshPack();
+            if ($vipPack === 1 || $vipPack === 3) {
+                $count = $vipPack;
             }
         }
         if ($count < 2) {

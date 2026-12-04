@@ -477,6 +477,7 @@ foreach ([
     'IceTower', 'KaitianmenQuest', 'PetSystem', 'PkBattle', 'PlayerDb', 'QuestDb',
     'StreetFeat', 'WucaiTrial', 'XianhunUpgrade', 'Zhuanzhi39', 'Zhuanzhi79',
     'PlayerStore', 'PlayerStateDb', 'TianlaoLock', 'Lunhui', 'PatchFlag', 'BigQty',
+    'PlayerSqlCompat', 'VipLjZone',
 ] as $__lei) {
     expect(class_exists($__lei), $__lei . ' 从 src 自动加载');
     expect(!is_file($root . '/lib/' . $__lei . '.php'), $__lei . ' 不再留在网站目录');

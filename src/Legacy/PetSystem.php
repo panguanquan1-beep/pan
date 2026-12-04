@@ -6,7 +6,7 @@ require_once __DIR__ . '/wan.php';
  * PHP 5.6：不用 ??、标量类型、类型属性。
  */
 if (!class_exists('PlayerSqlCompat', false)) {
-    require_once hxxy_wan() . '/lib/PlayerSqlCompat.php';
+    class_exists('PlayerSqlCompat');
 }
 if (!class_exists('DbIniStore', false)) {
     require_once hxxy_wan() . '/lib/DbIniStore.php';

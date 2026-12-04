@@ -3,7 +3,18 @@
  * vip练级专区(危)。独立实例，不走世界地图表。
  * PHP 5.6。
  */
-require_once __DIR__ . '/../../lib/VipLjZone.php';
+if (!class_exists('VipLjZone', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('VipLjZone');
+}
 require_once __DIR__ . '/../../lib/EveningLogin.php';
 require_once __DIR__ . '/../../lib/HundunEggNotice.php';
 require_once __DIR__ . '/../../lib/VipPackCorrect.php';
