@@ -12,7 +12,7 @@ if (!class_exists('DbIniStore', false)) {
 }
 
 // msgg01.php
-require_once dirname(__DIR__) . '/../lib/ChatStore.php';
+class_exists('ChatStore');
 if (!isset($m) || (int)$m < 1) { $m = 5; } else { $m = (int)$m; }
 $display_messages = ChatStore::takeQueue($m);
 

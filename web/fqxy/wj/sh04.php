@@ -1,6 +1,6 @@
 <?php
 if (!class_exists('HunyuanBless', false)) {
-    require_once dirname(__DIR__) . '/../lib/HunyuanBless.php';
+    class_exists('HunyuanBless');
 }
 $__hyAdd = 0;
 if (isset($wjid)) $__hyAdd = (int)HunyuanBless::onCast($wjid);
@@ -141,7 +141,7 @@ if (isset($guaiwu['hp'])) {
 $__wcsId = (int)$iniFile->getItem('怪物编号', $__gbSlot . '号');
 $__wcsPid = isset($wjid) ? (int)$wjid : (isset($GLOBALS['wjid']) ? (int)$GLOBALS['wjid'] : 0);
 $__wcsFloorNow = 0;
-require_once __DIR__ . '/../../lib/WucaiTrial.php';
+class_exists('WucaiTrial');
 if ($__wcsPid > 0 && WucaiTrial::isTowerNpc($__wcsId)) {
     $__wcsFloorNow = WucaiTrial::currentFloor($__wcsPid);
     // 本地 32 位 PHP 无法承载 666 亿血量/376 亿自愈，测试掉落时用一口价斩杀；player_kv 可随时关闭
@@ -188,7 +188,7 @@ $__ccPid = isset($wjid) ? (int)$wjid : (isset($GLOBALS['wjid']) ? (int)$GLOBALS[
 $__ccNpc = (int)$iniFile->getItem('怪物编号', $__gbSlot . '号');
 $__ccFloor = 0;
 if ($__ccPid > 0 && $__ccNpc > 0) {
-    require_once __DIR__ . '/../../lib/WucaiTrial.php';
+    class_exists('WucaiTrial');
     if (WucaiTrial::isTowerNpc($__ccNpc)) $__ccFloor = WucaiTrial::currentFloor($__ccPid);
     if (!empty($GLOBALS['__control_rolled'])) {
         // 命中前的控制判定已在 sh06/sh07 完成，避免同一击重复 roll。

@@ -1,4 +1,18 @@
 <?php
+$__d = __DIR__;
+$__p = $__d;
+for ($__i = 0; $__i < 8 && !is_file($__d . '/src/autoload.php'); $__i++) {
+    $__p = dirname($__d);
+    if ($__p === $__d) {
+        break;
+    }
+    $__d = $__p;
+}
+if (is_file($__d . '/src/autoload.php')) {
+    require_once $__d . '/src/autoload.php';
+}
+unset($__d, $__p, $__i);
+
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {
     $__dbini_root = __DIR__;

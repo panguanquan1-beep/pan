@@ -473,6 +473,14 @@ $__guai = file_get_contents(dirname(__DIR__) . '/src/Legacy/NpcStore.php');
 expect(is_string($__yinYuan) && !str_contains($__yinYuan, 'ItemDb::') && str_contains($__yinYuan, 'wuPinMing'), '姻缘怪不再调用 ItemDb');
 expect(is_string($__guai) && !str_contains($__guai, 'ItemDb::') && str_contains($__guai, 'gameMysqli'), '怪物表改走游戏库连接');
 foreach ([
+    'AchieveDb', 'ChatStore', 'EmsyAbyss', 'FubenAlign', 'FuliActive', 'HunyuanBless',
+    'IceTower', 'KaitianmenQuest', 'PetSystem', 'PkBattle', 'PlayerDb', 'QuestDb',
+    'StreetFeat', 'WucaiTrial', 'XianhunUpgrade', 'Zhuanzhi39', 'Zhuanzhi79',
+] as $__lei) {
+    expect(class_exists($__lei), $__lei . ' 从 src 自动加载');
+    expect(!is_file($root . '/lib/' . $__lei . '.php'), $__lei . ' 不再留在网站目录');
+}
+foreach ([
     'src/Http/game_front.php',
     'src/Auth/EnterService.php',
     'src/Module/Combat/VictoryPage.php',

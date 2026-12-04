@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../lib/PlayerSqlCompat.php';
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {

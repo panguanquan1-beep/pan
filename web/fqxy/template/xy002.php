@@ -1,6 +1,6 @@
 <?php
 include_once("./core/helpers.php");
-include_once(__DIR__ . "/../../lib/ChatStore.php");
+class_exists('ChatStore');
 
 // 公聊发送成功提示：按玩家保存，只显示一次；刷新主页后不再保留。
 if (isset($wjid) && ChatStore::consumePlayerNotice((int)$wjid)) {
@@ -162,7 +162,7 @@ return;
 } else{}
 
 //调用slt.ini是否存在
-include_once(__DIR__ . "/../../lib/ChatStore.php");
+class_exists('ChatStore');
 include_once(__DIR__ . "/../msg/chat_ui.php");
 $__gnSt = GongnengSet::load((int)$wjid);
 $__gnPage = GongnengSet::isOn($__gnSt, '页面聊天');

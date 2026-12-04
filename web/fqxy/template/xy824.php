@@ -1,6 +1,6 @@
 <?php
 // 水晶珠(测试)：查看该宠物已使用的丹药及次数（不收费）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 include_once "./core/helpers.php";
 
 $__cw_need_unlock = 0;

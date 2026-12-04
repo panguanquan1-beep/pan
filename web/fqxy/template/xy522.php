@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 include_once dirname(__FILE__) . '/../wj/pk_official.php';
 
 $arr1 = explode("_", (string)$npcc);

@@ -2,7 +2,7 @@
 /**
  * 如意回馈系统核心数据类
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php'; // 领奖励发物品必须用到
 
 class RuyiDb
@@ -757,7 +757,7 @@ public static function claim($pid, $level)
             }
             if ((int)$it['id'] === 11518) {
                 if (!class_exists('PetSystem', false)) {
-                    require_once __DIR__ . '/PetSystem.php';
+                    class_exists('PetSystem');
                 }
                 PetSystem::ensureHundunEgg();
             }

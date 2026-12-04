@@ -126,7 +126,7 @@ $path='ache/'.$wjid;
 $ininame = $path."/".$inina;
 DbIniStore::unlinkPath($ininame); //删除文件  
 
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 if (isset($cwid) && isset($maxidd) && $cwid != '' && $maxidd != '') {
     PetSystem::ensureSchema();
     PetSystem::grantDefaultSkills($wjid, $cwid . '_' . $maxidd);

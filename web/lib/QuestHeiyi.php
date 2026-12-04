@@ -1,6 +1,6 @@
 <?php
 /** 长安主线任务 NPC 显隐：南城客栈 / 睡房 / 仙泉 / 城南荒野 / 朱雀大街。PHP 5.6 兼容。 */
-require_once __DIR__ . '/QuestDb.php';
+class_exists('QuestDb');
 
 class QuestHeiyi
 {

@@ -11,7 +11,7 @@ if($zsspd==1){
 	
 	include("./ini/zt_ini.php");
 	$vip=($iniFile->getItem('玩家信息','vip等级'));
-	require_once __DIR__ . '/../../lib/FuliActive.php';
+	class_exists('FuliActive');
 	$__ruyiOk = FuliActive::hasRuyi($wjid);
 	
 	

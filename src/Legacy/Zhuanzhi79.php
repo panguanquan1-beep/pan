@@ -16,9 +16,9 @@ require_once __DIR__ . '/wan.php';
  * 前提：zhuanzhi>=1（已 39 转职）且等级>=79。
  * 中间段三门派完全一样，只有开头与回师门册封按 zhuanzhi_def（zz=2）换师傅/任命/称谓。
  */
-require_once __DIR__ . '/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class Zhuanzhi79
 {

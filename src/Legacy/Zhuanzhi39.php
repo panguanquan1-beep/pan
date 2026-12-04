@@ -11,9 +11,9 @@ require_once __DIR__ . '/wan.php';
  * 门派配置（师傅、称谓、属性加成、对白）在表 zhuanzhi_def；enabled=0 的门派不会触发。
  * 所有对白为参考服原文，{name}=玩家名。
  */
-require_once __DIR__ . '/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class Zhuanzhi39
 {

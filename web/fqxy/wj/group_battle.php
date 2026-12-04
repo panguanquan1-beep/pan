@@ -69,7 +69,7 @@ if (!function_exists('gb_encounter_intro')) {
         $dtx = (int)$pos[0];
         $dty = (int)$pos[1];
         // 冰晶塔普通怪由 gw/bjt.php 动态输出，不在 map_npc 里；按房间配置的只数拉群战
-        require_once __DIR__ . '/../../lib/IceTower.php';
+        class_exists('IceTower');
         if ($dtx === IceTower::DTX && isset(IceTower::$ROOM_MOBS[$dty])) {
             return max(1, (int)IceTower::$ROOM_MOBS[$dty][1]);
         }

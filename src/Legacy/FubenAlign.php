@@ -6,7 +6,7 @@ require_once __DIR__ . '/wan.php';
  * 文案只采用官方「原文」；未跑通的内场/奖励不编造。
  * PHP 5.6：不用 ??、类型声明、调用末尾逗号。
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
 
 class FubenAlign
@@ -15,10 +15,7 @@ class FubenAlign
 
     private static function loadIce()
     {
-        if (!class_exists('IceTower', false)) {
-            $f = dirname(__FILE__) . '/IceTower.php';
-            if (is_file($f)) require_once $f;
-        }
+        class_exists('IceTower');
         return class_exists('IceTower', false);
     }
 
@@ -520,7 +517,7 @@ class FubenAlign
         $row = self::inst($id);
         if (!$row || self::claimed($pid, $id)) return array();
         self::sync($pid, $id);
-        require_once __DIR__ . '/FuliActive.php';
+        class_exists('FuliActive');
         if (!empty($row['reward_active'])) {
             FuliActive::addPoints($pid, (int)$row['reward_active']);
         }
@@ -536,7 +533,7 @@ class FubenAlign
             }
         }
         if (!empty($row['reward_prestige'])) {
-            require_once __DIR__ . '/HunyuanBless.php';
+            class_exists('HunyuanBless');
             $pr = $row['reward_prestige'];
             HunyuanBless::prestigeAdd($pid, (int)$pr[0], (int)$pr[1], $pr[2]);
         }
@@ -553,7 +550,7 @@ class FubenAlign
         $row = self::inst($id);
         if (!$row || !self::readyToClaim($pid, $id)) return array();
 
-        require_once __DIR__ . '/FuliActive.php';
+        class_exists('FuliActive');
         if (!empty($row['reward_active'])) {
             FuliActive::addPoints($pid, (int)$row['reward_active']);
         }
@@ -569,7 +566,7 @@ class FubenAlign
             }
         }
         if (!empty($row['reward_prestige'])) {
-            require_once __DIR__ . '/HunyuanBless.php';
+            class_exists('HunyuanBless');
             $pr = $row['reward_prestige'];
             HunyuanBless::prestigeAdd($pid, (int)$pr[0], (int)$pr[1], $pr[2]);
         }
@@ -590,10 +587,7 @@ class FubenAlign
         $dtx = (int)$dtx;
         $dty = (int)$dty;
         $out = array('task' => array(), 'drops' => array());
-        if (!class_exists('EmsyAbyss', false)) {
-            $__emsy = dirname(__FILE__) . '/EmsyAbyss.php';
-            if (is_file($__emsy)) require_once $__emsy;
-        }
+        class_exists('EmsyAbyss');
         if (class_exists('EmsyAbyss', false) && EmsyAbyss::midFloor($monsterId)) {
             $em = EmsyAbyss::onKill($pid, $monsterId, $dtx, $dty);
             if (!empty($em['drops'])) $out['drops'] = array_merge($out['drops'], $em['drops']);
@@ -782,10 +776,7 @@ class FubenAlign
                 );
             }
         }
-        if (!class_exists('EmsyAbyss', false)) {
-            $__emsy = dirname(__FILE__) . '/EmsyAbyss.php';
-            if (is_file($__emsy)) require_once $__emsy;
-        }
+        class_exists('EmsyAbyss');
         if (class_exists('EmsyAbyss', false) && (EmsyAbyss::isZone($dtx) || ((int)$dtx === EmsyAbyss::SLQ_DTX && (int)$dty === 0))) {
             $npcs = EmsyAbyss::attachNpcs($npcs, $dtx, $dty, $pid);
         }
@@ -1999,10 +1990,7 @@ class FubenAlign
         // 只在当前格可能用到时才装入噩梦深渊 / 阵营 / 天宫 / 通天塔，避免走路、刷景每次都解析这些大文件。
         // 常量值与 EmsyAbyss::DTX、FactionCamp::{DTX,ALIAS_* ,TG_*}、TiangongMap::DTX、TttOfficial::{DTX,OUTER_*} 保持一致。
         if ($dtxN === 142) {
-            if (!class_exists('EmsyAbyss', false)) {
-                $__emsy = dirname(__FILE__) . '/EmsyAbyss.php';
-                if (is_file($__emsy)) require_once $__emsy;
-            }
+            class_exists('EmsyAbyss');
             if (class_exists('EmsyAbyss', false) && EmsyAbyss::isZone($dtx)) {
                 EmsyAbyss::fixLoc($loc, $dtx, $dty, $pid);
                 return;
@@ -5351,10 +5339,7 @@ class FubenAlign
         }
         if (in_array($lv, self::emgcVipLevels(), true)) {
             if ($hasRuyi === null) {
-                $fp = dirname(__FILE__) . '/FuliActive.php';
-                if (is_file($fp)) {
-                    require_once $fp;
-                }
+                class_exists('FuliActive');
                 $hasRuyi = class_exists('FuliActive', false) ? FuliActive::hasRuyi((int)$pid) : false;
             }
             if (!$hasRuyi) {
@@ -5457,10 +5442,7 @@ class FubenAlign
             return array('ok' => false, 'msg' => '兑换数量不对！');
         }
         $it = $cat[$key];
-        $xp = dirname(__FILE__) . '/XianhunUpgrade.php';
-        if (is_file($xp)) {
-            require_once $xp;
-        }
+        class_exists('XianhunUpgrade');
         if ($it['kind'] === 'rune') {
             if ((int)$it['gain'] <= 0) {
                 return array('ok' => false, 'msg' => '官方对照页与源码都未记录该符文兑换恶魔广场声望的数量，暂不能发放，以免发明奖励。');
@@ -5506,10 +5488,7 @@ class FubenAlign
         }
         $it = $cat[$key];
         echo '<font color=black>' . $it['label'] . '</font><br/>';
-        $xp = dirname(__FILE__) . '/XianhunUpgrade.php';
-        if (is_file($xp)) {
-            require_once $xp;
-        }
+        class_exists('XianhunUpgrade');
         if ($it['kind'] === 'rune') {
             $have = 0;
             $id = class_exists('XianhunUpgrade', false) ? XianhunUpgrade::findItemId($it['item']) : 0;

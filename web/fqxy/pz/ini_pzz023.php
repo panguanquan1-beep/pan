@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../../lib/PetSystem.php";
+class_exists('PetSystem');
 
 include("./wj/jfdj.php");//解封等级
 

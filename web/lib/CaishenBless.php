@@ -18,7 +18,7 @@
  * 加成：在 fqxy/wj/ztt.php 重算属性时并入（血/防/攻/魔），战斗与状态页同时生效
  */
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/CurrencyDb.php';
 
 class CaishenBless

@@ -3,16 +3,13 @@
  * 通用副本激活 / 特殊入口（斩妖台进入、老君炉通行证、炉口、枉死城付费进门）
  * PHP 5.6
  */
-require_once __DIR__ . '/../../lib/FubenAlign.php';
-require_once __DIR__ . '/../../lib/PlayerDb.php';
+class_exists('FubenAlign');
+class_exists('PlayerDb');
 
 $__id = isset($npcc) ? (string)$npcc : '';
 $wjid = (int)$wjid;
 
-if (!class_exists('EmsyAbyss', false)) {
-    $__emsy = dirname(__FILE__) . '/../../lib/EmsyAbyss.php';
-    if (is_file($__emsy)) require_once $__emsy;
-}
+class_exists('EmsyAbyss');
 if (!function_exists('fb_back')) {
 function fb_back($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
 {

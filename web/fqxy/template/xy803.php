@@ -5,7 +5,7 @@
  */
 include_once("./core/helpers.php");
 include_once("./wp/item_view.php");
-require_once dirname(__DIR__) . "/../lib/HunyuanBless.php";
+class_exists('HunyuanBless');
 
 $ininalock = $wjid . "_lock" . ".txt";
 include("./ini/zsini.php");

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 //阻塞代码防止出现脏数据
 $ininalock=$wjid."_lock".".txt";
 include("./ini/zsini.php");

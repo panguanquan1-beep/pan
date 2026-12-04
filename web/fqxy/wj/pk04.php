@@ -1,6 +1,6 @@
 <?php
 if (!class_exists('HunyuanBless', false)) {
-    require_once dirname(__DIR__) . '/../lib/HunyuanBless.php';
+    class_exists('HunyuanBless');
 }
 $__hyAdd = 0;
 if (isset($wjid)) $__hyAdd = (int)HunyuanBless::onCast($wjid);
@@ -19,7 +19,7 @@ $wjid=$wjid1;
 include("./ini/zt_ini.php");
 $username=($iniFile->getItem('玩家信息','玩家名字'));
 //将pk信息写入对方
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 $__pk04Name = PkBattle::skillName(isset($jnid) ? $jnid : 0);
 $pkmsg = "对你使用了一招" . $__pk04Name;
 $wjid=$ckid;

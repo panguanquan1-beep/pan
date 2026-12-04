@@ -1,6 +1,6 @@
 <?php
 /** 新任务系统 NPC 提示标记，供旧地图过渡文件调用。PHP 5.6 兼容。 */
-require_once __DIR__ . '/QuestDb.php';
+class_exists('QuestDb');
 
 class QuestNpcUi
 {
@@ -73,8 +73,8 @@ class QuestNpcUi
         if ($pid <= 0 || $legacy <= 0) return '';
         $nid = QuestDb::npcAt($legacy, (int)$dtx, (int)$dty);
         if ($nid <= 0) return '';
-        require_once __DIR__ . '/Zhuanzhi79.php';
-        require_once __DIR__ . '/Zhuanzhi39.php';
+        class_exists('Zhuanzhi79');
+        class_exists('Zhuanzhi39');
         $zz79 = Zhuanzhi79::markType($pid, $legacy, $nid);
         if ($zz79 > 0) return self::typeHtml($zz79, $imageMode);
         $zz = Zhuanzhi39::markType($pid, $legacy, $nid);

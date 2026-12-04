@@ -14,10 +14,7 @@ $defStats = (isset($guaiwu) && is_array($guaiwu)) ? $guaiwu : array();
 
 $__cwImpact = null;
 $__cwAtkLine = '对你使用了普通攻击';
-if (!class_exists('PetSystem', false)) {
-    $__ps = dirname(__DIR__) . '/../lib/PetSystem.php';
-    if (is_file($__ps)) require_once $__ps;
-}
+class_exists('PetSystem');
 if (class_exists('PetSystem', false)) {
     $__atkPid = isset($wjid1) ? $wjid1 : (isset($wjid) ? $wjid : 0);
     $__atkPet = isset($ztcwid) && $ztcwid !== '' ? $ztcwid : (isset($cwidd) ? $cwidd : '');

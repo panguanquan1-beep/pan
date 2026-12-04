@@ -13,7 +13,7 @@ if (!class_exists('DbIniStore', false)) {
 
 // 他人信息 / 排行榜 共用（只读，不加锁）
 include_once("./wp/item_view.php");
-require_once __DIR__ . "/../../lib/PlayerDb.php";
+class_exists('PlayerDb');
 
 if (!function_exists('pv_info')) {
     /** 读取角色（Phase C：来自 DB player_char；首次缺失时从 ini 同步一次）。

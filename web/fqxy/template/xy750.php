@@ -4,7 +4,7 @@ include_once("./core/page_bootstrap.php");
 include_once("./wp/item_view.php");
 include_once(__DIR__ . "/xy750_gongneng.php");
 include_once("./wp/player_view.php");
-require_once __DIR__ . '/../../lib/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/../../lib/QuestTravel.php';
 $pp = explode('_', (string)$npcc, 2);
 $key = $pp[0]; $arg = isset($pp[1]) ? $pp[1] : '';

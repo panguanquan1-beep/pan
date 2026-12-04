@@ -1,6 +1,6 @@
 <?php
 /** 长安主线 1080 起事件 NPC 显隐（由原包 rwmap 生成）。PHP 5.6 兼容。 */
-require_once __DIR__ . '/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/QuestHeiyi.php';
 
 class QuestMainlineVis
@@ -1262,7 +1262,7 @@ class QuestMainlineVis
                 if (isset($__gatedIds[(int)$r['quests'][0]])) $show[$i] = true;
             }
             if (!empty($r['name']) && $r['name'] === '？捡起银杏果' && $show[$i]) {
-                require_once __DIR__ . '/PlayerDb.php';
+                class_exists('PlayerDb');
                 if (PlayerDb::get($pid, 'pick_yinxingguo', '') === '1') $show[$i] = false;
             }
             $had[$i] = false;

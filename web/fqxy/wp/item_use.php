@@ -7,17 +7,14 @@
 $itemUseOk = false;
 $itemPickPending = false;
 require_once(__DIR__ . "/../../lib/TitleDb.php");
-require_once(__DIR__ . "/../../lib/QuestDb.php");
+class_exists('QuestDb');
 require_once(__DIR__ . "/../../lib/CountrySystem.php");
-require_once(__DIR__ . "/../../lib/PetSystem.php");
+class_exists('PetSystem');
 if (!class_exists('PlayerBless', false)) {
     require_once __DIR__ . '/../../lib/PlayerBless.php';
 }
 PlayerBless::ensureItems();
-if (!class_exists('EmsyAbyss', false)) {
-    $__emsy = __DIR__ . '/../../lib/EmsyAbyss.php';
-    if (is_file($__emsy)) require_once $__emsy;
-}
+class_exists('EmsyAbyss');
 if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'ensureLingshiPacks')) {
     EmsyAbyss::ensureLingshiPacks();
 }
@@ -233,7 +230,7 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
             break;
         case 'bag_capacity':
             // X 参数为本次永久增加的背包负重上限；容量主数据写入 all_zt.bbrl。
-            require_once __DIR__ . '/../../lib/PlayerDb.php';
+            class_exists('PlayerDb');
             $__bagAdd = (int)$__d['effect_x'];
             if (PlayerDb::addBagCapacity($wjid, $__bagAdd)) {
                 echo "使用了" . iv_h($__d['name']) . "，背包容量+" . $__bagAdd . "！<br/>";
@@ -263,8 +260,8 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
             $itemUseOk = true;
             break;
         case 'gift':
-            require_once __DIR__ . '/../../lib/QuestDb.php';
-            require_once __DIR__ . '/../../lib/PlayerDb.php';
+            class_exists('QuestDb');
+            class_exists('PlayerDb');
             $__lines = array('失去' . iv_h($__d['name']) . 'x1');
             if (!empty($__eff['stats'])) {
                 $__sm = iv_apply_stats($wjid, $__eff['stats']);
@@ -478,7 +475,7 @@ if (!empty($__eff['daily_amount'])) {
             }
             break;
         case 'ruyi_privilege':
-            require_once dirname(__DIR__) . '/../lib/FuliActive.php';
+            class_exists('FuliActive');
             $__ryDays = (int)$__d['effect_x'];
             if ($__ryDays < 1) $__ryDays = 28;
             FuliActive::grantRuyi($wjid, $__ryDays);
@@ -487,7 +484,7 @@ if (!empty($__eff['daily_amount'])) {
             $itemUseOk = true;
             break;
         case 'hunyuan_bless':
-            require_once dirname(__DIR__) . '/../lib/HunyuanBless.php';
+            class_exists('HunyuanBless');
             $__hyMin = HunyuanBless::apply($wjid, 1);
             if ($__hyMin <= 0) {
                 echo "使用失败，请稍后再试！<br/>";
@@ -533,7 +530,7 @@ if (!empty($__eff['daily_amount'])) {
             echo "孵化没有完成，蛋会退回。<br/>";
             break;
         case 'ywdt_bless':
-            require_once dirname(__DIR__) . '/../lib/FubenAlign.php';
+            class_exists('FubenAlign');
             FubenAlign::grantYwdtBless($wjid);
             echo "你已经获得进入【斗法演武图】的祝福加持，效果保留一天<br/>";
             echo "失去" . iv_h($__d['name']) . "x1<br/>";

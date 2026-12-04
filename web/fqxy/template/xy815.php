@@ -1,6 +1,6 @@
 <?php
 // 宠物职业选择
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";
 

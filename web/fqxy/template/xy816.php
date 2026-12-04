@@ -1,6 +1,6 @@
 <?php
 // 水晶珠(测试) / 强制升级 / 属性更新 / 神龙祭台点击（无消耗、不加元素）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 
 $ininalock = $wjid . "_lock" . ".txt";
 include "./ini/zsini.php";

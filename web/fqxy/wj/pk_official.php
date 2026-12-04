@@ -482,10 +482,7 @@ if (!function_exists('pk_official_action_line')) {
     {
         $loser = (int)$loser;
         $winner = (int)$winner;
-        if (!class_exists('EmsyAbyss', false)) {
-            $__emsyD = dirname(__FILE__) . '/../../lib/EmsyAbyss.php';
-            if (is_file($__emsyD)) require_once $__emsyD;
-        }
+        class_exists('EmsyAbyss');
         if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'onPlayerDeath')) {
             EmsyAbyss::onPlayerDeath($loser);
         }
@@ -493,13 +490,10 @@ if (!function_exists('pk_official_action_line')) {
             return;
         }
         $itemLib = dirname(__FILE__) . '/../../lib/ItemDb.php';
-        $playerLib = dirname(__FILE__) . '/../../lib/PlayerDb.php';
         if (is_file($itemLib)) {
             require_once $itemLib;
         }
-        if (is_file($playerLib)) {
-            require_once $playerLib;
-        }
+        class_exists('PlayerDb');
         if (!class_exists('ItemDb', false) || !class_exists('PlayerDb', false)) {
             return;
         }

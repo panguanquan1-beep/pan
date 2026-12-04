@@ -36,7 +36,7 @@ $jfdj=$wjjfdj;
 
 // 79 转职等级上限：zhuanzhi<2 封顶 79，zhuanzhi>=2 封顶 99（战斗经验走本文件）
 if (isset($wjid)) {
-    require_once __DIR__ . '/../../lib/PlayerDb.php';
+    class_exists('PlayerDb');
     $__zzCap = PlayerDb::levelCap($wjid);
     if (!isset($jfdj) || (int)$jfdj > $__zzCap) $jfdj = $__zzCap;
 }

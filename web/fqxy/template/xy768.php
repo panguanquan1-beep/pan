@@ -1,7 +1,7 @@
 <?php
 // 冰晶塔：每日激活 / 结算（点同一链接）
-require_once __DIR__ . '/../../lib/IceTower.php';
-require_once __DIR__ . '/../../lib/FubenAlign.php';
+class_exists('IceTower');
+class_exists('FubenAlign');
 
 $__r = IceTower::activate((int)$wjid);
 if ($__r === 'claimed') {

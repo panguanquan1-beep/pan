@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__ . "/../../lib/ItemDb.php");
-require_once(__DIR__ . "/../../lib/PlayerDb.php");
+class_exists('PlayerDb');
 
 //检测pk和死亡
 include("./ini/pkbl_ini.php");

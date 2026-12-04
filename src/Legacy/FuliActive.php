@@ -5,7 +5,7 @@ require_once __DIR__ . '/wan.php';
  * 福利中心：活跃度、档位领取、如意特权判定与每日领取。
  * PHP 5.6。文案以 2026-11-12 参考号实录为准。
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
 require_once hxxy_wan() . '/lib/RuyiDb.php';
 require_once hxxy_wan() . '/lib/TianlaoLock.php';

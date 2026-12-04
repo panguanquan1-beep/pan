@@ -6,7 +6,7 @@
  * 【如意传送门】
  * 方丈的灵魂（兑换）
  */
-require_once __DIR__ . '/../../lib/IceTower.php';
+class_exists('IceTower');
 require_once __DIR__ . '/../../lib/RefImg.php';
 
 echo '<font color=#8B0000>[国家挑战副本]</font><br/>';

@@ -1,6 +1,6 @@
 <?php
 // 给宠物使用物品（需先放出；经验卷、属性丹药、师门技能书）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 require_once __DIR__ . '/../../lib/ItemDb.php';
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";

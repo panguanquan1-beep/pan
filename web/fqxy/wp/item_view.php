@@ -23,10 +23,7 @@ if (!class_exists('FactionCampItems', false)) {
     if (is_file($__fci)) require_once $__fci;
 }
 if (class_exists('FactionCampItems', false)) FactionCampItems::ensure();
-if (!class_exists('EmsyAbyss', false)) {
-    $__emsy = __DIR__ . '/../../lib/EmsyAbyss.php';
-    if (is_file($__emsy)) require_once $__emsy;
-}
+class_exists('EmsyAbyss');
 if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'ensureLingshiPacks')) {
     EmsyAbyss::ensureLingshiPacks();
 }
@@ -205,8 +202,8 @@ if (!function_exists('iv_link')) {
         $f = new iniFile('ache/' . (int)$pid . '/zt.ini');
         $bag = (int)$f->getItem('玩家信息', '背包容量');
         $wh = (int)$f->getItem('玩家信息', '仓库容量');
-        require_once dirname(__DIR__) . '/../lib/FuliActive.php';
-        require_once dirname(__DIR__) . '/../lib/PlayerDb.php';
+        class_exists('FuliActive');
+        class_exists('PlayerDb');
         $bag += FuliActive::extraBagWeight($pid);
         $wh += (int)PlayerDb::get($pid, 'ruyi_wh_bonus', '0');
         return array($bag, $wh);

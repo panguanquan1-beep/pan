@@ -1,6 +1,6 @@
 <?php
 // 宠物技能列表 / 详情（对照截图 4、7）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";
 

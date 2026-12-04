@@ -8,7 +8,7 @@
  *
  * PHP 5.6 兼容。
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class YinyuanBoss
 {

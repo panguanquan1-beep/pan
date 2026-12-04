@@ -319,7 +319,19 @@ if (!$db->query($createChar)) {
     $stats['player_char_failed']++;
     $errors[] = '创建 player_char 失败：' . $db->error;
 } else {
-    require_once $root . '/lib/PlayerDb.php';
+    $__d = __DIR__;
+    $__p = $__d;
+    for ($__i = 0; $__i < 8 && !is_file($__d . '/src/autoload.php'); $__i++) {
+        $__p = dirname($__d);
+        if ($__p === $__d) {
+            break;
+        }
+        $__d = $__p;
+    }
+    if (is_file($__d . '/src/autoload.php')) {
+        require_once $__d . '/src/autoload.php';
+    }
+    class_exists('PlayerDb');
     $ids = array();
     $orphanResult = $db->query("SELECT COUNT(DISTINCT ps.player_id) AS n FROM player_state_kv ps LEFT JOIN all_zt z ON z.wjid=ps.player_id WHERE ps.domain='zt' AND ps.player_id<>10000001 AND z.wjid IS NULL");
     if ($orphanResult) { $orphanRow = $orphanResult->fetch_assoc(); $stats['player_char_orphan_state_skipped'] = (int)$orphanRow['n']; $orphanResult->free(); }

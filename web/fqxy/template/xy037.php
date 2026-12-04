@@ -3,17 +3,14 @@
 // 扣 1 张，保持当前 dtx，回到该区域中心 dty=0，提示「失去回城卷x1」，再进入场景页。
 // 已在中心点也会扣卷。没有回城卷则提示「你没有回城卷！」并留在当前场景。
 // 囚灵无日峰迷雾层/入口/五区：官方「此区域不支持回城」+ 返回游戏
-require_once __DIR__ . '/../../lib/FubenAlign.php';
+class_exists('FubenAlign');
 if (FubenAlign::qlInZone($wjid)) {
     echo "此区域不支持回城<br/>";
     FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
     return;
 }
 
-if (!class_exists('EmsyAbyss', false)) {
-    $__emsy = dirname(__FILE__) . '/../../lib/EmsyAbyss.php';
-    if (is_file($__emsy)) require_once $__emsy;
-}
+class_exists('EmsyAbyss');
 $__emsyIni = new iniFile('ache/' . $wjid . '/user.ini');
 $__emsyDtx = (int)$__emsyIni->getItem('地图坐标', 'x');
 $__emsyDty = (int)$__emsyIni->getItem('地图坐标', 'y');

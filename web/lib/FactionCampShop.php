@@ -6,8 +6,8 @@
  * PHP 5.6
  */
 require_once __DIR__ . '/FactionCamp.php';
-require_once __DIR__ . '/EmsyAbyss.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('EmsyAbyss');
+class_exists('PlayerDb');
 require_once __DIR__ . '/FactionCampItems.php';
 
 if (!class_exists('BigQty', false)) {
@@ -378,10 +378,7 @@ class FactionCampShop
     public static function giveCampItem($pid, $name, $qty)
     {
         self::ensureXuanyuanStone();
-        if (!class_exists('FubenAlign', false)) {
-            $f = dirname(__FILE__) . '/FubenAlign.php';
-            if (is_file($f)) require_once $f;
-        }
+        class_exists('FubenAlign');
         if (!class_exists('FubenAlign', false)) return false;
         return FubenAlign::giveNamed($pid, $name, $qty, 'camp', 'ex') ? true : false;
     }

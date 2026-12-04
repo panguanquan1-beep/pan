@@ -17,7 +17,7 @@ require_once __DIR__ . '/wan.php';
  *
  * PHP 5.6
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
 
 class IceTower
@@ -217,7 +217,7 @@ class IceTower
 
     public static function itemIdByName($name)
     {
-        require_once __DIR__ . '/FuliActive.php';
+        class_exists('FuliActive');
         $id = (int)FuliActive::itemIdByName($name);
         if ($id > 0) return $id;
         // 同名多行时 FuliActive 取 LIMIT 1，可能拿到旧小品；再偏爱 9000 以上

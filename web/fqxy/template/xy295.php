@@ -63,8 +63,8 @@ if($npcc ==0){
 	$uf->updItem('地图坐标',array('x'=>'0','y'=>'1')); // 村长家（渔村广场为 0,0）
 	if ($uf->getItem('开局','礼包') != '1') {
 		require_once __DIR__ . '/../../lib/ItemDb.php';
-		require_once __DIR__ . '/../../lib/PlayerDb.php';
-		require_once __DIR__ . '/../../lib/QuestDb.php';
+		class_exists('PlayerDb');
+		class_exists('QuestDb');
 		$gifts = array();
 		// 参考服初始包：饭团x10、清酒x10、短剑x1、鱼巾x1、新手礼包（1级）x1、【小蟠桃】x3。回城卷改由村长第一段对话发放。
 		foreach (array(9406 => 10, 9407 => 10, 34 => 1, 13 => 1, 9430 => 1, 9408 => 3) as $iid => $n) {

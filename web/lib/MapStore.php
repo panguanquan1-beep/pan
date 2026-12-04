@@ -102,7 +102,7 @@ class MapStore
             $__wcsPid = (int)$pid;
             if ($__wcsPid <= 0 && isset($GLOBALS['wjid'])) $__wcsPid = (int)$GLOBALS['wjid'];
             if ($__wcsPid > 0) {
-                require_once __DIR__ . '/WucaiTrial.php';
+                class_exists('WucaiTrial');
                 $__wcsFloor = (int)$dty + 1;
                 foreach ($npcs as $__i => $__npcRow) {
                     if (WucaiTrial::isTowerNpc($__npcRow['id']) && $__wcsFloor <= WucaiTrial::todayMax($__wcsPid)) unset($npcs[$__i]);
@@ -152,7 +152,7 @@ class MapStore
         }
 
         // 79转职：冰晶塔改为数据库地图后补梦魇(冰)/筋斗云
-        require_once __DIR__ . '/Zhuanzhi79.php';
+        class_exists('Zhuanzhi79');
         $npcs = Zhuanzhi79::attachSceneNpcs(isset($loc['npcs']) ? $loc['npcs'] : array(), $dtx, $dty);
         if ($npcs) $loc['npcs'] = $npcs;
         else unset($loc['npcs']);
@@ -162,7 +162,7 @@ class MapStore
             $__icePid = (int)$pid;
             if ($__icePid <= 0 && isset($GLOBALS['wjid'])) $__icePid = (int)$GLOBALS['wjid'];
             if ($__icePid > 0) {
-                require_once __DIR__ . '/IceTower.php';
+                class_exists('IceTower');
                 foreach ($loc['npcs'] as $__i => $__npcRow) {
                     if (IceTower::isBoss($__npcRow['id']) && !IceTower::bossVisible($__icePid, $__npcRow['id'])) unset($loc['npcs'][$__i]);
                 }
@@ -186,12 +186,12 @@ class MapStore
         if ($__fbPid <= 0 && isset($GLOBALS['wjid'])) $__fbPid = (int)$GLOBALS['wjid'];
         $__fbFlavor = '';
         if ($__fbNeed) {
-            require_once __DIR__ . '/FubenAlign.php';
+            class_exists('FubenAlign');
             $__fbFlavor = FubenAlign::flavor($dtx, $dty);
         }
         if ($__fbFlavor !== '') $loc['desc'] = $__fbFlavor;
         if ($dtx === 49 && $__fbPid > 0) {
-            require_once __DIR__ . '/IceTower.php';
+            class_exists('IceTower');
             $npcs2 = isset($loc['npcs']) ? $loc['npcs'] : array();
             $npcs2 = IceTower::attachBosses($npcs2, $dty, $__fbPid);
             if ($npcs2) $loc['npcs'] = $npcs2;

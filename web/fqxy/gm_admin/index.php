@@ -173,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'player_add_silver') {
             $amount = gm_safe_int(isset($_POST['amount']) ? $_POST['amount'] : 0, 1, 2000000000, 0);
             if ($amount > 0) {
-                require_once XYGM_ROOT . '/lib/PlayerDb.php';
+                class_exists('PlayerDb');
                 $ok = PlayerDb::addSilver($pid, $amount) === true;
                 $message = $ok ? '银两已增加。' : '银两发放失败，请检查玩家角色和银两数据库记录。';
                 $logDetail = 'player=' . $pid . ', silver +' . $amount;
@@ -181,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $amount = gm_safe_int(isset($_POST['amount']) ? $_POST['amount'] : 0, 1, 2000000000, 0);
             if ($amount > 0) {
-                require_once XYGM_ROOT . '/lib/PlayerDb.php';
+                class_exists('PlayerDb');
                 $result = PlayerDb::addExp($pid, $amount);
                 $ok = ($result !== false);
                 $message = $ok ? '经验已增加，系统按现有升级公式处理升级。' : '经验发放失败，请检查玩家共享角色记录。';

@@ -5,12 +5,7 @@ class SceneMenu
     public static function level($pid)
     {
         $pid = (int)$pid;
-        if (!class_exists('QuestDb', false)) {
-            $f = __DIR__ . '/QuestDb.php';
-            if (is_file($f)) {
-                require_once $f;
-            }
-        }
+        class_exists('QuestDb');
         if (class_exists('QuestDb', false)) {
             return (int)QuestDb::level($pid);
         }

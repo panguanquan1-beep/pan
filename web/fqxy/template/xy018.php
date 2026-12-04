@@ -9,7 +9,7 @@ include_once("./wp/player_view.php");
 require_once __DIR__ . "/../../lib/MapStore.php";
 require_once __DIR__ . "/../../lib/RefImg.php";
 
-require_once __DIR__ . "/../../lib/WucaiTrial.php";
+class_exists('WucaiTrial');
 // 场景在试炼场时，点击任何守卫都归一到塔怪编号，避免旧链接/旧缓存带 9314、31120 等编号进来。
 if (WucaiTrial::onTowerMap(isset($wjid) ? (int)$wjid : 0) && !WucaiTrial::isTowerNpc($npcc)) {
     $npcc = WucaiTrial::NPC_ID;
@@ -42,7 +42,7 @@ if ($img === '' && $imgName !== $nname) {
 
 // 武财神试炼场：遇怪页直接按当前层显示全名，清掉 monster_def 的旧「武财神」称呼/旧头像，
 // 避免第一次点守卫看到旧「灵气固元心法」相关界面。
-require_once __DIR__ . '/../../lib/WucaiTrial.php';
+class_exists('WucaiTrial');
 if (WucaiTrial::isTowerNpc($npcc)) {
     $__wcs = WucaiTrial::stats(WucaiTrial::currentFloor((int)$wjid));
     $nname = $__wcs['name'];

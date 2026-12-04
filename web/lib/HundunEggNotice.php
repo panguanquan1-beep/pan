@@ -14,13 +14,13 @@ class HundunEggNotice
 
     public static function claimed($pid)
     {
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         return PlayerDb::get((int)$pid, self::KV, '') === '1';
     }
 
     public static function markClaimed($pid)
     {
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         PlayerDb::set((int)$pid, self::KV, '1');
     }
 
@@ -76,7 +76,7 @@ class HundunEggNotice
             return 'low';
         }
         require_once __DIR__ . '/ItemDb.php';
-        require_once __DIR__ . '/PetSystem.php';
+        class_exists('PetSystem');
         PetSystem::ensureHundunEgg();
         $after = \Hxxy\Player\BagService::kai()->legacyGive($pid, self::ITEM_ID, 1, 'ruyi9_hundun_egg', 'notice');
         if ($after === false) {

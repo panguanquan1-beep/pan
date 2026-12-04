@@ -67,7 +67,7 @@ if ($npcCombatRow === null) {
 // 武财神试炼场（dtx=95 共 500 层）：无论旧编号 31120 是否还有 monster_def 行，
 // 都按当前层动态覆盖，避免回退分支复用上一场（灵气固元心法）的缓存属性。
 if ((int)$npcc === 31200 || (int)$npcc === 31120) {
-    require_once __DIR__ . '/../../lib/WucaiTrial.php';
+    class_exists('WucaiTrial');
     $__wcsFloor = WucaiTrial::currentFloor(isset($wjid) ? (int)$wjid : 0);
     $__wcs = WucaiTrial::stats($__wcsFloor);
     $nname    = $__wcs['name'];

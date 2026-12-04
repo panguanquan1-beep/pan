@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 
 
 
@@ -515,7 +515,7 @@ $iniFile->delItem('国家职务名字值'.$dtx.'x'.$dty, $wjid);
 
 
 
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 PkBattle::stealSilver($wjid1, $ckid);
 include("template/xy395.php");
 //不走xy.php直接调用xy文件需要加pz01配置
@@ -565,7 +565,7 @@ if (empty($GLOBALS['__pkActionLine']) && $__pkRound && isset($omz) && isset($nmz
 }
 
 // 默认技能占用第 1 个战斗快捷位（与 PvE xy010 一致）
-require_once(__DIR__ . "/../../lib/PlayerDb.php");
+class_exists('PlayerDb');
 include("./ini/zd_ini.php");
 # 获取一个分类下所有数据
 $jnnid=($iniFile->getCategory('快捷技能id'));

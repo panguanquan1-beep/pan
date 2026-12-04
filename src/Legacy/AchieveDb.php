@@ -15,7 +15,7 @@ if (!class_exists('DbIniStore', false)) {
 
 /** 成就中心（achievement_def / player_achievement）与阵营（player_kv: camp, camp_gx） */
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/CurrencyDb.php';
 
 class AchieveDb

@@ -1,6 +1,6 @@
 <?php
 // 挂牌宠物列表：仅占位返回，不发明挂牌交易页
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 include_once "./core/helpers.php";
 
 $ininalock = $wjid . "_lock" . ".txt";

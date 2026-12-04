@@ -6,7 +6,7 @@
  * 不是旧版 dtx=78「通天塔（一层）」烈焰土熊玩法。
  */
 require_once __DIR__ . '/TttOfficialData.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class TttOfficial
 {

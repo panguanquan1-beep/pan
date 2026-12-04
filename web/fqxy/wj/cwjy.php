@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../../lib/PetSystem.php";
+class_exists('PetSystem');
 
 $zbid=$cwidd;
 //调用cw.ini是否存在

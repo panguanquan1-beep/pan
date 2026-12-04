@@ -26,7 +26,7 @@ if (!class_exists('DbIniStore', false)) {
 $inina="jn.ini";
 $path='ache/'.$wjid;
 $file = $path."/".$inina;
-require_once __DIR__ . '/../../lib/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/../../lib/MenpaiSkillSystem.php';
 $__jnCacheOk = false;
 if (DbIniStore::fileExists($file) && !QuestDb::skillIniStale($wjid, $file)) {

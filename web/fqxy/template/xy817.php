@@ -1,6 +1,6 @@
 <?php
 // 回收确认（对照现有放生页 xy370，不发明回收货币）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 include_once "./core/helpers.php";
 
 $ininalock = $wjid . "_lock" . ".txt";

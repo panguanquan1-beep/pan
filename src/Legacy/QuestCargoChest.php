@@ -1,7 +1,7 @@
 <?php
 /** 张二娘「丢失的货物」：接任务后，海岸(1,1)(1,3)(2,2)(3,1) 出现「？宝箱」。 */
-require_once __DIR__ . '/QuestDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('QuestDb');
+class_exists('PlayerDb');
 
 class QuestCargoChest
 {

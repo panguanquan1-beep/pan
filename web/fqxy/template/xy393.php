@@ -9,7 +9,7 @@ if($zsspd==1){
 
 echo "<font color=black>你脱离了来自玩家的攻击</font>"."<br>";
 
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 PkBattle::endFight($wjid, PkBattle::parseOpponent(isset($npcc) ? $npcc : 0));
 
 echo "<br>";

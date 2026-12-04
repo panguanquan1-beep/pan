@@ -8,8 +8,7 @@ $__cntSkillId = 1;
 $__cntBase = 1.0;
 $__cntLvMul = 1.0;
 $__cntType = 'phys';
-if (class_exists('PkBattle', false) || is_file(dirname(__FILE__) . '/../../lib/PkBattle.php')) {
-    require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+if (class_exists('PkBattle')) {
     $__opp = isset($ckid) ? $ckid : 0;
     $__defSk = PkBattle::defaultSkill($__opp);
     $__cntSkillId = isset($__defSk['id']) ? (int)$__defSk['id'] : 1;

@@ -1,6 +1,6 @@
 <?php
 // NPC 对话页：参考服(西游踏凌霄)式任务对话——点 NPC 时若有可交/可接任务，直接显示任务对话页（代替 NPC 普通页）
-require_once __DIR__ . '/../../lib/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/../../lib/QuestTravel.php';
 include_once(__DIR__ . "/../wp/item_view.php");
 include_once(__DIR__ . "/../wp/player_view.php");
@@ -232,8 +232,8 @@ if (!$__nid && empty($_GET['npcplain']) && (int)$npcc >= 1601 && (int)$npcc <= 1
 // 79 / 39 级转职：先试 Zhuanzhi79 再 Zhuanzhi39。云阳真人按阶段分派（zhuanzhi=0 走 39，已 39 未 79 走 79 菜单）。
 // 79 师傅处必须点 NPC 页菜单【转职-门派称谓】才出对白（zz79=1），不在这里自动接任。
 if ($__nid) {
-    require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
-    require_once __DIR__ . '/../../lib/Zhuanzhi39.php';
+    class_exists('Zhuanzhi79');
+    class_exists('Zhuanzhi39');
     $__zz = null;
     if (!empty($_GET['zz79'])) {
         $__zz = Zhuanzhi79::handleTalk($wjid, $npcc, $__nid);
@@ -309,7 +309,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
     };
     // KAITIANMEN_QUEST_HOOK
     if (!class_exists('KaitianmenQuest', false)) {
-        require_once dirname(__FILE__) . '/../../lib/KaitianmenQuest.php';
+        class_exists('KaitianmenQuest');
     }
     if (!$__qHandled && !empty($_GET['ktm']) && KaitianmenQuest::renderTalk($wjid, $npcc, $__nid, $__lv)) {
         $__qHandled = true;
@@ -344,7 +344,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
 
     // 127：高家庄村口霜儿 — 官方硬门槛，转职完成前不得进入 1265 后续
     if ((int)$__nid === 1536) {
-        require_once dirname(__FILE__) . '/../../lib/Zhuanzhi39.php';
+        class_exists('Zhuanzhi39');
         $__zzdone = class_exists('Zhuanzhi39') ? (int)Zhuanzhi39::zhuanzhi($wjid) : 0;
         if ($__zzdone <= 0) {
             $__has1265 = false;
@@ -418,7 +418,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
     }
     // 128：松树林(2，3) ？捡起银杏果（官方物品名 银杏果，不是任务必点【五彩神鹿】）
     if (!$__qHandled && ($__full === '？捡起银杏果' || (int)$__nid === 1586)) {
-        require_once dirname(__FILE__) . '/../../lib/PlayerDb.php';
+        class_exists('PlayerDb');
         require_once dirname(__FILE__) . '/../../lib/ItemDb.php';
         if (PlayerDb::get($wjid, 'pick_yinxingguo', '') !== '1') {
             $__yxg = 0;

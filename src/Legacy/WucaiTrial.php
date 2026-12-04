@@ -10,7 +10,7 @@
  *   可用 player_kv「wcs_test_clear」=1 开启试炼场测试斩杀（仅用于验证掉落，可随时关闭）
  * PHP 5.6
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
 
 class WucaiTrial

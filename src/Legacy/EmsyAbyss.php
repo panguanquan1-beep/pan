@@ -7,7 +7,7 @@ require_once __DIR__ . '/wan.php';
  */
 require_once __DIR__ . '/EmsyAbyssData.php';
 if (!class_exists('PlayerDb', false)) {
-    require_once __DIR__ . '/PlayerDb.php';
+    class_exists('PlayerDb');
 }
 
 if (!class_exists('BigQty', false)) {

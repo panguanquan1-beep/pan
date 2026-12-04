@@ -42,7 +42,7 @@ $__cb = ConditionalBadgeDb::render(
 if ($__cb !== '') {
     echo $__cb . "<br/>";
 }
-require_once(__DIR__ . "/../../lib/AchieveDb.php");
+class_exists('AchieveDb');
 $__at = ''; foreach (AchieveDb::titles($oid) as $__d) $__at .= RefImg::title($__d['img'], $__d['name']);
 if ($__at !== '') echo $__at . "<br/>";
 $__gjName = ($g('帮派名字') !== '' && (int)$g('帮派id', 0) >= 1) ? $p['帮派名字'] : '';
@@ -87,7 +87,7 @@ $t = ItemDb::equipTotals($oid);
 echo "独立攻击:" . (int)$t['ind_atk'] . "<br/>独立防御:" . (int)$t['ind_def'] . "<br/>";
 echo "攻击元素冰+" . $v('冰攻') . "&nbsp;火+" . $v('火攻') . "&nbsp;雷+" . $v('雷攻') . "&nbsp;<br/>";
 echo "防御元素冰+" . $v('冰防') . "&nbsp;火+" . $v('火防') . "&nbsp;雷+" . $v('雷防') . "<br/>";
-require_once(__DIR__ . "/../../lib/AchieveDb.php");
+class_exists('AchieveDb');
 echo "精炼等级：" . AchieveDb::campRefineSquares($oid) . "<br/>";
 // 与旧版玩家资料页保持相同的赠送对象记录，供 537/538 页面使用。
 $__postWjid = $wjid;

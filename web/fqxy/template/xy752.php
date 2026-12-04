@@ -3,7 +3,7 @@ include_once("./core/page_bootstrap.php");
 // 状态页子页（参考 373 加成 / 397 金丹 / 406 命石 / 379 杀戮开关）。npc = 键[_参数]
 include_once("./wp/item_view.php");
 include_once("./wp/player_view.php");
-require_once __DIR__ . '/../../lib/PlayerDb.php';
+class_exists('PlayerDb');
 $pp = explode('_', (string)$npcc, 2);
 $key = $pp[0]; $arg = isset($pp[1]) ? $pp[1] : '';
 $up = iv_link('返回上一级', 11, 0) . "<br/>";

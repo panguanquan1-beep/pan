@@ -34,7 +34,7 @@ $safe_msg = str_replace(array("\r", "\n", "|"), array("", "", "｜"), $msg);
 // 完整的展示 HTML 代码
 $display_html = "<font color='" . $msgcolor . "'>[系统]" . $safe_msg . "</font>";
 
-require_once dirname(__DIR__) . '/../lib/ChatStore.php';
+class_exists('ChatStore');
 ChatStore::appendSys($display_html);
 ChatStore::appendQueue($display_html);
 ?>

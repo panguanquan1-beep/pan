@@ -124,7 +124,7 @@ if (!isset($cljpost) || $cljpost != 389) {
             $__ccNpc = (int)$iniFile->getItem('怪物编号', '1号');
             $__ccFloor = 0;
             if ($__ccNpc > 0) {
-                require_once __DIR__ . '/../../lib/WucaiTrial.php';
+                class_exists('WucaiTrial');
                 if (WucaiTrial::isTowerNpc($__ccNpc)) $__ccFloor = WucaiTrial::currentFloor((int)$wjid);
                 $__ccHitMsgs = array();
                 CombatControl::afterMonsterHit($iniFile, (int)$wjid, $__ccNpc, $__ccFloor, $__ccHitMsgs);

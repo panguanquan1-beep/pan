@@ -3,9 +3,9 @@
  * 西游晚间登录礼包：每天 20:00-21:30（Asia/Shanghai）由玩家手动领取一次。
  * PHP 5.6。
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/FuliActive.php';
+class_exists('FuliActive');
 
 class EveningLogin
 {

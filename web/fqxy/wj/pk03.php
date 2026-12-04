@@ -2,7 +2,7 @@
 /**
  * PK 还击：与主动攻击同一套 combat_calc_damage_v2，不再走元素差/300 曲线和 shxxx01 随机缩放。
  */
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 include_once("./wj/combat/DamageCalculator.php");
 
 $__defSk = PkBattle::defaultSkill(isset($ckid) ? $ckid : 0);

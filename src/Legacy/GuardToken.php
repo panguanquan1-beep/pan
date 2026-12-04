@@ -246,7 +246,7 @@ class GuardToken
 
     public static function vipGiftClaimed($wjid)
     {
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         return PlayerDb::get((int)$wjid, self::KV_VIP_GIFT, '') === '1';
     }
 
@@ -317,7 +317,7 @@ class GuardToken
     /** 礼包已经提交之后才写留言。写失败也不再发第二次。 */
     private static function gaoZhiLiBao($wjid, $lv)
     {
-        require_once __DIR__ . '/ChatStore.php';
+        class_exists('ChatStore');
         $msg = '【系统消息】尊贵的VIP' . (int)$lv . '用户，感谢你的支持！系统已向你发放【至臻·站岗灵符】x1（不可交易，只能使用一次），已放入背包。使用后金甲神组队加成翻倍。';
         $msg = ChatStore::sanitize($msg);
         $sent = ChatStore::addToIni(ChatStore::sltFile($wjid), 0, '系统', 0, $msg, false);

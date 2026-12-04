@@ -3,7 +3,7 @@
  * 冰晶塔普通怪：按房间动态刷新
  * 小怪打完回到场景后再走进来（含重走）仍会再刷，与全副本规则一致。
  */
-require_once __DIR__ . '/../../lib/IceTower.php';
+class_exists('IceTower');
 
 $__icePid = (int)$wjid;
 $__iceDty = isset($mapDty) ? (int)$mapDty : -1;

@@ -10,6 +10,6 @@ $cdid[] = $cmid;
 $clj[] = 10;
 $npc[] = 0;
 echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>攻击方丈的灵魂（兑换)</font></a><br/>";
-require_once __DIR__ . '/../../lib/FubenAlign.php';
+class_exists('FubenAlign');
 FubenAlign::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc, 0);
 ?>

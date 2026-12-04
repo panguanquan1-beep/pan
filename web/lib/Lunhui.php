@@ -4,8 +4,8 @@
  * 内部层数/掉落未录到：3 层可打地图，掉落已有普通材料，不编稀有。
  * PHP 5.6。
  */
-require_once __DIR__ . '/PlayerDb.php';
-require_once __DIR__ . '/FuliActive.php';
+class_exists('PlayerDb');
+class_exists('FuliActive');
 
 class Lunhui
 {

@@ -5,7 +5,7 @@
  * 小巨灵消耗〖仙魂印记〗+〖灵石〗（页文与扣减同一件，与礼包/金豆兑换的 10122 一致）；金豆消耗〖金豆〗。PHP 5.6
  */
 require_once __DIR__ . '/TiangongItems.php';
-require_once __DIR__ . '/XianhunUpgrade.php';
+class_exists('XianhunUpgrade');
 
 class TiangongReward
 {
@@ -300,10 +300,7 @@ class TiangongReward
             return;
         }
         if (!empty($row['silver'])) {
-            if (!class_exists('EmsyAbyss', false)) {
-                $f = dirname(__FILE__) . '/EmsyAbyss.php';
-                if (is_file($f)) require_once $f;
-            }
+            class_exists('EmsyAbyss');
             if (!class_exists('EmsyAbyss', false) || !EmsyAbyss::takeSilver($pid, (int)$row['silver'])) {
                 $fail('请带上足够银两');
                 return;
@@ -384,10 +381,7 @@ class TiangongReward
             }
         }
         if (!empty($r['silver'])) {
-            if (!class_exists('EmsyAbyss', false)) {
-                $f = dirname(__FILE__) . '/EmsyAbyss.php';
-                if (is_file($f)) require_once $f;
-            }
+            class_exists('EmsyAbyss');
             // peek later via take
         }
         if (!empty($r['silver'])) {

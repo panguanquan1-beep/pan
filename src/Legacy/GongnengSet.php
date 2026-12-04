@@ -4,7 +4,7 @@
  * PHP 5.6 兼容。密码只存哈希，绝不输出明文。
  */
 require_once __DIR__ . '/wan.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class GongnengSet
 {

@@ -3,7 +3,7 @@
  * 聊天频道页面排版（对照参考页 081_sys_聊天）。
  * 未录到的子页按最近已录页面（返回聊天频道 / 返回游戏）做最小排版。
  */
-require_once dirname(__DIR__) . '/../lib/ChatStore.php';
+class_exists('ChatStore');
 include_once dirname(__DIR__) . '/wp/item_view.php';
 include_once dirname(__DIR__) . '/wj/battle_return.php';
 

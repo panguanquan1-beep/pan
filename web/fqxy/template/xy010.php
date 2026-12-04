@@ -54,7 +54,7 @@ $yymid=($iniFile->getItem('最后页面id','页面id'));
 
 include("./ini/npc_ini.php");
 include_once("./wj/battle_return.php");
-require_once(__DIR__ . "/../../lib/WucaiTrial.php");
+class_exists('WucaiTrial');
 // 试炼场内任何非塔怪编号（旧链接 31120、旧缓存 9314 等）统一归一到 31200，
 // 保证战斗属性/名称都由当前层重新生成，不再复用灵气固元心法的缓存。
 if (WucaiTrial::onTowerMap(isset($wjid) ? (int)$wjid : 0)
@@ -123,7 +123,7 @@ $iniFile->updItem('怪物1号属性', array(
     '名称' => isset($nname) ? $nname : '',
 ));
 // 伽蓝广纳：每场战斗重新累计本场伤害
-require_once(__DIR__ . "/../../lib/WucaiTrial.php");
+class_exists('WucaiTrial');
 WucaiTrial::resetBattleDamage($wjid);
 include_once("./wj/group_battle.php");
 gb_init_companions($iniFile, $npcc, $wjid); // 场上有 2～3 只同名怪时，有几率连打

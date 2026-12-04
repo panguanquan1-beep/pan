@@ -230,8 +230,8 @@ class MapRenderer
             }
             // 39/79 级转职任务 NPC 按阶段显示（含梦魇、筋斗云~东营房）
             if (isset($n['id'])) {
-                require_once(__DIR__ . '/../../lib/Zhuanzhi39.php');
-                require_once(__DIR__ . '/../../lib/Zhuanzhi79.php');
+                class_exists('Zhuanzhi39');
+                class_exists('Zhuanzhi79');
                 include_once(__DIR__ . '/../wp/player_view.php');
                 $__zp = explode(',', pv_pos($wjid) . ',');
                 if (Zhuanzhi39::hidden($wjid, (int)$n['id'], (int)$__zp[0], (int)$__zp[1])) continue;
@@ -541,7 +541,7 @@ $promoBang = '';
         HundunEggNotice::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc);
         require_once __DIR__ . '/../../lib/LevelGift.php';
         LevelGift::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc, $playerLv);
-        require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
+        class_exists('Zhuanzhi79');
         Zhuanzhi79::renderBanner($wjid);
 
         // 旧村长家/xsc0.php 特殊逻辑已废止（地图已清空，待按参考服重做 dtx=0）。
@@ -566,7 +566,7 @@ $promoBang = '';
         // 官宅入口紧跟地点标题显示，位置与普通 NPC 名称入口一致。
         self::renderOfficialHouseLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
         // 79 转职：东营房付费筋斗云（打完三只梦魇后的交任阶段）
-        require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
+        class_exists('Zhuanzhi79');
         Zhuanzhi79::renderSceneLinks($wjid, $mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
 
         // 没配图的场景：按同名取参考场景图（lib/ref_img_map.php），位置与参考一致：标题行下独占一行（在所有 NPC 之前）
@@ -618,14 +618,10 @@ $promoBang = '';
 
         // 雪山迷宫(7，9) 进入【冰晶塔】等：地图图之后、怪物列表之前
         self::renderSceneEnterLinks($loc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
-        require_once __DIR__ . '/../../lib/FubenAlign.php';
+        class_exists('FubenAlign');
         FubenAlign::renderHubLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
-        $__xh = __DIR__ . '/../../lib/XianhunUpgrade.php';
-        if (is_file($__xh)) {
-            require_once $__xh;
-            if (class_exists('XianhunUpgrade', false)) {
-                XianhunUpgrade::renderSceneLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
-            }
+        if (class_exists('XianhunUpgrade')) {
+            XianhunUpgrade::renderSceneLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
         }
 
         // 5. 前置 include / 怪物
@@ -738,7 +734,7 @@ $promoBang = '';
         }
 
         // 冰晶塔：描述下方显示下一位怪物/守护者的战斗倒计时（参考服同为负数秒）
-        require_once __DIR__ . '/../../lib/FubenAlign.php';
+        class_exists('FubenAlign');
         echo FubenAlign::countdownHtml((int)$mapDtx, (int)$mapDty, (int)$wjid);
 
         self::$pendingNpcMarker = '';

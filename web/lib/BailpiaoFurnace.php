@@ -12,7 +12,7 @@
  * 说明：本游戏的页面链接用的是“一次性命令号”（cmd），页面渲染时必须自己申请新号，
  * 否则下一次点击会被 xy.php 判成“非法刷新”（页面ID 334）。所以按钮的 cmd 由 npc_dispatch 申请后传进来。
  */
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
 
 class BailpiaoFurnace

@@ -6,7 +6,7 @@
  * 支持「批量兑换」：先选数量，再一次性扣费、发物。
  */
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class WushengExchange
 {

@@ -5,13 +5,13 @@ require_once __DIR__ . '/wan.php';
  * 长安四街 / 相记银庄功能 NPC 页，以及 cmd 763 分发。
  * 文案以 feat20261112 实录为准。PHP 5.6。
  */
-require_once __DIR__ . '/FuliActive.php';
+class_exists('FuliActive');
 require_once hxxy_wan() . '/lib/TianlaoLock.php';
-require_once __DIR__ . '/QuestDb.php';
+class_exists('QuestDb');
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 require_once hxxy_wan() . '/lib/Lunhui.php';
-require_once __DIR__ . '/WucaiTrial.php';
+class_exists('WucaiTrial');
 require_once hxxy_wan() . '/lib/HouseDb.php';
 require_once __DIR__ . '/CurrencyDb.php';
 
@@ -130,7 +130,7 @@ class StreetFeat
     {
         // 官方传送门清单按 2026-11-18 跑图原文渲染；福利【使用】时角色不在传送门 NPC 格子上，
         // 不能再走 NpcDesk::renderActions(1329)（会因位置对不上而列出空表）。
-        require_once __DIR__ . '/FubenAlign.php';
+        class_exists('FubenAlign');
         FubenAlign::renderPortalList($wjid, $a1, $cmid, $cdid, $clj, $npc);
     }
 
@@ -617,7 +617,7 @@ class StreetFeat
             return;
         }
         if (strpos($arg, 'fb_go_') === 0 || strpos($arg, 'fb_deny_') === 0) {
-            require_once __DIR__ . '/FubenAlign.php';
+            class_exists('FubenAlign');
             $key = (strpos($arg, 'fb_go_') === 0) ? substr($arg, 6) : substr($arg, 8);
             return FubenAlign::portalGo($wjid, $key, $a1, $cmid, $cdid, $clj, $npc);
         }

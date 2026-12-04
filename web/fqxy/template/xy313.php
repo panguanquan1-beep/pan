@@ -12,7 +12,7 @@ if ($zsspd == 1) {
 
     $zzFree = false;
     if (preg_match('/^zz79(_[a-z0-9]+)?$/', $arg)) {
-        require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
+        class_exists('Zhuanzhi79');
         require_once __DIR__ . '/../../lib/QuestTravel.php';
         $zzT = Zhuanzhi79::travel($wjid, $arg);
         if ($zzT && QuestTravel::locationExists($zzT[0], $zzT[1])) {
@@ -21,7 +21,7 @@ if ($zsspd == 1) {
         }
     } else if (preg_match('/^zz39(_m[0-9]|_qs)?$/', $arg)) {
         // 39级转职：快速进行任务(100/500两) 与对白「继续」(免费) 的传送，目的地由任务阶段决定
-        require_once __DIR__ . '/../../lib/Zhuanzhi39.php';
+        class_exists('Zhuanzhi39');
         require_once __DIR__ . '/../../lib/QuestTravel.php';
         $zzT = Zhuanzhi39::travel($wjid, $arg);
         if ($zzT && QuestTravel::locationExists($zzT[0], $zzT[1])) {
@@ -30,7 +30,7 @@ if ($zsspd == 1) {
         }
     } else  if (preg_match('/^q_([1-9][0-9]{0,8})$/', $arg, $match)) {
         $qid = (int)$match[1];
-        require_once __DIR__ . '/../../lib/QuestDb.php';
+        class_exists('QuestDb');
         require_once __DIR__ . '/../../lib/QuestTravel.php';
 
         $quest = QuestDb::def($qid);

@@ -3,10 +3,10 @@
  * 如意特权 VIP 练级专区（危）。独立实例 dtx=96，不写入世界地图表。
  * PHP 5.6。
  */
-require_once __DIR__ . '/FuliActive.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('FuliActive');
+class_exists('PlayerDb');
 require_once __DIR__ . '/TianlaoLock.php';
-require_once __DIR__ . '/StreetFeat.php';
+class_exists('StreetFeat');
 
 class VipLjZone
 {

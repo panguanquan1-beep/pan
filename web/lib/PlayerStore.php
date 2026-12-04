@@ -43,7 +43,7 @@ class PlayerStore
     public static function flushSync()
     {
         if (!self::$pendingSync) return true;
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         $ok = true;
         foreach (self::$pendingSync as $ck => $data) {
             $parts = explode('/', $ck, 2);

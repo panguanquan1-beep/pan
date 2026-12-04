@@ -32,11 +32,11 @@ $__eqt = \Hxxy\Module\Equip\EquipmentService::equipTotals((int) $wjid);
 $zbhp = $__eqt['hp']; $zbgj = $__eqt['atk']; $zbmg = $__eqt['matk']; $zbfy = $__eqt['def'];
 $zbbg = $__eqt['atk_ice']; $zbhg = $__eqt['atk_fire']; $zblg = $__eqt['atk_thunder'];
 // 命石：每点 hp+625 / 攻击+400 / 防御+500 / 魔攻+375（参考 状态·命石）
-require_once(__DIR__ . "/../../lib/PlayerDb.php");
+class_exists('PlayerDb');
 $__ms = PlayerDb::mingshiEffect($wjid);
 $zbhp += $__ms['hp']; $zbgj += $__ms['攻击']; $zbfy += $__ms['防御']; $zbmg += $__ms['魔攻'];
 // 阵营精炼（我的装备页"精炼等级"四格）：加成为估计值，见 docs/camp_refine.md
-require_once(__DIR__ . "/../../lib/AchieveDb.php");
+class_exists('AchieveDb');
 $__cr = AchieveDb::campRefineEffect($wjid);
 $zbhp += $__cr['hp']; $zbgj += $__cr['atk']; $zbfy += $__cr['def']; $zbmg += $__cr['matk'];
 // 称号物品加成（title_def，占位值见 docs/titles.md）

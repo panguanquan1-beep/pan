@@ -681,10 +681,7 @@ class CountrySystem
 
     private static function kvSet($pid, $key, $value)
     {
-        if (!class_exists('PlayerDb', false)) {
-            $f = __DIR__ . '/PlayerDb.php';
-            if (is_file($f)) require_once $f;
-        }
+        class_exists('PlayerDb');
         if (class_exists('PlayerDb', false) && method_exists('PlayerDb', 'ensureKvValueColumn')) {
             PlayerDb::ensureKvValueColumn();
         }

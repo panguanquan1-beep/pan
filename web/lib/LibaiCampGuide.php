@@ -46,7 +46,7 @@ class LibaiCampGuide
         if ($nid === self::NPC_ID || $legacy === self::NPC_ID || $legacy === self::LEGACY_ID) {
             return true;
         }
-        if (class_exists('KaitianmenQuest', false) || (is_file(__DIR__ . '/KaitianmenQuest.php') && require_once __DIR__ . '/KaitianmenQuest.php')) {
+        if (class_exists('KaitianmenQuest')) {
             if (KaitianmenQuest::isLibaiNpc($nid) || KaitianmenQuest::isLibaiNpc($legacy)) {
                 return true;
             }
@@ -75,7 +75,7 @@ class LibaiCampGuide
         }
         $flag = self::patchKey();
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         if (!class_exists('ItemDb', false)) {
             require_once __DIR__ . '/ItemDb.php';
@@ -240,7 +240,7 @@ class LibaiCampGuide
     {
         self::ensure();
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         $qid = self::qid();
         $pid = (int)$pid;

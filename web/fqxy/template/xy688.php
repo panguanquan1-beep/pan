@@ -4,7 +4,7 @@ include_once("./core/page_bootstrap.php");
 // 成就中心（参考 116 成就首页 / 268 装备成就：[成就中心]>>>X成就 + 图片称号 + [领取]）
 include_once("./core/helpers.php");
 include_once("./wp/item_view.php");
-require_once(__DIR__ . "/../../lib/AchieveDb.php");
+class_exists('AchieveDb');
 $__a = (string)$npcc;
 if (strpos($__a, 'lq_') === 0) { // 领取
     $__id = (int)substr($__a, 3); $__d = AchieveDb::def($__id);

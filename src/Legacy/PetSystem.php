@@ -311,10 +311,7 @@ ON DUPLICATE KEY UPDATE
             $lv = (int)$f->getItem('玩家信息', '等级');
         }
         if ($lv <= 0) {
-            if (!class_exists('PlayerDb', false)) {
-                $pf = __DIR__ . '/PlayerDb.php';
-                if (is_file($pf)) require_once $pf;
-            }
+            class_exists('PlayerDb');
             if (class_exists('PlayerDb', false)) {
                 $ch = PlayerDb::char($pid);
                 if ($ch && isset($ch['level'])) $lv = (int)$ch['level'];

@@ -16,7 +16,7 @@
  * PHP 5.6 兼容。
  */
 require_once __DIR__ . '/ItemDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class ItemBatchUse
 {
@@ -221,14 +221,14 @@ class ItemBatchUse
                 break;
             }
             case 'hunyuan_bless': {
-                require_once __DIR__ . '/HunyuanBless.php';
+                class_exists('HunyuanBless');
                 $mins = HunyuanBless::apply($pid, $n);
                 if ($mins <= 0) { $ok = false; $res['why'] = '使用失败，请稍后再试！'; break; }
                 $msgs[] = HunyuanBless::useMessage($mins, $n);
                 break;
             }
             case 'ruyi_privilege': {
-                require_once __DIR__ . '/FuliActive.php';
+                class_exists('FuliActive');
                 $days = (int)$d['effect_x'];
                 if ($days < 1) $days = 28;
                 FuliActive::grantRuyi($pid, $days * $n);

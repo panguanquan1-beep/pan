@@ -8,8 +8,8 @@
  * 噩梦深渊仍走既有 EmsyAbyss，入口为双龙桥(dtx=105,dty=0)「天下太平.黑无常(深渊传送)」。
  * PHP 5.6
  */
-require_once __DIR__ . '/AchieveDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('AchieveDb');
+class_exists('PlayerDb');
 
 class FactionCamp
 {
@@ -56,10 +56,7 @@ class FactionCamp
 
     private static function loadEmsy()
     {
-        if (!class_exists('EmsyAbyss', false)) {
-            $f = dirname(__FILE__) . '/EmsyAbyss.php';
-            if (is_file($f)) require_once $f;
-        }
+        class_exists('EmsyAbyss');
         return class_exists('EmsyAbyss', false);
     }
 
@@ -738,9 +735,7 @@ class FactionCamp
         }
         if ($dbOk && class_exists('TiangongMap', false)) {
             TiangongMap::ensureHouse();
-            if (!class_exists('StreetFeat', false) && is_file(dirname(__FILE__) . '/StreetFeat.php')) {
-                require_once dirname(__FILE__) . '/StreetFeat.php';
-            }
+            class_exists('StreetFeat');
             if (class_exists('StreetFeat', false) && method_exists('StreetFeat', 'findJu')) {
                 $house = StreetFeat::findJu((int)$pid, TiangongMap::houseCode());
             }

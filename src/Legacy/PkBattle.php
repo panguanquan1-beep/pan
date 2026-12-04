@@ -50,10 +50,7 @@ class PkBattle
         if ($pid <= 10000000) {
             return $out;
         }
-        $pdb = dirname(__FILE__) . '/PlayerDb.php';
-        if (is_file($pdb)) {
-            require_once $pdb;
-        }
+        class_exists('PlayerDb');
         $sid = 0;
         if (class_exists('PlayerDb', false)) {
             $sid = (int)PlayerDb::get($pid, 'jn_default', '0');

@@ -2,7 +2,7 @@
 include_once("./wj/battle_return.php");
 // 被动心法综合面板（列表 + 详情）
 include_once("./wp/item_view.php");
-require_once(__DIR__ . "/../../lib/PlayerDb.php");
+class_exists('PlayerDb');
 
 $wjid = (int)$wjid;
 $param = (string)$npcc; // 接收传过来的参数

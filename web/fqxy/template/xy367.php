@@ -1,6 +1,6 @@
 <?php
 // 宠物装备详情（对齐玩家物品详情 xy702）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 require_once __DIR__ . '/../../lib/PetEquipSystem.php';
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";

@@ -42,7 +42,7 @@ if (isset($iniFile) && is_object($iniFile) && isset($wjid) && (int)$wjid > 10000
     if ($__controlSlot < 1 || $__controlSlot > 3) $__controlSlot = 1;
     $__controlNpcId = (int)$iniFile->getItem('怪物编号', $__controlSlot . '号');
     if ($__controlNpcId > 0) {
-        require_once __DIR__ . '/../../lib/WucaiTrial.php';
+        class_exists('WucaiTrial');
         if (WucaiTrial::isTowerNpc($__controlNpcId)) $__controlFloor = WucaiTrial::currentFloor((int)$wjid);
         $__ccNow = CombatControl::active($iniFile, '怪物');
         if ($__ccNow[1] > 0) $__controlStatus = $__ccNow[0];

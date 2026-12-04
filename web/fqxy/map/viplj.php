@@ -8,16 +8,11 @@ require_once __DIR__ . '/../../lib/EveningLogin.php';
 require_once __DIR__ . '/../../lib/HundunEggNotice.php';
 require_once __DIR__ . '/../../lib/VipPackCorrect.php';
 require_once __DIR__ . '/../../lib/LevelGift.php';
-require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
+class_exists('Zhuanzhi79');
 include_once __DIR__ . '/../wp/item_view.php';
 
 $__vipLv = 0;
-if (!class_exists('QuestDb', false)) {
-    $__qd = __DIR__ . '/../../lib/QuestDb.php';
-    if (is_file($__qd)) {
-        require_once $__qd;
-    }
-}
+class_exists('QuestDb');
 if (class_exists('QuestDb', false)) {
     $__vipLv = (int)QuestDb::level($wjid);
 }

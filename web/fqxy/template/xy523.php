@@ -1,7 +1,7 @@
 <?php
 
 include_once("./wj/pk_official.php");
-require_once dirname(__FILE__) . '/../../lib/PkBattle.php';
+class_exists('PkBattle');
 
 $__lifeGain = 0;
 if (!empty($GLOBALS['__pkLifeGain'])) {

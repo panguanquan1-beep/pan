@@ -116,7 +116,7 @@ class LevelGift
 
     public static function claimed($pid, $lv)
     {
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         return PlayerDb::get((int)$pid, self::kvKey($lv), '') === '1';
     }
 
@@ -210,7 +210,7 @@ class LevelGift
      */
     public static function claim($pid, $lv)
     {
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         require_once __DIR__ . '/ItemDb.php';
         $pid = (int)$pid;
         $lv = (int)$lv;

@@ -108,7 +108,7 @@ class PetEquipSystem
     public static function schoolWearBlock($pid, $petId, $reqClass)
     {
         if (!class_exists('PetSystem', false)) {
-            require_once __DIR__ . '/PetSystem.php';
+            class_exists('PetSystem');
         }
         $ini = PetSystem::loadIni($pid);
         return PetSystem::schoolWearBlock($ini, $petId, $reqClass);
@@ -131,7 +131,7 @@ class PetEquipSystem
         if (!class_exists('ItemDb')) self::db();
         $ini = null;
         if ($petId !== '' && $petId !== '0') {
-            if (!class_exists('PetSystem', false)) require_once __DIR__ . '/PetSystem.php';
+            if (!class_exists('PetSystem', false)) class_exists('PetSystem');
             $ini = PetSystem::loadIni($pid);
         }
         $out = array();

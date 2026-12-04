@@ -2,7 +2,7 @@
 // 宠物装备卸宝石（npc=宠物装备栏行ID_镶嵌记录ID_宠物ID），回到宠物装备详情
 include_once("./wp/item_view.php");
 include_once("./core/page_bootstrap.php");
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 require_once __DIR__ . '/../../lib/PetEquipSystem.php';
 
 $p = explode('_', (string)$npcc);

@@ -6,7 +6,7 @@
  * 注意：必须改当前请求里已有的 $iniFile 句柄再保存，另开一份 iniFile 改坐标后再用旧句柄 save，会把坐标写回原地。
  * PHP 5.6
  */
-require_once __DIR__ . '/../../lib/FubenAlign.php';
+class_exists('FubenAlign');
 
 // fb_go_scene 原本只在 xy772 定义。官方通天塔走页面 774，这里补同一套落地函数，
 // 否则 ttt_death / ttt_next 只能打出「继续→cmd 2」的空白中间页。

@@ -96,14 +96,14 @@ $zf9=$bossts;
 
 
 echo "<font color=black>你的祝福如下：</font>"."<br>";
-require_once dirname(__DIR__) . "/../lib/FubenAlign.php";
+class_exists('FubenAlign');
 if (class_exists('FubenAlign', false) && method_exists('FubenAlign', 'ywdtBlessLine')) {
     $__ywdtBless = FubenAlign::ywdtBlessLine($wjid);
     if ($__ywdtBless !== '') {
         echo "<font color=black>".$__ywdtBless."</font>"."<br>";
     }
 }
-require_once dirname(__DIR__) . "/../lib/HunyuanBless.php";
+class_exists('HunyuanBless');
 $__hyMin = HunyuanBless::remainingMinutes($wjid);
 if ($__hyMin > 0) {
 echo "<font color=black>混元灵符祝福还剩余".$__hyMin."分钟</font>"."<br>";

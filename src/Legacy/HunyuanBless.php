@@ -8,7 +8,7 @@ require_once __DIR__ . '/wan.php';
  */
 require_once __DIR__ . '/ItemDb.php';
 require_once __DIR__ . '/CurrencyDb.php';
-require_once __DIR__ . '/PlayerDb.php';
+class_exists('PlayerDb');
 
 class HunyuanBless
 {

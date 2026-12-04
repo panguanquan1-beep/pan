@@ -301,7 +301,7 @@ $lf=$nlf+$cw20+$zblf;
 $__pb = array();
 // 把该宠物已吃丹药的永久加成加到现有计算结果上（不改公式）
 if (!class_exists('PetSystem', false)) {
-    require_once __DIR__ . '/../../lib/PetSystem.php';
+    class_exists('PetSystem');
 }
 if (class_exists('PetSystem', false)) {
     $__pbPid = isset($wjid) ? $wjid : 0;

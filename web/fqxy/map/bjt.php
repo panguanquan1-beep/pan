@@ -898,8 +898,7 @@ echo "<font color=black>黑暗角落</font>"."<a href='xy.php?uid=$wjid&&cmd=$cm
   
     //npc
   // 79转职：东阁下方这间即参考服黑暗角落（原名塔沿）；插入梦魇(冰)与免费筋斗云
-  if (is_file(__DIR__ . '/../../lib/Zhuanzhi79.php')) {
-      require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
+  if (class_exists('Zhuanzhi79')) {
       Zhuanzhi79::renderBjtRoom($wjid, $a1, $cmid, $cdid, $clj, $npc);
   }
 

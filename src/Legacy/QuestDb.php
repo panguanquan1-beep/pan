@@ -358,12 +358,12 @@ class QuestDb
     public static function accept($pid, $qid, $level)
     {
         foreach (self::available($pid, $level) as $q) if ((int)$q['id'] === (int)$qid) {
-            if ($q['kind'] === '阵营') { require_once __DIR__ . '/AchieveDb.php'; if (AchieveDb::camp($pid) === '') return false; }
+            if ($q['kind'] === '阵营') { class_exists('AchieveDb'); if (AchieveDb::camp($pid) === '') return false; }
             self::rows("INSERT INTO player_quest (player_id,quest_id,state,progress,done_at) VALUES (?,?,'active',0,NULL) ON DUPLICATE KEY UPDATE state='active',progress=0,accepted_at=NOW(),done_at=NULL", 'ii', array((int)$pid, (int)$qid));
             if ((int)$qid === 1103) { require_once __DIR__ . '/QuestCargoChest.php'; QuestCargoChest::clear($pid); }
             // yucun-chuanpiao：主线自动接（交完上一环 / 任务页兜底）只写进度，不发接取奖励；
             // 记为「接取奖励待发」，在发布 NPC 处或交任务时补发（acceptRef 会立刻发掉并改为已发）。
-            if (self::hasAcceptReward($q)) { require_once __DIR__ . '/PlayerDb.php'; PlayerDb::set($pid, 'qacc_' . (int)$qid, '0'); }
+            if (self::hasAcceptReward($q)) { class_exists('PlayerDb'); PlayerDb::set($pid, 'qacc_' . (int)$qid, '0'); }
             return true;
         }
         return false;
@@ -380,7 +380,7 @@ class QuestDb
     private static function giveAcceptReward($pid, $q)
     {
         $out = self::giveExp($pid, (int)$q['accept_exp']);
-        if ((int)$q['accept_silver'] > 0) { require_once __DIR__ . '/PlayerDb.php'; PlayerDb::addSilver($pid, $q['accept_silver']); $out[] = '银两+' . $q['accept_silver']; }
+        if ((int)$q['accept_silver'] > 0) { class_exists('PlayerDb'); PlayerDb::addSilver($pid, $q['accept_silver']); $out[] = '银两+' . $q['accept_silver']; }
         return array_merge($out, self::giveList($pid, $q['accept_items'], 'quest:' . $q['id']));
     }
 
@@ -404,7 +404,7 @@ class QuestDb
         if (!$q || !self::hasAcceptReward($q)) return array();
         $s = self::state($pid, $q['id']);
         if (!$s || ($s['state'] !== 'active' && !($allowDone && $s['state'] === 'done'))) return array();
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         $k = 'qacc_' . (int)$q['id'];
         $f = (string)PlayerDb::get($pid, $k, '');
         if ($f === '1') return array();
@@ -546,7 +546,7 @@ class QuestDb
         if (isset($q['tag']) && $q['tag'] !== '') { // 参考服格式：经验(一次最多升一级) / 银两 / 失去 / 得到
             self::rows("UPDATE player_quest SET state='done', done_at=NOW() WHERE player_id=? AND quest_id=?", 'ii', array((int)$pid, (int)$qid));
             $out = array_merge($out, self::giveExp($pid, (int)$q['reward_exp']));
-            if ((int)$q['reward_silver'] > 0) { require_once __DIR__ . '/PlayerDb.php'; PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
+            if ((int)$q['reward_silver'] > 0) { class_exists('PlayerDb'); PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
             \Hxxy\Module\Quest\QuestService::kai()->jiHuo($pid, $q);
             if (isset($q['kind']) && $q['kind'] === '赏金') $out[] = '【活跃度】+5';
             if ($loseLines) $out = array_merge($out, $loseLines);
@@ -555,11 +555,11 @@ class QuestDb
             return $out;
         }
         self::rows("UPDATE player_quest SET state='done', done_at=NOW() WHERE player_id=? AND quest_id=?", 'ii', array((int)$pid, (int)$qid));
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         if ((int)$q['reward_exp'] > 0) { $__up = PlayerDb::addExp($pid, $q['reward_exp']); $out[] = "经验+" . $q['reward_exp']; if ($__up) $out[] = "恭喜你！升级了（目前等级：" . $__up . "级）"; }
         if ((int)$q['reward_silver'] > 0) { PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
         if ($q['reward_item']) { $__iq = (int)$q['reward_item_qty']; if ($__iq < 1) $__iq = 1; \Hxxy\Player\BagService::kai()->legacyGive($pid, (int)$q['reward_item'], $__iq, 'quest', 'quest:' . $qid); $d = ItemDb::def($q['reward_item']); $out[] = "得到" . $d['name'] . "x" . $__iq; }
-        if ($q['kind'] === '阵营') { require_once __DIR__ . '/AchieveDb.php'; AchieveDb::addCampGx($pid, 10); $out[] = "阵营贡献+10"; }
+        if ($q['kind'] === '阵营') { class_exists('AchieveDb'); AchieveDb::addCampGx($pid, 10); $out[] = "阵营贡献+10"; }
         \Hxxy\Module\Quest\QuestService::kai()->jiHuo($pid, $q);
         self::acceptNextMainline($pid, $q);
         return $out;
@@ -682,7 +682,7 @@ class QuestDb
     {
         $n = (int)$n;
         if ($n <= 0) return array();
-        require_once __DIR__ . '/PlayerDb.php';
+        class_exists('PlayerDb');
         $up = PlayerDb::addExp((int)$pid, $n, 1, true);
         $out = array('经验+' . $n);
         if ($up === false) return array('经验发放失败：角色数据库记录不存在或写入失败。');
@@ -759,7 +759,7 @@ class QuestDb
     public static function acceptRef($pid, $q)
     {
         if (!self::accept($pid, $q['id'], self::level($pid))) return false;
-        if (self::hasAcceptReward($q)) { require_once __DIR__ . '/PlayerDb.php'; PlayerDb::set($pid, 'qacc_' . (int)$q['id'], '1'); }
+        if (self::hasAcceptReward($q)) { class_exists('PlayerDb'); PlayerDb::set($pid, 'qacc_' . (int)$q['id'], '1'); }
         $out = self::giveAcceptReward($pid, $q);
         if ($q['goal_type'] === 'none') { $r = self::complete($pid, $q['id']); if ($r) $out = array_merge($out, $r); }
         return $out;

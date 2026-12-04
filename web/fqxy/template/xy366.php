@@ -1,6 +1,6 @@
 <?php
 // 宠物装备 10 栏（对照截图 5）
-require_once __DIR__ . '/../../lib/PetSystem.php';
+class_exists('PetSystem');
 require_once __DIR__ . '/../../lib/PetEquipSystem.php';
 include_once "./core/helpers.php";
 include_once "./wp/item_view.php";

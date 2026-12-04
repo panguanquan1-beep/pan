@@ -98,7 +98,7 @@ if($tszf==1){
 if($ivdd1==1){
 
 
-	require_once dirname(__DIR__) . '/../lib/ChatStore.php';
+	class_exists('ChatStore');
 	ChatStore::addPrivate($ckid, $wjid1, $ltbl1, $ltbl2, $wjtake);
 	echo "<font color=black>你对".$ckname."说：".$wjtake."</font><br>";
 	

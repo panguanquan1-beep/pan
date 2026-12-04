@@ -162,8 +162,8 @@ if ($npcDialogueRow !== null) {
 
     // 79 转职菜单：【转职-门派称谓】/【转职-一路向西】，点进去才出对白（与师门书符同类）
     if (isset($wjid) && function_exists('iv_link')) {
-        require_once __DIR__ . '/../../lib/Zhuanzhi79.php';
-        require_once __DIR__ . '/../../lib/QuestDb.php';
+        class_exists('Zhuanzhi79');
+        class_exists('QuestDb');
         include_once __DIR__ . '/../wp/player_view.php';
         $__zzPos = explode(',', pv_pos($wjid) . ',');
         $__zzNid = QuestDb::npcAt($npcc, (int)$__zzPos[0], (int)$__zzPos[1]);

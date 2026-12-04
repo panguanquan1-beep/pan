@@ -102,7 +102,7 @@ class KaitianmenQuest
             return false;
         }
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         $s = QuestDb::state($pid, $qid);
         return $s && isset($s['state']) && $s['state'] === 'done';
@@ -114,7 +114,7 @@ class KaitianmenQuest
             return '';
         }
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         $s = QuestDb::state($pid, $qid);
         return $s && isset($s['state']) ? $s['state'] : '';
@@ -182,7 +182,7 @@ class KaitianmenQuest
     public static function h($s, $name)
     {
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         if (!function_exists('iv_h')) {
             include_once hxxy_wan() . '/fqxy/wp/item_view.php';
@@ -205,7 +205,7 @@ class KaitianmenQuest
         $q4 = self::id('q_turnin');
         if ($q4 > 0) {
             if (!class_exists('QuestDb', false)) {
-                require_once __DIR__ . '/QuestDb.php';
+                class_exists('QuestDb');
             }
             $q = QuestDb::def($q4);
             if ($q && !empty($q['descr'])) {
@@ -226,7 +226,7 @@ class KaitianmenQuest
             return false;
         }
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         $name = self::playerName($wjid);
         $foot = self::foot($npcc);
@@ -304,7 +304,7 @@ class KaitianmenQuest
             return false;
         }
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         $st = self::questState($wjid, $q3);
         if ($st === 'active') {
@@ -340,7 +340,7 @@ class KaitianmenQuest
             return false;
         }
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         $q = QuestDb::def($q3);
         if (!$q) {
@@ -418,7 +418,7 @@ class KaitianmenQuest
     {
         if ($q3 > 0 && self::questState($wjid, $q3) === 'active') {
             if (!class_exists('QuestDb', false)) {
-                require_once __DIR__ . '/QuestDb.php';
+                class_exists('QuestDb');
             }
             $q = QuestDb::def($q3);
             if ($q && QuestDb::progress($wjid, $q) >= QuestDb::needQty($q)) {
@@ -444,7 +444,7 @@ class KaitianmenQuest
     public static function renderNpcLinks($wjid, $legacy)
     {
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         if (!function_exists('pv_pos')) {
             include_once hxxy_wan() . '/fqxy/wp/player_view.php';
@@ -593,7 +593,7 @@ class KaitianmenQuest
             return false;
         }
         if (!class_exists('QuestDb', false)) {
-            require_once __DIR__ . '/QuestDb.php';
+            class_exists('QuestDb');
         }
         if (!function_exists('pv_pos')) {
             include_once hxxy_wan() . '/fqxy/wp/player_view.php';

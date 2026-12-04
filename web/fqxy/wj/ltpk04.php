@@ -1,6 +1,6 @@
 <?php
 if (!class_exists('HunyuanBless', false)) {
-    require_once dirname(__DIR__) . '/../lib/HunyuanBless.php';
+    class_exists('HunyuanBless');
 }
 if (isset($wjid)) HunyuanBless::onCast($wjid);
 

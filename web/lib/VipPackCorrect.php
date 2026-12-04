@@ -28,7 +28,7 @@ class VipPackCorrect
     public static function done($pid)
     {
         if (!class_exists('PlayerDb', false)) {
-            require_once __DIR__ . '/PlayerDb.php';
+            class_exists('PlayerDb');
         }
         return PlayerDb::get((int)$pid, self::KV, '') === '1';
     }
@@ -36,7 +36,7 @@ class VipPackCorrect
     public static function markDone($pid)
     {
         if (!class_exists('PlayerDb', false)) {
-            require_once __DIR__ . '/PlayerDb.php';
+            class_exists('PlayerDb');
         }
         PlayerDb::set((int)$pid, self::KV, '1');
     }

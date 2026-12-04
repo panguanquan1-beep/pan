@@ -11,8 +11,8 @@
  * 倒计时是伪静态；CD_SEC=0 表示无开战等待，打死后也不加刷新冷却。
  * BOSS、非副本地图、主城、VIP 练级区不走这里。PHP 5.6。
  */
-require_once __DIR__ . '/PlayerDb.php';
-require_once __DIR__ . '/IceTower.php';
+class_exists('PlayerDb');
+class_exists('IceTower');
 
 class FubenAutoAtk
 {
@@ -250,12 +250,7 @@ class FubenAutoAtk
 
     private static function peekAlign($dtx, $dty, $pid = 0)
     {
-        $fa = __DIR__ . '/FubenAlign.php';
-        if (!is_file($fa)) {
-            return null;
-        }
-        require_once $fa;
-        if (!class_exists('FubenAlign', false)) {
+        if (!class_exists('FubenAlign')) {
             return null;
         }
         $dtx = (int)$dtx;
@@ -283,14 +278,8 @@ class FubenAutoAtk
     /** 该图是否已有官方逐格小怪表（有则不再回退到整图旧 gw 小怪） */
     private static function hasAlignMobs($dtx)
     {
-        $fa = __DIR__ . '/FubenAlign.php';
-        if (!is_file($fa) || !class_exists('FubenAlign', false)) {
-            if (is_file($fa)) {
-                require_once $fa;
-            }
-            if (!class_exists('FubenAlign', false)) {
-                return false;
-            }
+        if (!class_exists('FubenAlign')) {
+            return false;
         }
         $dtx = (int)$dtx;
         foreach (FubenAlign::instances() as $row) {
@@ -440,8 +429,7 @@ class FubenAutoAtk
         self::$fightStarted = false;
         self::$fightHtml = '';
         // 进入斩妖台的第二波幽魂在入口 23,29 续打（入口不是内场）
-        if (class_exists('FubenAlign', false) || is_file(__DIR__ . '/FubenAlign.php')) {
-            require_once __DIR__ . '/FubenAlign.php';
+        if (class_exists('FubenAlign')) {
             if (method_exists('FubenAlign', 'emgcMaybeFight') && $dtx === 141) {
                 $hit = FubenAlign::emgcMaybeFight($pid, $dty);
                 self::markSeen($pid, $dtx, $dty);
@@ -482,8 +470,7 @@ class FubenAutoAtk
         }
         // 老君炉：困难走进不开战；普通一层约四成、二层经常但非必遇。不改全局 ATK_CHANCE（冰晶塔等仍 100%）。
         $chance = self::ATK_CHANCE;
-        if (class_exists('FubenAlign', false) || is_file(__DIR__ . '/FubenAlign.php')) {
-            require_once __DIR__ . '/FubenAlign.php';
+        if (class_exists('FubenAlign')) {
             if (method_exists('FubenAlign', 'ljlHardRunning') && FubenAlign::ljlHardRunning($pid)
                 && (!method_exists('FubenAlign', 'ljlOrdinaryRunning') || !FubenAlign::ljlOrdinaryRunning($pid))
                 && ($dtx === 34 || $dtx === 98)) {

@@ -17,8 +17,7 @@ function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$np
         }
         if (class_exists('FubenAlignNeed', false)) {
             $__hasZone = FubenAlignNeed::hasVirtualZone($dtx);
-        } elseif (is_file(__DIR__ . '/../../lib/FubenAlign.php')) {
-            require_once __DIR__ . '/../../lib/FubenAlign.php';
+        } elseif (class_exists('FubenAlign')) {
             $__hasZone = FubenAlign::hasVirtualZone($dtx);
         }
     }
@@ -40,7 +39,7 @@ function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$np
     }
     unset($__e, $__nm, $__lb);
     if ($__needIce) {
-        require_once __DIR__ . '/../../lib/IceTower.php';
+        class_exists('IceTower');
         if ($loc !== null) {
             IceTower::fixLoc($loc, $dtx, $dty);
         }
@@ -71,7 +70,7 @@ function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$np
         $__needFix = FubenAlignNeed::needsFixLoc($dtx, $dty);
     }
     if ($__needFix) {
-        require_once __DIR__ . '/../../lib/FubenAlign.php';
+        class_exists('FubenAlign');
         FubenAlign::fixLoc($loc, $dtx, $dty, (int)$wjid);
     }
     if ($loc === null || (empty($loc['name']) && empty($loc['exits']))) {

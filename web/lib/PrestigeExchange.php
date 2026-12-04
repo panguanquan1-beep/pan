@@ -211,19 +211,13 @@ class PrestigeExchange
         $gain = (int)$it['amount'] * $qty;
         $ok = false;
         if (isset($it['kind']) && $it['kind'] === 'camp') {
-            if (!class_exists('AchieveDb', false)) {
-                $p = dirname(__FILE__) . '/AchieveDb.php';
-                if (is_file($p)) require_once $p;
-            }
+            class_exists('AchieveDb');
             if (class_exists('AchieveDb', false) && method_exists('AchieveDb', 'addCampGx')) {
                 AchieveDb::addCampGx($pid, $gain);
                 $ok = true;
             }
         } else {
-            if (!class_exists('XianhunUpgrade', false)) {
-                $p = dirname(__FILE__) . '/XianhunUpgrade.php';
-                if (is_file($p)) require_once $p;
-            }
+            class_exists('XianhunUpgrade');
             if (class_exists('XianhunUpgrade', false)) {
                 $ok = XianhunUpgrade::prestigeAdd($pid, (int)$it['swid'], $gain, $it['sw_name']);
                 if ($ok) self::writePrestigeIni($pid, $it['sw_name'], XianhunUpgrade::prestigeGet($pid, (int)$it['swid']));
@@ -246,10 +240,7 @@ class PrestigeExchange
         $pid = (int)$pid;
         $need = (int)$n;
         if ($pid <= 0 || $need <= 0) return false;
-        if (!class_exists('XianhunUpgrade', false)) {
-            $p = dirname(__FILE__) . '/XianhunUpgrade.php';
-            if (is_file($p)) require_once $p;
-        }
+        class_exists('XianhunUpgrade');
         if (class_exists('XianhunUpgrade', false) && method_exists('XianhunUpgrade', 'consumeBag')) {
             return XianhunUpgrade::consumeBag($pid, self::GOLD_BEAN_ID, $need, $reason);
         }
@@ -280,9 +271,6 @@ class PrestigeExchange
             $p = dirname(__FILE__) . '/ItemDb.php';
             if (is_file($p)) require_once $p;
         }
-        if (!class_exists('XianhunUpgrade', false)) {
-            $p = dirname(__FILE__) . '/XianhunUpgrade.php';
-            if (is_file($p)) require_once $p;
-        }
+        class_exists('XianhunUpgrade');
     }
 }

@@ -43,7 +43,7 @@ $result = PlayerSqlCompat::query($strsql);
 $iniFile->updItem('玩家信息', ['等级' => $lvl]);
 $iniFile->updItem('玩家信息', ['经验' => $jy3]);
 $iniFile->updItem('玩家信息', ['背包容量' => $bbrlb]);
-require_once __DIR__ . '/../../lib/PlayerDb.php';
+class_exists('PlayerDb');
 PlayerDb::writeLevelStores($wjid, $lvl, $jy3, $bbrlb);
 
 
@@ -83,7 +83,7 @@ $iniFile->updItem('玩家信息', ['红' => $wjxx1[血],'蓝' => $wjxx1[蓝]]);
 
 	} else{
 $iniFile->updItem('玩家信息', ['经验' => $jy2]);
-	require_once __DIR__ . '/../../lib/PlayerDb.php';
+	class_exists('PlayerDb');
 	$__bag = $iniFile->getItem('玩家信息','背包容量');
 	PlayerDb::writeLevelStores($wjid, $lvl, $jy2, $__bag);
 	if($jyts !=""){
