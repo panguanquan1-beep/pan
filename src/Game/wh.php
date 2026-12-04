@@ -1,13 +1,2 @@
 <?php
-///////////////////////////////////游戏失效页面//////////////////////////////////////////
-//echo "<font color=black>当前登录信息已失效请重新</font>"."<a href='xxjyindex.php'><font color=blue>登录</font></a>"."<br>";
-
-include("xxjyindex1.php");
-	
-
-
-?>
-
-
-
-
+echo "<font color=red>每日数据安全备份中请稍等……（预计凌晨 0 点可正常登陆）</font><br>";

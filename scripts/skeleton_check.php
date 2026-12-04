@@ -45,9 +45,10 @@ DbIniStore::setRoot($root);
 $cwd = getcwd();
 chdir($play);
 $gameKey = DbIniStore::pathKey('ache/10000001/user.ini');
-chdir($root);
-$loginKey = DbIniStore::pathKey('ache/10000001/user.ini');
-chdir($cwd === false ? $root : $cwd);
+if ($cwd !== false) {
+    chdir($cwd);
+}
+$loginKey = DbIniStore::pathKey($root . '/ache/10000001/user.ini');
 expect($gameKey === 'fqxy/ache/10000001/user.ini', '游戏会话路径键 fqxy/ache');
 expect($loginKey === 'ache/10000001/user.ini', '登录凭证路径键 ache');
 expect($gameKey !== $loginKey, '两套 user.ini 不是同一条记录');
@@ -332,14 +333,14 @@ expect(LegacySource::shouldRewrite($play . '/Page/xy002.php', 'r'), '玩家页�
 expect(LegacySource::shouldRewrite(dirname(__DIR__) . '/src/Legacy/PlayerDb.php', 'r'), '搬进 src 的旧类仍会在引入时补引号');
 expect(!LegacySource::shouldRewrite(dirname(__DIR__) . '/src/Http/game_front.php', 'r'), '新入口不被当成旧页面改写');
 
-$bare = $root . '/_skel_bare.php';
+$bare = $play . '/_skel_bare.php';
 file_put_contents($bare, "<?php\n\$row = ['ip' => 'ok'];\n\$got = \$row[ip];\n");
 ob_start();
 include $bare;
 $fromInclude = ob_get_clean();
 @unlink($bare);
-expect($got === 'ok', 'legacy 目录里的旧写法能被 include');
-$constFile = $root . '/_skel_const.php';
+expect($got === 'ok', '玩家目录里的旧写法能被 include');
+$constFile = $play . '/_skel_const.php';
 file_put_contents($constFile, "<?php\n\$bag = ['dcmid值' => a5];\n");
 include $constFile;
 @unlink($constFile);
@@ -372,7 +373,7 @@ $readMissing = @fopen('acher/no_such_read/missing.txt', 'r');
 if (is_resource($readMissing)) {
     fclose($readMissing);
 }
-chdir($back === false ? $fqxy : $back);
+chdir($back === false ? $play : $back);
 expect($locked && is_file($lockFile), '缺目录时仍能打开活动锁并加锁');
 expect($readMissing === false && !is_dir($play . '/acher/no_such_read'), '只读打开不会顺手建目录');
 @unlink($lockFile);

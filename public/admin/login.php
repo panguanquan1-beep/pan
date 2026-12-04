@@ -126,7 +126,7 @@ include("../ini/user2_ini.php");
 
 include("../url/url.php");
 
-$xyurl="http://".$xxjyurl."/admin/xxjyindex.php?wjid=$wjid&&pass=$pass1";
+$xyurl="http://".$xxjyurl."/admin/index.php?wjid=$wjid&&pass=$pass1";
 
 
 

@@ -224,7 +224,7 @@ $m=$m+1;
 if ($m<=2) {	
 
 } else{
-include("./xxjyindex2.php");	
+echo "<font color=red>当前 IP 今日已被其他玩家占用（一号一 IP，或者每日凌晨登录刷新 IP）</font><br>";
 exit;
 } 
 	
@@ -233,7 +233,7 @@ exit;
 	
 
 } else{
-include("./xxjyindex3.php");	
+echo "<font color=red>当前 IP 号段已被封禁（请不要使用代理 IP）</font><br>";
 exit;
 } 
 

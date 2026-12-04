@@ -1,13 +1,3 @@
 <?php
-///////////////////////////////////游戏失效页面//////////////////////////////////////////
-//echo "<font color=black>当前登录信息已失效请重新</font>"."<a href='xxjyindex.php'><font color=blue>登录</font></a>"."<br>";
-
-include("xxjyindex.php");
-	
-
-
-?>
-
-
-
-
+echo "<font color=red>当前验证信息失效，请重新登录</font><br>";
+echo "<a href='login.php'><font color=blue>返回登录</font></a><br>";

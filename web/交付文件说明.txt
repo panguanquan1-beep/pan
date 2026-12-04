@@ -1,6 +1,0 @@
-本压缩包按网站 htdocs/ 为覆盖根目录：
-- 压缩包中的 lib/ 覆盖 htdocs/lib/
-- 压缩包中的 fqxy/ 覆盖 htdocs/fqxy/
-- sql/ 中的脚本不复制到网站目录；先在 hxxy 数据库运行 install_menpai_skill_v2.sql。
-
-安装顺序、测试方法和回滚说明见《安装说明.txt》。
