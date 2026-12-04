@@ -124,10 +124,7 @@ class CountrySystem
     public static function ensure()
     {
         if (self::$done) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'schema_country';
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             self::$done = true;
@@ -797,10 +794,7 @@ class CountrySystem
     public static function ensureWarTables()
     {
         if (self::$warTablesDone) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'schema_country_war';
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             self::$warTablesDone = true;

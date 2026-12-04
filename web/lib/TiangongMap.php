@@ -392,10 +392,7 @@ class TiangongMap
         $db = ItemDb::conn();
         if (!$db) return false;
 
-        if (!class_exists('PatchFlag', false)) {
-            $pf = dirname(__FILE__) . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $k = self::FLAG;
         if (class_exists('PatchFlag', false) && (PatchFlag::known($k) || PatchFlag::has($db, $k))) {
             $done = true;

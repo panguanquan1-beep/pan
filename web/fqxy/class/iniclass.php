@@ -4,7 +4,7 @@
  * 保留方法签名以兼容旧页面；所有内容只读写 hxxy.game_state_store，不访问 .ini 文件。
  */
 require_once __DIR__ . '/../../lib/DbIniStore.php';
-require_once __DIR__ . '/../../lib/PlayerStore.php';
+class_exists('PlayerStore');
 
 if (!class_exists('iniFile', false)) {
 class iniFile

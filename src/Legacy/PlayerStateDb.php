@@ -27,7 +27,7 @@ class PlayerStateDb
     {
         if (self::$flushRegistered) return;
         self::$flushRegistered = true;
-        require_once __DIR__ . '/DbIniStore.php';
+        class_exists('DbIniStore');
         DbIniStore::registerFlush();
     }
 

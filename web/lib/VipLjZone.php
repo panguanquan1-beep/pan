@@ -5,7 +5,7 @@
  */
 class_exists('FuliActive');
 class_exists('PlayerDb');
-require_once __DIR__ . '/TianlaoLock.php';
+class_exists('TianlaoLock');
 class_exists('StreetFeat');
 
 class VipLjZone

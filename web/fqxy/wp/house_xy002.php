@@ -20,7 +20,7 @@ if (!class_exists('DbIniStore', false)) {
 require_once __DIR__ . '/house_common.php';
 require_once dirname(dirname(__DIR__)) . '/lib/ItemDb.php';
 require_once __DIR__ . '/../../lib/CurrencyDb.php';
-require_once dirname(dirname(__DIR__)) . '/lib/PlayerStore.php';
+class_exists('PlayerStore');
 
 if (!function_exists('xy2h_h')) {
     function xy2h_h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }

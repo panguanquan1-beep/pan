@@ -90,10 +90,7 @@ class FactionCampItems
     {
         static $done = false;
         if ($done) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = dirname(__FILE__) . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $key = self::patchKey();
         // 进程内已确认过（含测试 prime），不再打开数据库、不再重写 item_def/item_attr。
         if (class_exists('PatchFlag', false) && PatchFlag::known($key)) {

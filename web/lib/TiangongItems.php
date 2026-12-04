@@ -69,10 +69,7 @@ class TiangongItems
     {
         static $done = false;
         if ($done) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = dirname(__FILE__) . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = self::patchKey();
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             $done = true;

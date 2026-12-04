@@ -262,7 +262,7 @@ class DbIniStore
 
     private static function playerStateMatch($path)
     {
-        require_once __DIR__ . '/PlayerStore.php';
+        class_exists('PlayerStore');
         return PlayerStore::match($path);
     }
 

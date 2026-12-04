@@ -1,7 +1,7 @@
 <?php
 /** 根目录旧入口的数据库版 iniFile 兼容适配器。 */
 require_once __DIR__ . '/../lib/DbIniStore.php';
-require_once __DIR__ . '/../lib/PlayerStore.php';
+class_exists('PlayerStore');
 
 if (!class_exists('iniFile', false)) {
     class iniFile

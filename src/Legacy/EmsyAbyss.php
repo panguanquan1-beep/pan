@@ -11,7 +11,7 @@ if (!class_exists('PlayerDb', false)) {
 }
 
 if (!class_exists('BigQty', false)) {
-    require_once hxxy_wan() . '/lib/BigQty.php';
+    class_exists('BigQty');
 }
 
 class EmsyAbyss

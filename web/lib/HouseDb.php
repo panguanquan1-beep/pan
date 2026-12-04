@@ -39,10 +39,7 @@ class HouseDb
             'xy_house_storage' => array('id','player_house_id','player_id','item_id','quantity'),
             'xy_house_log' => array('id','player_id','operator_id','action_code','object_type','object_id','detail')
         );
-        if (!class_exists('PatchFlag', false)) {
-            $pf = dirname(__FILE__) . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'house_sch_' . md5(serialize($required));
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             return self::$schemaReady = true;

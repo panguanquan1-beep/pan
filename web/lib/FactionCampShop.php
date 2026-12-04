@@ -11,7 +11,7 @@ class_exists('PlayerDb');
 require_once __DIR__ . '/FactionCampItems.php';
 
 if (!class_exists('BigQty', false)) {
-    require_once __DIR__ . '/BigQty.php';
+    class_exists('BigQty');
 }
 
 class FactionCampShop

@@ -6,11 +6,11 @@ require_once __DIR__ . '/wan.php';
  * 文案以 feat20261112 实录为准。PHP 5.6。
  */
 class_exists('FuliActive');
-require_once hxxy_wan() . '/lib/TianlaoLock.php';
+class_exists('TianlaoLock');
 class_exists('QuestDb');
 require_once __DIR__ . '/ItemDb.php';
 class_exists('PlayerDb');
-require_once hxxy_wan() . '/lib/Lunhui.php';
+class_exists('Lunhui');
 class_exists('WucaiTrial');
 require_once hxxy_wan() . '/lib/HouseDb.php';
 require_once __DIR__ . '/CurrencyDb.php';

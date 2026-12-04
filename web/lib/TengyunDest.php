@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/TianlaoLock.php';
+class_exists('TianlaoLock');
 /**
  * 腾云符目的地（2026-11-12 实录排版）。
  * 点底栏【腾云】先扣 1 张腾云符（物品 2），再进入本菜单。

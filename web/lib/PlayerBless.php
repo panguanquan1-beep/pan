@@ -413,10 +413,7 @@ ON DUPLICATE KEY UPDATE
     {
         static $done = false;
         if ($done) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $key = self::patchKey();
         if (class_exists('PatchFlag', false) && PatchFlag::known($key)) {
             $done = true;

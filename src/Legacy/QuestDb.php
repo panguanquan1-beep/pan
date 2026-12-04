@@ -152,10 +152,7 @@ class QuestDb
     {
         static $done = false;
         if ($done) return;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = hxxy_wan() . '/lib/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'quest_yucun_0437';
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             $done = true;
@@ -204,10 +201,7 @@ class QuestDb
     {
         static $done = false;
         if ($done) return;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = hxxy_wan() . '/lib/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'quest_yucun_0438';
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             $done = true;

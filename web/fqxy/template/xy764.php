@@ -4,7 +4,7 @@
  * PHP 5.6。
  */
 require_once __DIR__ . '/../../lib/TengyunDest.php';
-require_once __DIR__ . '/../../lib/TianlaoLock.php';
+class_exists('TianlaoLock');
 
 $ininalock = $wjid . "_lock" . ".txt";
 include("./ini/zsini.php");

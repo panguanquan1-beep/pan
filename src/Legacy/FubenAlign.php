@@ -185,7 +185,7 @@ class FubenAlign
     {
         $id = self::itemIdByName($name);
         if ($id <= 0) return false;
-        if (!class_exists('BigQty', false)) require_once hxxy_wan() . '/lib/BigQty.php';
+        if (!class_exists('BigQty', false)) class_exists('BigQty');
         return ItemDb::consume($pid, $id, BigQty::norm($qty), $reason, $op) !== false;
     }
 
@@ -193,7 +193,7 @@ class FubenAlign
     {
         $id = self::itemIdByName($name);
         if ($id <= 0) return 0;
-        if (!class_exists('BigQty', false)) require_once hxxy_wan() . '/lib/BigQty.php';
+        if (!class_exists('BigQty', false)) class_exists('BigQty');
         return BigQty::compat(ItemDb::qty($pid, $id));
     }
 

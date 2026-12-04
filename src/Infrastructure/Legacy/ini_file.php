@@ -15,7 +15,7 @@ if (!class_exists('iniFile', false)) {
         {
             $this->iniFilePath = $iniFilePath;
             if (!class_exists('PlayerStore', false)) {
-                require_once \Hxxy\Config\AppConfig::legacyRoot() . '/lib/PlayerStore.php';
+                class_exists('PlayerStore');
             }
             $this->store = PlayerStore::match($iniFilePath);
             $this->iniFileHandle = $this->store

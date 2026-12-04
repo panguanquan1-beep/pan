@@ -69,10 +69,7 @@ class LibaiCampGuide
         if ($done) {
             return;
         }
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = self::patchKey();
         if (!class_exists('QuestDb', false)) {
             class_exists('QuestDb');

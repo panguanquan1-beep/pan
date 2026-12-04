@@ -7,7 +7,7 @@
 require_once dirname(dirname(__DIR__)) . '/lib/HouseDb.php';
 require_once dirname(dirname(__DIR__)) . '/lib/ItemDb.php';
 require_once dirname(dirname(__DIR__)) . '/lib/CurrencyDb.php';
-require_once dirname(dirname(__DIR__)) . '/lib/PlayerStore.php';
+class_exists('PlayerStore');
 
 if (!function_exists('hm_h')) {
     function hm_h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }

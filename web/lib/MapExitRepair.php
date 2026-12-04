@@ -25,10 +25,7 @@ class MapExitRepair
             return;
         }
 
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $k = self::FLAG;
         // 海底莽林地图连通修复：独立版本标记，不受旧补丁标记影响。
         self::ensureHdmlConnectivity($db);
@@ -126,10 +123,7 @@ class MapExitRepair
     private static function ensureHdmlConnectivity($db)
     {
         $flag = 'hdml_connectivity_20261120';
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
 
         // from dtx,dty,dir => to dtx,dty；to_dtx 为 null 表示仍在当前地图区域。

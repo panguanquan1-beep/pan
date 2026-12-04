@@ -89,10 +89,7 @@ class ConditionalBadgeDb
         if ($done) {
             return;
         }
-        if (!class_exists('PatchFlag', false)) {
-            $pf = __DIR__ . '/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'badge_' . md5(serialize(self::$GM_DEFS));
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             $done = true;

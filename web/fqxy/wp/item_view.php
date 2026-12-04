@@ -45,10 +45,7 @@ if (!function_exists('iv_link')) {
 
     function iv_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
     function iv_qty($v) {
-        if (!class_exists('BigQty', false)) {
-            $f = dirname(__FILE__) . '/../../lib/BigQty.php';
-            if (is_file($f)) require_once $f;
-        }
+        class_exists('BigQty');
         return class_exists('BigQty', false) ? BigQty::show($v) : preg_replace('/[^0-9\-]/', '', (string)$v);
     }
 

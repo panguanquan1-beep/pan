@@ -4,8 +4,8 @@
  * 旧页面使用的历史路径只用于识别玩家和状态类别；数据本身只存 player_state_kv。
  * 不读写磁盘 INI，不访问 game_state_store.raw_text。
  */
-require_once __DIR__ . '/DbIniStore.php';
-require_once __DIR__ . '/PlayerStateDb.php';
+class_exists('DbIniStore');
+class_exists('PlayerStateDb');
 
 class PlayerStore
 {

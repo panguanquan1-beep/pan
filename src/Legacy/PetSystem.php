@@ -43,10 +43,7 @@ class PetSystem
     {
         static $done = false;
         if ($done) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = hxxy_wan() . '/lib/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'pet_' . md5('cwjy|cwzy|cwmrjn|xy_player_cwjn|xy_player_cw_bonus|hundun11518');
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             $done = true;

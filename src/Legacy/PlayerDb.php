@@ -34,10 +34,7 @@ class PlayerDb
     {
         static $done = false;
         if ($done) return true;
-        if (!class_exists('PatchFlag', false)) {
-            $pf = hxxy_wan() . '/lib/PatchFlag.php';
-            if (is_file($pf)) require_once $pf;
-        }
+        class_exists('PatchFlag');
         $flag = 'player_kv_v_text';
         if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
             $done = true;

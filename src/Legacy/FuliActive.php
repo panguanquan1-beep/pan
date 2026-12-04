@@ -8,7 +8,7 @@ require_once __DIR__ . '/wan.php';
 class_exists('PlayerDb');
 require_once __DIR__ . '/ItemDb.php';
 require_once hxxy_wan() . '/lib/RuyiDb.php';
-require_once hxxy_wan() . '/lib/TianlaoLock.php';
+class_exists('TianlaoLock');
 
 class FuliActive
 {

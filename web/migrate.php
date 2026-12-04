@@ -18,8 +18,8 @@ if (PHP_SAPI !== 'cli') {
 set_time_limit(0);
 ignore_user_abort(true);
 require_once $root . '/lib/DbIniStore.php';
-require_once $root . '/lib/PlayerStore.php';
-require_once $root . '/lib/PlayerStateDb.php';
+class_exists('PlayerStore');
+class_exists('PlayerStateDb');
 
 $db = DbIniStore::conn();
 $ddl = array();
