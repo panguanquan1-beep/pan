@@ -147,8 +147,19 @@ include("./State/user_ini.php");
 $jcmz = $playerStateIni->getItem('玩家信息','玩家名字');
 $jcmp = $playerStateIni->getItem('玩家信息','门派');
 $jcxb = $playerStateIni->getItem('玩家信息','性别');
-$jcok = (($jcmp >= 1) || ($iniFile->getItem('开局','完成') == '1'));
-if($jcmz==""||!$jcok||$jcxb==0){
+$storyDone = ($iniFile->getItem('开局','完成') == '1');
+if ($storyDone) {
+    if (trim((string) $jcmz) === '') {
+        $jcmz = '玩家' . (int) $wjid;
+        $playerStateIni->updItem('玩家信息', ['玩家名字' => $jcmz]);
+    }
+    if ((int) $jcxb === 0) {
+        $jcxb = 1;
+        $playerStateIni->updItem('玩家信息', ['性别' => 1]);
+    }
+}
+$jcok = (($jcmp >= 1) || $storyDone);
+if(!$storyDone && ($jcmz==""||!$jcok||$jcxb==0)){
 $__storyNext = (int) $iniFile->getItem('开局', '下一步');
 if ($__storyNext > 0 && $iniFile->getItem('开局', '完成') != '1') {
     $npcc = $__storyNext;

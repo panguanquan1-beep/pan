@@ -44,7 +44,7 @@ if($_POST['submit']){
                 include("./Sql/mysql.php");
                 $q2 = "all_zt";
                 PlayerSqlCompat::query("set names utf8");
-                $sql1 = PlayerSqlCompat::query("select username from $q2 where username='$wjtake'",$conn);
+                $sql1 = PlayerSqlCompat::query("select username from $q2 where username='$wjtake' and wjid<>$wjid",$conn);
                 $info1 = @mysql_fetch_array($sql1);
                 $pdbp2 = $info1['username'];
                 
@@ -56,6 +56,15 @@ if($_POST['submit']){
                     $iniFile->updItem('玩家信息', ['玩家名字' => $wjtake, '性别' => $wjsex]);
                     
                     include("./State/user_ini.php");
+                    if ($iniFile->getItem('开局', '完成') == '1') {
+                        $cmdd = 2;
+                        $npcc = 0;
+                        $iniFile->updItem('验证信息', ['cmid值' => 2]);
+                        include("./State/jsini.php");
+                        include("Page/xy002.php");
+                        include("./Table/pz01.php");
+                        exit;
+                    }
                     $cmdd = 295;
                     $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);    
                     
