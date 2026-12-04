@@ -317,6 +317,18 @@ if (DbIniStore::fileExists($file)) {
         }
 
         include './State/user_ini.php';
+        if ((string) $iniFile->getItem('开局', '完成') !== '1' && ((int) $cmdd === 334 || (int) $cmdd === 298)) {
+            $__named = false;
+            $__ztNow = new iniFile('ache/' . (int) $wjid . '/zt.ini');
+            $__named = trim((string) $__ztNow->getItem('玩家信息', '玩家名字')) !== '';
+            if ($__named || (int) $cmdd === 334) {
+                $__storyNext = (int) $iniFile->getItem('开局', '下一步');
+                $cmdd = 295;
+                $npcc = $__storyNext > 0 ? $__storyNext : 2;
+                $iniFile->updItem('验证信息', ['cmid值' => 295]);
+                $iniFile->updItem('最后页面id', ['页面id' => 295, 'npcid' => $npcc]);
+            }
+        }
         $bugstime1 = calc($stime1, '10', 'mul');
         $bugx = $iniFile->getItem('地图坐标', 'x');
         $bugy = $iniFile->getItem('地图坐标', 'y');
