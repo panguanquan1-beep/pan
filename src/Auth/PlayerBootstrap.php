@@ -7,6 +7,7 @@ namespace Hxxy\Auth;
 use Hxxy\Config\AppConfig;
 use Hxxy\Infrastructure\Db\ConnectionKind;
 use Hxxy\Infrastructure\Db\Database;
+use Hxxy\Player\IdService;
 use PDO;
 
 /**
@@ -23,7 +24,7 @@ final class PlayerBootstrap
     /** @return array{} */
     public function ensure(int $wjid): array
     {
-        if ($wjid <= 10000000) {
+        if (!IdService::isValidPlayerId($wjid)) {
             return [];
         }
         $db = Database::pdo(ConnectionKind::Game);
@@ -31,8 +32,8 @@ final class PlayerBootstrap
         $you->execute([$wjid]);
         if ($you->fetchColumn() === false) {
             $db->prepare(
-                "INSERT INTO all_zt (wjid,username,sex,tx,peiou,peiouid,zzmz,zzid,zzfl,dj,mpp,bpmz,bpid,vip,vipjy,gsrl,bbrl,ckrl,emz,lh) VALUES (?,'','0','','',0,'',0,0,1,0,'',0,0,0,500,1000000,50000000,0,0)"
-            )->execute([$wjid]);
+                "INSERT INTO all_zt (wjid,username,sex,tx,peiou,peiouid,zzmz,zzid,zzfl,dj,mpp,bpmz,bpid,vip,vipjy,gsrl,bbrl,ckrl,emz,lh) VALUES (?,?,'0','','',0,'',0,0,1,0,'',0,0,0,500,1000000,50000000,0,0)"
+            )->execute([$wjid, $this->ming($wjid)]);
         }
         $yin = $db->prepare('SELECT 1 FROM all_yl WHERE wjid = ? LIMIT 1');
         $yin->execute([$wjid]);
@@ -63,6 +64,19 @@ final class PlayerBootstrap
         \PlayerDb::syncChar($wjid);
 
         return [];
+    }
+
+    private function ming(int $wjid): string
+    {
+        try {
+            $acc = Database::pdo(ConnectionKind::Account);
+            $st = $acc->prepare('SELECT name FROM o_user_list WHERE uid = ? LIMIT 1');
+            $st->execute([IdService::uidFromPlayerId($wjid)]);
+            $name = $st->fetchColumn();
+            return is_string($name) ? $name : '';
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     private function youBiao(PDO $db, string $table): bool

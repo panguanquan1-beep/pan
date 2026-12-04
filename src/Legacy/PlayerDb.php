@@ -153,7 +153,7 @@ class PlayerDb
     public static function syncChar($pid, $base = null)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return false;
         $st = self::q(
             "INSERT INTO player_char (player_id) SELECT wjid FROM all_zt WHERE wjid=? ON DUPLICATE KEY UPDATE player_id=VALUES(player_id)",
             'i', array($pid)
@@ -187,7 +187,7 @@ class PlayerDb
     public static function syncCharFromState($pid, $file, $data)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000 || !in_array($file, array('zt', 'ztt'), true) || !is_array($data)) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid) || !in_array($file, array('zt', 'ztt'), true) || !is_array($data)) return false;
         if (!self::syncChar($pid)) return false;
         $section = isset($data['玩家信息']) && is_array($data['玩家信息']) ? $data['玩家信息'] : array();
         if (!$section) return true;
@@ -308,7 +308,7 @@ class PlayerDb
     {
 
         $pid = (int)$pid;
-        if ($pid <= 10000000) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return false;
         $st = self::q("SELECT player_id FROM player_char WHERE player_id=? LIMIT 1", 'i', array($pid));
         if (!$st) return false;
         $r = $st->get_result()->fetch_assoc();
@@ -351,7 +351,7 @@ class PlayerDb
     {
         $pid = (int)$pid;
         $amount = (int)$amount;
-        if ($pid <= 10000000 || $amount <= 0) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid) || $amount <= 0) return false;
 
         $st = self::q(
             "UPDATE all_zt SET bbrl=COALESCE(bbrl,0)+? WHERE wjid=?",
@@ -382,7 +382,7 @@ class PlayerDb
         $level = max(1, (int)$level);
         $exp = (string)$exp;
         $bag = (int)$bag;
-        if ($pid <= 10000000) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return false;
         $st = self::q("UPDATE player_char SET level=?,exp=? WHERE player_id=?", 'isi', array($level, $exp, $pid));
         if ($st) $st->close();
         $st = self::q("UPDATE all_zt SET dj=?,bbrl=? WHERE wjid=?", 'iii', array($level, $bag, $pid));
@@ -436,7 +436,7 @@ class PlayerDb
     public static function reconcileLevel($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) return 0;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return 0;
         if (!self::ensureCharRow($pid)) return 0;
         $st = self::q(
             "SELECT z.dj AS dj,z.bbrl,pc.level,pc.exp
@@ -493,7 +493,7 @@ class PlayerDb
     {
         $pid = (int)$pid;
         $n = (int)$n;
-        if ($pid <= 10000000 || $n <= 0) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid) || $n <= 0) return false;
         if (!self::ensureCharRow($pid)) return false;
         $st = self::q(
             "SELECT z.dj AS legacy_level,z.bbrl,pc.level,pc.exp
@@ -543,7 +543,7 @@ class PlayerDb
     {
         $pid = (int)$pid;
         $n = preg_replace('/\D/', '', (string)$n);
-        if ($pid <= 10000000 || $n === '' || $n === '0') return 0;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid) || $n === '' || $n === '0') return 0;
         if (!self::ensureCharRow($pid)) return false;
         if (class_exists(\Hxxy\Player\BagService::class, true)) {
             $jing = \Hxxy\Player\BagService::kai()->faJingYanXian($pid, $n, (int)$maxLevelUps, (bool)$discardRemainderOnLevelUp);
@@ -621,7 +621,7 @@ class PlayerDb
         $pid = (int)$pid;
         $perUse = preg_replace('/\D/', '', (string)$perUse);
         $uses = (int)$uses;
-        if ($pid <= 10000000 || $perUse === '' || $perUse === '0' || $uses <= 0) return 0;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid) || $perUse === '' || $perUse === '0' || $uses <= 0) return 0;
         if (!self::ensureCharRow($pid)) return false;
 
         $st = self::q(
@@ -682,7 +682,7 @@ class PlayerDb
     public static function fillHpMp($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return false;
         $play = hxxy_play();
         if (!is_dir($play)) return false;
         if (!class_exists('DbIniStore', false)) {

@@ -130,7 +130,7 @@ if (!DbIniStore::fileExists($file)) {
 }
 
 $iniFile = new iniFile($file);
-if (isset($wjid) && (int)$wjid > 10000000) {
+if (isset($wjid) && \Hxxy\Player\IdService::isValidPlayerId((int)$wjid)) {
     class_exists('PlayerDb');
     PlayerDb::reconcileLevel((int)$wjid);
     $iniFile = new iniFile($file);
