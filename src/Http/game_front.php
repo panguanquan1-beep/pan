@@ -279,16 +279,25 @@ if (DbIniStore::fileExists($file)) {
                     $cmdd = 2;
                     $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);
                 } else {
-                    include './State/zt_ini.php';
-                    $jcmz = $iniFile->getItem('玩家信息', '玩家名字');
-                    if ($jcmz == '') {
-                        $cmdd = 298;
+                    $__storyNext = (int) $iniFile->getItem('开局', '下一步');
+                    $__storyDone = (string) $iniFile->getItem('开局', '完成');
+                    if ($__storyNext > 0 && $__storyDone !== '1') {
+                        $cmdd = 295;
+                        $npcc = $__storyNext;
+                        $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);
+                        $iniFile->updItem('最后页面id', ['页面id' => $cmdd, 'npcid' => $__storyNext]);
                     } else {
-                        $cmdd = 334;
+                        include './State/zt_ini.php';
+                        $jcmz = $iniFile->getItem('玩家信息', '玩家名字');
+                        if ($jcmz == '') {
+                            $cmdd = 298;
+                        } else {
+                            $cmdd = 334;
+                        }
+                        $__userIniMp = isset($__userIniMp) ? $__userIniMp : new iniFile('ache/' . $wjid . '/user.ini');
+                        $iniFile = $__userIniMp;
+                        $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);
                     }
-                    $__userIniMp = isset($__userIniMp) ? $__userIniMp : new iniFile('ache/' . $wjid . '/user.ini');
-                    $iniFile = $__userIniMp;
-                    $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);
                 }
             }
         }

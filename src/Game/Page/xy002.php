@@ -149,6 +149,13 @@ $jcmp = $playerStateIni->getItem('玩家信息','门派');
 $jcxb = $playerStateIni->getItem('玩家信息','性别');
 $jcok = (($jcmp >= 1) || ($iniFile->getItem('开局','完成') == '1'));
 if($jcmz==""||!$jcok||$jcxb==0){
+$__storyNext = (int) $iniFile->getItem('开局', '下一步');
+if ($__storyNext > 0 && $iniFile->getItem('开局', '完成') != '1') {
+    $npcc = $__storyNext;
+    include("Page/xy295.php");
+    include("./Table/pz01.php");
+    return;
+}
 
 if($jcxb==0 || $jcmz==""){ 
     // 只要缺名字或性别，全部统一去 297 页面一次性填完

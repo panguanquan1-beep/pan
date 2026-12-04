@@ -6,24 +6,37 @@ if($zsspd==1){
 
 include("./State/zt_ini.php");
 $sex=($iniFile->getItem('玩家信息','性别'));
+$__story = new iniFile('ache/' . (int) $wjid . '/user.ini');
+if ((int) $npcc === 0) {
+    $__saved = (int) $__story->getItem('开局', '下一步');
+    if ($__saved > 0 && $__story->getItem('开局', '完成') != '1') {
+        $npcc = $__saved;
+    }
+}
+$__rememberNext = function ($n) use ($__story) {
+    $__story->updItem('开局', ['下一步' => (int) $n]);
+};
 
 if($npcc ==0){
 	$img='pic/login/img1.png';
 	echo '<img src="'.$img.' "alt="图片"/><br>';
 	echo "<font color=black>大唐年间，妖魔四起，无数百姓处于水深火热之中！</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=2;
+	$__rememberNext(2);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>天兵下凡</font></a><br>";
 } elseif($npcc ==2){
 	$img='pic/login/img2.png';
 	echo '<img src="'.$img.' "alt="图片"/><br>';
 	echo "<font color=black>十万天兵天将与众妖魔战斗的难解难分！</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=99;
+	$__rememberNext(99);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>五道杠,前来相助</font></a><br>";
 } elseif($npcc ==99){
 	$img='pic/login/img3.png';
 	echo '<img src="'.$img.' "alt="图片"/><br>';
 	echo "<font color=black>不断有英雄侠女从亿万百姓中脱颖而出，踏上降妖除魔的征程！</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=100;
+	$__rememberNext(100);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>开始征程</font></a><br>";
 } elseif($npcc ==100){
 	echo "<font color=black>你正睡得昏昏沉沉中……</font><br>";
@@ -34,11 +47,13 @@ if($npcc ==0){
 	echo "<font color=black>哇哇！妖怪啊~</font><br>";
 	echo "<font color=black>妖怪，既然落在你的手里，要杀要剐不用多说！</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=101;
+	$__rememberNext(101);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>村民</font></a><br>";
 } elseif($npcc ==101){
 	(new iniFile('ache/'.$wjid.'/user.ini'))->updItem('开局',array('梦醒'=>'1'));
 	echo "<font color=black>村民：什么妖怪啊~ 小子，又在做你的大侠梦了吧？村长在找你呢，快去村长家找村长吧。(往左一步就是村长家了)</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=102;
+	$__rememberNext(102);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回游戏</font></a><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=102;
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回场景</font></a><br>";
@@ -51,15 +66,17 @@ if($npcc ==0){
 	echo "<font color=black>哇哇！妖怪啊~</font><br>";
 	echo "<font color=black>妖怪，既然落在你的手里，要杀要剐不用多说！</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=101;
+	$__rememberNext(101);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue><font color=red>!</font>村民</font></a><br>";
 	echo "<font color=black>心想：刚才那是梦？可怎么会这么真实呢！</font><br>";
 	echo "<font color=black>先不管这些了，还是先去村长家找村长吧。</font><br>";
 	echo "<font color=black>请选择出口</font><br>";
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=295; $npc[]=103;
+	$__rememberNext(103);
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>左:村长家</font></a><br>";
 } elseif($npcc ==103){
 	$uf = new iniFile('ache/'.$wjid.'/user.ini');
-	$uf->updItem('开局',array('完成'=>'1'));
+	$uf->updItem('开局',array('完成'=>'1','下一步'=>'0'));
 	$uf->updItem('地图坐标',array('x'=>'0','y'=>'1')); // 村长家（渔村广场为 0,0）
 	if ($uf->getItem('开局','礼包') != '1') {
 		class_exists('PlayerDb');
