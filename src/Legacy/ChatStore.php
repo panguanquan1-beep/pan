@@ -453,12 +453,12 @@ class ChatStore
         $wjid = $toPid;
         $GLOBALS['wjid'] = $toPid;
         $cwd = getcwd();
-        $fq = self::fqxy();
-        if ($cwd !== $fq) {
-            @chdir($fq);
+        $play = hxxy_play();
+        if ($cwd !== $play) {
+            @chdir($play);
         }
-        include_once $fq . '/ini/hy_ini.php';
-        if ($cwd && $cwd !== $fq) {
+        include_once $play . '/State/hy_ini.php';
+        if ($cwd && $cwd !== $play) {
             @chdir($cwd);
         }
         if ($oldWjid !== null) $GLOBALS['wjid'] = $oldWjid;
@@ -483,12 +483,12 @@ class ChatStore
         $wjid = $pid;
         $GLOBALS['wjid'] = $pid;
         $cwd = getcwd();
-        $fq = self::fqxy();
-        if ($cwd !== $fq) {
-            @chdir($fq);
+        $play = hxxy_play();
+        if ($cwd !== $play) {
+            @chdir($play);
         }
-        include_once $fq . '/ini/zt_ini.php';
-        if ($cwd && $cwd !== $fq) {
+        include_once $play . '/State/zt_ini.php';
+        if ($cwd && $cwd !== $play) {
             @chdir($cwd);
         }
         if ($oldWjid !== null) $GLOBALS['wjid'] = $oldWjid;

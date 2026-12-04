@@ -13,6 +13,6 @@ for ($i = 0; $i < 6; $i++) {
     }
     $dir = $parent;
 }
-$c = include __DIR__ . '/../fqxy/npc/data/combat_stats.php'; NpcStore::replaceCombat($c);
-$d = include __DIR__ . '/../fqxy/npc/data/dialogue.php'; NpcStore::replaceDialogue($d);
+$c = include dirname(__DIR__, 2) . '/src/Game/Dialogue/data/combat_stats.php'; NpcStore::replaceCombat($c);
+$d = include dirname(__DIR__, 2) . '/src/Game/Dialogue/data/dialogue.php'; NpcStore::replaceDialogue($d);
 echo "monster_def=" . count($c) . " npc_info=" . count($d) . "\n";

@@ -331,10 +331,10 @@ class PlayerDb
 
     private static function openZtIni($pid)
     {
-        $base = hxxy_wan() . '/fqxy';
         class_exists('DbIniStore');
-        if (!class_exists('iniFile', false) && is_file($base . '/class/iniclass.php')) {
-            require_once $base . '/class/iniclass.php';
+        $iniClass = hxxy_play() . '/Runtime/iniclass.php';
+        if (!class_exists('iniFile', false) && is_file($iniClass)) {
+            require_once $iniClass;
         }
         if (!class_exists('iniFile', false)) return null;
         $path = self::ztIniPath($pid);
@@ -683,8 +683,8 @@ class PlayerDb
     {
         $pid = (int)$pid;
         if ($pid <= 10000000) return false;
-        $fqxy = hxxy_wan() . '/fqxy';
-        if (!is_dir($fqxy)) return false;
+        $play = hxxy_play();
+        if (!is_dir($play)) return false;
         if (!class_exists('DbIniStore', false)) {
             class_exists('DbIniStore');
         }
@@ -696,11 +696,11 @@ class PlayerDb
         $GLOBALS['wjid'] = $pid;
         global $wjid, $wjxx1, $iniFile;
         $wjid = $pid;
-        chdir($fqxy);
-        include $fqxy . '/wj/ztt.php';
+        chdir($play);
+        include $play . '/Battle/ztt.php';
         $hp = (isset($wjxx1) && is_array($wjxx1) && isset($wjxx1['血'])) ? (int)$wjxx1['血'] : 0;
         $mp = (isset($wjxx1) && is_array($wjxx1) && isset($wjxx1['蓝'])) ? (int)$wjxx1['蓝'] : 0;
-        include $fqxy . '/ini/zt_ini.php';
+        include $play . '/State/zt_ini.php';
         if ($hp < 1 || $mp < 1) {
             $info = (isset($iniFile) && is_object($iniFile)) ? $iniFile->getCategory('玩家信息') : array();
             $lv = (is_array($info) && isset($info['等级'])) ? max(1, (int)$info['等级']) : 1;

@@ -529,7 +529,7 @@ class ConditionalBadgeDb
         $result = $db->query($sql);
         if (!$result) return '';
 
-        $gameRoot = dirname(__DIR__, 2) . '/web' . '/fqxy';
+        $gameRoot = dirname(__DIR__, 2) . '/public';
         $html = '';
         $gmKeys = null;
 
@@ -574,7 +574,7 @@ class ConditionalBadgeDb
             if ($height < 12 || $height > 120) $height = 36;
             $name = isset($row['badge_name']) ? (string)$row['badge_name'] : '';
             $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-            $src = '/fqxy/' . ltrim($image, '/');
+            $src = '/' . ltrim($image, '/');
             // 图片更新后立即生效；卷轴展开类动图（只播一次）每次打开页面都重新播放
             $src .= '?v=' . @filemtime($gameRoot . '/' . $image);
             if (isset($row['badge_key']) && $row['badge_key'] === 'xyxxz') {

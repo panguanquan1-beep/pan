@@ -69,7 +69,7 @@ class CouplePrestige
         class_exists('DbIniStore');
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile('ache/' . (int)$pid . '/sw.ini')) return;
         if (!class_exists('iniFile', false)) {
-            $p = dirname(__DIR__, 2) . '/web' . '/class/iniclass.php';
+            $p = dirname(__DIR__, 2) . '/src/Game/Runtime/iniclass.php';
             if (is_file($p)) require_once $p;
         }
         if (!class_exists('iniFile', false)) return;

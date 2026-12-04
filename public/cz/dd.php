@@ -15,7 +15,7 @@ if (!class_exists('PlayerSqlCompat', false)) {
 
 if($wjid >=10000000){	
 //写入数据库
-include("../Sql/mysql.php");//调用数据库连接 
+include dirname(__DIR__, 2) . "/src/Game/Sql/mysql.php";//调用数据库连接 
  //获取最大值
 $q2="all_cz";
 $sql1=PlayerSqlCompat::query("select MAX(id) from $q2");

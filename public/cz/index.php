@@ -164,9 +164,8 @@ border: 1px solid #ED6603;
 			<p>充值比例：1：10</p>
 			<div class="line"></div>
 			<p style="color: #FC6205;">充值介绍：小轩自助充值系统是自主开发的充值系统如遇到充值已付款未到帐请联系客服QQ:137154720进行处理</p>
-
 			<p style="color: #FC6205;">充值提醒：目前小轩充值系统已完善充值时间请在08:00-00:00进行00:00充值的第二天早上08:00到账</p>
-
+			
 			<div class="line"></div>
 			
 		</div>	
@@ -200,13 +199,13 @@ border: 1px solid #ED6603;
 
 echo "<font color=black>请选择：</font>";
 $sid=$_GET['sid'];
-
-echo "<a href=index.php?uid=$wjid&&sid=$sid><font color=blue>【支付宝】</font></a>";
-echo "<font color=black>【微信】</font>"."</br>";
+echo "<font color=black>【支付宝】</font>";
 
 
+
+echo "<a href=index1.php?uid=$wjid&&sid=$sid><font color=blue>【微信】</font></a>"."<br>";
 echo "<font color=black>==========</font>"."<br>";
-echo "<font color=red>【支付方式】：已选择【微信】</font>"."<br>";
+echo "<font color=red>【支付方式】：已选择【支付宝】</font>"."<br>";
 
 
 
@@ -220,14 +219,14 @@ $sid=$_GET['sid'];
 <p>快捷充值金额：<span id="amterror" style="color: #FC6205;"></span></p>	
 <form name="form1" method="post" action="pay.php?cny=???">
 <div class="cz_amt">	
-<input name="Button1" type="submit"class="amtd" value="100元" onclick="document.form1.action='wpay.php?cny=100&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button2" type="submit"class="amtd" value="200元" onclick="document.form1.action='wpay.php?cny=200&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button3" type="submit"class="amtd" value="50元" onclick="document.form1.action='wpay.php?cny=50&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button4" type="submit"class="amtd" value="10元" onclick="document.form1.action='wpay.php?cny=10&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button5" type="submit"class="amtd" value="500元" onclick="document.form1.action='wpay.php?cny=500&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button6" type="submit"class="amtd" value="1000元" onclick="document.form1.action='wpay.php?cny=1000&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button7" type="submit"class="amtd" value="2000元" onclick="document.form1.action='wpay.php?cny=2000&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
-<input name="Button8" type="submit"class="amtd" value="20元" onclick="document.form1.action='wpay.php?cny=20&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button1" type="submit"class="amtd" value="100元" onclick="document.form1.action='pay.php?cny=100&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button2" type="submit"class="amtd" value="200元" onclick="document.form1.action='pay.php?cny=200&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button3" type="submit"class="amtd" value="50元" onclick="document.form1.action='pay.php?cny=50&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button4" type="submit"class="amtd" value="10元" onclick="document.form1.action='pay.php?cny=10&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button5" type="submit"class="amtd" value="500元" onclick="document.form1.action='pay.php?cny=500&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button6" type="submit"class="amtd" value="1000元" onclick="document.form1.action='pay.php?cny=1000&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button7" type="submit"class="amtd" value="2000元" onclick="document.form1.action='pay.php?cny=2000&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
+<input name="Button8" type="submit"class="amtd" value="20元" onclick="document.form1.action='pay.php?cny=20&&uid=<?echo $wjid;?>&&sid=<?echo $sid;?>'">
 
 
 
@@ -264,7 +263,7 @@ include("../url/url.php");
 ?>
  <?
 include("../url/url.php");
-echo "<a href=http://".$url."/fqxy/xy.php?uid=$wjid&&cmd=2&&sid=$sid><font color=blue>返回游戏</font></a>"."<br>";
+echo "<a href=http://".$url."/xy.php?uid=$wjid&&cmd=2&&sid=$sid><font color=blue>返回游戏</font></a>"."<br>";
 ?>
 
 </div>

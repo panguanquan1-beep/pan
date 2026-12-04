@@ -1436,9 +1436,7 @@ class CountrySystem
 
     public static function teleport($pid, $dtx, $dty)
     {
-        $dir = dirname(__DIR__, 2) . '/web' . '/fqxy/ache/' . (int)$pid;
-        if (!is_dir($dir)) @mkdir($dir, 0777, true);
-        $ini = new iniFile($dir . '/user.ini');
+        $ini = new iniFile(dirname(__DIR__, 2) . '/web/fqxy/ache/' . (int)$pid . '/user.ini');
         $ini->updItem('地图坐标', array('x' => (int)$dtx, 'y' => (int)$dty));
         return true;
     }
