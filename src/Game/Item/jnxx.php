@@ -36,20 +36,12 @@ if ($jnidd == 1) {
 } elseif ($jnidd == 8) {
     $jnmz = '十二叉';
     $jnms = '风波十二叉。';
-} elseif ($jnidd == 9) {
-    $jnmz = '佛光普度'; $jnms = '普陀山专用特殊技能';
-} elseif ($jnidd == 10) {
-    $jnmz = '如来神掌'; $jnms = '普陀山专用特殊技能';
 } elseif ($jnidd == 11) {
     $jnmz = '天师正道';
     $jnms = '天师正道。';
 } elseif ($jnidd == 12) {
     $jnmz = '五雷咒';
     $jnms = '五雷咒。';
-} elseif ($jnidd == 13) {
-    $jnmz = '迷魂心法'; $jnms = '月宫专用特殊技能';
-} elseif ($jnidd == 14) {
-    $jnmz = '回梦心法'; $jnms = '月宫专用特殊技能';
 } elseif ($jnidd == 15) {
     $jnmz = '查看'; $jnms = '观察敌人的详细情况';
 } elseif (MenpaiSkillSystem::isSectSkill($jnidd)) {

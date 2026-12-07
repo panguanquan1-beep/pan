@@ -247,17 +247,28 @@ check(str_contains($choose, '月宫（生命）') && str_contains($choose, '只�
     && in_array(3, $npc, true) && in_array(5, $npc, true) && in_array(97, $npc, true),
     '拜师页有月宫和普陀山，可以返回十字街头');
 $kit = (new ReflectionClass(\Hxxy\Module\Menpai\Gate::class))->getReflectionConstant('KIT')->getValue();
-$fo = MenpaiSkillSystem::skill(107);
-$ru = MenpaiSkillSystem::skill(108);
-$mi = MenpaiSkillSystem::skill(109);
-$hui = MenpaiSkillSystem::skill(110);
-check($kit[3]['skills'] === [109 => '迷魂', 110 => '回梦']
-    && $kit[5]['skills'] === [107 => '佛光', 108 => '如来']
+$fo = MenpaiSkillSystem::skill(9);
+$ru = MenpaiSkillSystem::skill(10);
+$mi = MenpaiSkillSystem::skill(13);
+$hui = MenpaiSkillSystem::skill(14);
+$jnms = '';
+$jnidd = 9;
+include dirname(__DIR__) . '/src/Game/Item/jnxx.php';
+$foShuo = $jnms;
+$jnidd = 13;
+include dirname(__DIR__) . '/src/Game/Item/jnxx.php';
+$miShuo = $jnms;
+check($kit[3]['skills'] === [13 => '迷魂', 14 => '回梦']
+    && $kit[5]['skills'] === [9 => '佛光', 10 => '如来']
+    && MenpaiSkillSystem::skill(107)['desc'] === $fo['desc']
+    && MenpaiSkillSystem::skill(109)['desc'] === $mi['desc']
     && (int)$fo['multi'] === 1 && (float)$fo['ratio'] === 1.80 && str_contains($fo['desc'], '群攻')
     && (int)$ru['multi'] === 0 && (float)$ru['ratio'] === 3.00 && (float)$ru['hp_ratio'] === 0.12
     && (int)$mi['multi'] === 1 && (float)$mi['ratio'] === 1.40 && str_contains($mi['desc'], '群攻')
-    && (int)$hui['multi'] === 0 && (float)$hui['ratio'] === 2.20 && (float)$hui['hp_ratio'] === 0.22,
-    '普陀佛光群攻、如来单体，月宫迷魂群攻、回梦单体，系数写在技能上');
+    && (int)$hui['multi'] === 0 && (float)$hui['ratio'] === 2.20 && (float)$hui['hp_ratio'] === 0.22
+    && str_contains($foShuo, '1.8倍') && str_contains($miShuo, '1.4倍')
+    && !str_contains($foShuo, '专用特殊技能') && !str_contains($miShuo, '专用特殊技能'),
+    '普陀佛光群攻、如来单体，月宫迷魂群攻、回梦单体，技能页能看到说明和系数');
 $move = file_get_contents(dirname(__DIR__) . '/src/Game/World/mapid.php');
 $back = file_get_contents(dirname(__DIR__) . '/src/Game/Page/xy295.php');
 check(str_contains($move, "array('跳过' => 0)") && str_contains($move, '再走一步就重新弹出拜师页')

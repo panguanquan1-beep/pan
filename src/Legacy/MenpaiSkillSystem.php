@@ -4,8 +4,8 @@
  * 将军府：101 灵蛇出洞 / 102 拔草寻蛇
  * 龙宫：103 风波叉法 / 104 风波十二叉
  * 方寸山：105 谈笑退天兵 / 106 勇斗二郎神
- * 普陀山：107 佛光普度 / 108 如来神掌
- * 月宫：109 迷魂心法 / 110 回梦心法
+ * 普陀山：9 佛光普度 / 10 如来神掌（107、108 是同一套，留给已经学会新编号的角色）
+ * 月宫：13 迷魂心法 / 14 回梦心法（109、110 同上）
  * 官方技能 4 排山倒海、5 举火烧天势、7 风波未宁、8 风波十二叉、11 天师正道、12 五雷咒保持原编号。
  * 熟练度每次成功施放 +1；1-8级；等级提升只影响技能最终倍率。
  */
@@ -61,25 +61,25 @@ class MenpaiSkillSystem
         107 => array(
             'short' => '佛光', 'name' => '佛光普度', 'school' => '普陀山', 'weapon' => '杖',
             'type' => 'magic', 'cost' => 11, 'multi' => 1, 'base' => 200, 'ratio' => 1.80,
-            'pk_ratio' => 0,
+            'pk_ratio' => 0, 'weapon_optional' => 1,
             'desc' => '【群攻】佛光普度！攻击同场全部目标（最多3只），基础伤害200点，附加自身魔法攻击上限1.8倍的额外伤害。'
         ),
         108 => array(
             'short' => '如来', 'name' => '如来神掌', 'school' => '普陀山', 'weapon' => '杖',
             'type' => 'magic', 'cost' => 48, 'multi' => 0, 'base' => 0, 'ratio' => 3.00,
-            'pk_ratio' => 0, 'hp_ratio' => 0.12, 'hp_cap_ratio' => 8,
+            'pk_ratio' => 0, 'hp_ratio' => 0.12, 'hp_cap_ratio' => 8, 'weapon_optional' => 1,
             'desc' => '如来神掌！攻击一个目标，附加自身魔法攻击上限3倍的额外伤害；杀怪战斗额外造成目标生命上限12%的伤害，该部分最多不超过自身魔法攻击上限8倍。'
         ),
         109 => array(
             'short' => '迷魂', 'name' => '迷魂心法', 'school' => '月宫', 'weapon' => '剑',
             'type' => 'magic', 'cost' => 10, 'multi' => 1, 'base' => 200, 'ratio' => 1.40,
-            'pk_ratio' => 0,
+            'pk_ratio' => 0, 'weapon_optional' => 1,
             'desc' => '【群攻】迷魂心法！攻击同场全部目标（最多3只），基础伤害200点，附加自身魔法攻击上限1.4倍的额外伤害。'
         ),
         110 => array(
             'short' => '回梦', 'name' => '回梦心法', 'school' => '月宫', 'weapon' => '剑',
             'type' => 'magic', 'cost' => 40, 'multi' => 0, 'base' => 0, 'ratio' => 2.20,
-            'pk_ratio' => 0, 'hp_ratio' => 0.22, 'hp_cap_ratio' => 6,
+            'pk_ratio' => 0, 'hp_ratio' => 0.22, 'hp_cap_ratio' => 6, 'weapon_optional' => 1,
             'desc' => '回梦心法！攻击一个目标，附加自身魔法攻击上限2.2倍的额外伤害；杀怪战斗额外造成目标生命上限22%的伤害，该部分最多不超过自身魔法攻击上限6倍。'
         )
     );
@@ -107,20 +107,29 @@ class MenpaiSkillSystem
         return self::$skills;
     }
 
+    /** 先拜师的角色学的是 9/10/13/14，和后来的 107-110 是同一门技能。 */
+    private static $same = array(9 => 107, 10 => 108, 13 => 109, 14 => 110);
+
+    private static function canon($skillId)
+    {
+        $id = (int)$skillId;
+        return isset(self::$same[$id]) ? self::$same[$id] : $id;
+    }
+
     public static function isSectSkill($skillId)
     {
-        return isset(self::$skills[(int)$skillId]);
+        return isset(self::$skills[self::canon($skillId)]);
     }
 
     public static function isMulti($skillId)
     {
-        $id = (int)$skillId;
+        $id = self::canon($skillId);
         return isset(self::$skills[$id]) && !empty(self::$skills[$id]['multi']);
     }
 
     public static function skill($skillId)
     {
-        $id = (int)$skillId;
+        $id = self::canon($skillId);
         return isset(self::$skills[$id]) ? self::$skills[$id] : null;
     }
 
@@ -145,6 +154,8 @@ class MenpaiSkillSystem
     {
         $d = self::skill($skillId);
         if (!$d) return true;
+        // 普陀、月宫入门还没发杖和剑，先按说明施放，不拦「只有装备杖才能使用」。
+        if (!empty($d['weapon_optional'])) return true;
         $weapon = self::equippedWeapon($playerId);
         if ($weapon) {
             $__wid = isset($weapon['id']) ? (int)$weapon['id'] : 0;
