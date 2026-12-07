@@ -508,8 +508,9 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             } else {
             $__jiao = \Hxxy\Module\Quest\QuestService::kai()->jiao((int) $wjid, (int) $__q['id']);
             $__r = ($__jiao->shouCi || $__jiao->ma === 'jiao' || $__jiao->ma === 'man' || $__jiao->ma === 'kou' || $__jiao->ma === 'mang') ? ($__jiao->html === '' ? array() : array($__jiao->html)) : false;
+            $__tideTurnIn = \Hxxy\Module\Quest\YucunCrab::isTide($__q);
             $__sailTurnIn = (int)$__q['id'] === \Hxxy\Module\Menpai\Gate::SAIL_QUEST;
-            if ($__r !== false && $__doneSrc === '' && !$__r && !$__sailTurnIn) { // 无对白的交接环节：直接进入下一环
+            if ($__r !== false && $__doneSrc === '' && !$__r && !$__tideTurnIn && !$__sailTurnIn) { // 无对白的交接环节：直接进入下一环
                 $__qc = array(); $__qa = QuestDb::availableAt($wjid, $__lv, $__nid);
             } elseif ($__r !== false) {
                 $__doneShow = $__pvDone['text'] !== '' ? $__pvDone['text'] : $__q['done_text'];
@@ -518,7 +519,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                     $__pgN = QuestDb::talkPages($__q['descr']);
                     $__doneShow = $__pgN ? $__pgN[count($__pgN) - 1] : $__q['descr'];
                 }
-                if ($__sailTurnIn && $__jiao->ok && $__doneShow === '') {
+                if (($__tideTurnIn || $__sailTurnIn) && $__jiao->ok && $__doneShow === '') {
                     $__doneShow = '完成任务【' . $__q['name'] . '】';
                 }
                 echo $__area($__q); $__preOut(); echo ($__doneShow !== '' ? $__h($__doneShow) . "<br/>" : '');
@@ -528,7 +529,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 }
                 // 参考服：同一段对话未结束才显示「继续」（1001 初见后接 螃蟹泛滥，以及下方白名单）。
                 // 最后一页只给 返回NPC / 返回游戏；交完后需回场景再点 NPC 接下一环。
-                if ($__needContinue($__q['id'])) {
+                if ((!$__tideTurnIn || $__jiao->ok) && $__needContinue($__q['id'])) {
                     echo iv_link('继续', 7, $npcc) . "<br/>";
                 } else {
                     echo $__foot;
@@ -537,8 +538,19 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             }
             }
         }
+        // 别让这个 NPC 身上的其它进行中任务挡住大螃蟹的接取页。
+        $__bossAvailable = false;
+        if (!$__qHandled && $__yuFu) {
+            foreach ($__qa as $__candidate) {
+                if (\Hxxy\Module\Quest\YucunCrab::isBoss($__candidate)) {
+                    $__qa = array($__candidate);
+                    $__bossAvailable = true;
+                    break;
+                }
+            }
+        }
         // 已接取但尚未完成的任务，在 NPC 页面显示进度；不再掉回“普通 NPC”对话。
-        if (!$__qHandled) {
+        if (!$__qHandled && !$__bossAvailable) {
             $__active = QuestDb::activeAt($wjid, $__nid);
             if ($__active) {
                 $__q = reset($__active);
@@ -578,7 +590,8 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             $__r = $__jie->ok ? ($__jie->html === '' ? array() : array($__jie->html)) : false;
             // 只有「没有任务说明、也没有奖励」的纯交接环节才直接跳到下一环；
             // 以前只看 done_text，1001 村长的担心、1004 打猎心得 这种有说明没奖励的任务会被吞掉、页面什么都不显示。
-            if ($__r !== false && trim((string)$__q['descr']) === '' && $__q['done_text'] === '' && !$__r) { // 无对白的交接环节：直接进入下一环
+            $__bossAccept = \Hxxy\Module\Quest\YucunCrab::isBoss($__q);
+            if ($__r !== false && trim((string)$__q['descr']) === '' && $__q['done_text'] === '' && !$__r && !$__bossAccept) { // 无对白的交接环节：直接进入下一环
                 $__qc = array(); $__qa = QuestDb::availableAt($wjid, $__lv, $__nid);
             } elseif ($__r !== false) {
                 $__talkDone = false;
@@ -609,7 +622,10 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 if ($__talkDone && (int)$__q['id'] === \Hxxy\Module\Menpai\Gate::SAIL_QUEST) {
                     echo iv_link('南城客栈（免费）', 20, 500) . "<br/>";
                 }
-if ($__needContinue($__q['id'])) {
+                if ($__bossAccept && $__accShow === '') {
+                    echo "任务已接取，去未知巢穴挑战【大螃蟹】。<br/>";
+                }
+                if ($__needContinue($__q['id'])) {
                     // 1001 与 1002，以及参考服录到的同 NPC 多页对白：这一页之后点继续进入下一环
                     echo iv_link('继续', 7, $npcc) . "<br/>";
                 } else {

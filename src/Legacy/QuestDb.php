@@ -121,7 +121,7 @@ class QuestDb
         $level = (int)$level;
         if (self::activeByKind($pid, '主线')) return;
         $av = self::availableMainline($pid, $level);
-        if (!$av) return;
+        if (!$av || \Hxxy\Module\Quest\YucunCrab::isBoss($av[0])) return;
         self::accept($pid, $av[0]['id'], $level);
     }
 
@@ -131,7 +131,7 @@ class QuestDb
         $nextId = isset($q['next_id']) ? (int)$q['next_id'] : 0;
         if ($nextId <= 0) return;
         $n = self::def($nextId);
-        if (!$n || !self::isMainlineKind($n)) return;
+        if (!$n || !self::isMainlineKind($n) || \Hxxy\Module\Quest\YucunCrab::isBoss($n)) return;
         self::accept($pid, $nextId, self::level($pid));
         // unbroken-3：goal=none 的下一环（如 1007 前往长安城）自动接上后立刻完成并接下环，
         // 否则玩家已有船票，任务却停在 1007，船夫处只出空目的地列表。

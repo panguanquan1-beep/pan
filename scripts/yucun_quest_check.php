@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+// 只使用连接级临时表，不改已导入的游戏数据。
+// 例：DB_CHECK_DSN='mysql:dbname=hxxy;charset=utf8mb4' php scripts/yucun_quest_check.php
+require dirname(__DIR__) . '/src/autoload.php';
+
+use Hxxy\Infrastructure\Db\ConnectionKind;
+use Hxxy\Infrastructure\Db\Database;
+use Hxxy\Module\Menpai\Gate;
+use Hxxy\Module\Quest\QuestService;
+use Hxxy\Player\BagService;
+
+// 测试只核对角色表，不触碰游戏运行时的状态缓存。
+class PlayerStore
+{
+    public static function match($path): array { return [0, 'test']; }
+}
+class PlayerStateDb
+{
+    public static function exists($player, $domain): bool { return false; }
+    public static function delete($player, $domain): bool { return true; }
+}
+
+function check(bool $ok, string $text): void
+{
+    if (!$ok) throw new RuntimeException($text);
+    echo "通过：$text\n";
+}
+
+$dsn = getenv('DB_CHECK_DSN');
+if ($dsn === false || $dsn === '') throw new RuntimeException('请指定 DB_CHECK_DSN');
+$db = new PDO($dsn, getenv('DB_CHECK_USER') ?: 'root', getenv('DB_CHECK_PASS') ?: '', [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+]);
+(new ReflectionProperty(Database::class, 'pdo'))->setValue(null, [ConnectionKind::Game->value => $db]);
+foreach ([
+    'all_zt' => 'wjid INT PRIMARY KEY, dj INT, bbrl INT DEFAULT 1000000',
+    'player_char' => 'player_id INT PRIMARY KEY, level INT, exp BIGINT',
+    'player_quest' => 'player_id INT, quest_id INT, state VARCHAR(10), progress INT DEFAULT 0, done_at DATETIME, PRIMARY KEY (player_id, quest_id)',
+    'player_state_kv' => 'player_id INT, domain VARCHAR(20), section_name VARCHAR(20), field_name VARCHAR(20), field_value TEXT, seq INT, PRIMARY KEY (player_id, domain, section_name, field_name)',
+    'player_kv' => 'player_id INT, k VARCHAR(32), v TEXT, PRIMARY KEY (player_id, k)',
+    'player_item' => "id INT AUTO_INCREMENT PRIMARY KEY, player_id INT, item_id INT, location VARCHAR(10) DEFAULT 'bag', qty INT, locked INT DEFAULT 0",
+    'item_log' => 'player_id INT, item_id INT, player_item_id INT, location VARCHAR(20), delta INT, qty_after INT, reason TEXT, operator TEXT',
+    'item_def' => 'id INT PRIMARY KEY, name TEXT',
+    'monster_def' => 'id INT PRIMARY KEY, name TEXT',
+    'quest_def' => "id INT PRIMARY KEY, kind VARCHAR(10), next_id INT, in_menu INT DEFAULT 0, goal_type VARCHAR(10), goal_ref VARCHAR(30), goal_qty INT DEFAULT 1,
+                    min_level INT DEFAULT 1, done_level INT DEFAULT 0, accept_exp INT DEFAULT 0, reward_exp INT DEFAULT 0, reward_silver INT DEFAULT 0,
+                    name TEXT, giver_npc INT DEFAULT 0, area TEXT, descr TEXT, done_text TEXT",
+] as $table => $columns) {
+    $db->exec("CREATE TEMPORARY TABLE $table ($columns) ENGINE=InnoDB");
+}
+$db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_ref,min_level,accept_exp,reward_exp) VALUES
+    (1002,'主线',1003,'kill','336',1,0,500),
+    (1003,'主线',NULL,'kill','445',1,0,500),
+    (1006,'主线',1007,'talk','1390',3,0,0),
+    (1007,'主线',1008,'none','',9,800,0),
+    (1008,'主线',NULL,'item','9402',9,200,1790),
+    (1101,'支线',NULL,'talk','30322',1,0,2000),
+    (1102,'支线',NULL,'talk','8',1,0,1200),
+    (1010,'主线',NULL,'none','',1,0,1500)");
+$db->exec("INSERT INTO item_def VALUES (9402,'船票')");
+$db->exec("INSERT INTO monster_def VALUES (336,'潮水螃蟹'),(445,'【大螃蟹】')");
+$db->exec("UPDATE quest_def SET giver_npc=30309, area='东海渔村', descr='', done_text='' WHERE id IN (1002,1003)");
+$db->exec("UPDATE quest_def SET in_menu=1, name='潮水螃蟹', reward_exp=0 WHERE id=1002");
+$db->exec("UPDATE quest_def SET name='大螃蟹' WHERE id=1003");
+$db->exec("UPDATE quest_def SET giver_npc=1393, area='东海渔村', name='坐船去长安', descr='', done_text='' WHERE id=1008");
+
+$bag = new BagService($db);
+$quest = new QuestService($bag);
+$addPlayer = static function (int $id, int $level, int $exp) use ($db): void {
+    $db->prepare('INSERT INTO player_char VALUES (?, ?, ?)')->execute([$id, $level, $exp]);
+    $db->prepare('INSERT INTO all_zt (wjid,dj) VALUES (?, ?)')->execute([$id, $level]);
+};
+$active = static function (int $pid, int $qid) use ($db): void {
+    $db->prepare("INSERT INTO player_quest (player_id,quest_id,state,progress) VALUES (?, ?, 'active', 1)")->execute([$pid, $qid]);
+};
+$stats = static function (int $pid) use ($db): array {
+    $q = $db->prepare('SELECT level, exp FROM player_char WHERE player_id=?');
+    $q->execute([$pid]);
+    return array_map('intval', $q->fetch());
+};
+
+$addPlayer(10000, 8, 5700);
+$active(10000, 1101);
+$active(10000, 1006);
+check($quest->jiao(10000, 1101)->shouCi && $stats(10000)['level'] === 9, '小兰任务仍正常发经验并升级');
+check($quest->jiao(10000, 1006)->shouCi && $stats(10000)['level'] === 9
+    && $db->query("SELECT state FROM player_quest WHERE player_id=10000 AND quest_id=1008")->fetchColumn() === 'active',
+    '交完村长主线后停在9级，自动接到坐船任务');
+
+$addPlayer(10001, 7, 500);
+$active(10001, 1006);
+check($quest->jiao(10001, 1006)->shouCi && $stats(10001)['level'] === 9, '不额外刷怪也能到9级接出村任务');
+
+$addPlayer(10002, 9, 9000);
+$active(10002, 1102);
+$active(10002, 1008);
+$res = $quest->jiao(10002, 1102);
+check(str_contains($res->html, '经验+410<') && $stats(10002) === ['level'=>9,'exp'=>9410], '后交渔村支线仍停在9级');
+check(!$quest->jiao(10002, 1008)->ok && !Gate::canSail(10002), '没交船票不能升级或传送');
+$db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10002,9402,1)');
+$db->exec("INSERT INTO player_kv VALUES (10002,'qacc_1008','0')");
+$res = $quest->jiao(10002, 1008);
+check($res->shouCi && str_contains($res->html, '经验+1790<') && Gate::canSail(10002)
+    && $stats(10002) === ['level'=>10,'exp'=>0], '交票扣除物品并刚好升到10级，解锁坐船');
+check(!$quest->jiao(10002, 1008)->shouCi && $stats(10002) === ['level'=>10,'exp'=>0]
+    && (int) $db->query('SELECT COUNT(*) FROM player_item WHERE player_id=10002')->fetchColumn() === 0, '重复交票不再扣物品或发奖');
+
+$addPlayer(10003, 9, 11199);
+$active(10003, 1008);
+$db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10003,9402,1)');
+check(str_contains($quest->jiao(10003, 1008)->html, '经验+1<') && $stats(10003) === ['level'=>10,'exp'=>0], '已有较多打怪经验时只补差额');
+
+$addPlayer(10004, 10, 350);
+$active(10004, 1008);
+$active(10004, 1010);
+$db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10004,9402,1)');
+check($quest->jiao(10004, 1008)->shouCi && $stats(10004) === ['level'=>10,'exp'=>350], '已达10级的旧存档不扣已有经验');
+check($quest->jiao(10004, 1010)->shouCi && $stats(10004) === ['level'=>10,'exp'=>1850], '长安任务仍按原奖励发经验');
+
+$addPlayer(10005, 5, 0);
+$crabState = static function (int $id) use ($db): mixed {
+    return $db->query('SELECT state FROM player_quest WHERE player_id=10005 AND quest_id=' . $id)->fetchColumn();
+};
+$quest->jiShaNei(10005, [336]);
+check($quest->jiaoSha(10005) === '' && $crabState(1002) === 'active', '打完潮水螃蟹先记进度，回渔夫处交任务');
+
+// 旧 NPC 页面通过 mysqli 查任务；夹具用同一 PDO 临时表提供这部分只读数据。
+class QuestDb
+{
+    public static PDO $db;
+
+    public static function npcAt($npc, $x, $y): int { return (int)$npc; }
+    public static function rows2name($npc): string { return (int)$npc === 1393 ? '码头船夫' : '强壮的渔夫'; }
+    public static function level($pid): int { return 5; }
+    public static function talkPending($pid, $npc): ?array { return null; }
+    public static function sub($text, $name): string { return $text; }
+    public static function talkPageView($text, $id, $kind): array { return ['text' => $text, 'last' => true]; }
+    public static function canContinueMainlineAt($pid, $level, $npc, $qid): bool
+    {
+        return (int)$qid === 1002 && (bool)self::availableAt($pid, $level, $npc);
+    }
+
+    public static function completableAt($pid, $npc): array
+    {
+        return array_filter(self::activeAt($pid, $npc), static fn ($q) => $q['progress'] >= $q['goal_qty']);
+    }
+
+    public static function activeAt($pid, $npc): array
+    {
+        $st = self::$db->prepare("SELECT q.*, p.progress FROM quest_def q JOIN player_quest p ON q.id=p.quest_id
+            WHERE q.giver_npc=? AND p.player_id=? AND p.state='active'");
+        $st->execute([$npc, $pid]);
+        return $st->fetchAll();
+    }
+
+    public static function availableAt($pid, $level, $npc): array
+    {
+        $st = self::$db->prepare("SELECT q.* FROM quest_def q JOIN quest_def pre ON pre.next_id=q.id
+            JOIN player_quest p ON p.quest_id=pre.id AND p.state='done'
+            WHERE q.giver_npc=? AND p.player_id=?");
+        $st->execute([$npc, $pid]);
+        return $st->fetchAll();
+    }
+}
+class Zhuanzhi39
+{
+    public static function handleNpc($pid, $npc, $nid): ?string { return null; }
+}
+function pv_info($pid): array { return ['玩家名字' => '测试角色']; }
+function pv_pos($pid): string { return '0,2'; }
+
+QuestDb::$db = $db;
+$npcPage = static function (int $pid, int $npcc): string {
+    global $wjid, $a1;
+    $wjid = $pid;
+    $a1 = 'fixture';
+    ob_start();
+    require dirname(__DIR__) . '/src/Game/Page/xy007_quest.php';
+    return ob_get_clean();
+};
+$here = getcwd();
+chdir(dirname(__DIR__) . '/src/Game');
+$turnIn = $npcPage(10005, 30309);
+check($crabState(1002) === 'done' && $crabState(1003) === false
+    && str_contains($turnIn, '完成任务【潮水螃蟹】') && str_contains($turnIn, '>继续</a>')
+    && !str_contains($turnIn, '大螃蟹'), '潮水螃蟹交任务页有继续，不包含大螃蟹接取内容');
+check($quest->jiShaNei(10005, [445]) === '' && $crabState(1003) === false, '打大螃蟹不会跳过接任务页');
+$acceptBoss = $npcPage(10005, 30309);
+check(str_contains($acceptBoss, '任务已接取，去未知巢穴挑战【大螃蟹】')
+    && !str_contains($acceptBoss, '潮水螃蟹') && $crabState(1003) === 'active'
+    && str_contains($quest->jiShaNei(10005, [445]), '大螃蟹'), '下一页接取后才能推进大螃蟹任务');
+$addPlayer(10006, 10, 0);
+$active(10006, 1008);
+$db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10006,9402,1)');
+$shipPage = $npcPage(10006, 1393);
+chdir($here);
+check(str_contains($shipPage, '南城客栈（免费）') && Gate::canSail(10006), '不再需要补经验的旧角色交票后仍显示去南城客栈的链接');
+
+class MapStore
+{
+    public static function hasZone($x): bool { return (int)$x === 0; }
+    public static function loc($x, $y): ?array
+    {
+        $village = require dirname(__DIR__) . '/src/Game/World/data/xsc.php';
+        return $village[$y] ?? null;
+    }
+}
+$travel = QuestTravel::get(['id' => 1101, 'quick_dtx' => null, 'quick_dty' => null, 'quick_fee' => 0]);
+check($travel === ['dtx'=>0,'dty'=>15,'fee'=>100]
+    && in_array(30322, array_column(MapStore::loc(0, $travel['dty'])['npcs'], 'id'), true), '小兰快传的落点有小海龟欢欢');
+$ship = require dirname(__DIR__) . '/src/Game/World/teleport_data.php';
+check($ship[500]['dtx'] === 1 && $ship[500]['dty'] === 96, '船夫传送落点仍是长安南城客栈');

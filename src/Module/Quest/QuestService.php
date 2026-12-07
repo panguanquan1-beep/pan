@@ -199,13 +199,13 @@ final class QuestService
         }
         $db = $this->bao->lianJie();
         $cha = $db->prepare(
-            "SELECT q.id FROM player_quest p JOIN quest_def q ON q.id = p.quest_id
+            "SELECT q.* FROM player_quest p JOIN quest_def q ON q.id = p.quest_id
              WHERE p.player_id = ? AND p.state = 'active' AND q.goal_type = 'kill' AND q.kind <> '转职'"
         );
         $cha->execute([$playerId]);
         $wen = '';
         foreach ($cha->fetchAll() as $hang) {
-            if (!is_array($hang)) {
+            if (!is_array($hang) || YucunCrab::isTide($hang)) {
                 continue;
             }
             $jie = $this->jiao($playerId, (int) $hang['id']);
@@ -736,6 +736,10 @@ final class QuestService
         if ($lei !== '主线' && $lei !== '关键') {
             return '';
         }
+        // 大螃蟹留给下一次点渔夫时接取，上一环只结算自己的奖励。
+        if (YucunCrab::isBoss($n)) {
+            return '';
+        }
         $jie = $this->jie($playerId, $xia, false);
         if (!$jie->shouCi) {
             return '';
@@ -844,7 +848,7 @@ final class QuestService
      */
     private function keSha(PDO $db, int $playerId, int $deng, int $npcId): array
     {
-        $sql = "SELECT q.* FROM quest_def q LEFT JOIN player_quest p ON p.quest_id=q.id AND p.player_id=?
+        $sql = "SELECT q.*, p.state AS player_state FROM quest_def q LEFT JOIN player_quest p ON p.quest_id=q.id AND p.player_id=?
                 WHERE q.goal_type='kill' AND q.min_level<=?
                 AND (p.quest_id IS NULL OR (q.kind='每日' AND p.state='done' AND DATE(p.done_at)<CURDATE()) OR p.state='active')
                 AND NOT EXISTS (SELECT 1 FROM quest_def pre LEFT JOIN player_quest pp ON pp.quest_id=pre.id AND pp.player_id=? WHERE pre.next_id=q.id AND (pp.state IS NULL OR pp.state<>'done')
@@ -860,6 +864,9 @@ final class QuestService
                 continue;
             }
             if ((string) ($q['kind'] ?? '') === '阵营' && $this->zhenYing($db, $playerId) === '') {
+                continue;
+            }
+            if (YucunCrab::isBoss($q) && ($q['player_state'] ?? '') !== 'active') {
                 continue;
             }
             if ($this->duiGuai($db, $q, $npcId)) {
