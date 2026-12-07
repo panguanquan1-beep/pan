@@ -206,10 +206,25 @@ if (!function_exists('gb_encounter_intro')) {
                 $jg = 1;
             }
             $anti = (isset($row) && isset($row['stun_resist'])) ? $row['stun_resist'] : 0;
-            $iniFile->updItem('怪物' . $i . '号属性', array(
+            $section = '怪物' . $i . '号属性';
+            $sync = array(
                 '自愈' => $heal, '独立攻击' => $iatk, '独立防御' => $idef,
                 '金刚' => $jg, '抗晕' => $anti,
-            ));
+            );
+            if ($id === NpcStore::TUTORIAL_PIRATE && is_array($row)) {
+                // 更新前开打的海贼还在用旧攻值；只下调攻击，不回满血或清除战斗效果。
+                $cached = $iniFile->getCategory($section);
+                if (!is_array($cached)) {
+                    $cached = array();
+                }
+                foreach (array('攻击' => 'atk', 'max攻击' => 'atk', '魔攻' => 'matk', 'max魔攻' => 'matk',
+                    '冰攻' => 'ice_atk', '火攻' => 'fire_atk', '雷攻' => 'thunder_atk') as $field => $stat) {
+                    $cap = $row[$stat];
+                    $current = isset($cached[$field]) ? $cached[$field] : $cap;
+                    $sync[$field] = min(is_numeric($current) ? $current : $cap, $cap);
+                }
+            }
+            $iniFile->updItem($section, $sync);
         }
     }
 

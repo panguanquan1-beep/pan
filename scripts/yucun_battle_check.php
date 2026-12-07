@@ -63,10 +63,10 @@ $db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,atk_min,matk,def,md
 $npcc = 337;
 require AppConfig::playRoot() . '/Dialogue/NpcCombatLoader.php';
 require_once AppConfig::playRoot() . '/Battle/group_battle.php';
-check([$nhp, $ngj, $nmg, $nfy, $nmf, $natkmin, $nselfheal, $ninddef, $nhg, $npjy] === [120, 35, 30, 36, 36, 35, 0, 0, 0, 15],
+check([$nhp, $ngj, $nmg, $nfy, $nmf, $natkmin, $nselfheal, $ninddef, $nhg, $npjy] === [120, 10, 8, 36, 36, 10, 0, 0, 0, 15],
     '普通海贼开战时降低生命、攻防，不更改经验');
 $companion = gb_attr_from_row(NpcStore::combat(337), 337);
-check($companion['hp'] === 120 && $companion['攻击'] === 35 && NpcStore::combat(338)['atk'] === 330,
+check($companion['hp'] === 120 && $companion['攻击'] === 10 && NpcStore::combat(338)['atk'] === 330,
     '群战海贼使用相同参数，海贼头子不变');
 $base = AttributeService::kai()->diShu(1, 0);
 $starter = ['等级' => 1, 'maxHP' => $base['hp'], 'max攻击' => $base['atk'], 'max防御' => $base['def']];
@@ -75,6 +75,28 @@ $hit = combat_calc_damage_v2($starter, $companion, $opts + ['npc_id' => 337]);
 $counter = combat_calc_damage_v2($companion, $starter, $opts + ['attacker_kind' => 'monster', 'defender_kind' => 'player']);
 check($hit['damage'] >= $companion['hp'] && 3 * $counter['damage'] < $base['hp'],
     '新手无装备的普攻命中可击败海贼，也扛得住三只海贼同轮反击');
+$ongoing = new class {
+    public array $cats = [
+        '怪物编号' => ['1号' => 337, '2号' => 337, '3号' => 338],
+        '怪物1号属性' => ['hp' => 25, '攻击' => 75, 'max攻击' => 75, '魔攻' => 65, 'max魔攻' => 65, '冰攻' => 12, '火攻' => 9, '雷攻' => 7],
+        '怪物2号属性' => ['hp' => 11, '攻击' => 5, 'max攻击' => 5, '魔攻' => 3, 'max魔攻' => 3],
+        '怪物3号属性' => ['hp' => 800, '攻击' => 330, 'max攻击' => 330, '魔攻' => 200, 'max魔攻' => 200],
+    ];
+    public function getItem($category, $field) { return $this->cats[$category][$field] ?? null; }
+    public function getCategory($category) { return $this->cats[$category] ?? []; }
+    public function updItem($category, $items) { foreach ($items as $field => $value) $this->cats[$category][$field] = $value; return true; }
+};
+gb_sync_indie_heal($ongoing);
+$first = $ongoing->cats['怪物1号属性'];
+$second = $ongoing->cats['怪物2号属性'];
+$boss = $ongoing->cats['怪物3号属性'];
+check($first['hp'] === 25 && (int)$first['攻击'] === 10 && (int)$first['max攻击'] === 10
+    && (int)$first['魔攻'] === 8 && (int)$first['max魔攻'] === 8 && (int)$first['冰攻'] === 0,
+    '进行中的海贼下一动改用新攻击，当前血量保持');
+check($second['hp'] === 11 && (int)$second['攻击'] === 5 && (int)$second['魔攻'] === 3,
+    '已经低于新上限的海贼攻击不会被抬高');
+check($boss['hp'] === 800 && $boss['攻击'] === 330 && $boss['魔攻'] === 200,
+    '海贼头子的攻击和血量都保持原值');
 
 $wjid = random_int(99000000, 99999999);
 $chest = ['id' => 90020, 'name' => '？宝箱'];

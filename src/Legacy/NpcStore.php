@@ -26,7 +26,7 @@ class NpcStore
         if ($id === self::TUTORIAL_PIRATE) {
             // 大宝的新手试炼，共用普通海贼的单怪、群战和查看属性。海贼头子不受影响。
             $row = array_replace(['name' => '*海贼', 'lv' => 5, 'exp' => 15, 'talk' => '啊~~~哒哒~~~哒~~~~'], $row ?? []);
-            foreach (['hp' => 120, 'maxhp' => 120, 'atk' => 35, 'atk_min' => 35, 'matk' => 30, 'matk_min' => 30,
+            foreach (['hp' => 120, 'maxhp' => 120, 'atk' => 10, 'atk_min' => 10, 'matk' => 8, 'matk_min' => 8,
                 'def' => 36, 'def_min' => 36, 'mdef' => 36,
                 'ice_atk' => 0, 'fire_atk' => 0, 'thunder_atk' => 0, 'ice_def' => 0, 'fire_def' => 0, 'thunder_def' => 0,
                 'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0] as $stat => $cap) {
