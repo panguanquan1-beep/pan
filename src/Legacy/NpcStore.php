@@ -3,6 +3,8 @@
 
 class NpcStore
 {
+    public const TUTORIAL_PIRATE = 337;
+
     // atk_min/matk_min/def_min/self_heal 为 084 新增的展示用列（截图口径的区间下限与自愈量）
     public static $MON_COLS = array('name','lv','hp','maxhp','mp','maxmp','atk','atk_min','matk','matk_min','def','def_min','mdef','ice_atk','fire_atk','thunder_atk','ice_def','fire_def','thunder_def','talk','exp','self_heal','ind_atk','ind_def');
     public static $INFO_COLS = array('name' => 'name', 'desc' => 'descr', 'can_attack' => 'can_attack', 'task_include' => 'task_include');
@@ -20,7 +22,22 @@ class NpcStore
         $k = 'm' . (int)$id; if (array_key_exists($k, self::$c)) return self::$c[$k];
         $st = self::ku()->prepare("SELECT * FROM monster_def WHERE id=?"); $id = (int)$id;
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
-        return self::$c[$k] = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
+        $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
+        if ($id === self::TUTORIAL_PIRATE) {
+            // 大宝的新手试炼，共用普通海贼的单怪、群战和查看属性。海贼头子不受影响。
+            $row = array_replace(['name' => '*海贼', 'lv' => 5, 'exp' => 15, 'talk' => '啊~~~哒哒~~~哒~~~~'], $row ?? []);
+            foreach (['hp' => 120, 'maxhp' => 120, 'atk' => 75, 'atk_min' => 75, 'matk' => 65, 'matk_min' => 65,
+                'def' => 36, 'def_min' => 36, 'mdef' => 36,
+                'ice_atk' => 0, 'fire_atk' => 0, 'thunder_atk' => 0, 'ice_def' => 0, 'fire_def' => 0, 'thunder_def' => 0,
+                'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0] as $stat => $cap) {
+                $row[$stat] = min($row[$stat] ?? $cap, $cap);
+            }
+            $row['hp'] = min($row['hp'], $row['maxhp']);
+            foreach (['atk', 'matk', 'def'] as $stat) {
+                $row[$stat . '_min'] = min($row[$stat . '_min'], $row[$stat]);
+            }
+        }
+        return self::$c[$k] = $row;
     }
 
     public static function dialogue($id)
