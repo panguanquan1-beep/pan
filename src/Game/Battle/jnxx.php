@@ -45,6 +45,7 @@ if ((int)$jnid === 3 && in_array((int)$jnfl, array(1, 3), true)) {
     $jnnamex = '捕捉';
 }
 $__scName = ($jn >= 8 ? '快捷(宠物)' : '快捷');
+$__scPicker = $jn >= 8 ? 804 : 15;
 $__showName = str_replace(array('【','】','〖','〗'), '', isset($jnnamex) ? $jnnamex : '');
 if ($__showName === '' && isset($jnname)) $__showName = $jnname;
 
@@ -100,7 +101,7 @@ $iniFile->updItem('快捷名字', [$szmz => '0']);
 //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
-$clj[]=(($__isPkBar && $jn >= 8) ? 804 : 15);
+$clj[]=$__scPicker;
 $npc[]=$jn;
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__scName."</font></a>";
 
@@ -163,7 +164,7 @@ echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color
 // 未知分类也给出可点的快捷位，避免灰字
 $cmid=$cmid+1;
 $cdid[]=$cmid;
-$clj[]=(($__isPkBar && $jn >= 8) ? 804 : 15);
+$clj[]=$__scPicker;
 $npc[]=$jn;
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__scName."</font></a>";
 
@@ -178,7 +179,7 @@ echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color
 //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
-$clj[]=(($__isPkBar && $jn >= 8) ? 804 : 15);
+$clj[]=$__scPicker;
 $npc[]=$jn;
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__scName."</font></a>";
 

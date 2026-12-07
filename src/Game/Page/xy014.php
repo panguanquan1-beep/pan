@@ -1,21 +1,23 @@
 <?php
 
-//阻塞代码防止出现脏数据
-$ininalock=$wjid."_lock".".txt";
-include("./State/zsini.php");
+// 宠物快捷保存页在持锁时嵌入此页，不重复拿锁。
+$__shortcutHeld = isset($fp, $zsspd) && is_resource($fp) && $zsspd == 1;
+if (!$__shortcutHeld) {
+    $ininalock = $wjid . "_lock.txt";
+    include("./State/zsini.php");
+}
 if($zsspd==1){
 
 
 //获取返回战斗页面
-include("./State/npc_ini.php");
-$yymid=($iniFile->getItem('怪物2号属性','初始'));
-$cljpost=$yymid;
+include_once("./Battle/battle_return.php");
+$__shortcutReturn = br_target();
+$cljpost = $__shortcutReturn['page'];
 //获取返回战斗页面
 
 if($cljpost==389){
 //获取返回战斗页面
-include("./State/pkxx_ini.php");
-$pkwjid=($iniFile->getItem('怪物编号','1号'));
+$pkwjid = $__shortcutReturn['npc'];
 } else{
 
 
@@ -150,13 +152,11 @@ echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回游�
 
 }
 
-//cmd及超链接值
-include("fhgame.php");
 } else{	
 }
-//解锁当前使用的ini
-include("./State/jsini.php");
-//解锁当前使用的ini
+if (!$__shortcutHeld) {
+    include("./State/jsini.php");
+}
 
 
 ?>
