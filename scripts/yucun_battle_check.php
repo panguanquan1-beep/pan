@@ -319,3 +319,14 @@ $pdo->exec("INSERT INTO player_quest (player_id, quest_id, state, progress) VALU
 $pdo->exec("INSERT INTO player_item (id, player_id, item_id, location, qty) VALUES (1,10001,257,'bag',2), (2,10001,9424,'bag',1)");
 $jin = \Hxxy\Module\Quest\QuestService::kai()->diaoJinDu(10001, [9424]);
 check($jin === '任务:鼠尾(3/5)<br/>', '大老鼠掉落鼠尾时显示物品进度，旧编号和新编号加在一起');
+$db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,matk,def,mdef,self_heal,ind_atk) VALUES
+ (447,'黑衣头领',4000,12800000,12800000,900000,900000,800000,800000,500000,400000),
+ (698,'黑衣大汉',4000,12800000,12800000,900000,900000,800000,800000,500000,400000),
+ (699,'黑衣头领',4000,12800000,12800000,900000,900000,800000,800000,500000,400000)");
+$tou = NpcStore::combat(447);
+$han = NpcStore::combat(698);
+$ling = NpcStore::combat(699);
+check(is_array($tou) && (int)$tou['hp'] === 700 && (int)$tou['maxhp'] === 700 && $tou['name'] === '黑衣头领' && (int)$tou['ind_atk'] === 0
+    && is_array($han) && (int)$han['hp'] === 500 && $han['name'] === '黑衣大汉'
+    && is_array($ling) && (int)$ling['hp'] === 700 && $ling['name'] === '黑衣头领' && (int)$ling['self_heal'] === 0,
+    '客栈黑衣大汉是500血，黑衣头领是700血，不用怪物表里的千万血');

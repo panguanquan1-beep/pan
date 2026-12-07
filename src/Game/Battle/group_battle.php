@@ -119,9 +119,20 @@ if (!function_exists('gb_encounter_intro')) {
             if (!$loc || empty($loc['npcs']) || !is_array($loc['npcs'])) {
                 return array();
             }
+            $npcs = $loc['npcs'];
+            // 跟地图同一套显隐。睡房里藏着的旧黑衣头领不能被黑衣大汉的群战拉进来。
+            try {
+                if (!class_exists('QuestHeiyi', false)) {
+                    class_exists('QuestHeiyi');
+                }
+                if (class_exists('QuestHeiyi', false)) {
+                    $npcs = QuestHeiyi::applyToNpcs($npcs, (int)$wjid, (int)$pos[0], (int)$pos[1]);
+                }
+            } catch (Throwable $e) {
+            }
             $chest = class_exists('NpcStore', false) ? (int)NpcStore::CARGO_CHEST : 90020;
             $ids = array();
-            foreach ($loc['npcs'] as $npc) {
+            foreach ($npcs as $npc) {
                 $id = isset($npc['id']) ? (int)$npc['id'] : 0;
                 $cmd = isset($npc['cmd']) ? (int)$npc['cmd'] : 10;
                 if ($id <= 0 || $id === $chest || ($cmd !== 10 && $cmd !== 18)) {

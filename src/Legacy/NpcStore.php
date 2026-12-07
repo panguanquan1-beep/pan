@@ -24,10 +24,49 @@ class NpcStore
         $st = self::ku()->prepare("SELECT * FROM monster_def WHERE id=?"); $id = (int)$id;
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
         $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
+        $row = self::storyMonster($id, $row);
         if ($id === self::CARGO_CHEST) {
             $row = self::cargoChest(is_array($row) ? $row : array());
         }
         return self::$c[$k] = $row;
+    }
+
+    /**
+     * 客栈主线的黑衣人。怪物表里同号可能是后期怪，血量会到一千多万。
+     * 这里固定成原对白里的数值：大汉 500，头领 700。
+     *
+     * @param array<string,mixed>|null $row
+     * @return array<string,mixed>|null
+     */
+    private static function storyMonster($id, $row)
+    {
+        $dahan = array(
+            'name' => '黑衣大汉', 'lv' => 10,
+            'hp' => 500, 'maxhp' => 500, 'mp' => 200, 'maxmp' => 200,
+            'atk' => 676, 'matk' => 676, 'def' => 168, 'mdef' => 168,
+            'ice_atk' => 13, 'fire_atk' => 13, 'thunder_atk' => 13,
+            'ice_def' => 8, 'fire_def' => 8, 'thunder_def' => 8,
+            'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
+        );
+        $touling = array(
+            'name' => '黑衣头领', 'lv' => 12,
+            'hp' => 700, 'maxhp' => 700, 'mp' => 300, 'maxmp' => 300,
+            'atk' => 434, 'matk' => 434, 'def' => 213, 'mdef' => 213,
+            'ice_atk' => 15, 'fire_atk' => 15, 'thunder_atk' => 15,
+            'ice_def' => 9, 'fire_def' => 9, 'thunder_def' => 9,
+            'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
+        );
+        $sheet = array(446 => $dahan, 698 => $dahan, 447 => $touling, 699 => $touling);
+        if (!isset($sheet[$id])) {
+            return $row;
+        }
+        if (!is_array($row)) {
+            $row = array();
+        }
+        foreach ($sheet[$id] as $k => $v) {
+            $row[$k] = $v;
+        }
+        return $row;
     }
 
     /** 张二娘「丢失的货物」的？宝箱。数据库里的原攻击过高，压到渔村打得过的上限。 */

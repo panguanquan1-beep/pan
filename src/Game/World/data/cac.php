@@ -3739,13 +3739,6 @@ return array(
                 'color' => 'blue',
                 'pos' => 'below_img',
             ),
-            array(
-                'id' => 447,
-                'name' => '黑衣头领',
-                'cmd' => 10,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
         ),
     ),
     array(
