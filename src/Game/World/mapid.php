@@ -79,8 +79,10 @@ if (\Hxxy\Module\Menpai\Gate::isChangan((int)$dtx)) {
             echo "<font color=red>未满9级且尚未加入门派，不能进入长安城。</font><br>";
         }
     } elseif (!\Hxxy\Module\Menpai\Gate::hasMenpai((int)$wjxx['门派'])) {
-        // 不拜师或返回游戏之后可以在城里走。想拜师时从场景上的「拜师」再打开。
-        if ((int)$iniFile->getItem('门派选择', '跳过') !== 1) {
+        // 返回游戏只放行这一次看到场景。再走一步就重新弹出拜师页。
+        if ((int)$iniFile->getItem('门派选择', '跳过') === 1) {
+            $iniFile->updItem('门派选择', array('跳过' => 0));
+        } else {
             $__mpChoose = true;
         }
     }
