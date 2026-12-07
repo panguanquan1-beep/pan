@@ -15,6 +15,23 @@ final class QuestBoard
     /** @var list<string> */
     public const JIAN = ['weijie', 'mq', 'mg', 'qd', 'renwu', 'rg', 'rw', 'wc', 'nq', 'nj'];
 
+    private static function shownInAvailable(array $quest): bool
+    {
+        return \QuestDb::isMainlineKind($quest) || $quest['tag'] === '' || (int) $quest['in_menu'] !== 0;
+    }
+
+    /** 详情和跳转都沿用可接列表的等级、前置任务等条件。 */
+    private static function availableDetail(int $pid, int $qid): ?array
+    {
+        foreach (\QuestDb::available($pid, \QuestDb::level($pid)) as $quest) {
+            if ((int) $quest['id'] === $qid && self::shownInAvailable($quest)) {
+                return $quest;
+            }
+        }
+
+        return null;
+    }
+
     public static function hua(string $key, string $arg): ?string
     {
         global $wjid;
@@ -33,26 +50,14 @@ final class QuestBoard
         ob_start();
         switch ($key) {
             case 'weijie':
-                $lv = (int) pv_info($wjid)['等级'];
-                \QuestDb::ensureCurrentMainline($wjid, $lv);
+                $lv = \QuestDb::level($wjid);
                 $kind = isset(\QuestDb::$KINDS[(int) $arg - 1]) && $arg !== '' ? \QuestDb::$KINDS[(int) $arg - 1] : '';
                 echo '当前的可接任务有：<br/>' . $eq;
-                $list = \QuestDb::available($wjid, $lv, $kind);
-                foreach ($list as $k => $q) {
-                    $qk = isset($q['kind']) ? $q['kind'] : '';
-                    if ($qk === '主线' || $qk === '关键') {
-                        continue;
-                    }
-                    if ($q['tag'] !== '' && !(int) $q['in_menu']) {
-                        unset($list[$k]);
-                    }
-                }
+                $list = array_filter(\QuestDb::available($wjid, $lv, $kind), self::shownInAvailable(...));
                 foreach ($list as $q) {
-                    echo ((int) $q['in_menu'] && $q['tag'] !== '' && $q['kind'] !== '主线' && $q['kind'] !== '关键')
-                        ? iv_link('（' . iv_h($q['tag']) . '）' . iv_h($q['name']), 750, 'mq_' . $q['id']) . '<br/>'
-                        : ((int) $q['giver_npc'] > 0
-                            ? iv_h(\QuestDb::title($q)) . '(前往' . iv_h(\QuestDb::npcName($q['giver_npc'])) . '处接取)<br/>'
-                            : iv_link(iv_h(\QuestDb::title($q)), 750, 'qd_' . $q['id']) . '<br/>');
+                    $title = !\QuestDb::isMainlineKind($q) && $q['tag'] !== ''
+                        ? '（' . $q['tag'] . '）' . $q['name'] : \QuestDb::title($q);
+                    echo iv_link(iv_h($title), 750, 'mq_' . $q['id']) . '<br/>';
                 }
                 if (!$list) {
                     echo '暂无可接任务<br/>';
@@ -66,17 +71,35 @@ final class QuestBoard
                 echo iv_link('【查看已接任务】', 750, 'renwu') . '<br/>' . $eq . $backScene;
                 break;
             case 'mq':
-                $q = \QuestDb::def($arg);
-                if (!$q || !(int) $q['in_menu']) {
-                    echo '没有这个任务<br/>';
+                $q = self::availableDetail((int) $wjid, (int) $arg);
+                if (!$q) {
+                    echo '当前没有这个可接任务<br/>';
                 } else {
-                    echo '任务起始NPC:' . iv_h(\QuestDb::npcName($q['giver_npc'])) . '<br/>所在地点:' . iv_h($q['menu_loc']) . '<br/>' . iv_link('继续', 750, 'mg_' . $q['id']) . '<br/>';
+                    $npc = (int) $q['giver_npc'];
+                    $loc = trim((string) ($q['menu_loc'] ?? '')) ?: trim((string) ($q['area'] ?? ''));
+                    echo iv_h(\QuestDb::title($q)) . '<br/>' . $eq;
+                    if ($npc > 0) {
+                        echo '任务起始NPC：' . iv_h(\QuestDb::npcName($npc)) . '<br/>';
+                    }
+                    if ($loc !== '') {
+                        echo '所在地点：' . iv_h($loc) . '<br/>';
+                    }
+                    if (trim((string) $q['descr']) !== '') {
+                        echo $qh($q['descr']) . '<br/>';
+                    }
+                    echo $eq;
+                    if ((int) $q['in_menu'] !== 0 && !empty($q['menu_goto'])) {
+                        echo iv_link('前往任务地点', 750, 'mg_' . $q['id']) . '<br/>';
+                    }
+                    if ($npc <= 0) {
+                        echo iv_link('接受任务', 750, 'qd_' . $q['id']) . '<br/>';
+                    }
                 }
-                echo $back;
+                echo iv_link('返回可接任务', 750, 'weijie') . '<br/>' . $back;
                 break;
             case 'mg':
-                $q = \QuestDb::def($arg);
-                if ($q && (int) $q['in_menu'] && $q['menu_goto'] !== '') {
+                $q = self::availableDetail((int) $wjid, (int) $arg);
+                if ($q && (int) $q['in_menu'] && !empty($q['menu_goto'])) {
                     ob_end_clean();
                     $g = explode(',', $q['menu_goto']);
                     $uf = new \iniFile('ache/' . $wjid . '/user.ini');
@@ -114,66 +137,35 @@ final class QuestBoard
                 echo iv_link('返回上一级', 750, 'weijie') . '<br/>' . $back;
                 break;
             case 'renwu':
-                $lv = (int) pv_info($wjid)['等级'];
+                $lv = \QuestDb::level($wjid);
                 \QuestDb::ensureCurrentMainline($wjid, $lv);
-                $mainOn = \QuestDb::activeByKind($wjid, '主线');
-                $mainOff = \QuestDb::availableMainline($wjid, $lv);
-                echo '[我的任务]<br/>【已接主线】<br/>';
-                $mainGate = $mainOn ? [] : \QuestDb::gatedMainline($wjid, $lv);
-                if ($mainOn) {
-                    foreach ($mainOn as $i => $q) {
-                        echo iv_link(($i + 1) . '.' . iv_h(\QuestDb::progressLabel($q)), 750, 'rw_' . $q['id']) . '<br/>';
-                    }
-                } elseif ($mainGate) {
-                    foreach ($mainGate as $i => $q) {
-                        $qian = \QuestDb::gatePrev($wjid, $q);
-                        $biao = \QuestDb::title($q);
-                        $mu = $qian ? \QuestDb::objective($qian) : '';
-                        if ($mu !== '') {
-                            $biao .= ' 【' . $mu . '】';
-                        }
-                        echo iv_link(($i + 1) . '.' . iv_h($biao), 750, 'rg_' . $q['id']) . '<br/>';
-                    }
-                } else {
-                    echo '暂无已接主线<br/>';
-                }
-                echo '【未接主线】<br/>';
-                if ($mainOff) {
-                    foreach ($mainOff as $q) {
-                        echo (int) $q['giver_npc'] > 0
-                            ? iv_h(\QuestDb::title($q)) . '(前往' . iv_h(\QuestDb::npcName($q['giver_npc'])) . '处接取)<br/>'
-                            : iv_link(iv_h(\QuestDb::title($q)), 750, 'qd_' . $q['id']) . '<br/>';
-                    }
-                } else {
-                    echo '暂无未接主线<br/>';
-                }
-                echo '----------<br/>';
-                $other = [];
-                foreach (\QuestDb::active($wjid) as $q) {
-                    $zhong = isset($q['kind']) ? $q['kind'] : '';
-                    if ($zhong !== '主线' && $zhong !== '关键') {
-                        $other[] = $q;
-                    }
-                }
-                $pg = max(0, (int) $arg);
+                $active = \QuestDb::active($wjid); // accepted_at 正序，同一时刻按任务 ID 稳定排序
                 $per = 20;
-                if ($other) {
-                    echo '【其他已接】<br/>';
-                    foreach (array_slice($other, $pg * $per, $per) as $i => $q) {
-                        echo iv_link(($pg * $per + $i + 1) . '.' . iv_h(\QuestDb::title($q)), 750, 'rw_' . $q['id']) . '<br/>';
-                    }
-                    $nav = [];
-                    if ($pg > 0) {
-                        $nav[] = iv_link('上.页', 750, 'renwu_' . ($pg - 1));
-                    }
-                    if (count($other) > ($pg + 1) * $per) {
-                        $nav[] = iv_link('下.页', 750, 'renwu_' . ($pg + 1));
-                    }
-                    if ($nav) {
-                        echo implode(' ', $nav) . '<br/>';
+                $pg = min(max(0, (int) $arg), intdiv(max(0, count($active) - 1), $per));
+                echo '[我的任务]<br/>';
+                if (!$active) {
+                    echo '暂无已接任务<br/>';
+                }
+                foreach (array_slice($active, $pg * $per, $per) as $i => $q) {
+                    $title = \QuestDb::isMainlineKind($q) ? \QuestDb::progressLabel($q) : \QuestDb::title($q);
+                    echo iv_link(($pg * $per + $i + 1) . '.' . iv_h($title), 750, 'rw_' . $q['id']) . '<br/>';
+                }
+                $nav = [];
+                if ($pg > 0) {
+                    $nav[] = iv_link('上.页', 750, 'renwu_' . ($pg - 1));
+                }
+                if (count($active) > ($pg + 1) * $per) {
+                    $nav[] = iv_link('下.页', 750, 'renwu_' . ($pg + 1));
+                }
+                if ($nav) {
+                    echo implode(' ', $nav) . '<br/>';
+                }
+                if (!array_filter($active, \QuestDb::isMainlineKind(...))) {
+                    foreach (\QuestDb::gatedMainline($wjid, $lv) as $q) {
+                        echo iv_link('主线等级提示：' . iv_h(\QuestDb::title($q)), 750, 'rg_' . $q['id']) . '<br/>';
                     }
                 }
-                echo '----------<br/>' . $back;
+                echo '----------<br/>' . iv_link('查看可接任务', 750, 'weijie') . '<br/>' . $back;
                 break;
             case 'rg':
                 $lv = (int) pv_info($wjid)['等级'];
