@@ -8,7 +8,6 @@ $pp = explode('_', (string)$npcc, 2);
 $key = $pp[0]; $arg = isset($pp[1]) ? $pp[1] : '';
 $up = iv_link('返回上一级', 11, 0) . "<br/>";
 $game = iv_link('返回游戏', 2, 0, '', '0') . "<br/>";
-$p = pv_info($wjid);
 switch ($key) {
 case 'jiacheng':
     echo "你当前国家设施的属性加成：<br/>hp+0<br/>攻击+0<br/>防御+0<br/>魔攻+0<br/>----------<br/>" . $up . $game;
@@ -19,10 +18,24 @@ case 'jindan':
     echo "=====================<br/>" . $up . $game;
     break;
 case 'shalu': // 杀戮开关
-    if (page_lock()) { PlayerDb::set($wjid, 'shalu', PlayerDb::get($wjid, 'shalu', '1') === '1' ? '0' : '1'); page_unlock(); }
-    require dirname(__DIR__, 3) . '/src/Module/Attribute/pages/status.php';
+    $tiShi = '';
+    if (page_lock()) {
+        try {
+            $kai = PlayerDb::get($wjid, 'shalu', '0') === '1';
+            $yaoKai = $arg === 'on' || ($arg === '' && !$kai);
+            if ($yaoKai && iv_player_level($wjid) < 99) {
+                $tiShi = '少侠，你现在太弱了，打开PK会遭到抢劫哦，建议99级再来打开吧！';
+            } elseif (($yaoKai && !$kai) || (($arg === 'off' || $arg === '') && $kai)) {
+                PlayerDb::set($wjid, 'shalu', $yaoKai ? '1' : '0');
+            }
+        } finally {
+            page_unlock();
+        }
+    }
+    \Hxxy\Module\Attribute\StatusPage::xian($tiShi);
     break;
 case 'mingshi':
+    $p = pv_info($wjid);
     $lv = (int)$p['等级'];
     $msg = '';
     if ($arg !== '' && page_lock()) {

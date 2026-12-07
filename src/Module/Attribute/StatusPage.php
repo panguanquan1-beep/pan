@@ -10,7 +10,7 @@ use Hxxy\View\Lian;
 /** 角色状态页。查询都在 getStatusViewData，画面在 views/status.php。 */
 final class StatusPage
 {
-    public static function xian(): void
+    public static function xian(string $tiShi = ''): void
     {
         $yin = AppConfig::playRoot() . '/Front/page_bootstrap.php';
         if (is_file($yin)) {
@@ -108,7 +108,7 @@ final class StatusPage
         $menTu = class_exists(\RefImg::class, false)
             ? (string) \RefImg::menpai($wjxx['门派'] ?? 0, $wjxx['性别'] ?? 0, $playerId)
             : '';
-        $sha = \PlayerDb::get($playerId, 'shalu', '1') === '1';
+        $sha = \PlayerDb::get($playerId, 'shalu', '0') === '1';
         $mian = is_array($wjxx1) ? $wjxx1 : [];
         $zong = class_exists(\ItemDb::class, false) ? \ItemDb::equipTotals($playerId) : [];
         if (!is_array($zong)) {
