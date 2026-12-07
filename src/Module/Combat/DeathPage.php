@@ -38,7 +38,7 @@ final class DeathPage
         $__rvY = (int)$iniFile->getItem('地图坐标', 'y');
         // 传送回城前：若死在噩梦深渊内，灵气清零（不改层数进度）。
         if (class_exists('EmsyAbyss') && method_exists('EmsyAbyss', 'onPlayerDeath')) {
-            if (EmsyAbyss::onPlayerDeath(isset($wjid) ? (int)$wjid : 0)) {
+            if (\EmsyAbyss::onPlayerDeath(isset($wjid) ? (int)$wjid : 0)) {
                 echo "灵气已清零<br/>";
             }
         }

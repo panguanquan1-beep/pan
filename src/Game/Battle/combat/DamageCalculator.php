@@ -360,16 +360,7 @@ if (!function_exists('combat_attr')) {
         }
         $after = $cur - $hpLoss;
         $heal = 0.0;
-        $allowHeal = !isset($opt['allow_heal']) || $opt['allow_heal'];
-        // 致死一击不再被自愈救回，否则有自愈的怪永远打不完。
-        if ($after > 0 && $allowHeal && is_array($defender) && !combat_self_heal_used($opt)) {
-            $heal = combat_num(combat_attr($defender, '自愈'));
-            if ($heal > 0) {
-                $after = $after + $heal;
-                if ($max > 0 && $after > $max) $after = $max;
-                combat_self_heal_mark($opt);
-            }
-        }
+        // 自愈已关闭
         if ($after < 0) $after = 0.0;
         $died = ($after <= 0);
         if ($died) $after = 0.0;

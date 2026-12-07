@@ -185,9 +185,6 @@ $__set = combat_settle_hp($__gbHpNow, $__maxHpNow, $dxsh, $__defForSettle, array
 $dxssh = $__set['new_hp_s'];
 $dxsh = $__set['hp_loss'];
 $iniFile->updItem('怪物' . $__gbSlot . '号属性', array('hp' => $dxssh));
-if (!empty($__set['heal']) && $__set['heal'] > 0) {
-    echo "<font color=#FF9900>自愈：恢复" . $__set['heal_s'] . "点体力。</font><br/>";
-}
 // 只累计本场实际掉血（已过金刚）；自愈只在 settle 里发生一次。
 if (WucaiTrial::isTowerNpc($__wcsId)) {
     WucaiTrial::addBattleDamage($__wcsPid, $dxsh);
