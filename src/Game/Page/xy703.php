@@ -4,7 +4,7 @@ $fen = isset($_GET['bagcat']) ? max(0, (int) $_GET['bagcat']) : 0;
 $bao = \Hxxy\Player\BagService::kai();
 $zhuang = (new \Hxxy\Module\Equip\EquipmentService($bao))->ruKou((int) $wjid, (int) $npcc);
 if ($zhuang !== null) {
-    $jieguo = $zhuang->chengYong();
+    $jieguo = $zhuang->chengYong($fen, ($_GET['from'] ?? '') === 'equipment');
 } else {
     $jieguo = $bao->useItem((int) $wjid, (int) $npcc, (int) ($_GET['ipick'] ?? 0), $fen);
 }
@@ -58,8 +58,8 @@ if ($jieguo->next === 2) {
 
 $ivTopMsg = $wen;
 $npcc = $jieguo->category;
-if ($jieguo->category > 0) {
-    $_GET['bagcat'] = (string) $jieguo->category;
+if ($jieguo->next === 701) {
+    $_GET['bagcat'] = (string) ($jieguo->category > 0 ? $jieguo->category : $fen);
 }
 $xia = $jieguo->next === 709
     ? dirname(__DIR__, 3) . '/src/Module/Equip/pages/equip_bar.php'

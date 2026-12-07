@@ -258,7 +258,7 @@ trait BagDongzuo
             return new UseJieguo('物品不存在！<br/>', 701, $category);
         }
         if ((int) $hang['category_id'] === 1) {
-            return (new \Hxxy\Module\Equip\EquipmentService($this))->chuanZaiSuo($playerId, (int) $hang['id'])->chengYong();
+            return (new \Hxxy\Module\Equip\EquipmentService($this))->chuanZaiSuo($playerId, (int) $hang['id'])->chengYong($category);
         }
         if ((int) $hang['punch_holes'] > 0) {
             return new UseJieguo($this->mingHtml($hang) . '不能直接使用<br/>', 701, 5);

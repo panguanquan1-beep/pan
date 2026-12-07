@@ -25,10 +25,10 @@ final readonly class EquipJieguo
     ) {
     }
 
-    /** 背包使用页按这个决定回到背包还是装备栏。 */
-    public function chengYong(): UseJieguo
+    /** 背包里的操作回到原分类；从装备栏挑选时才返回装备栏。 */
+    public function chengYong(int $category, bool $fromEquipment = false): UseJieguo
     {
-        return new UseJieguo($this->html, $this->next);
+        return new UseJieguo($this->html, $fromEquipment ? $this->next : 701, $category);
     }
 }
 

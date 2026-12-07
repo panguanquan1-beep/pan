@@ -8,8 +8,8 @@
  */
 
 $zhuan = static fn (string $wen): string => htmlspecialchars($wen, ENT_QUOTES, 'UTF-8');
-$lan = static function (string $wen, int $ye, int $npc) use ($lian, $zhuan): string {
-    return '<a href="' . $lian->diZhi($ye, $npc) . '"><font color=blue>' . $zhuan($wen) . '</font></a>';
+$lan = static function (string $wen, int $ye, int $npc, string $ewai = '') use ($lian, $zhuan): string {
+    return '<a href="' . $lian->diZhi($ye, $npc, $ewai) . '"><font color=blue>' . $zhuan($wen) . '</font></a>';
 };
 echo '<b>坐骑</b><br/>';
 if ($zuo['chuan'] === null) {
@@ -21,7 +21,7 @@ if ($zuo['bei'] === []) {
     echo '背包里没有坐骑。<br/>';
 } else {
     foreach ($zuo['bei'] as $hang) {
-        echo $zhuan($hang['ming']) . '　' . $lan('穿上', 703, (int) $hang['id']) . '<br/>';
+        echo $zhuan($hang['ming']) . '　' . $lan('穿上', 703, (int) $hang['id'], '&&from=equipment') . '<br/>';
     }
 }
 echo '----------<br/>';

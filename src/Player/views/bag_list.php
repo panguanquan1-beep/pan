@@ -17,7 +17,7 @@ $e = static fn (string $wen): string => htmlspecialchars($wen, ENT_QUOTES, 'UTF-
     foreach ($ye->items as $i => $wu) {
         $xu = $qi + $i + 1;
         $qian = $wu->onSale() ? '[售]' : '';
-        $ewai = $ye->category > 0 ? '&&bagcat=' . $ye->category : '';
+        $ewai = '&&bagcat=' . $ye->category . '&&pg=' . $ye->page;
         echo $qian
             . $lian->a($xu . '.' . $wu->label() . ' x' . $wu->qtyText(), 702, $wu->id, $ewai)
             . ' '
