@@ -42,6 +42,7 @@ $__set = combat_settle_hp($ztcwhp, $__cwMax, $cwwjsh, isset($cwsx) ? $cwsx : arr
 ));
 $cwwjssh = $__set['new_hp_s'];
 $cwwjsh = $__set['hp_loss'];
+if (isset($__pvePetLoss)) $__pvePetLoss = combat_hp_removed($ztcwhp, $cwwjssh);
 $iniFile->updItem('宠物hp', array($ztcwid => $cwwjssh));
 
 if (combat_num($cwwjssh) <= 0) {

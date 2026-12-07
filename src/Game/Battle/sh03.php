@@ -80,9 +80,11 @@ if (!isset($cljpost) || $cljpost != 389) {
     }
 
     $wjsh = 0;
-    $__gbAtkNames = array();
     $combat_last_result = array('damage' => 0, 'is_crit' => false, 'is_dodge' => false, 'raw' => 0);
     foreach ($__atkList as $atkStats) {
+        if (isset($__pveMonsterAttacks) && !$__ccSkip) {
+            $__pveMonsterAttacks[] = !empty($atkStats['名称']) ? $atkStats['名称'] : ($nname ?? '怪物');
+        }
         $__one = combat_calc_damage_v2($atkStats, $defStats, array(
             'type' => 'phys',
             'basic_attack' => true,
@@ -96,11 +98,9 @@ if (!isset($cljpost) || $cljpost != 389) {
             continue;
         }
         $wjsh = $wjsh + (function_exists('combat_num') ? combat_num($__one['damage']) : (float)$__one['damage']);
-        $__gbAtkNames[] = isset($nname) ? $nname : '怪物';
     }
     $combat_last_result['damage'] = $wjsh;
-    $GLOBALS['__gbAtkNames'] = $__gbAtkNames;
-    unset($__atkList, $__one, $__gbAtkNames);
+    unset($__atkList, $__one);
 
     $s = $combat_last_result['raw'];
     if (DbIniStore::isFile(__DIR__ . '/shxxx01.php')) {
@@ -128,6 +128,9 @@ if (!isset($cljpost) || $cljpost != 389) {
             ));
             $wjssh = $__set['new_hp_s'];
             $wjsh = $__set['hp_loss'];
+            if (isset($__pveHpLoss)) {
+                $__pveHpLoss += combat_hp_removed($wjxx['红'], $wjssh);
+            }
             include("./State/zt_ini.php");
             $iniFile->updItem('玩家信息', array('红' => $wjssh));
             $wjxx['红'] = $wjssh;

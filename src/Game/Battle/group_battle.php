@@ -370,43 +370,21 @@ if (!function_exists('gb_encounter_intro')) {
 
     /**
      * 战斗页 HP 行。参考服开场：HP:819037,819037
-     * 回合中：被打到的槽写 剩余-伤害，其余只写剩余；宠物伤害沿用原「,-宠物伤」紧跟第一个被击中槽。
+     * 回合中：被打到的槽写 剩余-实际扣血；宠物伤害紧跟它自己打到的槽。
      */
-    function gb_hp_line($slots, $dmgMap, $petDmg, $isRound)
+    function gb_hp_line($slots, $dmgMap, $petDmg, $isRound, $petTarget = 1)
     {
         $parts = array();
-        $petUsed = false;
         foreach ($slots as $i => $s) {
-            // 槽里的 hp 可能是未截断的负数（sh04 按 当前血-计算伤害 回写，可低于 0）
-            $hpStored = (int)$s['hp'];
-            $hit = isset($dmgMap[$i]);
-            if ($hpStored <= 0 && !$hit) {
+            $hp = max(0.0, (float)($s['attr']['hp'] ?? $s['hp']));
+            $hit = $isRound && isset($dmgMap[$i]);
+            $petHit = $isRound && $i == $petTarget && $petDmg > 0;
+            if ($hp <= 0 && !$hit && !$petHit) {
                 continue;
             }
-            $hp = $hpStored < 0 ? 0 : $hpStored;
-            $bit = (string)$hp;
-            if ($isRound && $hit) {
-                // 官方「HP:剩余-本回合伤害」的伤害是实际扣血，不含击穿后的溢出
-                $raw = (int)$dmgMap[$i];
-                if ($raw < 0) {
-                    $raw = 0;
-                }
-                $dealt = $raw;
-                if ($hpStored < 0) {
-                    $dealt = $raw + $hpStored;
-                }
-                if ($dealt < 0) {
-                    $dealt = 0;
-                }
-                if ($dealt > $raw) {
-                    $dealt = $raw;
-                }
-                $bit .= '-' . $dealt;
-            }
-            if ($isRound && !$petUsed && $petDmg && $hit) {
-                $bit .= ',-' . (int)$petDmg;
-                $petUsed = true;
-            }
+            $bit = sprintf('%.0f', $hp);
+            if ($hit) $bit .= '-' . sprintf('%.0f', $dmgMap[$i]);
+            if ($petHit) $bit .= ($hit ? ',-' : '-') . sprintf('%.0f', $petDmg);
             $parts[] = $bit;
         }
         if (!$parts) {

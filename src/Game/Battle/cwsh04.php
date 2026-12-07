@@ -30,6 +30,7 @@ $__set = combat_settle_hp($guaiwuhp, $guaiwuhp, $cwdxsh, $__def, array(
 ));
 $dxssh = $__set['new_hp_s'];
 $cwdxsh = $__set['hp_loss'];
+if (isset($__pvePetDamage)) $__pvePetDamage = combat_hp_removed($guaiwuhp, $dxssh);
 $iniFile->updItem('世界BOSS属性', array('血' => $dxssh));
 }else {
 }
@@ -53,6 +54,7 @@ $__set = combat_settle_hp($__gbHp, $__max, $cwdxsh, $__def, array(
 ));
 $dxssh = $__set['new_hp_s'];
 $cwdxsh = $__set['hp_loss'];
+if (isset($__pvePetDamage)) $__pvePetDamage = combat_hp_removed($__gbHp, $dxssh);
 $iniFile->updItem($__gbCat, array('hp' => $dxssh));
 
 }else {

@@ -129,6 +129,11 @@ if (!function_exists('combat_attr')) {
         return sprintf('%.0f', $v);
     }
 
+    /** 实际从血条扣掉多少，不把致命一击的溢出伤害算进去。 */
+    function combat_hp_removed($before, $after) {
+        return max(0.0, combat_num($before) - combat_num($after));
+    }
+
     function combat_clamp($v, $min, $max) {
         $v = (float)$v;
         $min = (float)$min;

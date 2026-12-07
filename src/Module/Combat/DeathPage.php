@@ -9,16 +9,16 @@ namespace Hxxy\Module\Combat;
  */
 final class DeathPage
 {
-    public static function render(): void
+    public static function render(?array $round = null): void
     {
         global $wjid, $npcc, $npjy, $a1, $cmid, $cdid, $clj, $npc, $iniFile, $ininalock, $zsspd, $fp;
         global $nname, $jnmz, $jnidd, $wjxx, $wjxx1, $guaiwu, $dxsh, $dxssh, $wjssh, $mppppd, $cwcz2, $cwidd;
         global $__gbAllKilled, $yymid, $cljpost;
         
-        // 死亡页按参考服格式（docs/战斗页参考/06_被打死.html）：生命-0 / X向Y使用了普攻[npc]！ / 你被X打死了 / [返回游戏]
-        $__wjName = isset($wjxx['玩家名字']) ? $wjxx['玩家名字'] : '';
-        echo "生命-0<br/>";
-        echo $nname . "向" . $__wjName . "使用了普攻[npc]！<br/>";
+        if ($round !== null) {
+            include_once("./Battle/pk_official.php");
+            battle_echo_pve_round_result($round);
+        }
         echo "你被" . $nname . "打死了<br/>";
 
 

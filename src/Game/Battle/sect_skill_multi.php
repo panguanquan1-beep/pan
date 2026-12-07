@@ -20,9 +20,7 @@ if (!class_exists('MenpaiSkillSystem', false)) {
 include_once __DIR__ . '/group_battle.php';
 
 $__gbFirstTarget = isset($GLOBALS['__gbTarget']) ? (int)$GLOBALS['__gbTarget'] : 1;
-$__gbSkillDamageMap = array();
 if ($__gbFirstTarget < 1 || $__gbFirstTarget > 3) $__gbFirstTarget = 1;
-$__gbSkillDamageMap[$__gbFirstTarget] = isset($dxsh) ? $dxsh : 0;
 
 $__gbSkillId = 0;
 // 优先用 sh02 记下的本次师门技能编号。jn_ini 重建缓存时可能把 $jnidd
@@ -76,13 +74,11 @@ if (MenpaiSkillSystem::isMulti($__gbSkillId)) {
             include("./Battle/sh06.php");
         }
         include("./Battle/sh04.php");
-        $__gbSkillDamageMap[$__gbSlotNo] = isset($dxsh) ? $dxsh : 0;
         // sh04/sh06 可能再次切换 $iniFile，下一只怪前重新载入 npc.ini。
         include("./State/npc_ini.php");
     }
 }
 
-$GLOBALS['__gbDmgMap'] = $__gbSkillDamageMap;
 // 不让后续其他脚本误把第一目标当作群攻循环的当前目标。
 $GLOBALS['__gbTarget'] = $__gbFirstTarget;
 unset($GLOBALS['__formula_opts']);

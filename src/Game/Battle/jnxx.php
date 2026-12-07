@@ -2,7 +2,7 @@
 
 
 
-$jnfor=$jnfor+1;
+$jnfor=($jnfor ?? 0)+1;
 if($jnfor==1){
 //获取返回战斗页面
 include("./State/npc_ini.php");

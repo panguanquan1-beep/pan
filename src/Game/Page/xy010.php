@@ -309,12 +309,12 @@ include("Battle/ztt.php");
 include("Battle/zfzt.php");
 //玩家对npc和怪物的战斗摸班id提取	
 
-// ===== 战斗页（按官方中场截图：生命+/技能语/HP行/自己/吸血/快捷栏/底部提示）=====
+// ===== 战斗页（技能语/HP行/自己/吸血/快捷栏/底部提示）=====
 include_once("./Battle/pk_official.php");
 if ($__pkRenderOnly) {
     $__bvRound = !empty($__pkRound) || !empty($GLOBALS['__pkRound']);
 } else {
-    $__bvRound = ($cmdd==348 && $mppppd!=1); // 本回合双方出手
+    $__bvRound = isset($__pveRound);
 }
 $__bvHp = (int)$wjxx['红']; $__bvHpMax = (int)$wjxx1['血'];
 if ($__pkRenderOnly && isset($ckid) && (int)$ckid > 10000000) {
@@ -326,24 +326,21 @@ if ($__pkRenderOnly && isset($ckid) && (int)$ckid > 10000000) {
     echo '<meta http-equiv="refresh" content="5;url=' . htmlspecialchars($__pkRefreshUrl, ENT_QUOTES, 'UTF-8') . '" />';
     echo '<a href="' . htmlspecialchars($__pkRefreshUrl, ENT_QUOTES, 'UTF-8') . '"><font color=blue>刷新</font></a><br/>';
 }
-battle_echo_round_top($__bvRound);
-// 血量低于 1/4 时提示。参考服在回合页（生命-0 之后）和战斗开始页都会出；
-// 阈值按实录：39/147 不出、35/147 出，120/498 出，约 25%（当前血，含本回合已扣）。
+if ($__pkRenderOnly) battle_echo_round_top($__bvRound);
+// 血量低于 1/4 时提示（当前血，含本回合已扣）。
 if ($__bvHpMax > 0 && $__bvHp * 4 < $__bvHpMax) {
     echo "<font color=\"red\">【警告】</font>你的血量过低！请注意回复血量！<br/>";
 }
-if ($__bvRound) {
+if ($__pkRenderOnly && $__bvRound) {
     $__bvSkill = '';
     if (isset($jnmz) && $jnmz !== '') $__bvSkill = $jnmz;
     $__bvJnid = 0;
     if (isset($jnidd)) $__bvJnid = (int)$jnidd;
     elseif (isset($jnid)) $__bvJnid = (int)$jnid;
-    if ($__pkRenderOnly) {
-        $__bvAct = pk_official_action_line(isset($wjxx['玩家名字']) ? $wjxx['玩家名字'] : '', $nname, $__bvSkill, $__bvJnid);
-    } else {
-        $__bvAct = battle_pve_action_line(isset($wjxx['玩家名字']) ? $wjxx['玩家名字'] : '', $nname, $__bvSkill, $__bvJnid);
-    }
+    $__bvAct = pk_official_action_line(isset($wjxx['玩家名字']) ? $wjxx['玩家名字'] : '', $nname, $__bvSkill, $__bvJnid);
     if ($__bvAct !== '') echo $__bvAct . "<br/>";
+} elseif (!$__pkRenderOnly && $__bvRound && $__pveRound['action'] !== '') {
+    echo $__pveRound['action'] . "<br/>";
 }
 echo $__bvRow1;
 echo $nname . "<br/>";
@@ -365,30 +362,22 @@ if ($__pkRenderOnly) {
         echo $GLOBALS['__cwAtkLine'] . "<br/>";
     }
 } else {
-include_once("./Battle/group_battle.php");
-include("./State/npc_ini.php");
-$__gbSlots = gb_slots($iniFile);
-$__gbDmg = isset($GLOBALS['__gbDmgMap']) && is_array($GLOBALS['__gbDmgMap']) ? $GLOBALS['__gbDmgMap'] : array();
-if ($__bvRound && !$__gbDmg && isset($dxsh)) {
-    $__gbT = isset($GLOBALS['__gbTarget']) ? (int)$GLOBALS['__gbTarget'] : 1;
-    $__gbDmg[$__gbT] = (int)$dxsh;
-}
-$__gbPet = ($__bvRound && $cwcz2==2 && isset($cwdxsh)) ? $cwdxsh : 0;
-echo gb_hp_line($__gbSlots, $__gbDmg, $__gbPet, $__bvRound) . "<br/>";
-if ($__bvRound) {
-    $__gbAtkNames = isset($GLOBALS['__gbAtkNames']) && is_array($GLOBALS['__gbAtkNames']) ? $GLOBALS['__gbAtkNames'] : array($nname);
-    foreach ($__gbAtkNames as $__gbAn) {
-        echo $__gbAn . "向" . $wjxx['玩家名字'] . "使用了普攻[npc]！<br/>";
+    if ($__bvRound) {
+        echo $__pveRound['monsterHpLine'] . "<br/>";
+        echo $__pveRound['monsterActions'];
+    } else {
+        include_once("./Battle/group_battle.php");
+        include("./State/npc_ini.php");
+        echo gb_hp_line(gb_slots($iniFile), array(), 0, false) . "<br/>";
     }
 }
-}
 echo "自己:<br/>";
-echo "生命(" . $wjxx['红'] . "/" . $wjxx1['血'] . ")" . ($__bvRound ? " -" . (int)$wjsh : "") . "<br/>";
+echo "生命(" . $wjxx['红'] . "/" . $wjxx1['血'] . ")" . ($__bvRound ? " -" . ($__pkRenderOnly ? (int)$wjsh : $__pveRound['playerLoss']) : "") . "<br/>";
 $__bvMpCost = 0;
-if ($__bvRound && isset($kcmp) && (!isset($jnidd) || (int)$jnidd != 1)) {
+if ($__pkRenderOnly && $__bvRound && isset($kcmp) && (!isset($jnidd) || (int)$jnidd != 1)) {
     $__bvMpCost = (int)$kcmp;
 }
-echo "内力(" . $wjxx['蓝'] . "/" . $wjxx1['蓝'] . ")" . ($__bvRound ? " -" . $__bvMpCost : "") . "<br/>";
+echo "内力(" . $wjxx['蓝'] . "/" . $wjxx1['蓝'] . ")" . ($__pkRenderOnly && $__bvRound ? " -" . $__bvMpCost : "") . "<br/>";
 battle_echo_lifesteal_tip(isset($wjxx1) ? $wjxx1 : array());
 // 只有真正出战且有名字的宠物才显示，避免「宠物 / 生命(/)」残留。
 $__cwName = isset($cww01) ? trim((string)$cww01) : '';
@@ -414,7 +403,10 @@ if ($__cwName === '' || $__cwName === '123') {
 }
 if($cwcz2==2 && $__cwName !== ''){
 echo "宠物:<br/>" . $cww01 . "<br/>";
-echo "生命(" . $cww02 . "/" . $cww03 . ")" . (($cmdd==348||$cmdd==249) && $mppppd!=1 ? " -" . $cwwjsh : "") . "<br/>";
+$__bvPetLoss = $__pkRenderOnly
+    ? ((($cmdd ?? 0)==348 || ($cmdd ?? 0)==249) && $mppppd!=1 ? ($cwwjsh ?? 0) : null)
+    : ($__pveRound['petLoss'] ?? null);
+echo "生命(" . $cww02 . "/" . $cww03 . ")" . ($__bvPetLoss !== null ? " -" . $__bvPetLoss : "") . "<br/>";
 } elseif ($cwcz2==3 && $__cwName !== '') {
 echo "宠物:<br/>" . $cww01 . "（已阵亡）<br/>";
 }

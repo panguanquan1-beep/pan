@@ -5,19 +5,16 @@ declare(strict_types=1);
 namespace Hxxy\Module\Combat;
 
 /**
- * 普通怪胜利。顺序固定：生命-0、经验、你赢了、击杀任务、掉落，以及仍挂在这一页上的副本和转职钩子。
+ * 普通怪胜利：末回合战况、经验、胜利、击杀任务、掉落及副本和转职钩子。
  */
 final class VictoryPage
 {
-    public static function render(): void
+    public static function render(?array $round = null): void
     {
         global $wjid, $npcc, $npjy, $a1, $cmid, $cdid, $clj, $npc, $iniFile, $ininalock, $zsspd, $fp;
         global $nname, $jnmz, $jnidd, $wjxx, $wjxx1, $guaiwu, $dxsh, $dxssh, $wjssh, $mppppd, $cwcz2, $cwidd;
         global $__gbAllKilled, $yymid, $cljpost;
         
-        // 胜利页按参考服（西游踏凌霄）格式：生命-0 / 经验+N / 你赢了这场战斗 / 任务:… / 得到… / [返回游戏]
-        // 参考页见 docs/战斗页参考/04_胜利.html、05_胜利_双头海龙.html
-        echo "生命-0<br/>";
         include("./State/npc_ini.php");
         $__zhan = \Hxxy\Module\Combat\BattleService::kai();
         $__zhanLingRaw = $iniFile->getItem('战斗令牌', '值');
@@ -42,6 +39,10 @@ final class VictoryPage
             echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='0'>返回游戏</a><br/>";
 
             return;
+        }
+        if ($round !== null) {
+            include_once("./Battle/pk_official.php");
+            battle_echo_pve_round_result($round);
         }
         $zhblq=$npcc;
         // 群战：把其余倒下的怪经验并入本场；掉落和击杀任务按每只结算

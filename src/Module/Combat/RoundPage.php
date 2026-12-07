@@ -11,7 +11,7 @@ final class RoundPage
 {
     public static function render(): void
     {
-        global $wjid, $npcc, $npjy, $a1, $a4, $cmid, $cdid, $clj, $npc, $iniFile, $ininalock, $zsspd, $fp;
+        global $wjid, $npcc, $npjy, $a1, $a4, $cmdd, $cmid, $cdid, $clj, $npc, $iniFile, $ininalock, $zsspd, $fp;
         global $nname, $jnmz, $jnidd, $wjxx, $wjxx1, $guaiwu, $dxsh, $dxssh, $wjssh, $mppppd, $cwcz2, $cwidd;
         global $__gbAllKilled, $yymid, $cljpost;
         
@@ -70,6 +70,11 @@ final class RoundPage
                     $GLOBALS['__skillChiSuo'] = false;
                 }
             });
+        } elseif ((int)$jnidd === 3) {
+            echo '请从战斗快捷栏使用捕捉。<br/>';
+            self::rangKai();
+            include("./Battle/battle_continue.php");
+            return;
         }
         if ($cljpost==130){//世界boss
         include("./Dialogue/bossxx.php");
@@ -79,7 +84,8 @@ final class RoundPage
         }
 
         include("./Item/jnxx.php");
-        $dgts="<font color=black>你对".$nname."使用了一招".$jnmz."</font>"."<br>";
+        $__pveSkillId = (int)$jnidd;
+        $__pveSkillName = $jnmz ?? '';
 
         include("./Battle/sh01.php");//调用怪物和自己基础数据
         include_once("./Battle/group_battle.php");
@@ -95,13 +101,17 @@ final class RoundPage
         foreach ($__gbSlots as $__gbI => $__gbS) {
             if ((int)$__gbS['hp'] > 0) $__gbAliveStart[] = (int)$__gbI;
         }
+        $__pveTargetName = $__gbSlots[$__gbTarget]['attr']['名称'] ?? $nname;
+        if ($__pveTargetName === '' || (int)$cljpost === 130) $__pveTargetName = $nname;
+        // 仅本次请求使用。可累计多次反击，不被最后一击或战后回血覆盖。
+        $__pveHpLoss = 0;
+        $__pveMonsterLoss = array();
+        $__pveMonsterAttacks = array();
+        $mppppd = 0;
         include("./Battle/sh02.php");//运算伤害数据（打当前目标槽，并让该槽反击）
+        $__pvePlayerCast = $mppppd == 2 && empty($__pvePlayerBlocked);
         include("./Battle/sect_skill_multi.php");//新师门群攻：同步攻击其余目标（熟练度只加一次）
         // 其余仍存活的怪也各打玩家一回合（参考群战 HP:a,b,c）
-        if (!isset($GLOBALS['__gbDmgMap']) || !is_array($GLOBALS['__gbDmgMap'])) {
-            $GLOBALS['__gbDmgMap'] = array($__gbTarget => isset($dxsh) ? (int)$dxsh : 0);
-        }
-        $GLOBALS['__gbAtkNames'] = array($nname);
         foreach ($__gbAliveStart as $__gbI) {
             if ($__gbI == $__gbTarget) continue;
             if (!isset($__gbSlots[$__gbI]['attr'])) continue;
@@ -110,12 +120,13 @@ final class RoundPage
             if (!isset($__gbCheckAttr['hp']) || (int)$__gbCheckAttr['hp'] <= 0) continue;
             $guaiwu = $__gbCheckAttr;
             include("./Battle/sh03.php");
-            $GLOBALS['__gbAtkNames'][] = $nname;
         }
         //人物
 
 
         //宠物
+        $__pvePetDamage = 0;
+        $__pvePetLoss = 0;
         include("./State/npc_ini.php");
         $cwcz2=($iniFile->getItem('怪物编号','初始'));//宠物出战状态
         //获取宠物属性
@@ -177,8 +188,27 @@ final class RoundPage
         }
 
         include("./Battle/battle_regen.php"); // 保命丹类：每回合自动回血（存活且未全歼时）
+        include_once("./Battle/pk_official.php");
+        $__pveRound = null;
+        if ($mppppd == 2 || $__pveMonsterAttacks || $__pveHpLoss > 0) {
+            $__pveSelfName = $wjxx['玩家名字'] ?? '';
+            $__pveRound = array(
+                'action' => $__pvePlayerCast
+                    ? battle_pve_action_line($__pveSelfName, $__pveTargetName, $__pveSkillName, $__pveSkillId)
+                    : '',
+                'monsterActions' => battle_pve_monster_actions($__pveMonsterAttacks, $__pveSelfName),
+                'playerLoss' => combat_fmt($__pveHpLoss),
+                'petLoss' => combat_fmt($__pvePetLoss),
+            );
+            if ($cljpost == 130) {
+                $__pveRound['monsterHpLine'] = '体力:(' . $dxssh . '/' . $nmaxhp . ')-' . combat_fmt($__pveMonsterLoss[1] ?? 0);
+                if ($__pvePetDamage > 0) $__pveRound['monsterHpLine'] .= ',-' . combat_fmt($__pvePetDamage);
+            } else {
+                $__pveRound['monsterHpLine'] = gb_hp_line($__gbSlotsNow, $__pveMonsterLoss, $__pvePetDamage, true, $__gbTarget);
+            }
+        }
         if($wjssh!=""&&$wjssh<=0){//自己死亡
-        \Hxxy\Module\Combat\DeathPage::render();
+        \Hxxy\Module\Combat\DeathPage::render($__pveRound);
         } elseif ($__gbAllDead){//全部对手倒下才算赢（群战可能打死一只还有下一只）
 
 
@@ -194,6 +224,7 @@ final class RoundPage
 
 
 
+        battle_echo_pve_round_result($__pveRound);
         include(\Hxxy\Config\AppConfig::playRoot() . '/Page/xy387.php');
 
 
@@ -201,7 +232,7 @@ final class RoundPage
 
         } else{	
 
-        \Hxxy\Module\Combat\VictoryPage::render();
+        \Hxxy\Module\Combat\VictoryPage::render($__pveRound);
         }
 
 

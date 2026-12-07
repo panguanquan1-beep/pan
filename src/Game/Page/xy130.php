@@ -279,22 +279,12 @@ include("Battle/ztt.php");
 include("Battle/zfzt.php");
 //玩家对npc和怪物的战斗摸班id提取	
 
+if (isset($__pveRound) && $__pveRound['action'] !== '') {
+    echo $__pveRound['action'] . "<br/>";
+}
 echo "<font color=black>$nname:</font>"."<br>";
-
-
-if($cmdd==348&&$mppppd!=1){
-	
-
-if($cwcz2==2){
-echo "<font color=black>体力:(".$nhp."/".$nmaxhp.")-".$dxsh.",-".$cwdxsh."</font>"."<br>";
-} else{	
-echo "<font color=black>体力:(".$nhp."/".$nmaxhp.")-".$dxsh."</font>"."<br>";
-}
-
-
-} else{	
-echo "<font color=black>体力:(".$nhp."/".$nmaxhp.")</font>"."<br>";
-}
+echo "<font color=black>" . ($__pveRound['monsterHpLine'] ?? "体力:(".$nhp."/".$nmaxhp.")") . "</font><br/>";
+echo $__pveRound['monsterActions'] ?? '';
 
 if($nmaxmp>=1){
 
@@ -306,11 +296,8 @@ echo "<font color=black>内力:(".$nmp."/".$nmaxmp.")</font>"."<br>";
 
 echo "<font color=black>----------</font>"."<br>";
 echo "<font color=red>自己:</font>"."<br>";
-if($cmdd==348||$cmdd==249&&$mppppd!=1){
-echo "<font color=black>体力:(".$wjxx[红]."/".$wjxx1[血].")-".$wjsh."</font>"."<br>";
-} else{	
-echo "<font color=black>体力:(".$wjxx[红]."/".$wjxx1[血].")</font>"."<br>";
-}
+echo "<font color=black>体力:(".$wjxx[红]."/".$wjxx1[血].")"
+    . (isset($__pveRound) ? "-".$__pveRound['playerLoss'] : "") . "</font><br/>";
 
 echo "<font color=black>内力:(".$wjxx[蓝]."/".$wjxx1[蓝].")</font>"."<br>";
 
@@ -322,11 +309,8 @@ $zbid=$cwidd;
 include("./State/cw_ini.php");
 echo "<font color=red>宠物:</font>"."<br>";	
 echo "<font color=red>".$cww01."</font>"."<br>";	
-if($cmdd==348||$cmdd==249&&$mppppd!=1){
-echo "<font color=black>体力:(".$cww02."/".$cww03.")-".$cwwjsh."</font>"."<br>";
-} else{	
-echo "<font color=black>体力:(".$cww02."/".$cww03.")</font>"."<br>";
-}
+echo "<font color=black>体力:(".$cww02."/".$cww03.")"
+    . (isset($__pveRound) ? "-".$__pveRound['petLoss'] : "") . "</font><br/>";
 } elseif ($cwcz2==3) {
 echo "<font color=red>宠物:</font>"."<br>";	
 echo "<font color=red>".$cww01."（已阵亡）</font>"."<br>";	

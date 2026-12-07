@@ -112,6 +112,43 @@ expect(BattlePage::Victory->value === 350, '胜利页号仍是 350');
 expect(BattlePage::Death->value === 349, '死亡页号仍是 349');
 expect(BattlePage::Scene->value === 2, '逃跑仍回场景页');
 
+require_once $play . '/Battle/combat/DamageCalculator.php';
+require_once $play . '/Battle/pk_official.php';
+require_once $play . '/Battle/group_battle.php';
+expect(combat_official_skill(3) === null && combat_official_skill(4)['name'] === '排山', '捕捉不是攻击技能，排山仍为 4 号');
+expect(battle_pve_action_line('玩家', '螃蟹', '普攻', 1) === '玩家一拳揍向了螃蟹', '打怪出招显示普攻');
+expect(str_contains(battle_pve_action_line('玩家', '螃蟹', '排山', 4), '【排山】'), '打怪出招显示实际技能');
+$hpAfterHit = combat_settle_hp(17, 100, 200, []);
+expect(combat_hp_removed(17, $hpAfterHit['new_hp_s']) === 17.0, '致命一击只显示实际失去的生命');
+$mobs = [1 => ['hp' => '0'], 2 => ['hp' => '100'], 3 => ['hp' => '38000000000']];
+expect(gb_hp_line($mobs, [1 => 17, 2 => 10], 5, true, 2) === 'HP:0-17,100-10,-5,38000000000', '群战显示每个目标和宠物的实际扣血');
+expect(gb_hp_line($mobs, [1 => 17, 2 => 10], 5, false, 2) === 'HP:100,38000000000', '非出手页不显示上一回合扣血');
+
+$oldCapture = static function (bool $pk) use ($play): array {
+    $wjid = 10000; $a1 = 'test'; $cmid = 0; $jn = 1; $jnfor = 1;
+    $jnid = 3; $jnfl = 1; $jnnamex = '排山倒海'; $yymid = $pk ? 522 : 10;
+    $npcc = 90008; $ckid = 10001;
+    $GLOBALS['__huiHeLing'] = 'test-round';
+    ob_start();
+    include $play . '/Battle/jnxx.php';
+    $html = ob_get_clean();
+    unset($GLOBALS['__huiHeLing']);
+    return [$html, $clj[0], $npc[0]];
+};
+[$captureHtml, $capturePage, $captureTarget] = $oldCapture(false);
+expect(str_contains($captureHtml, '捕捉') && str_contains($captureHtml, 'hlt=test-round')
+    && $capturePage === 249 && $captureTarget === 90008, '旧捕捉快捷发送到原宠物捕获页并带上回合令牌');
+[$capturePkHtml, $capturePkPage, $capturePkTarget] = $oldCapture(true);
+expect(str_contains($capturePkHtml, '捕捉') && $capturePkPage === 807 && $capturePkTarget === 10001, '对玩家的捕捉仍进入无效提示页');
+$itemShortcut = static function () use ($play): string {
+    $wjid = 10000; $a1 = 'test'; $cmid = 0; $jn = 1;
+    $jnid = 3; $jnfl = 2; $jnnamex = '测试药品';
+    ob_start();
+    include $play . '/Battle/jnxx1.php';
+    return ob_get_clean();
+};
+expect(str_contains($itemShortcut(), '测试药品'), '相同编号的药品快捷仍显示药品名');
+
 expect(Clock::isMaintenanceWindow(23, 50, 10000002), '23:50 维护');
 expect(!Clock::isMaintenanceWindow(23, 49, 10000002), '23:49 不维护');
 expect(!Clock::isMaintenanceWindow(0, 10, 10000002), '零点不维护');

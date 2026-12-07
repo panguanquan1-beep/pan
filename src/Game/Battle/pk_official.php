@@ -359,18 +359,34 @@ if (!function_exists('pk_official_action_line')) {
         return $name;
     }
 
-    /**
-     * 打怪页出招语：普攻不写这一行（参考服普攻回合没有）；
-     * 其它技能：「A对B使出了一记【技能全名】」，技能名红色。
-     */
+    /** 打怪页出招语：普攻一拳，其它招式显示技能名。 */
     function battle_pve_action_line($atkName, $defName, $skillName, $jnid)
     {
-        $jnid = (int)$jnid;
-        $skillName = battle_skill_full_name($jnid, $skillName);
-        if ($jnid === 1 || ($jnid <= 0 && ($skillName === '普攻' || $skillName === ''))) {
-            return '';
+        return pk_official_action_line(
+            htmlspecialchars((string)$atkName, ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars((string)$defName, ENT_QUOTES, 'UTF-8'),
+            battle_skill_full_name($jnid, $skillName),
+            $jnid
+        );
+    }
+
+    function battle_pve_monster_actions($attackers, $defName)
+    {
+        $html = '';
+        $defName = htmlspecialchars((string)$defName, ENT_QUOTES, 'UTF-8');
+        foreach ($attackers as $attacker) {
+            $html .= htmlspecialchars((string)$attacker, ENT_QUOTES, 'UTF-8') . "向" . $defName . "使用了普攻[npc]！<br/>";
         }
-        return pk_official_action_line($atkName, $defName, $skillName, $jnid);
+        return $html;
+    }
+
+    function battle_echo_pve_round_result($round)
+    {
+        if ($round === null) return;
+        if ($round['action'] !== '') echo $round['action'] . "<br/>";
+        echo $round['monsterHpLine'] . "<br/>";
+        echo $round['monsterActions'];
+        echo "生命-" . $round['playerLoss'] . "<br/>";
     }
 
     /** 角色吸血百分比。没有吸血或为 0 时返回 0。 */

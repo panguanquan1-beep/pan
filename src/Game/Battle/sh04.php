@@ -47,6 +47,7 @@ $__bossSet = combat_settle_hp($guaiwuhp, isset($__bossDef['maxhp']) ? $__bossDef
 ));
 $dxssh = $__bossSet['new_hp_s'];
 $dxsh = $__bossSet['hp_loss'];
+if (isset($__pveMonsterLoss)) $__pveMonsterLoss[1] = combat_hp_removed($guaiwuhp, $dxssh);
 $iniFile->updItem('世界BOSS属性', array('血' => $dxssh));
 }else {
 }
@@ -137,7 +138,8 @@ if (!class_exists('CombatControl', false)) {
     class_exists('CombatControl');
 }
 $__ccMsgs = array();
-if (CombatControl::playerBlocked($iniFile, $__ccMsgs)) {
+$__pvePlayerBlocked = CombatControl::playerBlocked($iniFile, $__ccMsgs);
+if ($__pvePlayerBlocked) {
     $dxsh = 0;
     foreach ($__ccMsgs as $__m) echo "<font color=#FF6600>" . htmlspecialchars($__m, ENT_QUOTES, 'UTF-8') . "</font><br/>";
 }
@@ -184,6 +186,7 @@ $__set = combat_settle_hp($__gbHpNow, $__maxHpNow, $dxsh, $__defForSettle, array
 ));
 $dxssh = $__set['new_hp_s'];
 $dxsh = $__set['hp_loss'];
+if (isset($__pveMonsterLoss)) $__pveMonsterLoss[$__gbSlot] = combat_hp_removed($__gbHpNow, $dxssh);
 $iniFile->updItem('怪物' . $__gbSlot . '号属性', array('hp' => $dxssh));
 // 只累计本场实际掉血（已过金刚）；自愈只在 settle 里发生一次。
 if (WucaiTrial::isTowerNpc($__wcsId)) {
