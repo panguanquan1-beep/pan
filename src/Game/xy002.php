@@ -333,6 +333,13 @@ $ivS = "&nbsp;|&nbsp;";
 echo iv_link('拍卖市场', 692, 0) . "|" . $ivNa('基础操作屏蔽') . "<br/>";
 echo iv_link('最新活动', 686, 0) . "|" . $ivNa('<font color="red">玩法交流中心</font>') . "<br/>";
 echo iv_link('状态', 11, 0) . $ivS . iv_link('物品', 701, 0) . $ivS . iv_link('未接', 750, 'weijie') . $ivS . SceneMenu::mallLink($wjid) . "<br/>";
+$__ztNow = new iniFile('ache/' . $wjid . '/zt.ini');
+if ((int)$dtx === \Hxxy\Module\Menpai\Gate::CHANGAN_DTX
+    && (int)$__ztNow->getItem('玩家信息', '等级') >= \Hxxy\Module\Menpai\Gate::MIN_LEVEL
+    && !\Hxxy\Module\Menpai\Gate::hasMenpai((int)$__ztNow->getItem('玩家信息', '门派'))
+    && (int)$uIni->getItem('门派选择', '跳过') === 1) {
+    echo iv_link('拜师', 295, 98) . "<br/>";
+}
 echo iv_link('队伍', 111, 0) . $ivS . iv_link('国家', 172, 0) . $ivS . iv_link('聊天', 21, 0) . $ivS . iv_link('宠物', 362, 0) . "<br/>";
 echo iv_link('排行', 740, 0) . $ivS . iv_link('<font color="red">攻城</font>', 187, 0) . $ivS . iv_link('好友', 751, 0) . "<br/>";
 echo iv_link('功能', 750, 'gongneng') . $ivS . iv_link('修炼', 750, 'xiulian') . $ivS . iv_link('<font color="teal">腾云</font>', 476, 0) . $ivS . iv_link('<font color="red">福利</font>', 307, 1) . "<br/>";

@@ -119,14 +119,23 @@ if($npcc ==0){
 	// 当天已确认公告时，正常生成进入村长家的超链接。
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=2; $npc[]=0;
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>进入游戏</font></a><br>";
-} elseif ($npcc == 4 || $npcc == 6 || $npcc == 8) {
-    // 10级拜师：4=龙宫(门派2)，6=将军府(门派1)，8=方寸山(门派4)。
+} elseif ((int)$npcc === 96 || (int)$npcc === 97) {
+    $__story->updItem('门派选择', array('跳过' => 1, '显示中' => 0));
+    echo (int)$npcc === 96
+        ? '<font color=black>你决定先不拜师。想拜师时，在长安城点「拜师」。</font><br>'
+        : '<font color=black>你回到了长安城。想拜师时，点「拜师」。</font><br>';
+} elseif ((int)$npcc === 98) {
+    include __DIR__ . '/xy295_choose.php';
+} elseif ($npcc == 3 || $npcc == 4 || $npcc == 5 || $npcc == 6 || $npcc == 8) {
+    // 10级拜师：3=月宫，4=龙宫(门派2)，5=普陀山，6=将军府(门派1)，8=方寸山(门派4)。
 
-    $__mpMap = array(4 => 2, 6 => 1, 8 => 4);
+    $__mpMap = array(3 => 3, 4 => 2, 5 => 5, 6 => 1, 8 => 4);
     $__mpNew = (int)$__mpMap[(int)$npcc];
     $__currentMp = (int)$iniFile->getItem('玩家信息', '门派');
 
-    if (\Hxxy\Module\Menpai\Gate::hasMenpai($__currentMp)) {
+    if ((int)$__mpNew === 3 && (int)$sex !== 2) {
+        echo '<font color=black>月宫自来只收女徒，谢绝男子入内。</font><br/>';
+    } elseif (\Hxxy\Module\Menpai\Gate::hasMenpai($__currentMp)) {
         // 防止重复点击旧拜师链接而重复领取奖励。
         echo '你已经加入' . \Hxxy\Module\Menpai\Gate::ming($__currentMp) . '，无需重复拜师。<br/>';
     } else {
@@ -144,6 +153,7 @@ if($npcc ==0){
             } else {
                 // 同步旧 all_zt 字段和角色 zt.ini / PlayerStore 数据。
                 $iniFile->updItem('玩家信息', array('门派' => (string)$__mpNew));
+                $__story->updItem('门派选择', array('跳过' => 0, '显示中' => 0));
                 // 发放经验、银两、门派物品和初始技能。
                 include __DIR__ . '/xy295_kit.php';
             }
@@ -157,8 +167,10 @@ if($npcc ==0){
     // 避免未知 NPC 参数时显示纯空白。
     echo '<font color=red>拜师页面参数异常，请返回游戏后重新选择。</font><br/>';
 }
+if ((int)$npcc !== 98) {
 echo "<br>";
 include("fhgame.php");
+}
 } else { }	
 include("./State/jsini.php");
 ?>
