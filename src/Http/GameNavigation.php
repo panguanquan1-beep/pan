@@ -91,7 +91,7 @@ HTML;
         }, $html) ?? $html;
     }
 
-    /** 允许浏览历史；从旧页面点击非命令链接时也会恢复当前页。 */
+    /** 允许浏览历史。旧页面上点返回游戏会重新进入当前场景，其它点击仍恢复已记录的页面。 */
     public static function historyScript(string $sid, int $last, string $resume): string
     {
         $key = json_encode('hxxy-page-' . hash('sha256', $sid));
@@ -103,11 +103,18 @@ HTML;
         const key = {$key}, page = {$last};
         const latest = () => Number(sessionStorage.getItem(key) || 0);
         if (page > latest()) sessionStorage.setItem(key, String(page));
+        const backGame = (link) => (link.textContent || '').replace(/\s+/g, '').includes('返回游戏');
         const recover = (event) => {
-            if (page < latest()) {
-                event.preventDefault();
-                location.assign({$url});
+            if (page >= latest()) return;
+            event.preventDefault();
+            const link = event.target.closest?.('a[href]');
+            if (link && backGame(link)) {
+                const next = new URL({$url}, location.href);
+                next.searchParams.set('backgame', '1');
+                location.assign(next.href);
+                return;
             }
+            location.assign({$url});
         };
         const recoverLink = (event) => { if (event.target.closest?.('a[href]')) recover(event); };
         document.addEventListener('click', recoverLink, true);

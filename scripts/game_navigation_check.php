@@ -46,6 +46,10 @@ check(str_contains($wait, '点击太快了，请稍等…') && str_contains($wai
     && !str_contains($resume, 'cmd='), '等待页自动回到已保存的页面，不携带原操作命令');
 check(GameNavigation::waitUntil($sid, 22.05, 20.0, true) === 0.0 && GameNavigation::restore($sid, 39) !== null,
     '等待结束后恢复旧内容，等待过程不会覆盖它');
+$script = GameNavigation::historyScript($sid, 3, $resume);
+check(str_contains($script, "includes('返回游戏')") && str_contains($script, "searchParams.set('backgame', '1')")
+    && str_contains($script, 'location.assign(next.href)'),
+    '后退页上的返回游戏会重新进入当前场景');
 
 $actions = 0;
 $forms = GameNavigation::bindSelfPosts(

@@ -153,13 +153,14 @@ if (DbIniStore::fileExists($file)) {
     }
 
     $dcid = (int)($user['dcmid值'] ?? 0);
+    $__backGame = ($_GET['backgame'] ?? '') === '1';
     $__resume = ($_GET['resume'] ?? '') === '1';
-    $__enter = !$__resume && GameNavigation::isEntry($cmd, $a1, $dcid);
-    $cmdd = $__resume ? 0 : GameNavigation::linkedPage($iniFile, $cmd, (int)($user['xcmid值'] ?? 0), $dcid);
+    $__enter = !$__resume && !$__backGame && GameNavigation::isEntry($cmd, $a1, $dcid);
+    $cmdd = ($__resume || $__backGame) ? 0 : GameNavigation::linkedPage($iniFile, $cmd, (int)($user['xcmid值'] ?? 0), $dcid);
     $__resumeUrl = GameNavigation::resumeUrl((int)$wjid, $a1);
     $__lastClick = (float)(new iniFile('ache/' . $wjid . '/sjyz.ini'))->getItem('毫秒时间', '时间');
     $__now = microtime(true);
-    $__until = GameNavigation::waitUntil($a1, $__now, $__lastClick, $__resume || $__enter);
+    $__until = GameNavigation::waitUntil($a1, $__now, $__lastClick, $__resume || $__enter || $__backGame);
     if ($__until > $__now) {
         ob_end_clean();
         echo GameNavigation::waitPage($__resumeUrl, $__until - $__now);
@@ -167,7 +168,10 @@ if (DbIniStore::fileExists($file)) {
     }
 
     $__lastPage = (int)($user['cmid值'] ?? 1);
-    if ($__enter) {
+    if ($__backGame) {
+        $cmdd = 2;
+        $npcc = 0;
+    } elseif ($__enter) {
         \Hxxy\Auth\PlayerBootstrap::kai()->ensure((int)$wjid);
         $__name = (new iniFile('ache/' . $wjid . '/zt.ini'))->getItem('玩家信息', '玩家名字');
         $cmdd = trim((string)$__name) !== '' ? 1 : 2;
