@@ -16,9 +16,6 @@ $path='ache/'.$wjid;
 $ininame = $path."/".$inina;	
 # 实例化ini文件操作类，并载入 .ini文件
 $iniFile = new iniFile($ininame);
-# 获取一个分类下某个子项的值
-$xl1=($iniFile->getItem($wpzz1,$wpzz2));
-$xl2=$xl*$sl+$xl1;
 # 获取一个分类下所有数据$
 $wjxx=($iniFile->getCategory('玩家信息'));
 
@@ -42,6 +39,12 @@ $path='ache/'.$wjid;
 $ininame = $path."/".$inina;	
 # 实例化ini文件操作类，并载入 .ini文件
 $iniFile = new iniFile($ininame);
+// 恢复量要等 dyxx 算完再用。提前用旧的 $xl 会把当前血原样写回，页面却显示加了血。
+$xl1=$iniFile->getItem($wpzz1,$wpzz2);
+if (!is_numeric($xl1)) {
+$xl1=0;
+}
+$xl2=$xl*$sl+$xl1;
 
 if (!empty($__healHp) && !empty($__healMp)) {
 // 新物品同时回血回蓝（effect_x / effect_y）
@@ -89,16 +92,18 @@ unset($__curHp, $__curMp, $__maxHp, $__maxMp, $__didHp, $__didMp, $__upd, $__new
 $iniFile->updItem($wpzz1, [$wpzz2 => $xl2]);
 //缓存修改
 $wpsy=2;//使用成功
-if (!empty($__battleDrug)) echo "使用" . $wwpmz . "<br/>" . ($wpzz2 === '蓝' ? '内力' : '生命') . "+" . ($xl*$sl) . "<br/>"; // 战斗中吃药：参考服格式
-else echo "<font color=black>恭喜你！".$wpzz3."恢复".$xl*$sl."</font><br>";
+$__gain=$xl2-$xl1;
+if (!empty($__battleDrug)) echo "使用" . $wwpmz . "<br/>" . ($wpzz2 === '蓝' ? '内力' : '生命') . "+" . $__gain . "<br/>"; // 战斗中吃药：参考服格式
+else echo "<font color=black>恭喜你！".$wpzz3."恢复".$__gain."</font><br>";
 } elseif($xl2>=$maxhp&&$xl1<$maxhp){
 $xl2=$maxhp;
 //缓存修改
 $iniFile->updItem($wpzz1, [$wpzz2 => $xl2]);
 //缓存修改
 $wpsy=2;//使用成功
-if (!empty($__battleDrug)) echo "使用" . $wwpmz . "<br/>" . ($wpzz2 === '蓝' ? '内力' : '生命') . "+" . ($xl*$sl) . "<br/>"; // 战斗中吃药：参考服格式
-else echo "<font color=black>恭喜你！".$wpzz3."恢复".$xl*$sl."</font><br>";
+$__gain=$xl2-$xl1;
+if (!empty($__battleDrug)) echo "使用" . $wwpmz . "<br/>" . ($wpzz2 === '蓝' ? '内力' : '生命') . "+" . $__gain . "<br/>"; // 战斗中吃药：参考服格式
+else echo "<font color=black>恭喜你！".$wpzz3."恢复".$__gain."</font><br>";
 
 
 } else{

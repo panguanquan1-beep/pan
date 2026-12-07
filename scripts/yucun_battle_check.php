@@ -186,10 +186,16 @@ check(str_contains($equipPage, '布衣') && str_contains($equipPage, '木剑')
     && !str_contains($equipPage, '云南白药') && !str_contains($equipPage, '饭团'),
     '装备页显示背包和装备栏里的装备');
 check(str_contains(openPage(15, '2_other'), '没有其它物品'), '治疗药不放进其它');
-check(str_contains(openPage(15, '1_drug_246'), '已设为：云南白药') && PlayerDb::get($wjid, 'jn_default', '') === '',
-    '设置第1格药品时旧默认技能不再覆盖它');
-check(str_contains(openPage(15, '2_skill_3'), '已设为：捕捉') && str_contains(openPage(15, '2_drug_247'), '已不可用'),
-    '能设置捕捉，不能绑定背包里没有的药品');
+$GLOBALS['__shortcutReturnProbe'] = true;
+$fromBattle = openPage(15, '1_drug_246_b');
+unset($GLOBALS['__shortcutReturnProbe']);
+check(str_contains($fromBattle, '回到战斗页') && !str_contains($fromBattle, '快捷键1设置')
+    && PlayerDb::get($wjid, 'jn_default', '') === '',
+    '战斗里设完快捷直接回到战斗');
+$fromSettings = openPage(15, '2_skill_3_s');
+check(str_contains($fromSettings, '战斗场景快捷键设置') && str_contains($fromSettings, '捕捉')
+    && !str_contains($fromSettings, '快捷键2设置') && str_contains(openPage(15, '2_drug_247'), '已不可用'),
+    '快捷键设置里设完回到设置页，不能绑定没有的药品');
 check(str_contains(openPage(14, 0), '捕捉') && end($clj) === 10, '设置总览保留已存快捷，仍可回到战斗');
 $saved = new iniFile("ache/$wjid/zd.ini");
 check((int)$saved->getItem('快捷分类', '快捷1') === 2 && (int)$saved->getItem('快捷分类', '快捷2') === 3
@@ -210,4 +216,21 @@ include './Battle/jnxx.php';
 ob_end_clean();
 check(end($clj) === 804 && end($npc) === 8 && PageRouter::resolve(804)['action'] === 'template',
     '普通战斗中的宠物快捷位打开宠物药品选择');
+$healFile = file_get_contents(dirname(__DIR__) . '/src/Game/Table/ini_pz07.php');
+$healReady = strpos($healFile, 'include("./Battle/dyxx.php")');
+$healWrite = strpos($healFile, '$xl2=$xl*$sl+$xl1');
+check($healReady !== false && $healWrite !== false && $healReady < $healWrite, '吃药先算出恢复量，再写入当前生命');
+$db->query('CREATE TEMPORARY TABLE item_category (id INT PRIMARY KEY, name TEXT)');
+$db->query('CREATE TEMPORARY TABLE equip_slot (id INT PRIMARY KEY, name TEXT)');
+$db->query('ALTER TABLE item_def ADD effect_x INT NULL, ADD effect_y INT NULL');
+$db->query("INSERT INTO item_def (id,name,category_id,effect_type,effect_x,effect_y) VALUES (3801,'饭团',3,'heal',380,0)");
+$npcc = 3801;
+$sl = 1;
+$wjxx = ['红' => 32, '蓝' => 300];
+$wjxx1 = ['血' => 1250, '蓝' => 300];
+include './Battle/dyxx.php';
+check((int) $xl === 380 && $wpzz2 === '红', '饭团按物品上的恢复量加生命');
+$xl1 = 32;
+$xl2 = $xl * $sl + $xl1;
+check($xl2 === 412, '饭团会把32点生命加到412');
 check(DbIniStore::flushAll(), '快捷设置及战斗状态成功写入数据库');

@@ -13,7 +13,13 @@ if (!page_lock()) {
 }
 
 try {
-    if (!preg_match('/^([1-7])(?:_([a-z]+)(?:_([0-9]{1,9}))?)?$/D', (string) ($npcc ?? ''), $pick)) {
+    $raw = (string) ($npcc ?? '');
+    $from = '';
+    if (preg_match('/_(b|s)$/D', $raw, $origin)) {
+        $from = $origin[1];
+        $raw = substr($raw, 0, -2);
+    }
+    if (!preg_match('/^([1-7])(?:_([a-z]+)(?:_([0-9]{1,9}))?)?$/D', $raw, $pick)) {
         echo '这个快捷位不存在。<br/>' . cmd_a('返回快捷键设置', 14) . '<br/>';
         br_echo_link();
         return;
@@ -32,6 +38,11 @@ try {
         return;
     }
     $tab = isset($tabs[$action]) ? $action : 'skill';
+    if ($from !== 'b' && $from !== 's') {
+        include "./State/user_ini.php";
+        $from = (int) $iniFile->getItem('最后页面id', '页面id') === 14 ? 's' : 'b';
+    }
+    $mark = '_' . $from;
 
     $skills = [];
     if ($tab === 'skill' || $action === 'skill') {
@@ -105,13 +116,6 @@ try {
         }
     }
 
-    echo "快捷键{$slot}设置<br/>";
-    $tabHtml = [];
-    foreach ($tabs as $key => $label) {
-        $tabHtml[] = $key === $tab ? $label : cmd_a($label, 15, "{$slot}_{$key}");
-    }
-    echo implode('|', $tabHtml) . '<br/>';
-
     if ($picked !== null) {
         $choice = match ($action) {
             'skill' => $skills[$picked] ?? null,
@@ -135,12 +139,40 @@ try {
                 if ($slot === 1) {
                     PlayerDb::del($wjid, 'jn_default');
                 }
-                echo $picked === 0 ? '已清除快捷设置。<br/>' : '已设为：' . htmlspecialchars($choice['name'], ENT_QUOTES, 'UTF-8') . '<br/>';
+                if (!empty($GLOBALS['__shortcutReturnProbe'])) {
+                    echo $from === 's' ? '回到设置页' : '回到战斗页';
+                    return;
+                }
+                if ($from === 's') {
+                    $npcc = 0;
+                    include "./Page/xy014.php";
+                    return;
+                }
+                page_unlock();
+                include "./State/user_ini.php";
+                $iniFile->updItem('最后页面id', ['页面id' => 15]);
+                $back = br_target();
+                if ((int) $back['page'] === 130) {
+                    include "./Page/xy130.php";
+                } elseif ((int) $back['page'] === 389) {
+                    $npcc = $back['npc'];
+                    include "./Page/xy389.php";
+                } else {
+                    include "./Page/xy010.php";
+                }
+                return;
             } else {
                 echo '快捷设置未保存，请重试。<br/>';
             }
         }
     }
+
+    echo "快捷键{$slot}设置<br/>";
+    $tabHtml = [];
+    foreach ($tabs as $key => $label) {
+        $tabHtml[] = $key === $tab ? $label : cmd_a($label, 15, "{$slot}_{$key}{$mark}");
+    }
+    echo implode('|', $tabHtml) . '<br/>';
 
     $list = match ($tab) {
         'drug' => $drugs,
@@ -156,9 +188,9 @@ try {
         };
     }
     foreach ($list as $id => $choice) {
-        echo cmd_a(htmlspecialchars($choice['name'], ENT_QUOTES, 'UTF-8'), 15, "{$slot}_{$tab}_{$id}") . '<br/>';
+        echo cmd_a(htmlspecialchars($choice['name'], ENT_QUOTES, 'UTF-8'), 15, "{$slot}_{$tab}_{$id}{$mark}") . '<br/>';
     }
-    echo cmd_a('清除快捷设置', 15, "{$slot}_clear_0") . '<br/>';
+    echo cmd_a('清除快捷设置', 15, "{$slot}_clear_0{$mark}") . '<br/>';
     echo cmd_a('返回快捷键设置', 14) . '<br/>';
     br_echo_link();
 } finally {

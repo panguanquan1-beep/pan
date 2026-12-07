@@ -42,9 +42,7 @@ if (isset($healData[$npcc])) {
 } else {
     // 新治疗药：按 item_def.effect_x（血）、effect_y（蓝）
     $__healDef = null;
-    if (!class_exists('ItemDb', false)) {
-    }
-    if (class_exists('ItemDb', false)) {
+    if (class_exists('ItemDb')) {
         $__healDef = ItemDb::def($npcc);
         if (!$__healDef || !isset($__healDef['effect_type']) || $__healDef['effect_type'] !== 'heal') {
             $__healDef = null;
