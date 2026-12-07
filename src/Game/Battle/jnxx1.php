@@ -7,6 +7,9 @@ if ($jn >= 8) {
     $__jnPage = 15;
 }
 if($jnid>0){
+if ((int)$jnid === 3 && in_array((int)$jnfl, array(1, 3), true)) {
+    $jnnamex = '捕捉';
+}
 //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;

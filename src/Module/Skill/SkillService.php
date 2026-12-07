@@ -210,7 +210,7 @@ final class SkillService
             if ($bei === null) {
                 $this->bao->jieWan($playerId);
 
-                return $this->hui('这个技能不能在打怪时使用。');
+                return $this->hui($skillId === 3 ? '请从战斗快捷栏使用捕捉。' : '这个技能不能在打怪时使用。');
             }
             $wuQiHua = '';
             if (!$this->wuQi($playerId, $skillId, $wuQiHua)) {
@@ -303,7 +303,7 @@ final class SkillService
                 'level' => $lv,
                 'proficiency' => (int) $hang['jnjy'],
                 'mp' => $bei === null ? 0 : (int) $bei['mp'],
-                'bei' => $this->beiWen($shxs * $jnsh),
+                'bei' => $id === 3 ? '不造成伤害' : $this->beiWen($shxs * $jnsh),
                 'sect' => $bei !== null && $bei['sect'],
                 'qun' => is_array($men) && !empty($men['multi']),
                 'weapon' => is_array($men) ? (string) $men['weapon'] : '任意',
@@ -559,6 +559,9 @@ final class SkillService
     {
         if ($bei !== null && ($bei['name'] ?? '') !== '') {
             return (string) $bei['name'];
+        }
+        if ($skillId === 3) {
+            return '捕捉';
         }
         if ($skillId === 15) {
             return '查看';

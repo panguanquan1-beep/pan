@@ -1,6 +1,6 @@
 <?php
 /**
- * 官方 1-14 号技能配置（活站现状）
+ * 官方攻击技能配置（活站现状）
  *
  * 基础倍率、等级成长、类型都从这里读。
  * 不要把参考服「天师正道」的 6 / 6.8 / 0.45 / 1.8 / 8.6 / 9% 写进这里或写成全局。
@@ -25,8 +25,7 @@ return array(
     'skills' => array(
         1 => array('name' => '普攻', 'type' => 'phys', 'base_mul' => 1.0, 'basic_attack' => 1, 'mp' => 0),
         2 => array('name' => '挥砍', 'type' => 'phys', 'base_mul' => 1.3, 'basic_attack' => 0, 'mp' => 2),
-        // sh02 把 3 号当物理伤害技能（1.3）；Item/jnxx.php 则把 3 号写成捕捉。捕捉实际走 xy249，不走伤害公式。此处与 sh02 现行行为一致。
-        3 => array('name' => '排山倒海', 'type' => 'phys', 'base_mul' => 1.3, 'basic_attack' => 0, 'mp' => 5),
+        // 3 号是捕捉，走 xy249，不走伤害公式。
         4 => array('name' => '排山', 'type' => 'phys', 'base_mul' => 1.3, 'basic_attack' => 0, 'mp' => 5),
         5 => array('name' => '举火', 'type' => 'phys', 'base_mul' => 1.5, 'basic_attack' => 0, 'mp' => 5),
         6 => array('name' => '霸王枪', 'type' => 'phys', 'base_mul' => 1.5, 'basic_attack' => 0, 'mp' => 5),

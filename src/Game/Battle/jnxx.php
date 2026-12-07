@@ -39,6 +39,11 @@ $cljpost=390;
 $cljpost=348;
 }
 
+// 旧快捷位（含默认技能）可能把捕捉记成了普通攻击技能。药品分类不受影响。
+if ((int)$jnid === 3 && in_array((int)$jnfl, array(1, 3), true)) {
+    $jnfl = 3;
+    $jnnamex = '捕捉';
+}
 $__scName = ($jn >= 8 ? '快捷(宠物)' : '快捷');
 $__showName = str_replace(array('【','】','〖','〗'), '', isset($jnnamex) ? $jnnamex : '');
 if ($__showName === '' && isset($jnname)) $__showName = $jnname;
