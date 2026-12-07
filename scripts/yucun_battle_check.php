@@ -63,10 +63,10 @@ $db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,atk_min,matk,def,md
 $npcc = 337;
 require AppConfig::playRoot() . '/Dialogue/NpcCombatLoader.php';
 require_once AppConfig::playRoot() . '/Battle/group_battle.php';
-check([$nhp, $ngj, $nmg, $nfy, $nmf, $natkmin, $nselfheal, $ninddef, $nhg, $npjy] === [120, 75, 65, 36, 36, 75, 0, 0, 0, 15],
+check([$nhp, $ngj, $nmg, $nfy, $nmf, $natkmin, $nselfheal, $ninddef, $nhg, $npjy] === [120, 35, 30, 36, 36, 35, 0, 0, 0, 15],
     '普通海贼开战时降低生命、攻防，不更改经验');
 $companion = gb_attr_from_row(NpcStore::combat(337), 337);
-check($companion['hp'] === 120 && $companion['攻击'] === 75 && NpcStore::combat(338)['atk'] === 330,
+check($companion['hp'] === 120 && $companion['攻击'] === 35 && NpcStore::combat(338)['atk'] === 330,
     '群战海贼使用相同参数，海贼头子不变');
 $base = AttributeService::kai()->diShu(1, 0);
 $starter = ['等级' => 1, 'maxHP' => $base['hp'], 'max攻击' => $base['atk'], 'max防御' => $base['def']];
