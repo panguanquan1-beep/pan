@@ -75,31 +75,31 @@ final class Gate
     ];
 
     /**
-     * 拜师兵器：一把 10 级仙魂，一把 40 级师门神兵。
+     * 拜师兵器：各门派一把 10 级铜兵器，一把 40 级铜兵器。
      * id 是装备表编号，发放时按名字找到物品。
      *
      * @var array<int, list<array{id:int,name:string,kind:string}>>
      */
     private const ARMS = [
         1 => [
-            ['id' => 2, 'name' => '〖仙魂枪〗', 'kind' => '枪'],
-            ['id' => 8, 'name' => '【应龙戟】（40）', 'kind' => '枪'],
+            ['id' => 761, 'name' => '【铜枪】（10级）', 'kind' => '枪'],
+            ['id' => 762, 'name' => '【铜枪】（40级）', 'kind' => '枪'],
         ],
         2 => [
-            ['id' => 16, 'name' => '〖仙魂叉〗', 'kind' => '叉'],
-            ['id' => 22, 'name' => '【五龙叉】（40）', 'kind' => '叉'],
+            ['id' => 763, 'name' => '【铜叉】（10级）', 'kind' => '叉'],
+            ['id' => 764, 'name' => '【铜叉】（40级）', 'kind' => '叉'],
         ],
         3 => [
-            ['id' => 58, 'name' => '〖仙魂剑〗', 'kind' => '剑'],
-            ['id' => 64, 'name' => '【碧落剑】（40）', 'kind' => '剑'],
+            ['id' => 767, 'name' => '【铜剑】（10级）', 'kind' => '剑'],
+            ['id' => 768, 'name' => '【铜剑】（40级）', 'kind' => '剑'],
         ],
         4 => [
-            ['id' => 30, 'name' => '〖仙魂棍〗', 'kind' => '棍'],
-            ['id' => 36, 'name' => '【夸父棍】（40）', 'kind' => '棍'],
+            ['id' => 765, 'name' => '【铜棍】（10级）', 'kind' => '棍'],
+            ['id' => 766, 'name' => '【铜棍】（40级）', 'kind' => '棍'],
         ],
         5 => [
-            ['id' => 44, 'name' => '〖仙魂仗〗', 'kind' => '杖'],
-            ['id' => 50, 'name' => '【般若杖】（40）', 'kind' => '杖'],
+            ['id' => 769, 'name' => '【铜杖】（10级）', 'kind' => '杖'],
+            ['id' => 770, 'name' => '【铜杖】（40级）', 'kind' => '杖'],
         ],
     ];
 
@@ -362,7 +362,7 @@ final class Gate
     {
         try {
             $cha = Database::pdo(ConnectionKind::Game)->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1');
-            $cha->execute([$pid, 'menpai_arms']);
+            $cha->execute([$pid, 'menpai_tong']);
 
             return (string) $cha->fetchColumn() === '1';
         } catch (\Throwable) {
@@ -375,7 +375,7 @@ final class Gate
         try {
             Database::pdo(ConnectionKind::Game)->prepare(
                 'INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)'
-            )->execute([$pid, 'menpai_arms', '1']);
+            )->execute([$pid, 'menpai_tong', '1']);
         } catch (\Throwable $e) {
             error_log('menpai arm mark: ' . $e->getMessage());
         }
