@@ -11,7 +11,7 @@ final class RoundPage
 {
     public static function render(): void
     {
-        global $wjid, $npcc, $npjy, $a1, $cmid, $cdid, $clj, $npc, $iniFile, $ininalock, $zsspd, $fp;
+        global $wjid, $npcc, $npjy, $a1, $a4, $cmid, $cdid, $clj, $npc, $iniFile, $ininalock, $zsspd, $fp;
         global $nname, $jnmz, $jnidd, $wjxx, $wjxx1, $guaiwu, $dxsh, $dxssh, $wjssh, $mppppd, $cwcz2, $cwidd;
         global $__gbAllKilled, $yymid, $cljpost;
         
@@ -179,8 +179,6 @@ final class RoundPage
         include("./Battle/battle_regen.php"); // 保命丹类：每回合自动回血（存活且未全歼时）
         if($wjssh!=""&&$wjssh<=0){//自己死亡
         \Hxxy\Module\Combat\DeathPage::render();
-        //不走xy.php直接调用xy文件需要加pz01配置
-        include("./Table/pz01.php");
         } elseif ($__gbAllDead){//全部对手倒下才算赢（群战可能打死一只还有下一只）
 
 
@@ -197,8 +195,6 @@ final class RoundPage
 
 
         include(\Hxxy\Config\AppConfig::playRoot() . '/Page/xy387.php');
-        //不走xy.php直接调用xy文件需要加pz01配置
-        include("./Table/pz01.php");
 
 
 
@@ -206,8 +202,6 @@ final class RoundPage
         } else{	
 
         \Hxxy\Module\Combat\VictoryPage::render();
-        //不走xy.php直接调用xy文件需要加pz01配置
-        include("./Table/pz01.php");
         }
 
 
