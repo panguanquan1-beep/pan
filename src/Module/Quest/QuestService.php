@@ -859,6 +859,7 @@ final class QuestService
         $cha = $db->prepare($sql);
         $cha->execute([$playerId, $deng, $playerId]);
         $lie = [];
+        $locked = StreetQuest::lockedAt($deng);
         foreach ($cha->fetchAll() as $q) {
             if (!is_array($q)) {
                 continue;
@@ -866,8 +867,11 @@ final class QuestService
             if ((string) ($q['kind'] ?? '') === '阵营' && $this->zhenYing($db, $playerId) === '') {
                 continue;
             }
-            if (YucunCrab::isBoss($q) && ($q['player_state'] ?? '') !== 'active') {
-                continue;
+            if (($q['player_state'] ?? '') !== 'active') {
+                $qid = (int) $q['id'];
+                if ($qid === StreetQuest::BOSS_CHALLENGE || YucunCrab::isBoss($q) || in_array($qid, $locked, true)) {
+                    continue;
+                }
             }
             if ($this->duiGuai($db, $q, $npcId)) {
                 $lie[] = $q;
@@ -1091,6 +1095,9 @@ final class QuestService
         $cha = $db->prepare('SELECT state, done_at FROM player_quest WHERE player_id=? AND quest_id=? LIMIT 1');
         $cha->execute([$playerId, $qid]);
         $hang = $cha->fetch();
+        if (($hang['state'] ?? '') !== 'active' && in_array($qid, StreetQuest::lockedAt($deng), true)) {
+            return false;
+        }
         if (is_array($hang)) {
             if ((string) $hang['state'] === 'active') {
                 return true;

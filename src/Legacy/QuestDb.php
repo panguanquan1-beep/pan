@@ -325,6 +325,8 @@ class QuestDb
         // 不再当成「可接」，避免出现在【未接主线】、或在店小二等 NPC 处被提前接走打乱主线。
         // mainline-gaojia-chain：这种被跳过的孤立环节也不再算作下一环的「必须先完成」的上一环，
         // 否则 1084→1086（1085 也指向 1086）、1284→1286（1285）这类「两个上一环」会永远卡住，主线显示 暂无。
+        $locked = \Hxxy\Module\Quest\StreetQuest::lockedAt((int)$level);
+        if ($locked) $sql .= ' AND q.id NOT IN (' . implode(',', $locked) . ')';
         $t = 'iii'; $p = array((int)$pid, (int)$level, (int)$pid);
         if ($kind !== '') { $sql .= " AND q.kind=?"; $t .= 's'; $p[] = $kind; }
         return self::rows($sql . " ORDER BY q.id", $t, $p);

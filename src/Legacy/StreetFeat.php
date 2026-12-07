@@ -1,4 +1,6 @@
 <?php
+use Hxxy\Module\Quest\StreetQuest;
+
 require_once __DIR__ . '/wan.php';
 
 /**
@@ -217,15 +219,26 @@ class StreetFeat
         echo "让我把你训练的更加强大吧！<br/>";
         echo "还不知道恶魔广场怎么去？开封广场-水陆大会！<br/>";
         echo self::a('【玩家邀请活动】', 763, 'invite_act', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-        echo self::a('【每日】挑战城南荒野', 763, 'qaccept_2101', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-        echo self::a('【每日】城南荒野征服者', 763, 'qaccept_2102', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-        echo self::a('【每日】区域boss挑战狂人', 763, 'qaccept_2103', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-        self::renderTurnins($wjid, array(2101, 2102, 2103), $a1, $cmid, $cdid, $clj, $npc);
+        self::renderQuestOffers($wjid, array(
+            2101 => '【每日】挑战城南荒野',
+            2102 => '【每日】城南荒野征服者',
+            StreetQuest::BOSS_CHALLENGE => '【每日】区域boss挑战狂人',
+        ), $a1, $cmid, $cdid, $clj, $npc);
+        self::renderTurnins($wjid, StreetQuest::TRAINER, $a1, $cmid, $cdid, $clj, $npc);
         $cmid++; $cdid[] = $cmid; $clj[] = 10; $npc[] = 31004;
         echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>攻击新手训练员（邀请玩家活动、每日）</font></a><br/>";
         echo "新手训练员: 除了我这儿还可以在大小雁塔、东营房、师门等地领取每日任务哟！<br/>";
         echo "=====================<br/>";
         echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+    }
+
+    private static function renderQuestOffers($wjid, $offers, $a1, &$cmid, &$cdid, &$clj, &$npc)
+    {
+        $showNew = QuestDb::level($wjid) >= StreetQuest::MIN_LEVEL;
+        foreach ($offers as $qid => $title) {
+            if (!$showNew && (QuestDb::state($wjid, $qid)['state'] ?? '') !== 'active') continue;
+            echo self::a($title, 763, 'qaccept_' . $qid, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+        }
     }
 
     public static function renderTurnins($wjid, $ids, $a1, &$cmid, &$cdid, &$clj, &$npc)
@@ -244,16 +257,14 @@ class StreetFeat
 
     public static function xiyuQuestIds()
     {
-        return array(2104, 2105, 2201, 2202, 2203, 2204, 2205, 2206);
+        return StreetQuest::MERCHANT;
     }
 
     public static function xiyu($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0)
     {
         echo "朱雀大街<br/>";
-        $bountyIds = self::xiyuQuestIds();
-        foreach ($bountyIds as $qid) {
-            echo self::a('【赏金】西域商人的请求', 763, 'qaccept_' . $qid, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-        }
+        self::renderQuestOffers($wjid, array_fill_keys(self::xiyuQuestIds(), '【赏金】西域商人的请求'),
+            $a1, $cmid, $cdid, $clj, $npc);
         $cmid++; $cdid[] = $cmid; $clj[] = 10; $npc[] = 31009;
         echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>攻击西域商人（赏金）</font></a><br/>";
         echo "西域客商：西域虽不比中土富饶，奇珍异宝却是数不胜数！<br/>";
@@ -268,8 +279,8 @@ class StreetFeat
         for ($i = 1; $i <= 6; $i++) {
             echo self::a(\Hxxy\Module\Dongtian\DongtianStore::zhuFuWen($i), 763, 'dtfd_bless_' . $i, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
         }
-        echo self::a('【每日】洞天福地冒险', 763, 'qaccept_2106', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
-        echo self::a('【每日】再探洞天福地', 763, 'qaccept_2107', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+        self::renderQuestOffers($wjid, array(2106 => '【每日】洞天福地冒险', 2107 => '【每日】再探洞天福地'),
+            $a1, $cmid, $cdid, $clj, $npc);
         echo self::a('购买【小兽爪】（宠物）', 763, 'dtfd_buyclaw', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
         echo self::a('升级【小兽爪】（宠物）', 763, 'dtfd_upclaw', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
         echo "多宝道人:洞天福地不是说去就去的！<br/>";
@@ -751,8 +762,8 @@ class StreetFeat
             $r = QuestDb::acceptRef($pid, $q);
             if ($r === false) {
                 echo "你现在还不能接这个任务<br/>";
-                echo self::a('返回上一级', 7, (int)$q['giver_legacy'], $wjid, $a1, $cmid, $cdid, $clj, $npc);
-                /* giver_legacy may not exist */
+                $backNpc = self::legacyOf((int)$q['giver_npc']);
+                if ($backNpc) echo self::a('返回上一级', 7, $backNpc, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
                 echo self::a('返回游戏', 2, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
                 return;
             }

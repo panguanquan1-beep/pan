@@ -10,6 +10,7 @@ use Hxxy\Infrastructure\Db\ConnectionKind;
 use Hxxy\Infrastructure\Db\Database;
 use Hxxy\Module\Menpai\Gate;
 use Hxxy\Module\Quest\QuestService;
+use Hxxy\Module\Quest\StreetQuest;
 use Hxxy\Player\BagService;
 
 // 测试只核对角色表，不触碰游戏运行时的状态缓存。
@@ -41,14 +42,14 @@ $db = new PDO($dsn, $user, $pass, [
 $tables = [
     'all_zt' => 'wjid INT PRIMARY KEY, dj INT, bbrl INT DEFAULT 1000000',
     'player_char' => 'player_id INT PRIMARY KEY, level INT, exp BIGINT',
-    'player_quest' => 'player_id INT, quest_id INT, state VARCHAR(10), progress INT DEFAULT 0, done_at DATETIME, PRIMARY KEY (player_id, quest_id)',
+    'player_quest' => 'player_id INT, quest_id INT, state VARCHAR(10), progress INT DEFAULT 0, progress_json TEXT, accepted_at DATETIME DEFAULT CURRENT_TIMESTAMP, done_at DATETIME, PRIMARY KEY (player_id, quest_id)',
     'player_state_kv' => 'player_id INT, domain VARCHAR(20), section_name VARCHAR(20), field_name VARCHAR(20), field_value TEXT, seq INT, PRIMARY KEY (player_id, domain, section_name, field_name)',
     'player_kv' => 'player_id INT, k VARCHAR(32), v TEXT, PRIMARY KEY (player_id, k)',
     'player_item' => "id INT AUTO_INCREMENT PRIMARY KEY, player_id INT, item_id INT, location VARCHAR(10) DEFAULT 'bag', qty INT, locked INT DEFAULT 0",
     'item_log' => 'player_id INT, item_id INT, player_item_id INT, location VARCHAR(20), delta INT, qty_after INT, reason TEXT, operator TEXT',
     'item_def' => 'id INT PRIMARY KEY, name TEXT',
     'monster_def' => 'id INT PRIMARY KEY, name TEXT',
-    'quest_def' => "id INT PRIMARY KEY, kind VARCHAR(10), next_id INT, in_menu INT DEFAULT 0, goal_type VARCHAR(10), goal_ref VARCHAR(30), goal_qty INT DEFAULT 1,
+    'quest_def' => "id INT PRIMARY KEY, kind VARCHAR(10), next_id INT, in_menu INT DEFAULT 0, goal_type VARCHAR(10), goal_ref VARCHAR(512), goal_qty INT DEFAULT 1,
                     min_level INT DEFAULT 1, done_level INT DEFAULT 0, accept_exp INT DEFAULT 0, reward_exp INT DEFAULT 0, reward_silver INT DEFAULT 0,
                     name TEXT, giver_npc INT DEFAULT 0, area TEXT, descr TEXT, done_text TEXT",
 ];
@@ -67,7 +68,7 @@ $db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_ref,min_level,a
 $db->exec("INSERT INTO item_def VALUES (9402,'船票')");
 $db->exec("INSERT INTO monster_def VALUES (336,'潮水螃蟹'),(445,'【大螃蟹】'),(90001,'螃蟹')");
 $db->exec("UPDATE quest_def SET giver_npc=1390, area='东海渔村', descr='', done_text='' WHERE id IN (1002,1003)");
-$db->exec("UPDATE quest_def SET in_menu=1, name='螃蟹泛滥', reward_exp=0 WHERE id=1002");
+$db->exec("UPDATE quest_def SET in_menu=1, name='螃蟹泛滥' WHERE id=1002");
 $db->exec("UPDATE quest_def SET name='大螃蟹' WHERE id=1003");
 $db->exec("UPDATE quest_def SET giver_npc=1393, area='东海渔村', name='坐船去长安', descr='', done_text='' WHERE id=1008");
 
@@ -201,20 +202,27 @@ check($npcPage(10005, 30309) === '' && $crabState(1002) === false, '强壮的渔
 $npcPage(10005, 1390);
 check($crabState(1002) === 'active', '村长发布螃蟹泛滥');
 $quest->jiShaNei(10005, [336]);
-check($quest->jiaoSha(10005) === '' && $npcPage(10005, 30309) === '' && $crabState(1002) === 'active',
+check($quest->jiaoSha(10005) === '' && $npcPage(10005, 30309) === '' && $crabState(1002) === 'active'
+    && $stats(10005)['exp'] === 0,
     '打完潮水螃蟹先记进度，只能回村长处交任务');
 $turnIn = $npcPage(10005, 1390);
 check($crabState(1002) === 'done' && $crabState(1003) === false
     && str_contains($turnIn, '完成任务【螃蟹泛滥】') && str_contains($turnIn, '>继续</a>')
-    && !str_contains($turnIn, '大螃蟹'), '潮水螃蟹交任务页有继续，不包含大螃蟹接取内容');
+    && str_contains($turnIn, '经验+500') && $stats(10005)['exp'] === 500
+    && !str_contains($turnIn, '大螃蟹'), '村长收任务才发潮水螃蟹奖励，交付页不包含大螃蟹接取内容');
 check($quest->jiShaNei(10005, [445]) === '' && $crabState(1003) === false, '打大螃蟹不会跳过接任务页');
 $acceptBoss = $npcPage(10005, 1390);
 check(str_contains($acceptBoss, '任务已接取，去未知巢穴挑战【大螃蟹】')
     && !str_contains($acceptBoss, '螃蟹泛滥') && $crabState(1003) === 'active'
     && str_contains($quest->jiShaNei(10005, [445]), '大螃蟹'), '下一页接取后才能推进大螃蟹任务');
+check($quest->jiaoSha(10005) === '' && $crabState(1003) === 'active' && $stats(10005)['exp'] === 500,
+    '击杀大螃蟹只记进度，胜利页不发任务奖励');
+$bossTurnIn = $npcPage(10005, 1390);
+check(str_contains($bossTurnIn, '经验+500') && $crabState(1003) === 'done'
+    && !$quest->jiao(10005, 1003)->shouCi && $stats(10005)['exp'] === 1000, '大螃蟹交任务才发奖且不重复发放');
 
 $addPlayer(10010, 5, 0);
-$db->exec("UPDATE quest_def SET goal_ref='90001' WHERE id=1002");
+$db->exec("UPDATE quest_def SET goal_ref='90001', reward_exp=0 WHERE id=1002");
 $db->exec("UPDATE quest_def SET giver_npc=30309 WHERE id=1003");
 $npcPage(10010, 1390);
 $quest->jiShaNei(10010, [90001]);
@@ -229,6 +237,32 @@ $db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10006,9402,1)
 $shipPage = $npcPage(10006, 1393);
 chdir($here);
 check(str_contains($shipPage, '南城客栈（免费）') && Gate::canSail(10006), '不再需要补经验的旧角色交票后仍显示去南城客栈的链接');
+
+$streetIds = StreetQuest::lockedAt(29);
+$streetInsert = $db->prepare('INSERT INTO quest_def (id,kind,goal_type,goal_ref,in_menu) VALUES (?,?,?,?,1)');
+foreach ($streetIds as $id) {
+    $streetInsert->execute([$id, '每日', 'kill', $id === StreetQuest::BOSS_CHALLENGE ? '445:1:【大螃蟹】,31130:1:【千面塔妖】' : '31101']);
+}
+$addPlayer(10011, 29, 0);
+$addPlayer(10012, 30, 0);
+$streetState = static function (int $pid): array {
+    $st = QuestDb::$db->prepare('SELECT quest_id FROM player_quest WHERE player_id=? ORDER BY quest_id');
+    $st->execute([$pid]);
+    return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+};
+foreach ($streetIds as $id) {
+    check(!$quest->jie(10011, $id, true)->ok, "29级不能直接接活动任务 $id");
+}
+check($quest->jiShaNei(10011, [445, 31101]) === '' && $streetState(10011) === [], '29级打怪不会自动接到三组活动任务');
+check($quest->jiShaNei(10012, [445, 31130]) === '' && $streetState(10012) === [], '30级打区域Boss仍不会自动接挑战日常');
+check($quest->jie(10012, StreetQuest::BOSS_CHALLENGE, true)->shouCi
+    && str_contains($quest->jiShaNei(10012, [445]), '大螃蟹'), '30级手动接了挑战日常后才累计区域Boss进度');
+foreach ([2101, 2104, 2206, 2106] as $id) {
+    check($quest->jie(10012, $id, true)->shouCi, "30级可接活动任务 $id");
+}
+$active(10011, 2106);
+$quest->jiShaNei(10011, [31101]);
+check($streetState(10011) === [2106], '保留低等级旧角色已经接到的任务，不顺带接其它任务');
 
 class MapStore
 {
