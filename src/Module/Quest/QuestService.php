@@ -191,7 +191,7 @@ final class QuestService
         return $wen;
     }
 
-    /** 胜利页在战斗提交之后调用。只交已经杀满的杀怪任务，奖励是另一笔事务。 */
+    /** 胜利页在战斗提交之后调用。需要回 NPC 交付的任务只记进度。 */
     public function jiaoSha(int $playerId): string
     {
         if (!IdService::isValidPlayerId($playerId)) {
@@ -205,7 +205,7 @@ final class QuestService
         $cha->execute([$playerId]);
         $wen = '';
         foreach ($cha->fetchAll() as $hang) {
-            if (!is_array($hang) || YucunCrab::isTide($hang)) {
+            if (!is_array($hang) || YucunCrab::isTide($hang) || YucunCrab::isBoss($hang)) {
                 continue;
             }
             $jie = $this->jiao($playerId, (int) $hang['id']);
