@@ -80,62 +80,151 @@ class QuestHeiyi
     public static $QINGQING_QUESTS = array(1060, 1064, 1065);
 
     /**
-     * 歪柳巷小男孩。068 曾把 map_npc 1488 撤掉，指望旧脚本画出来，糖葫芦走到这里没有人。
-     * 已挂上就不再写。
+     * 歪柳巷小男孩。地图数据里经常没有他，糖葫芦走到巷子里看不到人。
+     * 南边（白虎大街上来）和北边（往城隍庙）两条都叫歪柳巷，两处都挂。
      */
+    private static $boyId = null;
+
+    public static function wailiuBoyId()
+    {
+        if (self::$boyId !== null) return (int)self::$boyId;
+        self::$boyId = 0;
+        $ids = array();
+        $best = 0;
+        try {
+            $c = ItemDb::conn();
+            if (!$c) return 0;
+            $st = @$c->query("SELECT id FROM npc_def WHERE name='小男孩' ORDER BY id");
+            if (!$st) return 0;
+            while ($r = $st->fetch_assoc()) $ids[] = (int)$r['id'];
+            $st->free();
+            if (!$ids) return 0;
+            $best = in_array(1488, $ids, true) ? 1488 : $ids[0];
+            $q = @$c->query("SELECT goal_ref, giver_npc, turnin_npc FROM quest_def WHERE name='糖葫芦' OR descr LIKE '%小男孩%' OR descr LIKE '%糖葫芦%'");
+            if ($q) {
+                $score = array();
+                foreach ($ids as $i) $score[$i] = 0;
+                while ($r = $q->fetch_assoc()) {
+                    foreach (array('goal_ref', 'giver_npc', 'turnin_npc') as $k) {
+                        $v = isset($r[$k]) ? (int)$r[$k] : 0;
+                        if ($v && isset($score[$v])) $score[$v]++;
+                    }
+                }
+                $q->free();
+                arsort($score);
+                $top = (int)key($score);
+                if ($top > 0 && $score[$top] > 0) $best = $top;
+            }
+            self::$boyId = $best;
+        } catch (Exception $e) {
+            if ($best <= 0 && $ids) $best = in_array(1488, $ids, true) ? 1488 : $ids[0];
+            self::$boyId = $best;
+        }
+        return (int)self::$boyId;
+    }
+
+    public static function showWailiuBoy($npcs, $dtx, $dty)
+    {
+        if (!is_array($npcs)) $npcs = array();
+        if ((int)$dtx !== 1 || ((int)$dty !== 51 && (int)$dty !== 52)) return $npcs;
+        $out = array();
+        $kept = false;
+        foreach ($npcs as $n) {
+            $name = isset($n['name']) ? $n['name'] : '';
+            $base = preg_replace('/（.*$|\(.*$/u', '', $name);
+            if ($base === '小男孩') {
+                if ($kept) continue;
+                $n['id'] = 91;
+                $n['name'] = '小男孩';
+                $n['cmd'] = 7;
+                $n['color'] = 'blue';
+                $n['pos'] = 'below_img';
+                $kept = true;
+            }
+            $out[] = $n;
+        }
+        if (!$kept) {
+            array_unshift($out, array(
+                'id' => 91,
+                'name' => '小男孩',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ));
+        }
+        return $out;
+    }
+
+    private static function hangBoy($c, $dty, $npcId)
+    {
+        $dty = (int)$dty;
+        $npcId = (int)$npcId;
+        if ($dty <= 0 || $npcId <= 0) return false;
+        $has = @$c->query("SELECT pos FROM map_npc WHERE dtx=1 AND dty=$dty AND npc_id=$npcId LIMIT 1");
+        $row = $has ? $has->fetch_assoc() : null;
+        if ($has) $has->free();
+        if ($row) {
+            if (!isset($row['pos']) || $row['pos'] !== 'below_img') {
+                @$c->query("UPDATE map_npc SET pos='below_img' WHERE dtx=1 AND dty=$dty AND npc_id=$npcId");
+            }
+            return true;
+        }
+        @$c->query("INSERT INTO map_npc (dtx,dty,seq,npc_id,pos) SELECT 1,$dty,-2,$npcId,'below_img' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM map_npc WHERE dtx=1 AND dty=$dty AND seq=-2)");
+        $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=$dty AND npc_id=$npcId LIMIT 1");
+        $placed = $has && $has->fetch_row();
+        if ($has) $has->free();
+        if ($placed) return true;
+        $seq = -3;
+        $mx = @$c->query("SELECT IFNULL(MIN(seq),0)-1 AS s FROM map_npc WHERE dtx=1 AND dty=$dty");
+        if ($mx && ($r = $mx->fetch_assoc())) $seq = (int)$r['s'];
+        if ($mx) $mx->free();
+        if ($seq >= -2) $seq = -3;
+        $ins = $c->prepare('INSERT INTO map_npc (dtx,dty,seq,npc_id,pos) VALUES (1,?,?,?,\'below_img\')');
+        if (!$ins) return false;
+        $ins->bind_param('iii', $dty, $seq, $npcId);
+        $ins->execute();
+        $ins->close();
+        $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=$dty AND npc_id=$npcId LIMIT 1");
+        $placed = $has && $has->fetch_row();
+        if ($has) $has->free();
+        return (bool)$placed;
+    }
+
     public static function ensureWailiuBoy()
     {
         static $done = false;
         if ($done) return;
-        class_exists('PatchFlag');
-        $flag = 'quest_wailiu_boy';
-        if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
+        try {
+            class_exists('PatchFlag');
+            $flag = 'quest_wailiu_boy_v2';
+            if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
+                $done = true;
+                return;
+            }
+            $c = ItemDb::conn();
+            if (!$c) return;
+            if (class_exists('PatchFlag', false) && PatchFlag::has($c, $flag)) {
+                $done = true;
+                return;
+            }
+            self::$boyId = null;
+            $boy = self::wailiuBoyId();
+            if ($boy <= 0) {
+                @$c->query("INSERT INTO npc_def (id,legacy_id,name,page,color) VALUES (1488,91,'小男孩',7,'blue')");
+                self::$boyId = null;
+                $boy = self::wailiuBoyId();
+            }
+            if ($boy <= 0) return;
+            @$c->query("UPDATE npc_def SET legacy_id=91, page=7 WHERE id=$boy AND name='小男孩'");
+            $south = self::hangBoy($c, 51, $boy);
+            $north = self::hangBoy($c, 52, $boy);
+            if (!$south && !$north) return;
+            if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
             $done = true;
+            MapStore::forgetZone(1);
+        } catch (Exception $e) {
             return;
         }
-        $c = ItemDb::conn();
-        if (!$c) return;
-        if (class_exists('PatchFlag', false) && PatchFlag::has($c, $flag)) {
-            $done = true;
-            return;
-        }
-        $st = @$c->query("SELECT id FROM npc_def WHERE id=1488 LIMIT 1");
-        if (!$st) return;
-        $row = $st->fetch_assoc();
-        $st->free();
-        if (!$row) return;
-        @$c->query("UPDATE npc_def SET legacy_id=91 WHERE id=1488 AND name='小男孩'");
-        $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488 LIMIT 1");
-        $placed = $has && $has->fetch_row();
-        if ($has) $has->free();
-        if (!$placed) {
-            $ok = @$c->query("INSERT INTO map_npc (dtx,dty,seq,npc_id,pos) SELECT 1,51,-2,1488,'below_img' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND seq=-2)");
-            if ($ok) {
-                $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488 LIMIT 1");
-                $placed = $has && $has->fetch_row();
-                if ($has) $has->free();
-            }
-        }
-        if (!$placed) {
-            $seq = -2;
-            $mx = @$c->query("SELECT IFNULL(MIN(seq),0)-1 AS s FROM map_npc WHERE dtx=1 AND dty=51");
-            if ($mx && ($r = $mx->fetch_assoc())) $seq = (int)$r['s'];
-            if ($mx) $mx->free();
-            if ($seq >= -2) $seq = -3;
-            $ins = $c->prepare("INSERT INTO map_npc (dtx,dty,seq,npc_id,pos) VALUES (1,51,?,1488,'below_img')");
-            if ($ins) {
-                $ins->bind_param('i', $seq);
-                $ins->execute();
-                $ins->close();
-            }
-            $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488 LIMIT 1");
-            $placed = $has && $has->fetch_row();
-            if ($has) $has->free();
-        }
-        if (!$placed) return;
-        if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
-        $done = true;
-        MapStore::forgetZone(1);
     }
 
     const DAHAN_ID = 1456;
@@ -701,6 +790,6 @@ class QuestHeiyi
         }
         class_exists('QuestMainlineVis');
         $out = QuestMainlineVis::apply($out, $pid, $dtx, $dty);
-        return $out;
+        return self::showWailiuBoy($out, $dtx, $dty);
     }
 }

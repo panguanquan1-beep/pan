@@ -336,5 +336,14 @@ $db->query('CREATE TEMPORARY TABLE map_patch_flag (k varchar(64) PRIMARY KEY, ap
 $db->query("INSERT INTO npc_def (id, legacy_id, name, page) VALUES (1488,30360,'小男孩',7)");
 QuestHeiyi::ensureWailiuBoy();
 $boy = $db->query('SELECT npc_id FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488')->fetch_assoc();
+$north = $db->query('SELECT npc_id FROM map_npc WHERE dtx=1 AND dty=52 AND npc_id=1488')->fetch_assoc();
 $leg = $db->query('SELECT legacy_id FROM npc_def WHERE id=1488')->fetch_assoc();
-check(is_array($boy) && (int)$leg['legacy_id'] === 91, '歪柳巷重新挂上小男孩，点击号是91');
+check(is_array($boy) && is_array($north) && (int)$leg['legacy_id'] === 91, '两条歪柳巷都挂上小男孩，点击号是91');
+$shown = QuestHeiyi::showWailiuBoy(array(), 1, 51);
+$also = QuestHeiyi::showWailiuBoy(array(array('id' => 30360, 'name' => '小男孩', 'cmd' => 7, 'pos' => 'above_img')), 1, 52);
+$inn = QuestHeiyi::showWailiuBoy(array(), 1, 96);
+check(isset($shown[0]['name']) && $shown[0]['name'] === '小男孩' && (int)$shown[0]['id'] === 91 && (int)$shown[0]['cmd'] === 7
+    && count($also) === 1 && (int)$also[0]['id'] === 91 && $also[0]['pos'] === 'below_img'
+    && $inn === array(),
+    '地图上没有记录时，两条歪柳巷也会画出小男孩');
+check(QuestHeiyi::wailiuBoyId() === 1488, '点小男孩交的是糖葫芦那个');

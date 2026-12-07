@@ -66,6 +66,16 @@ class QuestTravel
         // 1039 已改为在回春药店交仙露；旧数据还留着去仙泉的快速前往，不能再用。
         if (isset($quest['id']) && (int)$quest['id'] === 1039) return null;
 
+        // 跟小男孩说话的糖葫芦，快传必须落到他站着的歪柳巷，不能落到客栈。
+        if (isset($quest['goal_type']) && $quest['goal_type'] === 'talk' && class_exists('QuestDb')) {
+            $tid = QuestDb::talkTarget($quest);
+            if ($tid > 0 && QuestDb::npcName($tid) === '小男孩' && self::locationExists(1, 51)) {
+                $fee = isset($quest['quick_fee']) ? (int)$quest['quick_fee'] : 100;
+                if ($fee <= 0) $fee = 100;
+                return array('dtx' => 1, 'dty' => 51, 'fee' => $fee);
+            }
+        }
+
         if (!isset($quest['quick_dtx'], $quest['quick_dty'], $quest['quick_fee'])
             || $quest['quick_dtx'] === '' || $quest['quick_dty'] === '') {
             return null;

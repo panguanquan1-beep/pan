@@ -62,6 +62,9 @@ $__npcAliases = array(
     '1,45,463' => 1481,  // 太守
     '1,49,84' => 1486,  // 老板娘
     '1,51,91' => 1488,  // 小男孩
+    '1,52,91' => 1488,  // 小男孩（北边歪柳巷，往城隍庙）
+    '1,51,30360' => 1488,
+    '1,52,30360' => 1488,
     '1,51,30330' => 1455,  // 清清
     '1,91,142' => 1522,  // 总镖头萧升
     '1,93,143' => 1525,  // 兵马俑
@@ -238,6 +241,15 @@ $__npcAliases = array(
 if (!empty($_GET['npcplain'])) $__pos = array(-1, -1);
 $__aliasKey = (int)$__pos[0] . ',' . (int)$__pos[1] . ',' . (int)$npcc;
 $__nid = !empty($_GET['npcplain']) ? 0 : (isset($__npcAliases[$__aliasKey]) ? (int)$__npcAliases[$__aliasKey] : QuestDb::npcAt($npcc, (int)$__pos[0], (int)$__pos[1]));
+// 歪柳巷小男孩：地图上固定用点击号 91。任务库里的编号不一定是 1488，按名字找真正要对话的那个。
+if (empty($_GET['npcplain']) && (int)$__pos[0] === 1 && ((int)$__pos[1] === 51 || (int)$__pos[1] === 52)
+    && in_array((int)$npcc, array(91, 30360, 1488), true)) {
+    class_exists('QuestHeiyi');
+    if (class_exists('QuestHeiyi', false)) {
+        $__boy = QuestHeiyi::wailiuBoyId();
+        if ($__boy > 0) $__nid = $__boy;
+    }
+}
 // 动态挂上的仙泉/荒野任务 NPC：就算库里暂时没有 npc_def 行，点击编号 1601-1605 本身就是任务里的 NPC id
 if (!$__nid && empty($_GET['npcplain']) && (int)$npcc >= 1601 && (int)$npcc <= 1605) $__nid = (int)$npcc;
 // 79 / 39 级转职：先试 Zhuanzhi79 再 Zhuanzhi39。云阳真人按阶段分派（zhuanzhi=0 走 39，已 39 未 79 走 79 菜单）。

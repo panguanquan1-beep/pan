@@ -610,6 +610,8 @@ $promoBang = '';
 }
         $npcs = QuestCargoChest::applyToNpcs($npcs, $wjid, $mapDtx, $mapDty);
         $npcs = QuestHeiyi::applyToNpcs($npcs, $wjid, $mapDtx, $mapDty);
+        // 糖葫芦的小男孩不跟地图表走：两条歪柳巷都要能看见、能点。
+        $npcs = QuestHeiyi::showWailiuBoy($npcs, $mapDtx, $mapDty);
         $playerLv = self::getPlayerLevel($wjid);
         self::$mobNameCount = array();
 
