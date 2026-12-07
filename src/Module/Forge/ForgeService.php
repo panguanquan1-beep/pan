@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Hxxy\Module\Forge;
 
-use Hxxy\Player\BagDongzuo;
 use Hxxy\Player\BagService;
 use PDO;
 use Throwable;
@@ -116,7 +115,7 @@ final class ForgeService
             $quan[] = [
                 'html' => $this->ming($row),
                 'qtyWen' => $wen,
-                'duo' => BagDongzuo::gou($wen, '2'),
+                'duo' => BagService::gou($wen, '2'),
                 'hang' => (int) $row['id'],
             ];
         }
@@ -269,7 +268,7 @@ final class ForgeService
                 return $this->jie(false, '已达到最高精炼等级！<br/>', $hangId);
             }
             foreach ($cai as $c) {
-                if (!BagDongzuo::gou($c['you'], (string) $c['qty'])) {
+                if (!BagService::gou($c['you'], (string) $c['qty'])) {
                     return $this->jie(false, '精炼需要' . $c['html'] . 'x' . $c['qty'] . '！<br/>', $hangId);
                 }
             }
@@ -307,7 +306,7 @@ final class ForgeService
             $yue = $db->prepare('SELECT bbyl FROM all_yl WHERE wjid = ? LIMIT 1 FOR UPDATE');
             $yue->execute([$playerId]);
             $you = $yue->fetchColumn();
-            if ($you === false || !BagDongzuo::gou($this->shu((string) $you), self::XIN_FA_YIN)) {
+            if ($you === false || !BagService::gou($this->shu((string) $you), self::XIN_FA_YIN)) {
                 return $this->jie(false, '银两不足，打孔需要 ' . $yin . ' 两！<br/>', $hangId);
             }
             if (!$dai->faYinLiang($playerId, '-' . self::XIN_FA_YIN)) {
@@ -430,7 +429,7 @@ final class ForgeService
         if (!is_array($hang)) {
             return 0;
         }
-        if (!BagDongzuo::gou($this->shu((string) $hang['qty']), '2')) {
+        if (!BagService::gou($this->shu((string) $hang['qty']), '2')) {
             return (int) $hang['id'];
         }
         $geng = $db->prepare('UPDATE player_item SET qty = qty - 1 WHERE id = ? AND qty > 1');

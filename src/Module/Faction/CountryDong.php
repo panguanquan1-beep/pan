@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Hxxy\Module\Faction;
 
-use Hxxy\Player\BagDongzuo;
 use Hxxy\Player\BagService;
 use PDO;
 
@@ -228,7 +227,7 @@ trait CountryDong
                     return $this->jie(false, 'shao', '国家资源不足：' . self::CAI[$cai]['ming'] . ' 需要 ' . (int) $fei[$cai] . '，现有 ' . (int) $wo[$cai] . '。没有扣除。');
                 }
             }
-            if (!BagDongzuo::gou($this->shuZi((string) $wo['silver']), $yin)) {
+            if (!BagService::gou($this->shuZi((string) $wo['silver']), $yin)) {
                 return $this->jie(false, 'shao', '国家银两不足，没有扣除。');
             }
             $set = ['silver = silver - ?'];

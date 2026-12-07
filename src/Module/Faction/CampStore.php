@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Hxxy\Module\Faction;
 
-use Hxxy\Player\BagDongzuo;
 use Hxxy\Player\BagService;
 use PDO;
 use Throwable;
@@ -153,7 +152,7 @@ final class CampStore
                 return $this->jie(false, 'wu', '请先加入阵营。');
             }
             $you = $this->shu($this->kv($db, $playerId, 'camp_gx'));
-            if (!BagDongzuo::gou($you, (string) $n)) {
+            if (!BagService::gou($you, (string) $n)) {
                 return $this->jie(false, 'shao', '阵营贡献值不足（需要' . $n . '）。');
             }
             $xin = $this->jian($you, (string) $n);
@@ -183,7 +182,7 @@ final class CampStore
                 return $this->jie(false, 'man', '已达到最高精炼等级。');
             }
             $you = $this->shu($this->kv($db, $playerId, 'camp_gx'));
-            if (!BagDongzuo::gou($you, (string) $fei)) {
+            if (!BagService::gou($you, (string) $fei)) {
                 return $this->jie(false, 'shao', '阵营贡献值不足（需要' . $fei . '）。');
             }
             $this->xie($db, $playerId, 'camp_gx', $this->jian($you, (string) $fei));

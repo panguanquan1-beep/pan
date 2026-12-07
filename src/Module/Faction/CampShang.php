@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Hxxy\Module\Faction;
 
-use Hxxy\Player\BagDongzuo;
 use Hxxy\Player\BagService;
 use PDO;
 
@@ -199,7 +198,7 @@ trait CampShang
             if (isset($fang['gong'])) {
                 $hua = $this->cheng($fang['gong'], $ci);
                 $you = $this->shu($this->kv($db, $playerId, 'camp_gx'));
-                if (!BagDongzuo::gou($you, $hua)) {
+                if (!BagService::gou($you, $hua)) {
                     return $this->jie(false, 'shao', '阵营贡献不够，没有扣除。');
                 }
                 $this->xie($db, $playerId, 'camp_gx', $this->jian($you, $hua));
@@ -207,7 +206,7 @@ trait CampShang
             if (isset($fang['ling'])) {
                 $hua = $this->cheng($fang['ling'], $ci);
                 $you = $this->shu($this->kv($db, $playerId, 'fb_emsy_lingqi'));
-                if (!BagDongzuo::gou($you, $hua)) {
+                if (!BagService::gou($you, $hua)) {
                     return $this->jie(false, 'shao', '灵气不够，没有扣除。');
                 }
                 $this->xie($db, $playerId, 'fb_emsy_lingqi', $this->jian($you, $hua));
@@ -355,7 +354,7 @@ trait CampShang
     {
         $a = $this->shu($a);
         $b = $this->shu($b);
-        if ($b === '0' || !BagDongzuo::gou($a, $b)) {
+        if ($b === '0' || !BagService::gou($a, $b)) {
             return '0';
         }
         $shang = '';
@@ -364,7 +363,7 @@ trait CampShang
         for ($i = 0; $i < $chang; $i++) {
             $yu = $this->shu($yu . $a[$i]);
             $wei = 0;
-            while ($wei < 10 && BagDongzuo::gou($yu, $b)) {
+            while ($wei < 10 && BagService::gou($yu, $b)) {
                 $yu = $this->jian($yu, $b);
                 $wei++;
             }
