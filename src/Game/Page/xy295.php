@@ -120,7 +120,13 @@ if($npcc ==0){
 	$cmid=$cmid+1; $cdid[]=$cmid; $clj[]=2; $npc[]=0;
 	echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>进入游戏</font></a><br>";
 } elseif ((int)$npcc === 97) {
+    $__story->updItem('地图坐标', array('x' => 1, 'y' => 0));
+    $__story->updItem('上次坐标', array('x' => 1, 'y' => 0));
     $__story->updItem('门派选择', array('跳过' => 1, '显示中' => 0));
+    $GLOBALS['__menpaiSceneHeld'] = true;
+    include __DIR__ . '/../xy002.php';
+    $GLOBALS['__menpaiSceneHeld'] = false;
+    $__streetShown = true;
 } elseif ($npcc == 3 || $npcc == 4 || $npcc == 5 || $npcc == 6 || $npcc == 8) {
     // 10级拜师：3=月宫，4=龙宫(门派2)，5=普陀山，6=将军府(门派1)，8=方寸山(门派4)。
 
@@ -162,8 +168,10 @@ if($npcc ==0){
     // 避免未知 NPC 参数时显示纯空白。
     echo '<font color=red>拜师页面参数异常，请返回游戏后重新选择。</font><br/>';
 }
+if (empty($__streetShown)) {
 echo "<br>";
 include("fhgame.php");
+}
 } else { }	
 include("./State/jsini.php");
 ?>

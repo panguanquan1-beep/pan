@@ -243,16 +243,18 @@ include dirname(__DIR__) . '/src/Game/Page/xy295_choose.php';
 $choose = ob_get_clean();
 check(str_contains($choose, '月宫（生命）') && str_contains($choose, '只收女徒')
     && str_contains($choose, '普陀山（魔攻）') && str_contains($choose, '观音菩萨')
-    && !str_contains($choose, '不拜师') && str_contains($choose, '返回游戏')
+    && !str_contains($choose, '不拜师') && str_contains($choose, '返回十字街头') && str_contains($choose, '返回游戏')
     && in_array(3, $npc, true) && in_array(5, $npc, true) && in_array(97, $npc, true),
-    '拜师页有月宫和普陀山，可以返回游戏');
+    '拜师页有月宫和普陀山，可以返回十字街头');
 $kit = (new ReflectionClass(\Hxxy\Module\Menpai\Gate::class))->getReflectionConstant('KIT')->getValue();
 check($kit[3]['skills'] === [13 => '迷魂心法', 14 => '回梦心法']
     && $kit[5]['skills'] === [9 => '佛光普度', 10 => '如来神掌'],
     '月宫学会迷魂和回梦，普陀山学会佛光普度和如来神掌');
 $move = file_get_contents(dirname(__DIR__) . '/src/Game/World/mapid.php');
-check(str_contains($move, "array('跳过' => 0)") && str_contains($move, '再走一步就重新弹出拜师页'),
-    '返回游戏只看一次场景，再走一步弹出拜师页');
+$back = file_get_contents(dirname(__DIR__) . '/src/Game/Page/xy295.php');
+check(str_contains($move, "array('跳过' => 0)") && str_contains($move, '再走一步就重新弹出拜师页')
+    && str_contains($back, "array('x' => 1, 'y' => 0)") && str_contains($back, "/../xy002.php"),
+    '返回十字街头先看到街头，再走一步弹出拜师页');
 $wjid = $__savedWjid;
 check(gb_roll_count(1) === 1, '场上只有一只就只打一只');
 $two = gb_companion_ids(337, [337, 338], 2);

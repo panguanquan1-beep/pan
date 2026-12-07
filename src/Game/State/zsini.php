@@ -19,6 +19,12 @@ if (isset($wjid) && $wjid == 10000001 && !empty($GLOBALS['DEBUG_LOCK'])) {
     echo "<font color=black>操作ID：</font>" . $wjid . "<br>";
 }
 
+// 拜师页返回十字街头时，外层已经拿着同一把锁，这里不再重开，也不清掉那把锁。
+if (!empty($GLOBALS['__menpaiSceneHeld'])) {
+    $zsspd = 1;
+    return;
+}
+
 $zspd  = 0;
 $zsspd = 0;
 $fp    = null;

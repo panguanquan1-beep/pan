@@ -4,6 +4,10 @@
  * 保持与旧版完全兼容
  */
 
+if (!empty($GLOBALS['__menpaiSceneHeld'])) {
+    return;
+}
+
 if ($zsspd == 1 && is_resource($fp)) {
     flock($fp, LOCK_UN);
     // echo "合法执行";
