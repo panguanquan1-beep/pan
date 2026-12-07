@@ -19,7 +19,7 @@ if (!class_exists('MenpaiSkillSystem', false)) {
 }
 include_once __DIR__ . '/combat/DamageCalculator.php';
 $__newSectSkillId = isset($jnidd) ? (int)$jnidd : 0;
-// 师门技能现用 101-106；官方 4排山/5举火/7风波未宁/8风波十二叉/11天师正道/12五雷咒走下面旧分支。
+// 师门技能现用 101-110；官方 4排山/5举火/7风波未宁/8风波十二叉/9佛光/10如来/11天师正道/12五雷咒/13迷魂/14回梦走下面旧分支。
 if (MenpaiSkillSystem::isSectSkill($__newSectSkillId)) {
     $__skillInfo = MenpaiSkillSystem::skill($__newSectSkillId);
     $jnmz = $__skillInfo['short'];
