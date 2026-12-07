@@ -51,7 +51,13 @@ if (!$__pkRenderOnly) {
 
 include("./State/user_ini.php");
 $yymid=($iniFile->getItem('最后页面id','页面id'));
-
+if ((int)($npcc ?? 0) === QuestCargoChest::NPC_LEGACY
+    && !QuestCargoChest::visible($wjid, $iniFile->getItem('地图坐标', 'x'), $iniFile->getItem('地图坐标', 'y'))) {
+    include_once("./Front/helpers.php");
+    echo "这里暂时没有可打开的宝箱。<br/>" . cmd_back_game() . "<br/>";
+    include("./State/jsini.php");
+    return;
+}
 
 
 include("./State/npc_ini.php");

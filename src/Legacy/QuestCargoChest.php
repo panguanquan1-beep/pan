@@ -1,5 +1,5 @@
 <?php
-/** 张二娘「丢失的货物」：接任务后，海岸(1,1)(1,3)(2,2)(3,1) 出现「？宝箱」。 */
+/** 张二娘「丢失的货物」：四个海岸宝箱按路线逐个出现。 */
 class_exists('QuestDb');
 class_exists('PlayerDb');
 
@@ -10,7 +10,7 @@ class QuestCargoChest
     const NPC_NAME = '？宝箱';
     const KV = 'q1103_got';
 
-    /** dtx=0 的四个海岸格（042 重建后的坐标） */
+    /** dtx=0 的四个海岸格，数组顺序就是出箱顺序。 */
     public static $TILES = array(33 => '1,1', 35 => '1,3', 37 => '2,2', 39 => '3,1');
 
     public static function isChestTile($dtx, $dty)
@@ -35,12 +35,19 @@ class QuestCargoChest
         return $o;
     }
 
+    public static function nextTile($pid)
+    {
+        if (!self::questActive($pid)) return null;
+        $got = self::got($pid);
+        foreach (self::$TILES as $tile => $label) {
+            if (empty($got[$tile])) return $tile;
+        }
+        return null;
+    }
+
     public static function visible($pid, $dtx, $dty)
     {
-        if (!self::isChestTile($dtx, $dty)) return false;
-        if (!self::questActive($pid)) return false;
-        $got = self::got($pid);
-        return empty($got[(int)$dty]);
+        return self::isChestTile($dtx, $dty) && self::nextTile($pid) === (int)$dty;
     }
 
     public static function isChestNpc($n)
@@ -57,15 +64,16 @@ class QuestCargoChest
         if (!is_array($npcs)) $npcs = array();
         $out = array();
         $had = false;
+        $show = self::visible($pid, $dtx, $dty);
         foreach ($npcs as $n) {
             if (self::isChestNpc($n)) {
+                if ($show && !$had) $out[] = $n;
                 $had = true;
-                if (self::visible($pid, $dtx, $dty)) $out[] = $n;
                 continue;
             }
             $out[] = $n;
         }
-        if (!$had && self::visible($pid, $dtx, $dty)) {
+        if (!$had && $show) {
             array_unshift($out, array(
                 'id' => self::NPC_LEGACY,
                 'name' => self::NPC_NAME,
@@ -80,7 +88,7 @@ class QuestCargoChest
     public static function onWin($pid, $monsterId, $dtx, $dty)
     {
         if ((int)$monsterId !== self::NPC_LEGACY) return;
-        if (!self::isChestTile($dtx, $dty) || !self::questActive($pid)) return;
+        if (!self::visible($pid, $dtx, $dty)) return;
         $got = self::got($pid);
         $got[(int)$dty] = true;
         PlayerDb::set((int)$pid, self::KV, implode(',', array_keys($got)));
