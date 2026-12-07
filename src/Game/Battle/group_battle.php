@@ -211,8 +211,8 @@ if (!function_exists('gb_encounter_intro')) {
                 '自愈' => $heal, '独立攻击' => $iatk, '独立防御' => $idef,
                 '金刚' => $jg, '抗晕' => $anti,
             );
-            if ($id === NpcStore::TUTORIAL_PIRATE && is_array($row)) {
-                // 海岸上的海贼和宝箱旁边的是同一只。已经开打的下一动改回原来的攻防，当前血量不动。
+            if (is_array($row) && ($id === NpcStore::TUTORIAL_PIRATE || $id === NpcStore::CARGO_CHEST)) {
+                // 海贼用原来的攻防。？宝箱用压低后的攻防。当前血量不往上加。
                 foreach (array(
                     '攻击' => 'atk', 'max攻击' => 'atk', '魔攻' => 'matk', 'max魔攻' => 'matk',
                     '防御' => 'def', 'max防御' => 'def', '魔防' => 'mdef',
@@ -221,6 +221,16 @@ if (!function_exists('gb_encounter_intro')) {
                 ) as $field => $stat) {
                     if (array_key_exists($stat, $row)) {
                         $sync[$field] = $row[$stat];
+                    }
+                }
+                if ($id === NpcStore::CARGO_CHEST && isset($row['maxhp'])) {
+                    $cached = $iniFile->getCategory($section);
+                    if (!is_array($cached)) {
+                        $cached = array();
+                    }
+                    $sync['maxhp'] = $row['maxhp'];
+                    if (isset($cached['hp']) && is_numeric($cached['hp']) && $cached['hp'] > $row['maxhp']) {
+                        $sync['hp'] = $row['maxhp'];
                     }
                 }
             }

@@ -90,6 +90,28 @@ check($second['hp'] === 11 && (int)$second['攻击'] === 248 && (int)$second['�
     '宝箱旁正在打的海贼改成同一套攻击');
 check($boss['hp'] === 800 && $boss['攻击'] === 330 && $boss['魔攻'] === 200,
     '海贼头子的攻击和血量都保持原值');
+$db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,matk,def,mdef,ind_atk,self_heal,exp)
+    VALUES (90020,'？宝箱',50,99999,99999,5000,4000,3000,3000,900,800,100)");
+$chestMonster = NpcStore::combat(90020);
+check($chestMonster['name'] === '？宝箱' && $chestMonster['atk'] === 40 && $chestMonster['matk'] === 30
+    && $chestMonster['hp'] === 180 && $chestMonster['def'] === 40
+    && $chestMonster['ind_atk'] === 0 && $chestMonster['self_heal'] === 0,
+    '张二娘的宝箱是？宝箱，伤害压到渔村打得过');
+$chestFight = new class {
+    public array $cats = [
+        '怪物编号' => ['1号' => 90020, '2号' => 0, '3号' => 0],
+        '怪物1号属性' => ['hp' => 99999, 'maxhp' => 99999, '攻击' => 5000, 'max攻击' => 5000, '魔攻' => 4000, '独立攻击' => 900],
+        '怪物2号属性' => [],
+        '怪物3号属性' => [],
+    ];
+    public function getItem($category, $field) { return $this->cats[$category][$field] ?? null; }
+    public function getCategory($category) { return $this->cats[$category] ?? []; }
+    public function updItem($category, $items) { foreach ($items as $field => $value) $this->cats[$category][$field] = $value; return true; }
+};
+gb_sync_indie_heal($chestFight);
+$opened = $chestFight->cats['怪物1号属性'];
+check((int)$opened['攻击'] === 40 && (int)$opened['魔攻'] === 30 && (int)$opened['hp'] === 180 && (int)$opened['独立攻击'] === 0,
+    '已经打开的宝箱下一动改用新伤害，过高的血量收到上限');
 
 $wjid = random_int(99000000, 99999999);
 $chest = ['id' => 90020, 'name' => '？宝箱'];
@@ -149,8 +171,16 @@ function openPage(int $page, int|string $arg): string
 }
 
 $menu = openPage(15, 2);
-check(str_contains($menu, '捕捉') && str_contains($menu, '云南白药') && end($clj) === 10,
-    '战斗快捷选择页能显示已学技能和背包药品，返回当前战斗');
+$puGong = strpos($menu, '普攻');
+$buZhuo = strpos($menu, '捕捉');
+check($puGong !== false && $buZhuo !== false && $puGong < $buZhuo && str_contains($menu, '技能|')
+    && !str_contains($menu, '云南白药') && end($clj) === 10,
+    '快捷设置默认按顺序只显示技能');
+$drugPage = openPage(15, '2_drug');
+check(str_contains($drugPage, '云南白药') && !str_contains($drugPage, '普攻') && !str_contains($drugPage, '捕捉'),
+    '点药品只显示药品');
+check(str_contains(openPage(15, '2_equip'), '没有可用装备') && str_contains(openPage(15, '2_other'), '没有其它物品'),
+    '装备和其它各自只显示本类');
 check(str_contains(openPage(15, '1_drug_246'), '已设为：云南白药') && PlayerDb::get($wjid, 'jn_default', '') === '',
     '设置第1格药品时旧默认技能不再覆盖它');
 check(str_contains(openPage(15, '2_skill_3'), '已设为：捕捉') && str_contains(openPage(15, '2_drug_247'), '已不可用'),

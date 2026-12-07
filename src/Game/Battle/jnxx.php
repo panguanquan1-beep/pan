@@ -137,6 +137,27 @@ if ($__isPkBar) {
 }
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__showName."</font></a>";
 
+} elseif((int)$jnfl === 6 || (int)$jnfl === 7){//装备、其它
+$__bagRow = class_exists('ItemDb', false) ? ItemDb::row($wjid, $jnid) : null;
+if (is_array($__bagRow) && (int)$__bagRow['qty'] > 0 && (isset($__bagRow['location']) ? $__bagRow['location'] : '') === 'bag') {
+$cmid=$cmid+1;
+$cdid[]=$cmid;
+$clj[]=703;
+$npc[]=$jnid;
+echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__showName."</font></a>";
+}else{
+$szmz="快捷".$jn;
+include("./State/zd_ini.php");
+$iniFile->updItem('快捷技能id', [$szmz => '0']);
+$iniFile->updItem('快捷分类', [$szmz => '0']);
+$iniFile->updItem('快捷名字', [$szmz => '0']);
+$cmid=$cmid+1;
+$cdid[]=$cmid;
+$clj[]=$__scPicker;
+$npc[]=$jn;
+echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1' accesskey='$jn'><font color=blue>".$__scName."</font></a>";
+}
+
 } elseif($jnfl ==5){//宠物快捷物品
 include("./State/dy_ini.php");
 $dysl=($iniFile->getItem('丹药数量',$jnid));

@@ -4,6 +4,7 @@
 class NpcStore
 {
     public const TUTORIAL_PIRATE = 337;
+    public const CARGO_CHEST = 90020;
 
     // atk_min/matk_min/def_min/self_heal 为 084 新增的展示用列（截图口径的区间下限与自愈量）
     public static $MON_COLS = array('name','lv','hp','maxhp','mp','maxmp','atk','atk_min','matk','matk_min','def','def_min','mdef','ice_atk','fire_atk','thunder_atk','ice_def','fire_def','thunder_def','talk','exp','self_heal','ind_atk','ind_def');
@@ -22,7 +23,35 @@ class NpcStore
         $k = 'm' . (int)$id; if (array_key_exists($k, self::$c)) return self::$c[$k];
         $st = self::ku()->prepare("SELECT * FROM monster_def WHERE id=?"); $id = (int)$id;
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
-        return self::$c[$k] = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
+        $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
+        if ($id === self::CARGO_CHEST) {
+            $row = self::cargoChest(is_array($row) ? $row : array());
+        }
+        return self::$c[$k] = $row;
+    }
+
+    /** 张二娘「丢失的货物」的？宝箱。数据库里的原攻击过高，压到渔村打得过的上限。 */
+    private static function cargoChest(array $row)
+    {
+        if (!isset($row['name']) || $row['name'] === '') {
+            $row['name'] = '？宝箱';
+        }
+        foreach (array(
+            'hp' => 180, 'maxhp' => 180,
+            'atk' => 40, 'atk_min' => 40, 'matk' => 30, 'matk_min' => 30,
+            'def' => 40, 'def_min' => 40, 'mdef' => 40,
+            'ice_atk' => 0, 'fire_atk' => 0, 'thunder_atk' => 0,
+            'ice_def' => 0, 'fire_def' => 0, 'thunder_def' => 0,
+            'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
+        ) as $stat => $cap) {
+            $cur = isset($row[$stat]) && is_numeric($row[$stat]) ? $row[$stat] + 0 : $cap;
+            $row[$stat] = min($cur, $cap);
+        }
+        $row['hp'] = min($row['hp'], $row['maxhp']);
+        foreach (array('atk', 'matk', 'def') as $stat) {
+            $row[$stat . '_min'] = min($row[$stat . '_min'], $row[$stat]);
+        }
+        return $row;
     }
 
     public static function dialogue($id)
