@@ -52,7 +52,7 @@ final class VictoryPage
             $__gbExpSkipOne = true; // 第一只的经验已在 $npjy 里，其余每只再加（同名怪 id 相同，不能按 id 跳过）
             foreach ($__gbAllKilled as $__gbKid) {
                 if ($__gbExpSkipOne && (int)$__gbKid === (int)$zhblq) { $__gbExpSkipOne = false; continue; }
-                $__gbRow = NpcStore::combat((int)$__gbKid);
+                $__gbRow = \NpcStore::combat((int)$__gbKid);
                 if ($__gbRow && isset($__gbRow['exp'])) $npjy = (int)$npjy + (int)$__gbRow['exp'];
                 $__gbExpSkipOne = false;
             }
@@ -168,7 +168,7 @@ final class VictoryPage
         } else{
         }
         //4倍经验
-        $__featMul = FuliActive::expMul($wjid);
+        $__featMul = \FuliActive::expMul($wjid);
         if ($__featMul > 1) {
             $jy = (int)$jy * (int)$__featMul;
             $jyts = (isset($jyts)?$jyts:'') . "（祝福经验x" . (int)$__featMul . "）";
@@ -222,7 +222,7 @@ final class VictoryPage
         $__dropOut = $__zhanJie->diaoHtml . \Hxxy\Module\Quest\QuestService::kai()->jiaoSha((int) $wjid);
         // 姻缘考验房【拾得】【寒山】082/084：每天首次击杀随机掉 50~100 个【50万夫妻声望】
         foreach ($__gbAllKilled as $__gbKid) {
-            foreach (YinyuanBoss::onKill($wjid, (int)$__gbKid) as $__ybDrop) {
+            foreach (\YinyuanBoss::onKill($wjid, (int)$__gbKid) as $__ybDrop) {
                 $__dropOut .= "得到" . htmlspecialchars($__ybDrop[0], ENT_QUOTES, 'UTF-8') . "x" . (int)$__ybDrop[1] . "<br/>";
             }
         }
@@ -240,32 +240,32 @@ final class VictoryPage
         $__gbPos = explode(',', pv_pos($wjid) . ',');
         $__wcsFloorKilled = 0;
         foreach ($__gbAllKilled as $__gbKid) {
-            $__mrow = NpcStore::combat((int)$__gbKid);
-            if (WucaiTrial::isTowerNpc((int)$__gbKid)) {
-                $__cur = WucaiTrial::currentFloor($wjid);
-                foreach (WucaiTrial::onKill($wjid, $__cur) as $__line) echo htmlspecialchars($__line, ENT_QUOTES, "UTF-8") . "<br/>";
+            $__mrow = \NpcStore::combat((int)$__gbKid);
+            if (\WucaiTrial::isTowerNpc((int)$__gbKid)) {
+                $__cur = \WucaiTrial::currentFloor($wjid);
+                foreach (\WucaiTrial::onKill($wjid, $__cur) as $__line) echo htmlspecialchars($__line, ENT_QUOTES, "UTF-8") . "<br/>";
                 $__wcsFloorKilled = $__cur;
             }
-            QuestCargoChest::onWin($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
-            $__ice = IceTower::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
+            \QuestCargoChest::onWin($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
+            $__ice = \IceTower::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__ice['task'] as $__iceLine) echo htmlspecialchars($__iceLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__ice['drops'] as $__iceLine) $__dropOut .= htmlspecialchars($__iceLine, ENT_QUOTES, "UTF-8") . "<br/>";
             $__fbJie = \Hxxy\Module\Dungeon\DungeonStore::kai()->jiSha($wjid, (int) $__gbKid, (int) $__gbPos[0], (int) $__gbPos[1]);
             \Hxxy\Module\Dungeon\DungeonPage::xian($__fbJie);
-            $__fb = FubenAlign::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
+            $__fb = \FubenAlign::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__fb['task'] as $__fbLine) echo htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__fb['drops'] as $__fbLine) $__dropOut .= htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
-            \Hxxy\Module\Job\JobPage::xianHang(Zhuanzhi39::onKill($wjid, (int) $__gbKid));
-            \Hxxy\Module\Job\JobPage::xianHang(Zhuanzhi79::onKill($wjid, (int) $__gbKid, (int) $__gbPos[0]));
+            \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi39::onKill($wjid, (int) $__gbKid));
+            \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi79::onKill($wjid, (int) $__gbKid, (int) $__gbPos[0]));
         }
         echo $__dropOut;
 
         // 伽蓝纳祥套 6 件技能「伽蓝广纳」：本场累计伤害 5% 转银两（打武财神再 +10%）
-        $__jl = WucaiTrial::jialanSilver($wjid, $__wcsFloorKilled > 0);
+        $__jl = \WucaiTrial::jialanSilver($wjid, $__wcsFloorKilled > 0);
         if (!empty($__jl[1])) echo htmlspecialchars($__jl[1], ENT_QUOTES, "UTF-8") . "<br/>";
 
         // 武财神试炼场：击杀当层后才出现【进入下一层】（不可返回上一层，无「上一层」入口）
-        if ($__wcsFloorKilled > 0 && $__wcsFloorKilled < WucaiTrial::MAX_FLOOR) {
+        if ($__wcsFloorKilled > 0 && $__wcsFloorKilled < \WucaiTrial::MAX_FLOOR) {
             $cmid = $cmid + 1;
             $cdid[] = $cmid;
             $clj[] = 763;
