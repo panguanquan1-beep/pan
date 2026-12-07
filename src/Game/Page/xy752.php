@@ -32,7 +32,11 @@ case 'shalu': // 杀戮开关
             page_unlock();
         }
     }
-    \Hxxy\Module\Attribute\StatusPage::xian($tiShi);
+    if ($tiShi !== '') {
+        echo $tiShi . "<br/>----------<br/>" . $up . $game;
+    } else {
+        \Hxxy\Module\Attribute\StatusPage::xian();
+    }
     break;
 case 'mingshi':
     $p = pv_info($wjid);

@@ -10,7 +10,7 @@ use Hxxy\View\Lian;
 /** 角色状态页。查询都在 getStatusViewData，画面在 views/status.php。 */
 final class StatusPage
 {
-    public static function xian(string $tiShi = ''): void
+    public static function xian(): void
     {
         $yin = AppConfig::playRoot() . '/Front/page_bootstrap.php';
         if (is_file($yin)) {

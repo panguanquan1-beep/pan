@@ -2,7 +2,6 @@
 
 /** @var array<string, mixed> $zhuang */
 /** @var \Hxxy\View\Lian $lian */
-/** @var string $tiShi */
 ?><?= $zhuang['vipWen'] ?><?= $zhuang['vipTu'] ?>昵称:<?= $zhuang['ming'] ?>(<?= $zhuang['xing'] ?>)<?= $zhuang['guan'] ?><?= $lian->jiu('修改', 329, 0) ?><br/>ID:<?= (int) $zhuang['id'] ?><?= $zhuang['ying'] ?><br/><?php
 if ((string) $zhuang['hui'] !== '') {
     echo $zhuang['hui'] . '<br/>';
@@ -30,9 +29,6 @@ echo '等级:' . (int) $zhuang['deng'] . '<br/>';
 echo '杀戮:' . (!empty($zhuang['sha'])
     ? '开/' . $lian->jiu('关', 752, 'shalu_off')
     : '关/' . $lian->jiu('开', 752, 'shalu_on')) . '<br/>';
-if ($tiShi !== '') {
-    echo htmlspecialchars($tiShi, ENT_QUOTES, 'UTF-8') . '<br/>';
-}
 echo 'HP:' . $zhuang['xue'] . '<br/>';
 echo 'MP:' . $zhuang['lan'] . '<br/>';
 foreach ($zhuang['kuo'] as $hang) {
