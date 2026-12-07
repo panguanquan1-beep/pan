@@ -276,6 +276,12 @@ $cdid[] = $cmid;
 // 主线「教训xxx」「打败xxx」虽然也在 monster_def，但点下去要直接进战斗，不进遇怪对话页。
 $__npcCmd = isset($n['cmd']) ? intval($n['cmd']) : 7;
 $__npcId  = isset($n['id']) ? self::npcActionId($n['id']) : 0;
+if ($__npcId === 30070) {
+    $__npcCmd = 730;
+}
+if ($__npcId === 30307) {
+    $__npcCmd = 798;
+}
 $__isQuestFight = (strpos($plainName, '教训') === 0 || strpos($plainName, '打败') === 0);
 if ($__npcCmd === 10 && $__npcId > 0 && !$__isQuestFight) {
     if (NpcStore::combat($__npcId) !== null) {

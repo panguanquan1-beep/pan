@@ -519,6 +519,7 @@ class QuestDb
         foreach (self::active($pid) as $q) {
             if ($q['goal_type'] !== 'kill' || !in_array($monsterId, self::goalRefs($q), true)) continue;
             if (self::progress($pid, $q) < self::needQty($q)) continue;
+            if ((int)$q['id'] === 9 || (isset($q['name']) && $q['name'] === '教训海贼')) continue;
             $msg = '任务:' . self::goalName($q) . '(' . self::progress($pid, $q) . '/' . self::needQty($q) . ')';
             $rewards = self::complete($pid, $q['id']);
             self::$killExtra[] = $msg;

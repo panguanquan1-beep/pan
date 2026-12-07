@@ -28,6 +28,15 @@ if (!isset($npcc)) {
 }
 $npcc = (int)$npcc;
 
+if ($npcc === 30070) {
+    include __DIR__ . '/../Page/xy730.php';
+    return;
+}
+if ($npcc === 30307) {
+    include __DIR__ . '/../Page/xy798.php';
+    return;
+}
+
 // 新版国家系统：国家大使 1332、国家领地入口 1330、国家设施 NPC 32001-32024
 if (!class_exists('CountrySystem', false)) {
     (static function () {

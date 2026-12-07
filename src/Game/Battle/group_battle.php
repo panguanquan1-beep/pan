@@ -105,6 +105,80 @@ if (!function_exists('gb_encounter_intro')) {
         return $n < 1 ? 1 : $n;
     }
 
+    /** 当前格子上可开战的怪物。宝箱不算进这批，点宝箱仍然单打。 */
+    function gb_page_fighters($wjid)
+    {
+        try {
+            include_once __DIR__ . '/../Item/player_view.php';
+            if (!class_exists('MapStore', false)) {
+                class_exists('MapStore');
+            }
+            class_exists('NpcStore');
+            $pos = explode(',', pv_pos($wjid) . ',');
+            $loc = MapStore::loc((int)$pos[0], (int)$pos[1], $wjid);
+            if (!$loc || empty($loc['npcs']) || !is_array($loc['npcs'])) {
+                return array();
+            }
+            $chest = class_exists('NpcStore', false) ? (int)NpcStore::CARGO_CHEST : 90020;
+            $ids = array();
+            foreach ($loc['npcs'] as $npc) {
+                $id = isset($npc['id']) ? (int)$npc['id'] : 0;
+                $cmd = isset($npc['cmd']) ? (int)$npc['cmd'] : 10;
+                if ($id <= 0 || $id === $chest || ($cmd !== 10 && $cmd !== 18)) {
+                    continue;
+                }
+                if (class_exists('NpcStore', false) && NpcStore::combat($id) === null) {
+                    continue;
+                }
+                $ids[] = $id;
+            }
+            return $ids;
+        } catch (Throwable $e) {
+            return array();
+        }
+    }
+
+    /** 这一场要打的怪物。点中的在最前，其余从本页怪物里抽，不够就重复本页上的。 */
+    function gb_companion_ids($clicked, $fighters, $count)
+    {
+        $clicked = (int)$clicked;
+        $count = (int)$count;
+        if ($count < 1) {
+            $count = 1;
+        }
+        if ($count === 1) {
+            return array($clicked);
+        }
+        $source = array();
+        foreach ($fighters as $id) {
+            $id = (int)$id;
+            if ($id > 0) {
+                $source[] = $id;
+            }
+        }
+        if (!$source) {
+            $source = array_fill(0, $count, $clicked);
+        }
+        $pool = array();
+        $skipped = false;
+        foreach ($source as $id) {
+            if (!$skipped && $id === $clicked) {
+                $skipped = true;
+                continue;
+            }
+            $pool[] = $id;
+        }
+        shuffle($pool);
+        $picked = array($clicked);
+        while (count($picked) < $count && $pool) {
+            $picked[] = array_shift($pool);
+        }
+        while (count($picked) < $count) {
+            $picked[] = (int)$source[array_rand($source)];
+        }
+        return $picked;
+    }
+
     /**
      * 连打只数。参考抓包没有明确几率，取能被玩家感觉到、又不是几乎每次都群殴的值：
      * 场上 1 只：必打 1；
@@ -238,7 +312,7 @@ if (!function_exists('gb_encounter_intro')) {
         }
     }
 
-    /** 开场写入 2/3 号槽（1 号已由调用方写入）。只复制当场同名怪，不另变怪。 */
+    /** 开场写入 2/3 号槽（1 号已由调用方写入）。本页有两只以上就从这些怪里抽，官方指定阵容优先。 */
     function gb_init_companions($iniFile, $monsterId, $wjid)
     {
         $monsterId = (int)$monsterId;
@@ -254,6 +328,10 @@ if (!function_exists('gb_encounter_intro')) {
         $iniFile->updItem('怪物3号属性', $blank);
 
         $available = gb_same_count_on_map($wjid, $monsterId);
+        $fighters = gb_page_fighters($wjid);
+        if (in_array($monsterId, $fighters, true) && count($fighters) > $available) {
+            $available = count($fighters);
+        }
         $count = gb_roll_count($available);
         if (!empty($GLOBALS['gb_force_count'])) {
             $count = (int)$GLOBALS['gb_force_count'];
@@ -327,6 +405,10 @@ if (!function_exists('gb_encounter_intro')) {
             if ($vipPack === 1 || $vipPack === 3) {
                 $count = $vipPack;
             }
+        }
+        if ($count >= 2 && empty($GLOBALS['gb_force_mids'])) {
+            $pack = gb_companion_ids($monsterId, $fighters, $count);
+            $GLOBALS['gb_force_mids'] = array_slice($pack, 1);
         }
         if ($count < 2) {
             return $count;

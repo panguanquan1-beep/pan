@@ -233,4 +233,22 @@ check((int) $xl === 380 && $wpzz2 === '红', '饭团按物品上的恢复量加�
 $xl1 = 32;
 $xl2 = $xl * $sl + $xl1;
 check($xl2 === 412, '饭团会把32点生命加到412');
+check(gb_roll_count(1) === 1, '场上只有一只就只打一只');
+$two = gb_companion_ids(337, [337, 338], 2);
+check($two[0] === 337 && count($two) === 2 && in_array($two[1], [337, 338], true), '两只怪时点任意一只会带上本页的另一只');
+$three = gb_companion_ids(338, [337, 338, 339], 3);
+$rest = array_slice($three, 1);
+sort($rest);
+check($three[0] === 338 && $rest === [337, 339], '本页三只不同的怪会一起进战斗');
+$capped = true;
+for ($i = 0; $i < 40; $i++) {
+    $n = gb_roll_count(5);
+    if ($n < 1 || $n > 3) {
+        $capped = false;
+    }
+}
+check($capped && gb_companion_ids(90020, [337], 1) === [90020], '超过三只也最多打三只，宝箱仍然单打');
+$bank = openPage(798, 30307);
+check(str_contains($bank, '需要60级才能查看。') && str_contains($bank, '返回游戏') && end($clj) === 2,
+    '村长的存钱罐提示60级，下面返回游戏');
 check(DbIniStore::flushAll(), '快捷设置及战斗状态成功写入数据库');

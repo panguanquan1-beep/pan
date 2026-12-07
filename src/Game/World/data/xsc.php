@@ -61,14 +61,14 @@ return array(
             array(
                 'id' => 30070,
                 'name' => '杂货拍卖行',
-                'cmd' => 7,
+                'cmd' => 730,
                 'color' => 'blue',
                 'pos' => 'below_img',
             ),
             array(
                 'id' => 30307,
                 'name' => '村长的存钱罐',
-                'cmd' => 7,
+                'cmd' => 798,
                 'color' => 'blue',
                 'pos' => 'below_img',
             ),

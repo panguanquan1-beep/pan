@@ -205,7 +205,8 @@ final class QuestService
         $cha->execute([$playerId]);
         $wen = '';
         foreach ($cha->fetchAll() as $hang) {
-            if (!is_array($hang) || YucunCrab::isTide($hang) || YucunCrab::isBoss($hang)) {
+            if (!is_array($hang) || YucunCrab::isTide($hang) || YucunCrab::isBoss($hang)
+                || (int) ($hang['id'] ?? 0) === 9 || (string) ($hang['name'] ?? '') === '教训海贼') {
                 continue;
             }
             $jie = $this->jiao($playerId, (int) $hang['id']);

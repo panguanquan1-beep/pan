@@ -64,13 +64,15 @@ $db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_ref,min_level,a
     (1008,'主线',NULL,'item','9402',9,200,1790),
     (1101,'支线',NULL,'talk','30322',1,0,2000),
     (1102,'支线',NULL,'talk','8',1,0,1200),
-    (1010,'主线',NULL,'none','',1,0,1500)");
+    (1010,'主线',NULL,'none','',1,0,1500),
+    (9,'主线',NULL,'kill','337',1,0,100)");
 $db->exec("INSERT INTO item_def VALUES (9402,'船票')");
 $db->exec("INSERT INTO monster_def VALUES (336,'潮水螃蟹'),(445,'【大螃蟹】'),(90001,'螃蟹')");
 $db->exec("UPDATE quest_def SET giver_npc=1390, area='东海渔村', descr='', done_text='' WHERE id IN (1002,1003)");
 $db->exec("UPDATE quest_def SET in_menu=1, name='螃蟹泛滥' WHERE id=1002");
 $db->exec("UPDATE quest_def SET name='大螃蟹' WHERE id=1003");
 $db->exec("UPDATE quest_def SET giver_npc=1393, area='东海渔村', name='坐船去长安', descr='', done_text='' WHERE id=1008");
+$db->exec("UPDATE quest_def SET name='教训海贼', giver_npc=35, goal_qty=3, reward_exp=100 WHERE id=9");
 
 $bag = new BagService($db);
 $quest = new QuestService($bag);
@@ -220,6 +222,15 @@ check($quest->jiaoSha(10005) === '' && $crabState(1003) === 'active' && $stats(1
 $bossTurnIn = $npcPage(10005, 1390);
 check(str_contains($bossTurnIn, '经验+500') && $crabState(1003) === 'done'
     && !$quest->jiao(10005, 1003)->shouCi && $stats(10005)['exp'] === 1000, '大螃蟹交任务才发奖且不重复发放');
+
+$addPlayer(10013, 4, 0);
+$db->exec("INSERT INTO player_quest (player_id,quest_id,state,progress) VALUES (10013, 9, 'active', 3)");
+check($quest->jiaoSha(10013) === '' && $stats(10013) === ['level' => 4, 'exp' => 0]
+    && $db->query("SELECT state FROM player_quest WHERE player_id=10013 AND quest_id=9")->fetchColumn() === 'active',
+    '教训海贼打够了也不在胜利页自动完成');
+check($quest->jiao(10013, 9)->shouCi && $stats(10013)['exp'] === 100
+    && $db->query("SELECT state FROM player_quest WHERE player_id=10013 AND quest_id=9")->fetchColumn() === 'done',
+    '教训海贼要跟大宝交任务才发奖励');
 
 $addPlayer(10010, 5, 0);
 $db->exec("UPDATE quest_def SET goal_ref='90001', reward_exp=0 WHERE id=1002");
