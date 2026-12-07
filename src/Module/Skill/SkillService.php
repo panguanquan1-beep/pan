@@ -59,23 +59,38 @@ final class SkillService
     /** 学会。已经会了返回 false，新学会返回 true。 */
     public function xue(int $playerId, int $skillId): bool
     {
+        return $this->xueYongShu($playerId, $skillId) === 'ok';
+    }
+
+    /**
+     * 检查重复学习、扣书和写入技能共用一笔事务。无道具的学习入口不用传扣书回调。
+     * @param (callable():bool)|null $kouShu 由持有背包锁的调用方提供
+     * @return 'ok'|'yi'|'wu'|'bai'
+     */
+    public function xueYongShu(int $playerId, int $skillId, ?callable $kouShu = null): string
+    {
         if (!IdService::isValidPlayerId($playerId) || $skillId <= 0) {
-            return false;
+            return 'bai';
         }
         $db = $this->bao->lianJie();
         $ming = 'xyjnn' . $playerId;
         $suo = $db->prepare('SELECT GET_LOCK(?, 5)');
         $suo->execute([$ming]);
         if ((int) $suo->fetchColumn() !== 1) {
-            return false;
+            return 'bai';
         }
         try {
             $you = $db->prepare('SELECT id FROM xy_player_jnn WHERE wjid = ? AND jnid = ? LIMIT 1');
             $you->execute([$playerId, $skillId]);
             if ($you->fetch()) {
-                return false;
+                return 'yi';
             }
             $this->bao->kaiShiWu();
+            if ($kouShu !== null && !$kouShu()) {
+                $this->bao->cheHuiWu();
+
+                return 'wu';
+            }
             $xia = $db->prepare('SELECT COALESCE(MAX(id), 0) + 1 FROM xy_player_jnn WHERE wjid = ?');
             $xia->execute([$playerId]);
             $next = (int) $xia->fetchColumn();
@@ -85,17 +100,21 @@ final class SkillService
             $db->prepare('INSERT INTO xy_player_jnn (id, jnid, jndj, jnjy, wjid) VALUES (?, ?, 1, 0, ?)')
                 ->execute([$next, $skillId, $playerId]);
             $this->bao->tiJiaoWu();
-            $this->qingJiNeng($playerId);
-
-            return true;
         } catch (Throwable $e) {
             $this->bao->cheHuiWu();
             error_log('xue: ' . $e->getMessage());
 
-            return false;
+            return 'bai';
         } finally {
             $db->prepare('SELECT RELEASE_LOCK(?)')->execute([$ming]);
         }
+        try {
+            $this->qingJiNeng($playerId);
+        } catch (Throwable $e) {
+            error_log('xue cache: ' . $e->getMessage());
+        }
+
+        return 'ok';
     }
 
     /** 蓝够就返回扣完之后的数值，不够返回 null。不写存档。 */

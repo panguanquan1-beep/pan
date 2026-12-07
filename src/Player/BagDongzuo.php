@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Hxxy\Player;
 
 use Hxxy\Config\AppConfig;
+use Hxxy\Module\Combat\BattleService;
+use Hxxy\Module\Skill\SkillService;
 use Throwable;
 
 /**
@@ -21,7 +23,7 @@ trait BagDongzuo
     private array $hou = [];
 
     /** @var list<string> */
-    private const ZIJI = ['heal', 'gift', 'stat_bonus', 'add_hp', 'item_hp', 'return_town', 'reduce_emz', 'battle_regen'];
+    private const ZIJI = ['heal', 'gift', 'stat_bonus', 'add_hp', 'item_hp', 'return_town', 'reduce_emz', 'battle_regen', 'learn_skill'];
 
     /** @var array<string,string> */
     private const SHU_MING = [
@@ -298,6 +300,9 @@ trait BagDongzuo
         if ($xian !== '') {
             return new UseJieguo(htmlspecialchars($xian, ENT_QUOTES, 'UTF-8') . '<br/>', 701, $category);
         }
+        if ($lei === 'learn_skill') {
+            return $this->xueJiNeng($playerId, $hang, $eff, $category);
+        }
         if ($lei === 'battle_regen') {
             $chong = $this->baoMingChong($playerId, $hang, $eff);
             if ($chong !== '') {
@@ -337,6 +342,29 @@ trait BagDongzuo
         $this->shanHou($playerId);
 
         return $jie;
+    }
+
+    /** @param array<string,mixed> $hang @param array<string,mixed> $eff */
+    private function xueJiNeng(int $playerId, array $hang, array $eff, int $category): UseJieguo
+    {
+        $jiNeng = new SkillService($this, new BattleService($this));
+        $jie = $jiNeng->xueYongShu($playerId, (int) $hang['effect_x'], function () use ($playerId, $hang, $eff): bool {
+            if ($this->kou($playerId, (int) $hang['id'], '1', 'use:learn_skill') === false) {
+                return false;
+            }
+            $this->jiCi($playerId, $hang, $eff);
+
+            return true;
+        });
+        $wen = match ($jie) {
+            'ok' => '失去' . $this->mingHtml($hang) . 'x1<br/>'
+                . htmlspecialchars(trim((string) $hang['use_message']) ?: '你学会了该技能！', ENT_QUOTES, 'UTF-8'),
+            'yi' => '你已经掌握了该技能，无需再学习！',
+            'wu' => '该技能书已不在背包或已上锁！',
+            default => '学习技能失败，技能书未扣除。',
+        };
+
+        return new UseJieguo($wen . '<br/>', 701, $category);
     }
 
     /**
@@ -1441,7 +1469,7 @@ trait BagDongzuo
                     d.name, d.color, d.category_id, d.slot_id, d.weight, d.usable, d.stackable,
                     d.level_req, d.effect_type, d.batch_use, d.can_refine, d.can_drop, d.can_sell,
                     d.gem_target, d.bind_type, d.max_use, d.daily_max, d.grade_text, d.extra_lines,
-                    d.set_id, d.punch_holes, d.use_effect, d.effect_x, d.effect_y, d.effect_value,
+                    d.set_id, d.punch_holes, d.use_effect, d.effect_x, d.effect_y, d.effect_value, d.use_message,
                     d.description, d.extra_desc, d.image, d.type_text, d.sub_type, d.req_class,
                     d.max_stack, d.base_holes, d.enabled, d.grade, d.sell_price, s.name AS slot_name
              FROM player_item p
