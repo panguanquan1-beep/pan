@@ -148,8 +148,8 @@ DbIniStore::save("ache/$wjid/zt.ini", ['玩家信息' => ['红' => 100, '等级'
 DbIniStore::save("ache/$wjid/user.ini", ['地图坐标' => ['x' => 0, 'y' => 39], '最后页面id' => ['页面id' => 2]]);
 $db->query("INSERT INTO player_char VALUES ($wjid,4,0)");
 $db->query("INSERT INTO all_zt VALUES ($wjid,4,1000150)");
-$db->query("INSERT INTO item_def (id,name,category_id,effect_type) VALUES (246,'云南白药',3,'heal')");
-$db->query("INSERT INTO player_item (id,player_id,item_id,location,qty) VALUES (1,$wjid,246,'bag',2)");
+$db->query("INSERT INTO item_def (id,name,category_id,effect_type) VALUES (246,'云南白药',3,'heal'),(248,'饭团',5,NULL),(900,'布衣',1,NULL),(901,'木剑',1,NULL)");
+$db->query("INSERT INTO player_item (id,player_id,item_id,location,qty) VALUES (1,$wjid,246,'bag',2),(2,$wjid,900,'bag',1),(3,$wjid,248,'bag',1),(4,$wjid,901,'equip',1)");
 $pdo->exec("INSERT INTO xy_player_jnn (wjid,jnid,jndj,jnjy) VALUES ($wjid,1,1,0),($wjid,3,1,0)");
 PlayerDb::set($wjid, 'jn_default', '1');
 
@@ -173,14 +173,19 @@ function openPage(int $page, int|string $arg): string
 $menu = openPage(15, 2);
 $puGong = strpos($menu, '普攻');
 $buZhuo = strpos($menu, '捕捉');
-check($puGong !== false && $buZhuo !== false && $puGong < $buZhuo && str_contains($menu, '技能|')
-    && !str_contains($menu, '云南白药') && end($clj) === 10,
-    '快捷设置默认按顺序只显示技能');
+$chaKan = strpos($menu, '查看');
+check($puGong !== false && $buZhuo !== false && $chaKan !== false && $puGong < $buZhuo && $buZhuo < $chaKan
+    && str_contains($menu, '技能|') && !str_contains($menu, '云南白药') && end($clj) === 10,
+    '快捷设置默认按顺序显示技能，查看也在技能里');
 $drugPage = openPage(15, '2_drug');
-check(str_contains($drugPage, '云南白药') && !str_contains($drugPage, '普攻') && !str_contains($drugPage, '捕捉'),
-    '点药品只显示药品');
-check(str_contains(openPage(15, '2_equip'), '没有可用装备') && str_contains(openPage(15, '2_other'), '没有其它物品'),
-    '装备和其它各自只显示本类');
+check(str_contains($drugPage, '云南白药') && str_contains($drugPage, '饭团')
+    && !str_contains($drugPage, '普攻') && !str_contains($drugPage, '布衣'),
+    '点药品显示背包里的治疗药');
+$equipPage = openPage(15, '2_equip');
+check(str_contains($equipPage, '布衣') && str_contains($equipPage, '木剑')
+    && !str_contains($equipPage, '云南白药') && !str_contains($equipPage, '饭团'),
+    '装备页显示背包和装备栏里的装备');
+check(str_contains(openPage(15, '2_other'), '没有其它物品'), '治疗药不放进其它');
 check(str_contains(openPage(15, '1_drug_246'), '已设为：云南白药') && PlayerDb::get($wjid, 'jn_default', '') === '',
     '设置第1格药品时旧默认技能不再覆盖它');
 check(str_contains(openPage(15, '2_skill_3'), '已设为：捕捉') && str_contains(openPage(15, '2_drug_247'), '已不可用'),

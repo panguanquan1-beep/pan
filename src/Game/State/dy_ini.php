@@ -44,32 +44,6 @@ $iniFile->addItem('丹药名字',['初始' => 123]);
 
 $m=0;
 $__dySeen = array();
-
-// 1) player_item：分类药品 + 战斗治疗（不含永久加属性丹、任务道具）
-if (isset($wjid) && class_exists('ItemDb', false)) {
-	$__bagRows = ItemDb::bagList($wjid, 3, 'bag');
-	foreach ($__bagRows as $__bagRow) {
-		if (!isset($__bagRow['effect_type']) || $__bagRow['effect_type'] !== 'heal') {
-			continue;
-		}
-		if ((int)$__bagRow['qty'] <= 0) {
-			continue;
-		}
-		$__id = (int)$__bagRow['item_id'];
-		if (isset($__dySeen[$__id])) {
-			continue;
-		}
-		$__dySeen[$__id] = 1;
-		$m=$m+1;
-		$iniFile->addCategory('序列', [$__id => $m]);
-		$iniFile->addCategory('丹药id', [$m => $__id]);
-		$iniFile->addCategory('丹药数量', [$__id => (int)$__bagRow['qty']]);
-		$iniFile->addCategory('丹药名字', [$__id => $__bagRow['name']]);
-	}
-	unset($__bagRows, $__bagRow, $__id);
-}
-
-// 2) 合并 xy_player_wp 里旧的 wpfl=5 治疗药，按物品 ID 去重
 $__healMap = array();
 $__healFile = __DIR__ . '/../Item/data/heal.php';
 if (is_file($__healFile)) {
@@ -80,6 +54,31 @@ if (is_file($__healFile)) {
 	unset($__tmpHeal);
 }
 unset($__healFile);
+
+// 1) 背包里的治疗药。药品表里的都算，不要求物品分类刚好是 3。
+if (isset($wjid) && class_exists('ItemDb')) {
+	$__bagRows = ItemDb::bagList($wjid, 0, 'bag');
+	foreach ($__bagRows as $__bagRow) {
+		$__id = (int)$__bagRow['item_id'];
+		$__isHeal = isset($__healMap[$__id]) || (isset($__bagRow['effect_type']) && $__bagRow['effect_type'] === 'heal');
+		if (!$__isHeal || (int)$__bagRow['qty'] <= 0 || isset($__dySeen[$__id])) {
+			continue;
+		}
+		$__dySeen[$__id] = 1;
+		$m=$m+1;
+		$__name = isset($__bagRow['name']) ? (string)$__bagRow['name'] : '';
+		if ($__name === '' && isset($__healMap[$__id]['name'])) {
+			$__name = $__healMap[$__id]['name'];
+		}
+		$iniFile->addCategory('序列', [$__id => $m]);
+		$iniFile->addCategory('丹药id', [$m => $__id]);
+		$iniFile->addCategory('丹药数量', [$__id => (int)$__bagRow['qty']]);
+		$iniFile->addCategory('丹药名字', [$__id => $__name]);
+	}
+	unset($__bagRows, $__bagRow, $__id, $__name, $__isHeal);
+}
+
+// 2) 合并 xy_player_wp 里旧的 wpfl=5 治疗药，按物品 ID 去重
 
 include("./Sql/mysql.php");//调用数据库连接
 $q2="wp".$wjid;

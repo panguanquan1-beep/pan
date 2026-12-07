@@ -42,27 +42,65 @@ try {
                 $skills[$id] = ['name' => $skill['name'], 'kind' => $id === 3 ? 3 : 1];
             }
         }
+        if (!isset($skills[15])) {
+            $skills[15] = ['name' => '查看', 'kind' => 4];
+        }
         ksort($skills, SORT_NUMERIC);
+    }
+    $healIds = [];
+    $healFile = __DIR__ . '/../Item/data/heal.php';
+    if (is_file($healFile)) {
+        $healMap = include $healFile;
+        if (is_array($healMap)) {
+            $healIds = $healMap;
+        }
     }
     $drugs = [];
     if ($tab === 'drug' || $action === 'drug') {
-        include "./State/dy_ini.php";
-        foreach ($iniFile->getCategory('丹药名字') as $id => $name) {
-            if ((int) $id > 0 && (int) $iniFile->getItem('丹药数量', $id) > 0) {
-                $drugs[(int) $id] = ['name' => $name, 'kind' => 2];
+        class_exists('ItemDb');
+        foreach (ItemDb::bagList((int) $wjid, 0, 'bag') as $row) {
+            $itemId = (int) ($row['item_id'] ?? 0);
+            $isHeal = isset($healIds[$itemId]) || (($row['effect_type'] ?? '') === 'heal');
+            if ($itemId <= 0 || (int) ($row['qty'] ?? 0) <= 0 || !$isHeal || isset($drugs[$itemId])) {
+                continue;
             }
+            $name = (string) ($row['name'] ?? '');
+            if ($name === '' && isset($healIds[$itemId]['name'])) {
+                $name = (string) $healIds[$itemId]['name'];
+            }
+            $drugs[$itemId] = ['name' => $name, 'kind' => 2];
         }
     }
     $bag = [];
     if ($tab === 'equip' || $tab === 'other' || $action === 'equip' || $action === 'other') {
-        $cat = ($tab === 'equip' || $action === 'equip') ? 1 : 5;
-        $kind = $cat === 1 ? 6 : 7;
-        if (class_exists('ItemDb', false)) {
-            foreach (ItemDb::bagList((int) $wjid, $cat, 'bag') as $row) {
-                $id = (int) ($row['id'] ?? 0);
-                if ($id > 0 && (int) ($row['qty'] ?? 0) > 0) {
-                    $bag[$id] = ['name' => (string) $row['name'], 'kind' => $kind];
+        class_exists('ItemDb');
+        if ($tab === 'equip' || $action === 'equip') {
+            try {
+                foreach (ItemDb::equipped((int) $wjid) as $row) {
+                    $id = (int) ($row['id'] ?? 0);
+                    if ($id > 0) {
+                        $bag[$id] = ['name' => (string) $row['name'], 'kind' => 6];
+                    }
                 }
+            } catch (Throwable $e) {
+                $bag = [];
+            }
+            foreach ([ItemDb::bagList((int) $wjid, 1, 'equip'), ItemDb::bagList((int) $wjid, 1, 'bag')] as $rows) {
+                foreach ($rows as $row) {
+                    $id = (int) ($row['id'] ?? 0);
+                    if ($id > 0 && (int) ($row['qty'] ?? 0) > 0 && !isset($bag[$id])) {
+                        $bag[$id] = ['name' => (string) $row['name'], 'kind' => 6];
+                    }
+                }
+            }
+        } else {
+            foreach (ItemDb::bagList((int) $wjid, 5, 'bag') as $row) {
+                $itemId = (int) ($row['item_id'] ?? 0);
+                $id = (int) ($row['id'] ?? 0);
+                if ($id <= 0 || (int) ($row['qty'] ?? 0) <= 0 || isset($healIds[$itemId])) {
+                    continue;
+                }
+                $bag[$id] = ['name' => (string) $row['name'], 'kind' => 7];
             }
         }
     }
@@ -119,9 +157,6 @@ try {
     }
     foreach ($list as $id => $choice) {
         echo cmd_a(htmlspecialchars($choice['name'], ENT_QUOTES, 'UTF-8'), 15, "{$slot}_{$tab}_{$id}") . '<br/>';
-    }
-    if ($tab === 'other') {
-        echo cmd_a('查看', 15, "{$slot}_view_1") . '<br/>';
     }
     echo cmd_a('清除快捷设置', 15, "{$slot}_clear_0") . '<br/>';
     echo cmd_a('返回快捷键设置', 14) . '<br/>';
