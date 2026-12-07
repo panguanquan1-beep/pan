@@ -36,11 +36,16 @@ DELETE FROM quest_def WHERE id=1461;
 -- 十字街头不要再挂「李白(活动传送)」（先前改写已按参考服去掉该入口）
 DELETE FROM map_npc WHERE dtx=1 AND dty=0 AND npc_id=1463;
 
--- 以下常驻 NPC 仍由 rwmap（$rid=-999 后）输出，撤掉 map_npc 以免双份
+-- 以下常驻 NPC 仍由 rwmap（$rid=-999 后）输出，撤掉 map_npc 以免双份。
+-- 小男孩（1488）不撤：歪柳巷的旧脚本经常画不出来，糖葫芦要在这里跟他说话。
 DELETE FROM map_npc WHERE (dtx,dty,npc_id) IN (
-  (1,11,1468),(1,45,1481),(1,49,1486),(1,51,1488),(1,91,1522),(1,93,1525),
+  (1,11,1468),(1,45,1481),(1,49,1486),(1,91,1522),(1,93,1525),
   (1,114,1537),(1,116,1544),(10,1,1553),(21,0,1577),(1,114,1580)
 );
+INSERT INTO map_npc (dtx,dty,seq,npc_id,pos)
+SELECT 1,51,-2,1488,'below_img' FROM DUAL
+WHERE EXISTS (SELECT 1 FROM npc_def WHERE id=1488)
+  AND NOT EXISTS (SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488);
 
 -- 常驻对话 NPC 的点击号改回原包 npcc，便于 npcAt / 别名解析（不改 1424）
 UPDATE npc_def SET legacy_id=451 WHERE id=1468 AND name='李捕头';

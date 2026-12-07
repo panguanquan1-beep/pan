@@ -2016,6 +2016,13 @@ return array(
                 'pos' => 'below_img',
             ),
             array(
+                'id' => 91,
+                'name' => '小男孩',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+            array(
                 'id' => 30048,
                 'name' => '卖糖人的',
                 'cmd' => 7,

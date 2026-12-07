@@ -330,3 +330,11 @@ check(is_array($tou) && (int)$tou['hp'] === 700 && (int)$tou['maxhp'] === 700 &&
     && is_array($han) && (int)$han['hp'] === 500 && $han['name'] === '黑衣大汉'
     && is_array($ling) && (int)$ling['hp'] === 700 && $ling['name'] === '黑衣头领' && (int)$ling['self_heal'] === 0,
     '客栈黑衣大汉是500血，黑衣头领是700血，不用怪物表里的千万血');
+$db->query('CREATE TEMPORARY TABLE npc_def (id INT PRIMARY KEY, legacy_id INT, name VARCHAR(40), page INT)');
+$db->query('CREATE TEMPORARY TABLE map_npc (dtx INT, dty INT, seq INT, npc_id INT, pos VARCHAR(20), UNIQUE KEY u (dtx,dty,seq))');
+$db->query('CREATE TEMPORARY TABLE map_patch_flag (k varchar(64) PRIMARY KEY, applied_at datetime)');
+$db->query("INSERT INTO npc_def (id, legacy_id, name, page) VALUES (1488,30360,'小男孩',7)");
+QuestHeiyi::ensureWailiuBoy();
+$boy = $db->query('SELECT npc_id FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488')->fetch_assoc();
+$leg = $db->query('SELECT legacy_id FROM npc_def WHERE id=1488')->fetch_assoc();
+check(is_array($boy) && (int)$leg['legacy_id'] === 91, '歪柳巷重新挂上小男孩，点击号是91');

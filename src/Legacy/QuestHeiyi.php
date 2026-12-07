@@ -79,6 +79,65 @@ class QuestHeiyi
     const QINGQING_NAME = '清清';
     public static $QINGQING_QUESTS = array(1060, 1064, 1065);
 
+    /**
+     * 歪柳巷小男孩。068 曾把 map_npc 1488 撤掉，指望旧脚本画出来，糖葫芦走到这里没有人。
+     * 已挂上就不再写。
+     */
+    public static function ensureWailiuBoy()
+    {
+        static $done = false;
+        if ($done) return;
+        class_exists('PatchFlag');
+        $flag = 'quest_wailiu_boy';
+        if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
+            $done = true;
+            return;
+        }
+        $c = ItemDb::conn();
+        if (!$c) return;
+        if (class_exists('PatchFlag', false) && PatchFlag::has($c, $flag)) {
+            $done = true;
+            return;
+        }
+        $st = @$c->query("SELECT id FROM npc_def WHERE id=1488 LIMIT 1");
+        if (!$st) return;
+        $row = $st->fetch_assoc();
+        $st->free();
+        if (!$row) return;
+        @$c->query("UPDATE npc_def SET legacy_id=91 WHERE id=1488 AND name='小男孩'");
+        $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488 LIMIT 1");
+        $placed = $has && $has->fetch_row();
+        if ($has) $has->free();
+        if (!$placed) {
+            $ok = @$c->query("INSERT INTO map_npc (dtx,dty,seq,npc_id,pos) SELECT 1,51,-2,1488,'below_img' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND seq=-2)");
+            if ($ok) {
+                $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488 LIMIT 1");
+                $placed = $has && $has->fetch_row();
+                if ($has) $has->free();
+            }
+        }
+        if (!$placed) {
+            $seq = -2;
+            $mx = @$c->query("SELECT IFNULL(MIN(seq),0)-1 AS s FROM map_npc WHERE dtx=1 AND dty=51");
+            if ($mx && ($r = $mx->fetch_assoc())) $seq = (int)$r['s'];
+            if ($mx) $mx->free();
+            if ($seq >= -2) $seq = -3;
+            $ins = $c->prepare("INSERT INTO map_npc (dtx,dty,seq,npc_id,pos) VALUES (1,51,?,1488,'below_img')");
+            if ($ins) {
+                $ins->bind_param('i', $seq);
+                $ins->execute();
+                $ins->close();
+            }
+            $has = @$c->query("SELECT 1 FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488 LIMIT 1");
+            $placed = $has && $has->fetch_row();
+            if ($has) $has->free();
+        }
+        if (!$placed) return;
+        if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
+        $done = true;
+        MapStore::forgetZone(1);
+    }
+
     const DAHAN_ID = 1456;
     const DAHAN_LEGACY = 30331;
     const DAHAN_NAME = '黑衣大汉';

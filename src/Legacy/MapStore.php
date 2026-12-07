@@ -34,6 +34,12 @@ class MapStore
     public static function loc($dtx, $dty, $pid = 0)
     {
         MapExitRepair::ensure();
+        if (!class_exists('QuestHeiyi', false)) {
+            class_exists('QuestHeiyi');
+        }
+        if (class_exists('QuestHeiyi', false)) {
+            QuestHeiyi::ensureWailiuBoy();
+        }
         // 天宫补丁只在天宫区域执行，避免每次走路/刷景都跑 ensureHouse 和物品扫描
         if ((int)$dtx === 23) {
             class_exists('TiangongMap');
