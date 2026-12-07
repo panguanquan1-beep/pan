@@ -31,12 +31,14 @@ function check(bool $ok, string $text): void
 
 $dsn = getenv('DB_CHECK_DSN');
 if ($dsn === false || $dsn === '') throw new RuntimeException('请指定 DB_CHECK_DSN');
-$db = new PDO($dsn, getenv('DB_CHECK_USER') ?: 'root', getenv('DB_CHECK_PASS') ?: '', [
+$user = getenv('DB_CHECK_USER') ?: 'root';
+$pass = getenv('DB_CHECK_PASS') ?: '';
+$db = new PDO($dsn, $user, $pass, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
 (new ReflectionProperty(Database::class, 'pdo'))->setValue(null, [ConnectionKind::Game->value => $db]);
-foreach ([
+$tables = [
     'all_zt' => 'wjid INT PRIMARY KEY, dj INT, bbrl INT DEFAULT 1000000',
     'player_char' => 'player_id INT PRIMARY KEY, level INT, exp BIGINT',
     'player_quest' => 'player_id INT, quest_id INT, state VARCHAR(10), progress INT DEFAULT 0, done_at DATETIME, PRIMARY KEY (player_id, quest_id)',
@@ -49,7 +51,8 @@ foreach ([
     'quest_def' => "id INT PRIMARY KEY, kind VARCHAR(10), next_id INT, in_menu INT DEFAULT 0, goal_type VARCHAR(10), goal_ref VARCHAR(30), goal_qty INT DEFAULT 1,
                     min_level INT DEFAULT 1, done_level INT DEFAULT 0, accept_exp INT DEFAULT 0, reward_exp INT DEFAULT 0, reward_silver INT DEFAULT 0,
                     name TEXT, giver_npc INT DEFAULT 0, area TEXT, descr TEXT, done_text TEXT",
-] as $table => $columns) {
+];
+foreach ($tables as $table => $columns) {
     $db->exec("CREATE TEMPORARY TABLE $table ($columns) ENGINE=InnoDB");
 }
 $db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_ref,min_level,accept_exp,reward_exp) VALUES
@@ -214,3 +217,25 @@ check($travel === ['dtx'=>0,'dty'=>15,'fee'=>100]
     && in_array(30322, array_column(MapStore::loc(0, $travel['dty'])['npcs'], 'id'), true), '小兰快传的落点有小海龟欢欢');
 $ship = require dirname(__DIR__) . '/src/Game/World/teleport_data.php';
 check($ship[500]['dtx'] === 1 && $ship[500]['dty'] === 96, '船夫传送落点仍是长安南城客栈');
+
+// 状态页用另一条 mysqli 连接；同样只用连接级临时表，模拟重新打开状态页。
+$mysql = [];
+foreach (explode(';', substr($dsn, strlen('mysql:'))) as $setting) {
+    [$key, $value] = explode('=', $setting, 2) + [1 => ''];
+    $mysql[$key] = $value;
+}
+$legacy = new mysqli($mysql['host'] ?? 'localhost', $user, $pass, $mysql['dbname'] ?? '',
+    (int)($mysql['port'] ?? 3306), $mysql['unix_socket'] ?? null);
+(new ReflectionProperty(Database::class, 'gameMysqli'))->setValue(null, $legacy);
+foreach (['all_zt', 'player_char', 'player_quest'] as $table) {
+    $legacy->query("CREATE TEMPORARY TABLE $table ({$tables[$table]}) ENGINE=InnoDB");
+}
+$legacy->query('INSERT INTO all_zt (wjid,dj) VALUES (10007,9),(10008,10),(10009,11)');
+$legacy->query('INSERT INTO player_char VALUES (10007,9,9410),(10008,10,0),(10009,11,350)');
+$legacy->query("INSERT INTO player_quest (player_id,quest_id,state) VALUES
+    (10007,1007,'done'),(10007,1103,'done'),(10008,1007,'done'),(10008,1008,'done'),(10009,1008,'done')");
+check(PlayerDb::reconcileLevel(10007) === 9, '交完货物后打开状态页仍是9级');
+check(PlayerDb::reconcileLevel(10008) === 10, '交完船票后打开状态页仍是10级');
+check(PlayerDb::reconcileLevel(10009) === 11
+    && (int)$legacy->query('SELECT exp FROM player_char WHERE player_id=10009')->fetch_column() === 350,
+    '状态页同步不会降低旧角色已有等级或经验');
