@@ -269,6 +269,14 @@ check($kit[3]['skills'] === [13 => '迷魂', 14 => '回梦']
     && str_contains($foShuo, '1.8倍') && str_contains($miShuo, '1.4倍')
     && !str_contains($foShuo, '专用特殊技能') && !str_contains($miShuo, '专用特殊技能'),
     '普陀佛光群攻、如来单体，月宫迷魂群攻、回梦单体，技能页能看到说明和系数');
+$arms = \Hxxy\Module\Menpai\Gate::wuQi();
+check($arms[1][0]['name'] === '〖仙魂枪〗' && $arms[1][1]['name'] === '【应龙戟】（40）'
+    && $arms[2][0]['name'] === '〖仙魂叉〗' && $arms[2][1]['name'] === '【五龙叉】（40）'
+    && $arms[4][0]['name'] === '〖仙魂棍〗' && $arms[4][1]['name'] === '【夸父棍】（40）'
+    && $arms[3][0]['name'] === '〖仙魂剑〗' && $arms[3][1]['name'] === '【碧落剑】（40）'
+    && $arms[5][0]['name'] === '〖仙魂仗〗' && $arms[5][1]['name'] === '【般若杖】（40）'
+    && (int) $arms[5][0]['id'] === 44 && (int) $arms[5][1]['id'] === 50,
+    '拜师礼包每个门派一把10级仙魂兵器和一把40级师门神兵');
 $move = file_get_contents(dirname(__DIR__) . '/src/Game/World/mapid.php');
 $back = file_get_contents(dirname(__DIR__) . '/src/Game/Page/xy295.php');
 check(str_contains($move, "array('跳过' => 0)") && str_contains($move, '再走一步就重新弹出拜师页')

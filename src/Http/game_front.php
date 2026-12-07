@@ -258,6 +258,16 @@ if (DbIniStore::fileExists($file)) {
         }
     }
 
+    if (isset($wjid, $cmdd) && (int) $cmdd === 2 && \Hxxy\Player\IdService::isValidPlayerId((int) $wjid)) {
+        try {
+            foreach (\Hxxy\Module\Menpai\Gate::buQi((int) $wjid) as $__armLine) {
+                echo '<font color=black>' . htmlspecialchars((string) $__armLine, ENT_QUOTES, 'UTF-8') . '</font><br/>';
+            }
+        } catch (Throwable $e) {
+            error_log('menpai arm: ' . $e->getMessage());
+        }
+    }
+
     $route = PageRouter::resolve((int) $cmdd);
     if ($route['action'] === 'missing') {
         echo "<h2 style='color:red;'>拦截：找不到对应的页面模块(xy0X.php)！</h2><br>";

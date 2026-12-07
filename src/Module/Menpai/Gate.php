@@ -49,17 +49,17 @@ final class Gate
     private const KIT = [
         4 => [
             'text' => '你已经成功拜入菩提方寸山门下！成为了一名方寸山道士！灵台方寸，斜月三星，这是师门给你的一点礼物，希望你为了方寸山的壮大多多努力！',
-            'items' => '9414:1,9415:1,9416:1,9417:1,9418:1,9419:1,9420:1',
+            'items' => '9416:1,9417:1,9418:1,9419:1,9420:1',
             'skills' => [105 => '谈笑', 106 => '勇斗'],
         ],
         2 => [
             'text' => '你已经成功拜入东海龙宫门下！成为了一名龙宫虾兵！这是师门给你的一点礼物，希望你为了龙宫的壮大多多努力！',
-            'items' => '9421:1,9416:1,9417:1,9418:1,9419:1,9420:1',
+            'items' => '9416:1,9417:1,9418:1,9419:1,9420:1',
             'skills' => [103 => '风波', 104 => '风叉'],
         ],
         1 => [
             'text' => '你已经成功拜入大唐将军府门下！成为了一名将军府兵勇！这是师门给你的一点礼物，希望你为了将军府的壮大多多努力！',
-            'items' => '9422:1,9416:1,9417:1,9418:1,9419:1,9420:1',
+            'items' => '9416:1,9417:1,9418:1,9419:1,9420:1',
             'skills' => [101 => '灵蛇', 102 => '拔草'],
         ],
         3 => [
@@ -71,6 +71,35 @@ final class Gate
             'text' => '你已经成功拜入南海普陀山门下！成为了一名普陀山和尚！这是师门给你的一点礼物，希望你为了普陀山的壮大多多努力！',
             'items' => '9416:1,9417:1,9418:1,9419:1,9420:1',
             'skills' => [9 => '佛光', 10 => '如来'],
+        ],
+    ];
+
+    /**
+     * 拜师兵器：一把 10 级仙魂，一把 40 级师门神兵。
+     * id 是装备表编号，发放时按名字找到物品。
+     *
+     * @var array<int, list<array{id:int,name:string,kind:string}>>
+     */
+    private const ARMS = [
+        1 => [
+            ['id' => 2, 'name' => '〖仙魂枪〗', 'kind' => '枪'],
+            ['id' => 8, 'name' => '【应龙戟】（40）', 'kind' => '枪'],
+        ],
+        2 => [
+            ['id' => 16, 'name' => '〖仙魂叉〗', 'kind' => '叉'],
+            ['id' => 22, 'name' => '【五龙叉】（40）', 'kind' => '叉'],
+        ],
+        3 => [
+            ['id' => 58, 'name' => '〖仙魂剑〗', 'kind' => '剑'],
+            ['id' => 64, 'name' => '【碧落剑】（40）', 'kind' => '剑'],
+        ],
+        4 => [
+            ['id' => 30, 'name' => '〖仙魂棍〗', 'kind' => '棍'],
+            ['id' => 36, 'name' => '【夸父棍】（40）', 'kind' => '棍'],
+        ],
+        5 => [
+            ['id' => 44, 'name' => '〖仙魂仗〗', 'kind' => '杖'],
+            ['id' => 50, 'name' => '【般若杖】（40）', 'kind' => '杖'],
         ],
     ];
 
@@ -183,8 +212,18 @@ final class Gate
             if ($id <= 0 || $n <= 0) {
                 continue;
             }
-            $bao->faDaoJu($pid, $id, (string) $n, 'menpai:' . $mp);
-            $o[] = '得到' . $bao->wuPinMing($id) . 'x' . $n;
+            if ($bao->faDaoJu($pid, $id, (string) $n, 'menpai:' . $mp) !== 'ok') {
+                continue;
+            }
+            $ming = $bao->wuPinMing($id);
+            if ($ming !== '') {
+                $o[] = '得到' . $ming . 'x' . $n;
+            }
+        }
+        $bing = self::faArms($pid, $mp);
+        $o = array_merge($o, $bing['wen']);
+        if ($bing['qi'] === count(self::ARMS[$mp])) {
+            self::jiArms($pid);
         }
         $ji = SkillService::kai();
         foreach ($k['skills'] as $id => $n) {
@@ -194,5 +233,291 @@ final class Gate
         }
 
         return $o;
+    }
+
+    /**
+     * 每个门派的初始兵器：10 级仙魂，40 级师门神兵。
+     *
+     * @return array<int, list<array{id:int,name:string,kind:string}>>
+     */
+    public static function wuQi(): array
+    {
+        return self::ARMS;
+    }
+
+    /** 按物品名字找到兵器编号。库里还没有这件时，按装备表补上一行。 */
+    public static function wuQiBianHao(string $name, int $legacy): int
+    {
+        $name = trim($name);
+        if ($name === '') {
+            return 0;
+        }
+        try {
+            $db = Database::pdo(ConnectionKind::Game);
+            $cha = $db->prepare('SELECT id FROM item_def WHERE name = ? ORDER BY id LIMIT 1');
+            $cha->execute([$name]);
+            $id = $cha->fetchColumn();
+            if ($id !== false && (int) $id > 0) {
+                return (int) $id;
+            }
+            $cha = $db->prepare('SELECT id FROM item_def WHERE id = ? AND name = ? LIMIT 1');
+            $cha->execute([$legacy, $name]);
+            $id = $cha->fetchColumn();
+            if ($id !== false && (int) $id > 0) {
+                return (int) $id;
+            }
+        } catch (\Throwable $e) {
+            error_log('menpai arm lookup: ' . $e->getMessage());
+
+            return 0;
+        }
+
+        return self::buWuQi($name, $legacy);
+    }
+
+    /**
+     * 已经拜过师、当时没拿到兵器的角色，回到地图时补一次。
+     *
+     * @return list<string>
+     */
+    public static function buQi(int $pid): array
+    {
+        if ($pid <= 0 || self::yiArms($pid)) {
+            return [];
+        }
+        $mp = self::menpaiNow($pid);
+        if (!isset(self::ARMS[$mp])) {
+            return [];
+        }
+        $hang = self::faArms($pid, $mp);
+        if ($hang['qi'] === count(self::ARMS[$mp])) {
+            self::jiArms($pid);
+        }
+
+        return $hang['wen'];
+    }
+
+    /** @return array{wen:list<string>,qi:int} */
+    private static function faArms(int $pid, int $mp): array
+    {
+        if (!isset(self::ARMS[$mp])) {
+            return ['wen' => [], 'qi' => 0];
+        }
+        $bao = BagService::kai();
+        $o = [];
+        $qi = 0;
+        foreach (self::ARMS[$mp] as $bing) {
+            $id = self::wuQiBianHao($bing['name'], $bing['id']);
+            if ($id <= 0) {
+                continue;
+            }
+            if (self::yiYou($pid, $id)) {
+                $qi++;
+                continue;
+            }
+            if ($bao->faDaoJu($pid, $id, '1', 'menpai_arm:' . $mp) !== 'ok') {
+                continue;
+            }
+            $ming = $bao->wuPinMing($id);
+            $o[] = '得到' . ($ming !== '' ? $ming : $bing['name']) . 'x1';
+            $qi++;
+        }
+
+        return ['wen' => $o, 'qi' => $qi];
+    }
+
+    private static function yiYou(int $pid, int $itemId): bool
+    {
+        try {
+            $cha = Database::pdo(ConnectionKind::Game)->prepare('SELECT id FROM player_item WHERE player_id = ? AND item_id = ? LIMIT 1');
+            $cha->execute([$pid, $itemId]);
+
+            return $cha->fetchColumn() !== false;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function menpaiNow(int $pid): int
+    {
+        $wen = 'ache/' . $pid . '/zt.ini';
+        if (class_exists('DbIniStore', false) && \DbIniStore::isFile($wen)) {
+            $mp = (int) (new \iniFile($wen))->getItem('玩家信息', '门派');
+            if (self::hasMenpai($mp)) {
+                return $mp;
+            }
+        }
+        try {
+            $cha = Database::pdo(ConnectionKind::Game)->prepare('SELECT menpai FROM player_char WHERE player_id = ? LIMIT 1');
+            $cha->execute([$pid]);
+            $mp = $cha->fetchColumn();
+
+            return $mp === false ? 0 : (int) $mp;
+        } catch (\Throwable) {
+            return 0;
+        }
+    }
+
+    private static function yiArms(int $pid): bool
+    {
+        try {
+            $cha = Database::pdo(ConnectionKind::Game)->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1');
+            $cha->execute([$pid, 'menpai_arms']);
+
+            return (string) $cha->fetchColumn() === '1';
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function jiArms(int $pid): void
+    {
+        try {
+            Database::pdo(ConnectionKind::Game)->prepare(
+                'INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)'
+            )->execute([$pid, 'menpai_arms', '1']);
+        } catch (\Throwable $e) {
+            error_log('menpai arm mark: ' . $e->getMessage());
+        }
+    }
+
+    private static function youLie(string $lie): bool
+    {
+        static $you = [];
+        if (array_key_exists($lie, $you)) {
+            return $you[$lie];
+        }
+        try {
+            $cha = Database::pdo(ConnectionKind::Game)->query('SHOW COLUMNS FROM item_def');
+            $you[$lie] = false;
+            if ($cha !== false) {
+                foreach ($cha->fetchAll() as $hang) {
+                    if (($hang['Field'] ?? '') === $lie) {
+                        $you[$lie] = true;
+                        break;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            $you[$lie] = false;
+        }
+
+        return $you[$lie];
+    }
+
+    private static function buWuQi(string $name, int $legacy): int
+    {
+        $zhuang = self::zhuangBei($legacy);
+        if ($zhuang === null || (string) $zhuang['name'] !== $name) {
+            return 0;
+        }
+        $kind = '';
+        foreach (self::ARMS as $dui) {
+            foreach ($dui as $bing) {
+                if ($bing['name'] === $name) {
+                    $kind = $bing['kind'];
+                }
+            }
+        }
+        try {
+            $db = Database::pdo(ConnectionKind::Game);
+            $cao = 1;
+            try {
+                $zhao = $db->prepare('SELECT slot_id FROM item_def WHERE category_id = 1 AND slot_id > 0 AND name LIKE ? LIMIT 1');
+                $zhao->execute(['%' . $kind . '%']);
+                $youCao = $zhao->fetchColumn();
+                if ($youCao !== false && (int) $youCao > 0) {
+                    $cao = (int) $youCao;
+                }
+            } catch (\Throwable) {
+                $cao = 1;
+            }
+            $lie = [
+                'name' => $name,
+                'category_id' => 1,
+                'slot_id' => $cao,
+                'type_text' => $kind,
+                'sub_type' => $kind,
+                'description' => (string) $zhuang['desc'],
+                'weight' => (int) $zhuang['weight'],
+                'level_req' => (int) $zhuang['level'],
+                'bind' => (int) $zhuang['bind'] === 1 ? 1 : 0,
+                'bind_type' => 1,
+                'trade_type' => 1,
+                'price' => (int) $zhuang['price'],
+                'stackable' => 0,
+                'max_stack' => 1,
+                'usable' => 0,
+                'consume_on_use' => 0,
+                'can_sell' => 1,
+                'can_drop' => 1,
+                'enabled' => 1,
+                'base_holes' => 0,
+            ];
+            if (self::youLie('legacy_id')) {
+                $lie['legacy_id'] = $legacy;
+            }
+            $yong = [];
+            foreach ($lie as $k => $v) {
+                if (self::youLie($k)) {
+                    $yong[$k] = $v;
+                }
+            }
+            if (!isset($yong['name'])) {
+                return 0;
+            }
+            $lan = array_keys($yong);
+            $wen = 'INSERT INTO item_def (' . implode(',', $lan) . ') VALUES (' . implode(',', array_fill(0, count($lan), '?')) . ')';
+            $db->prepare($wen)->execute(array_values($yong));
+            $id = (int) $db->lastInsertId();
+            if ($id <= 0) {
+                return 0;
+            }
+            self::xieShuXing($id, $zhuang);
+
+            return $id;
+        } catch (\Throwable $e) {
+            error_log('menpai arm create: ' . $e->getMessage());
+
+            return 0;
+        }
+    }
+
+    /** @return array<string, int|string>|null */
+    private static function zhuangBei(int $id): ?array
+    {
+        $wen = \Hxxy\Config\AppConfig::playRoot() . '/Item/data/equipment.php';
+        if (!is_file($wen)) {
+            return null;
+        }
+        $biao = include $wen;
+        if (!is_array($biao) || !isset($biao[$id]) || !is_array($biao[$id])) {
+            return null;
+        }
+
+        return $biao[$id];
+    }
+
+    /** @param array<string, int|string> $zhuang */
+    private static function xieShuXing(int $id, array $zhuang): void
+    {
+        $dui = [
+            'hp' => 'hp', 'atk' => 'atk', 'matk' => 'matk', 'def' => 'def',
+            'atk_ice' => 'ice_atk', 'atk_fire' => 'fire_atk', 'atk_thunder' => 'thunder_atk',
+            'def_ice' => 'ice_def', 'def_fire' => 'fire_def', 'def_thunder' => 'thunder_def',
+        ];
+        try {
+            $db = Database::pdo(ConnectionKind::Game);
+            $xie = $db->prepare('INSERT INTO item_attr (item_id, attr_key, min_val, max_val) VALUES (?, ?, ?, ?)');
+            foreach ($dui as $jian => $yuan) {
+                $shu = (int) ($zhuang[$yuan] ?? 0);
+                if ($shu === 0) {
+                    continue;
+                }
+                $xie->execute([$id, $jian, $shu, $shu]);
+            }
+        } catch (\Throwable $e) {
+            error_log('menpai arm attr: ' . $e->getMessage());
+        }
     }
 }

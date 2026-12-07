@@ -61,25 +61,25 @@ class MenpaiSkillSystem
         107 => array(
             'short' => '佛光', 'name' => '佛光普度', 'school' => '普陀山', 'weapon' => '杖',
             'type' => 'magic', 'cost' => 11, 'multi' => 1, 'base' => 200, 'ratio' => 1.80,
-            'pk_ratio' => 0, 'weapon_optional' => 1,
+            'pk_ratio' => 0,
             'desc' => '【群攻】佛光普度！攻击同场全部目标（最多3只），基础伤害200点，附加自身魔法攻击上限1.8倍的额外伤害。'
         ),
         108 => array(
             'short' => '如来', 'name' => '如来神掌', 'school' => '普陀山', 'weapon' => '杖',
             'type' => 'magic', 'cost' => 48, 'multi' => 0, 'base' => 0, 'ratio' => 3.00,
-            'pk_ratio' => 0, 'hp_ratio' => 0.12, 'hp_cap_ratio' => 8, 'weapon_optional' => 1,
+            'pk_ratio' => 0, 'hp_ratio' => 0.12, 'hp_cap_ratio' => 8,
             'desc' => '如来神掌！攻击一个目标，附加自身魔法攻击上限3倍的额外伤害；杀怪战斗额外造成目标生命上限12%的伤害，该部分最多不超过自身魔法攻击上限8倍。'
         ),
         109 => array(
             'short' => '迷魂', 'name' => '迷魂心法', 'school' => '月宫', 'weapon' => '剑',
             'type' => 'magic', 'cost' => 10, 'multi' => 1, 'base' => 200, 'ratio' => 1.40,
-            'pk_ratio' => 0, 'weapon_optional' => 1,
+            'pk_ratio' => 0,
             'desc' => '【群攻】迷魂心法！攻击同场全部目标（最多3只），基础伤害200点，附加自身魔法攻击上限1.4倍的额外伤害。'
         ),
         110 => array(
             'short' => '回梦', 'name' => '回梦心法', 'school' => '月宫', 'weapon' => '剑',
             'type' => 'magic', 'cost' => 40, 'multi' => 0, 'base' => 0, 'ratio' => 2.20,
-            'pk_ratio' => 0, 'hp_ratio' => 0.22, 'hp_cap_ratio' => 6, 'weapon_optional' => 1,
+            'pk_ratio' => 0, 'hp_ratio' => 0.22, 'hp_cap_ratio' => 6,
             'desc' => '回梦心法！攻击一个目标，附加自身魔法攻击上限2.2倍的额外伤害；杀怪战斗额外造成目标生命上限22%的伤害，该部分最多不超过自身魔法攻击上限6倍。'
         )
     );
@@ -154,8 +154,6 @@ class MenpaiSkillSystem
     {
         $d = self::skill($skillId);
         if (!$d) return true;
-        // 普陀、月宫入门还没发杖和剑，先按说明施放，不拦「只有装备杖才能使用」。
-        if (!empty($d['weapon_optional'])) return true;
         $weapon = self::equippedWeapon($playerId);
         if ($weapon) {
             $__wid = isset($weapon['id']) ? (int)$weapon['id'] : 0;
@@ -175,22 +173,15 @@ class MenpaiSkillSystem
         $sub = isset($weapon['sub_type']) ? trim((string)$weapon['sub_type']) : '';
         $typeText = isset($weapon['type_text']) ? trim((string)$weapon['type_text']) : '';
         $name = isset($weapon['name']) ? trim((string)$weapon['name']) : '';
-        $haystack = $sub . ' ' . $typeText . ' ' . $name;
         $expected = $d['weapon'];
-        $matched = false;
-        if ($sub !== '' && $sub !== '兵器' && $sub !== '武器') {
-            $matched = ($sub === $expected || strpos($sub, $expected) !== false);
-        }
-        if (!$matched && $typeText !== '') {
-            $matched = (strpos($typeText, $expected) !== false);
-        }
-        if (!$matched) {
-            if ($expected === '枪') $matched = (strpos($name, '枪') !== false);
-            elseif ($expected === '叉') $matched = (strpos($name, '叉') !== false);
-            elseif ($expected === '棍') $matched = (preg_match('/棍|棒/', $name) === 1);
-            elseif ($expected === '杖') $matched = (strpos($name, '杖') !== false);
-            elseif ($expected === '剑') $matched = (strpos($name, '剑') !== false);
-        }
+        $tong = array('枪' => '枪戟', '叉' => '叉', '棍' => '棍棒', '杖' => '杖仗', '剑' => '剑');
+        $zi = isset($tong[$expected]) ? $tong[$expected] : $expected;
+        $dui = function ($wen) use ($zi) {
+            $wen = (string)$wen;
+            if ($wen === '' || $wen === '兵器' || $wen === '武器') return false;
+            return preg_match('/[' . $zi . ']/u', $wen) === 1;
+        };
+        $matched = $dui($sub) || $dui($typeText) || $dui($name);
         if (!$matched) {
             $message = '该技能只有装备' . $expected . '才能使用！';
             return false;
