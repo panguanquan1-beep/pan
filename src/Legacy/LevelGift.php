@@ -206,7 +206,7 @@ class LevelGift
 
     /**
      * 领取一档。成功返回 tips/gains；等级不够、已领过、档位未知则不发奖、不编造文案。
-     * 调用方需已持有玩家锁。
+     * 物品和领取标记在同一把背包锁、同一笔事务里提交或一起撤回。
      */
     public static function claim($pid, $lv)
     {
@@ -215,11 +215,10 @@ class LevelGift
         $lv = (int)$lv;
         $out = array('ok' => false, 'tips' => array(), 'gains' => array());
         $tiers = self::tiers();
-        if (!isset($tiers[$lv]) || $tiers[$lv]['banner'] === '') {
+        if (!isset($tiers[$lv]) || !empty($tiers[$lv]['no_claim']) || empty($tiers[$lv]['items'])) {
             return $out;
         }
         $t = $tiers[$lv];
-        $t['lv'] = $lv;
 
         $zt = new iniFile('ache/' . $pid . '/zt.ini');
         $playerLv = (int)$zt->getItem('玩家信息', '等级');
@@ -230,23 +229,52 @@ class LevelGift
             return $out;
         }
 
-        $gains = array();
-        foreach ($t['items'] as $it) {
-            $id = (int)$it['id'];
-            $qty = (int)$it['qty'];
-            if ($id <= 0 || $qty <= 0) {
-                continue;
-            }
-            if (\Hxxy\Player\BagService::kai()->legacyGive($pid, $id, $qty, 'lvgift', 'lvgift:' . $lv) === false) {
+        $bag = \Hxxy\Player\BagService::kai();
+        if (!$bag->suoWan($pid)) {
+            return $out;
+        }
+        try {
+            $bag->kaiShiWu();
+            $db = $bag->lianJie();
+            $key = self::kvKey($lv);
+            $db->prepare('INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE v = v')
+                ->execute(array($pid, $key, '0'));
+            $cha = $db->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1 FOR UPDATE');
+            $cha->execute(array($pid, $key));
+            if ((string)$cha->fetchColumn() === '1') {
+                $bag->tiJiaoWu();
                 return $out;
             }
-            $gains[] = '得到' . $it['gain'];
+            $gains = array();
+            foreach ($t['items'] as $it) {
+                $id = (int)$it['id'];
+                $qty = (int)$it['qty'];
+                if ($id <= 0 || $qty <= 0 || $bag->faDaoJu($pid, $id, (string)$qty, 'lvgift:' . $lv) !== 'ok') {
+                    $bag->cheHuiWu();
+                    return $out;
+                }
+                $gains[] = '得到' . $it['gain'];
+            }
+            if (!$gains) {
+                $bag->cheHuiWu();
+                return $out;
+            }
+            $gai = $db->prepare('UPDATE player_kv SET v = ? WHERE player_id = ? AND k = ? AND v <> ?');
+            $gai->execute(array('1', $pid, $key, '1'));
+            if ($gai->rowCount() !== 1) {
+                $bag->cheHuiWu();
+                return $out;
+            }
+            $bag->tiJiaoWu();
+            $out['ok'] = true;
+            $out['tips'] = $t['tips'];
+            $out['gains'] = $gains;
+            return $out;
+        } catch (\Throwable $e) {
+            $bag->cheHuiWu();
+            return $out;
+        } finally {
+            $bag->jieWan($pid);
         }
-
-        PlayerDb::set($pid, self::kvKey($lv), '1');
-        $out['ok'] = true;
-        $out['tips'] = $t['tips'];
-        $out['gains'] = $gains;
-        return $out;
     }
 }
