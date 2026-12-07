@@ -6,6 +6,7 @@ namespace Hxxy\Auth;
 
 use Hxxy\Config\AppConfig;
 use Hxxy\Http\Clock;
+use Hxxy\Http\GameNavigation;
 use Hxxy\Player\IdService;
 
 /**
@@ -91,6 +92,7 @@ final class EnterService
         \GuardToken::clearOnLogin($wjid, $sid);
         \GuardToken::deliverVipGift($wjid);
         \DbIniStore::flushAll();
+        GameNavigation::entering($sid);
 
         $target = 'xy.php?uid=' . rawurlencode((string) $wjid) . '&cmd=1&sid=' . rawurlencode($sid);
         self::redirect($target);

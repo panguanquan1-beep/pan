@@ -98,10 +98,7 @@ expect(PageRouter::resolve(1)['template'] === $__yeGen . 'xy001.php', '页号 1 
 expect(str_ends_with((string) PageRouter::resolve(32000)['template'], 'src/Module/Faction/pages/hall.php'), '32000 直接打开国家页');
 expect(PageRouter::resolve(0)['action'] === 'missing', '页号 0 拦截');
 expect(PageRouter::resolve(10000)['action'] === 'missing', '页号 10000 拦截');
-expect(PageRouter::inRefreshWhitelist(319), '319 仍在非法刷新白名单');
-expect(PageRouter::inRefreshWhitelist(701), '背包页仍允许停在原地');
-expect(!PageRouter::inRefreshWhitelist(703), '使用物品不是可重放的停留页');
-expect(!PageRouter::inRefreshWhitelist(2), '页号 2 不在白名单');
+expect(PageRouter::resolve(334)['action'] === 'missing', '旧的非法刷新拦截页已移除');
 expect(!class_exists('CurrencyDb') && class_exists('ItemDb') && method_exists('ItemDb', 'conn') && !method_exists('ItemDb', 'give'), '银两旧类不再加载，物品类只查库');
 expect(BattlePage::deathReturn(0) === [0, 0], '渔村死亡回渔村广场');
 expect(BattlePage::deathReturn(1) === [1, 0], '其他地图死亡回长安十字街头');
