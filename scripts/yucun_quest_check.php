@@ -242,6 +242,16 @@ $otherNpc = $npcPage(10010, 1390);
 check(str_contains($otherNpc, '下一步：去找强壮的渔夫。') && !str_contains($otherNpc, '>继续</a>')
     && !str_contains($otherNpc, '大螃蟹') && str_contains($npcPage(10010, 30309), '任务已接取，去未知巢穴挑战【大螃蟹】'),
     '如果大螃蟹由另一位NPC发布，村长只提示去哪，仍在另一页接取');
+$db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_qty,giver_npc,name,descr,done_text) VALUES
+    (3011,'支线',3012,'kill',1,88001,'同人第一句','第一句','第一句说完'),
+    (3012,'支线',NULL,'kill',1,88001,'同人第二句','第二句还是村长说的','')");
+$addPlayer(10014, 5, 0);
+$db->exec("INSERT INTO player_quest (player_id,quest_id,state,progress) VALUES (10014, 3011, 'active', 1)");
+$sameNpc = $npcPage(10014, 88001);
+$sameNext = $npcPage(10014, 88001);
+check(str_contains($sameNpc, '第一句说完') && str_contains($sameNpc, '>继续</a>') && !str_contains($sameNpc, '第二句还是村长说的')
+    && str_contains($sameNext, '第二句还是村长说的') && !str_contains($sameNext, '>继续</a>'),
+    '同一个NPC的下一句用继续接着说，说完才返回游戏');
 $addPlayer(10006, 10, 0);
 $active(10006, 1008);
 $db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10006,9402,1)');

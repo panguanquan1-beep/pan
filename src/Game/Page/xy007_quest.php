@@ -282,53 +282,23 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             $__qHandled = true;
         }
     }
-    // 参考服同一段多页对白：这些环节交完后同一 NPC 下一环用「继续」，不是回场景再点。
-    // 1005/1006 村长交完、1020 醉道士要酒等仍按 119：最后一页只返回，不自动出继续。
-    $__chainContinue = array(
-        1011=>1, 1012=>1, 1017=>1, 1018=>1, 1021=>1, 1022=>1, 1023=>1, 1024=>1, 1027=>1, 1028=>1, 1030=>1, 1034=>1,
-        // 121：鼠尾交任至糖葫芦接取，仅中途页出「继续」；最后一页仍只返回
-        1036=>1, 1037=>1, 1039=>1, 1040=>1, 1043=>1, 1044=>1,
-        1047=>1, 1048=>1, 1049=>1, 1052=>1, 1053=>1, 1054=>1,
-        1057=>1, 1058=>1, 2218=>1, 2219=>1, 2220=>1,
-        1061=>1, 1064=>1, 1066=>1,
-        2216=>1, 1068=>1, 1069=>1, 1070=>1, 1071=>1,
-        2217=>1, 1076=>1, 1077=>1, 1078=>1,
-        1080=>1, 1086=>1, 1087=>1, 1088=>1, 1089=>1, 1090=>1,
-        1093=>1, 1094=>1, 1096=>1, 1097=>1, 1098=>1, 1100=>1,
-        // 127：糖葫芦至喜福会邀请，仅官方实录中途页出「继续」；最后一页仍只返回
-        1105=>1, 1106=>1, 1107=>1, 1108=>1,
-        1114=>1,
-        1116=>1, 1117=>1, 1118=>1, 1119=>1, 1120=>1,
-        1123=>1,
-        1125=>1, 1126=>1,
-        1128=>1,
-        1132=>1,
-        1135=>1,
-        1139=>1, 1140=>1, 1141=>1, 1142=>1,
-        1144=>1, 1145=>1, 1146=>1, 1147=>1, 1148=>1, 1149=>1,
-        1152=>1, 1153=>1, 1154=>1,
-        // 128：恢复药方续 / 清风道长解锁，仅官方实录中途页出「继续」；最后一页仍只返回
-        1273=>1,
-        1275=>1, 1276=>1, 1277=>1, 1278=>1,
-        1280=>1, 1281=>1,
-        1286=>1,
-        1288=>1,
-        1290=>1, 1291=>1, 1292=>1, 1293=>1,
-        1295=>1,
-        1296=>1, 1297=>1, 1298=>1,
-        // 129：饮马峪书生收尾中途页、雪宫女子中途页（最后一页不加继续）
-        1467=>1,
-        1470=>1,
-        1472=>1,
-        1476=>1
-    );
-    $__yuFu = (int)$__pos[0] === 0 && (int)$__pos[1] === 2 && in_array((int)$npcc, array(4, 30309), true);
-    $__needContinue = function ($qid) use (&$__chainContinue, $wjid, $__lv, $__nid, $__yuFu) {
-        $qid = (int)$qid;
-        // 渔夫处交完后，下一环可能已自动接取，不再出现在「可接任务」里。
-        if ($__yuFu && QuestDb::canContinueMainlineAt($wjid, $__lv, $__nid, $qid)) return true;
-        if ($qid === 1001 || isset($__chainContinue[$qid])) {
-            return QuestDb::availableAt($wjid, $__lv, $__nid) ? true : false;
+    // 同一个 NPC 还有下一句时用「继续」。说完、或下一句要找别人时才返回游戏。
+    $__moreDialogue = function (int $skipId = 0) use ($wjid, $__lv, $__nid): bool {
+        $pending = QuestDb::talkPending($wjid, $__nid);
+        if (is_array($pending) && (int)$pending['id'] !== $skipId) return true;
+        foreach (QuestDb::completableAt($wjid, $__nid) as $q) {
+            if (!empty($q['done_level']) && $__lv < (int)$q['done_level']) continue;
+            return true;
+        }
+        foreach (QuestDb::availableAt($wjid, $__lv, $__nid) as $q) {
+            if ((int)$q['id'] === $skipId) continue;
+            return true;
+        }
+        foreach (QuestDb::activeAt($wjid, $__nid) as $q) {
+            if ((int)$q['id'] === $skipId) continue;
+            $need = max(1, (int)($q['goal_qty'] ?? 1));
+            if ((int)($q['progress'] ?? 0) >= $need) continue;
+            return true;
         }
         return false;
     };
@@ -476,7 +446,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             $__t = array($__pv['text'] !== '' ? $__pv['text'] : $__tq['talk_text'], $__shuo->html);
             echo "东海渔村<br/>" . $__h($__t[0]) . "<br/>";
             echo $__t[1];
-            echo $__foot;
+            echo $__moreDialogue() ? iv_link('继续', 7, $npcc) . "<br/>" : $__foot;
             $__qHandled = true;
         }
     }
@@ -527,11 +497,8 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 if ($__sailTurnIn && $__jiao->ok) {
                     echo iv_link('南城客栈（免费）', 20, 500) . "<br/>";
                 }
-                // 潮水螃蟹按任务定义交给村长；下一环也由当前 NPC 发布时才在此继续。
-                $__continueHere = $__tideTurnIn
-                    ? $__jiao->ok && QuestDb::canContinueMainlineAt($wjid, $__lv, $__nid, $__q['id'])
-                    : $__needContinue($__q['id']);
-                if ($__continueHere) {
+                // 下一句还是这个 NPC 说的，就继续；换人时才提示去找谁。
+                if ($__moreDialogue()) {
                     echo iv_link('继续', 7, $npcc) . "<br/>";
                 } else {
                     if ($__tideTurnIn && $__jiao->ok && !empty($__q['next_id'])) {
@@ -634,8 +601,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 if ($__bossAccept && $__accShow === '') {
                     echo "任务已接取，去未知巢穴挑战【大螃蟹】。<br/>";
                 }
-                if ($__needContinue($__q['id'])) {
-                    // 1001 与 1002，以及参考服录到的同 NPC 多页对白：这一页之后点继续进入下一环
+                if ($__moreDialogue((int)$__q['id'])) {
                     echo iv_link('继续', 7, $npcc) . "<br/>";
                 } else {
                     // 进行中任务的「快速进行任务(N两)」放在两条分隔线中间（参考服有；目的地见 quest_def.quick_*）
