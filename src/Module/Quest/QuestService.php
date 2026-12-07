@@ -191,6 +191,62 @@ final class QuestService
         return $wen;
     }
 
+    /**
+     * 物品掉进背包后补一行进度。参考服：得到鼠尾x1 下面写 任务:鼠尾(1/5)。
+     *
+     * @param list<int> $dropIds
+     */
+    public function diaoJinDu(int $playerId, array $dropIds): string
+    {
+        $drop = [];
+        foreach ($dropIds as $id) {
+            $id = (int) $id;
+            if ($id > 0) {
+                $drop[$id] = true;
+            }
+        }
+        if ($drop === [] || !IdService::isValidPlayerId($playerId)) {
+            return '';
+        }
+        $db = $this->bao->lianJie();
+        $cha = $db->prepare(
+            "SELECT q.* FROM player_quest p JOIN quest_def q ON q.id = p.quest_id
+             WHERE p.player_id = ? AND p.state = 'active' AND q.goal_type = 'item'"
+        );
+        $cha->execute([$playerId]);
+        $wen = '';
+        $yiXian = [];
+        foreach ($cha->fetchAll() as $q) {
+            if (!is_array($q)) {
+                continue;
+            }
+            foreach ($this->jiShu($playerId, $q) as $c) {
+                $zhong = false;
+                foreach ($this->tongKuan($db, (int) $c['id']) as $tid) {
+                    if (isset($drop[$tid])) {
+                        $zhong = true;
+                        break;
+                    }
+                }
+                if (!$zhong) {
+                    continue;
+                }
+                $key = (int) ($q['id'] ?? 0) . ':' . (int) $c['id'];
+                if (isset($yiXian[$key])) {
+                    continue;
+                }
+                $yiXian[$key] = true;
+                $ming = (string) $c['ming'];
+                if ($ming === '动物碎齿') {
+                    $ming = '鼠尾';
+                }
+                $wen .= '任务:' . QuestJieguo::yi($ming) . '(' . (int) $c['wan'] . '/' . (int) $c['qty'] . ')<br/>';
+            }
+        }
+
+        return $wen;
+    }
+
     /** 胜利页在战斗提交之后调用。需要回 NPC 交付的任务只记进度。 */
     public function jiaoSha(int $playerId): string
     {
@@ -589,7 +645,10 @@ final class QuestService
         $lie = [];
         foreach ($this->muBiao($q) as $g) {
             if ((string) ($q['goal_type'] ?? '') === 'item') {
-                $wan = (int) $this->baoShuQuan($db, $playerId, $g['id']);
+                $wan = 0;
+                foreach ($this->tongKuan($db, $g['id']) as $tid) {
+                    $wan += (int) $this->baoShuQuan($db, $playerId, $tid);
+                }
             } else {
                 $wan = (int) ($js[(string) $g['id']] ?? 0);
                 if (isset($js[$g['id']])) {
@@ -919,11 +978,19 @@ final class QuestService
             $mu = $this->muBiao($q);
             if ($mu === []) {
                 $id = (int) ($q['goal_ref'] ?? 0);
+                $he = 0;
+                foreach ($this->tongKuan($db, $id) as $tid) {
+                    $he += (int) $this->baoShu($db, $playerId, $tid);
+                }
 
-                return $id > 0 && BagService::gou($this->baoShu($db, $playerId, $id), (string) max(1, (int) ($q['goal_qty'] ?? 1)));
+                return $id > 0 && BagService::gou((string) $he, (string) max(1, (int) ($q['goal_qty'] ?? 1)));
             }
             foreach ($mu as $g) {
-                if (!BagService::gou($this->baoShu($db, $playerId, $g['id']), (string) $g['qty'])) {
+                $he = 0;
+                foreach ($this->tongKuan($db, $g['id']) as $tid) {
+                    $he += (int) $this->baoShu($db, $playerId, $tid);
+                }
+                if (!BagService::gou((string) $he, (string) $g['qty'])) {
                     return false;
                 }
             }
@@ -962,8 +1029,9 @@ final class QuestService
             $mu = [['id' => $id, 'qty' => $n, 'ming' => '']];
         }
         $wen = '';
+        $db = $this->bao->lianJie();
         foreach ($mu as $g) {
-            if ($g['id'] <= 0 || !$this->bao->kouWuPin($playerId, $g['id'], (string) $g['qty'], 'quest:' . $questId)) {
+            if ($g['id'] <= 0 || !$this->kouTong($playerId, $this->tongKuan($db, $g['id']), (int) $g['qty'], 'quest:' . $questId)) {
                 return null;
             }
             $ming = $g['ming'] !== '' ? $g['ming'] : $this->wuMing($g['id']);
@@ -1269,6 +1337,66 @@ final class QuestService
         $v = $cha->fetchColumn();
 
         return $v === false || $v === null ? '0' : (string) $v;
+    }
+
+    /**
+     * 鼠尾和动物碎齿是同一份药引。大老鼠旧编号和新编号都算进这一个任务。
+     *
+     * @return list<int>
+     */
+    private function tongKuan(PDO $db, int $itemId): array
+    {
+        if ($itemId <= 0) {
+            return [];
+        }
+        $ming = $this->wuMing($itemId);
+        if ($ming !== '鼠尾' && $ming !== '动物碎齿') {
+            return [$itemId];
+        }
+        $cha = $db->query("SELECT id FROM item_def WHERE name IN ('鼠尾','动物碎齿')");
+        $ids = [];
+        if ($cha !== false) {
+            foreach ($cha->fetchAll() as $hang) {
+                if (!is_array($hang)) {
+                    continue;
+                }
+                $id = (int) ($hang['id'] ?? 0);
+                if ($id > 0 && !in_array($id, $ids, true)) {
+                    $ids[] = $id;
+                }
+            }
+        }
+        if (!in_array($itemId, $ids, true)) {
+            array_unshift($ids, $itemId);
+        }
+
+        return $ids === [] ? [$itemId] : $ids;
+    }
+
+    /** @param list<int> $ids */
+    private function kouTong(int $playerId, array $ids, int $n, string $reason): bool
+    {
+        if ($n <= 0) {
+            return false;
+        }
+        $db = $this->bao->lianJie();
+        $sheng = $n;
+        foreach ($ids as $id) {
+            if ($sheng <= 0) {
+                break;
+            }
+            $you = (int) $this->baoShu($db, $playerId, $id);
+            if ($you <= 0) {
+                continue;
+            }
+            $kou = $you < $sheng ? $you : $sheng;
+            if (!$this->bao->kouWuPin($playerId, $id, (string) $kou, $reason)) {
+                return false;
+            }
+            $sheng -= $kou;
+        }
+
+        return $sheng <= 0;
     }
 
     private function wuMing(int $itemId): string

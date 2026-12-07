@@ -229,6 +229,91 @@ class QuestDb
     }
 
     /**
+     * 鼠尾药引：对话里写成 10 个，交任务只要 5 个。
+     * 动物碎齿是同一份药引，对话和物品名都改成鼠尾。
+     */
+    public static function shuWeiHua($descr, $need)
+    {
+        $descr = (string)$descr;
+        if ((int)$need !== 5) return $descr;
+        if (!preg_match('/鼠尾|动物碎齿|大老鼠/u', $descr)) return $descr;
+        if (str_contains($descr, '瘟疫')) return $descr;
+        $descr = str_replace('10个动物碎齿', '5个鼠尾', $descr);
+        $descr = str_replace('10个鼠尾', '5个鼠尾', $descr);
+        return str_replace('动物碎齿', '鼠尾', $descr);
+    }
+
+    public static function ensureShuWei()
+    {
+        static $done = false;
+        if ($done) return;
+        class_exists('PatchFlag');
+        $flag = 'quest_shuwei_5';
+        if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
+            $done = true;
+            return;
+        }
+        $c = ItemDb::conn();
+        if (!$c) return;
+        if (class_exists('PatchFlag', false) && PatchFlag::has($c, $flag)) {
+            $done = true;
+            return;
+        }
+        @$c->query("UPDATE item_def SET name='鼠尾' WHERE name='动物碎齿'");
+        $st = @$c->query("SELECT id, descr, goal_ref, goal_qty FROM quest_def WHERE goal_type='item' AND (descr LIKE '%鼠尾%' OR descr LIKE '%动物碎齿%' OR descr LIKE '%大老鼠%')");
+        if (!$st) return;
+        $rows = array();
+        while ($r = $st->fetch_assoc()) $rows[] = $r;
+        $st->free();
+        $up = $c->prepare('UPDATE quest_def SET descr=?, goal_ref=? WHERE id=?');
+        if (!$up) return;
+        foreach ($rows as $r) {
+            $need = self::shuWeiNeed($r);
+            $new = self::shuWeiHua($r['descr'], $need);
+            $ref = str_replace('动物碎齿', '鼠尾', (string)$r['goal_ref']);
+            if ($new === (string)$r['descr'] && $ref === (string)$r['goal_ref']) continue;
+            $id = (int)$r['id'];
+            $up->bind_param('ssi', $new, $ref, $id);
+            $up->execute();
+            unset(self::$defCache[$id]);
+        }
+        $up->close();
+        if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
+        $done = true;
+    }
+
+    /** 这一环真正要交的数量。带冒号的目标数量写在编号后面。 */
+    private static function shuWeiNeed($q)
+    {
+        $ref = isset($q['goal_ref']) ? (string)$q['goal_ref'] : '';
+        if (str_contains($ref, ':')) {
+            $n = 0;
+            foreach (array_filter(explode(',', $ref)) as $part) {
+                $a = explode(':', $part);
+                $n += (isset($a[1]) && (int)$a[1] > 0) ? (int)$a[1] : 1;
+            }
+            if ($n > 0) return $n;
+        }
+        $n = (int)$q['goal_qty'];
+        return $n < 1 ? 1 : $n;
+    }
+
+    /** 鼠尾和动物碎齿是同一份药引，两种编号的数量加在一起。 */
+    private static function shuWeiQty($pid, $id)
+    {
+        $id = (int)$id;
+        $n = (int)ItemDb::qty($pid, $id);
+        $d = ItemDb::def($id);
+        $name = $d ? (string)$d['name'] : '';
+        if ($name !== '鼠尾' && $name !== '动物碎齿') return $n;
+        foreach (self::rows("SELECT id FROM item_def WHERE name IN ('鼠尾','动物碎齿')") as $r) {
+            $oid = (int)$r['id'];
+            if ($oid > 0 && $oid !== $id) $n += (int)ItemDb::qty($pid, $oid);
+        }
+        return $n;
+    }
+
+    /**
      * 0442：80 级李白「在天宫接引殿选择阵营加入」引导（幂等）。
      * 有同名/同类文案则接到已有任务上并改触发与文案；否则新增 id=1680（被占用则改用空号）。
      */
@@ -253,6 +338,7 @@ class QuestDb
         self::ensureYucun0437();
         self::ensureYucun0438();
         self::ensureLibaiCampGuide0442();
+        self::ensureShuWei();
         $r = self::rows("SELECT * FROM quest_def WHERE id=?", 'i', array($id));
         return self::$defCache[$id] = ($r ? $r[0] : null);
     }
@@ -314,6 +400,7 @@ class QuestDb
         self::ensureYucun0437();
         self::ensureYucun0438();
         self::ensureLibaiCampGuide0442();
+        self::ensureShuWei();
         $sql = "SELECT q.* FROM quest_def q LEFT JOIN player_quest p ON p.quest_id=q.id AND p.player_id=?
                 WHERE q.min_level<=? AND (p.quest_id IS NULL OR (q.kind='每日' AND p.state='done' AND DATE(p.done_at)<CURDATE()))
                 AND NOT EXISTS (SELECT 1 FROM quest_def pre LEFT JOIN player_quest pp ON pp.quest_id=pre.id AND pp.player_id=? WHERE pre.next_id=q.id AND (pp.state IS NULL OR pp.state<>'done')
@@ -337,6 +424,7 @@ class QuestDb
         self::ensureYucun0437();
         self::ensureYucun0438();
         self::ensureLibaiCampGuide0442();
+        self::ensureShuWei();
         return self::rows("SELECT q.*, p.progress, p.state FROM player_quest p JOIN quest_def q ON q.id=p.quest_id WHERE p.player_id=? AND p.state='active' ORDER BY p.accepted_at, q.id", 'i', array((int)$pid));
     }
 
@@ -465,11 +553,11 @@ class QuestDb
             $goals = self::itemGoals($q);
             if (count($goals) > 1) {
                 foreach ($goals as $g) {
-                    if (ItemDb::qty($pid, $g['id']) < $g['qty']) return 0;
+                    if (self::shuWeiQty($pid, $g['id']) < $g['qty']) return 0;
                 }
                 return self::needQty($q);
             }
-            return min(self::needQty($q), ItemDb::qty($pid, (int)$q['goal_ref']));
+            return min(self::needQty($q), self::shuWeiQty($pid, (int)$q['goal_ref']));
         }
         if ($q['goal_type'] === 'none') return (int)$q['goal_qty'];
         if ($q['goal_type'] === 'skill') return self::hasSkill($pid, (int)$q['goal_ref']) ? self::needQty($q) : 0;

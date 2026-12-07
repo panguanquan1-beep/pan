@@ -112,6 +112,9 @@ final class BattleService
         if ($ling === '' || !IdService::isValidPlayerId($playerId)) {
             return $kong;
         }
+        if (class_exists('QuestDb', false) || class_exists('QuestDb')) {
+            \QuestDb::ensureShuWei();
+        }
         if (!$this->bao->suoWan($playerId)) {
             return new BattleJieguo(false, false, '系统繁忙，请稍后再试！<br/>', '', 0, 0, '0', 0);
         }
@@ -157,6 +160,7 @@ final class BattleService
                 $jingHtml .= '恭喜你！升级了（目前等级：' . (int) $jing['up'] . '级）<br/>';
             }
             $diaoHtml = '';
+            $renWu = new \Hxxy\Module\Quest\QuestService($this->bao);
             foreach ($this->zhiDiao($db, $npcIds, $youShang) as $diao) {
                 if (!$this->zhuangDeXia($playerId, $diao['qty'], (int) $diao['weight'])) {
                     $diaoHtml .= '背包负重不足，' . $this->yi($diao['name']) . 'x' . $diao['qty'] . '没能放下<br/>';
@@ -165,6 +169,7 @@ final class BattleService
                 $fang = $this->bao->faDaoJu($playerId, $diao['id'], (string) $diao['qty'], 'drop');
                 if ($fang === 'ok') {
                     $diaoHtml .= '得到' . $this->yi($diao['name']) . 'x' . $diao['qty'] . '<br/>';
+                    $diaoHtml .= $renWu->diaoJinDu($playerId, [(int) $diao['id']]);
                     continue;
                 }
                 $diaoHtml .= ($fang === 'man' ? '背包已经堆满，' : '') . $this->yi($diao['name']) . 'x' . $diao['qty'] . '没能放下<br/>';
@@ -175,7 +180,7 @@ final class BattleService
 
                 return new BattleJieguo(false, false, '银两发放失败！<br/>', '', 0, 0, '0', 0);
             }
-            $diaoHtml .= (new \Hxxy\Module\Quest\QuestService($this->bao))->jiShaNei($playerId, $npcIds);
+            $diaoHtml .= $renWu->jiShaNei($playerId, $npcIds);
             $cun = $jingHtml . "你赢了这场战斗<br/>" . $diaoHtml;
             $db->prepare(
                 "UPDATE player_state_kv SET seq = 1 WHERE player_id = ? AND domain = '" . self::YU . "' AND section_name = 'token' AND field_name = 'id'"

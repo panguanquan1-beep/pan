@@ -301,3 +301,21 @@ $bank = openPage(798, 30307);
 check(str_contains($bank, '需要60级才能查看。') && str_contains($bank, '返回游戏') && end($clj) === 2,
     '村长的存钱罐提示60级，下面返回游戏');
 check(DbIniStore::flushAll(), '快捷设置及战斗状态成功写入数据库');
+$shuwei = '【找10个鼠尾给长安药店老板】<br/>杨中顺：需要10个鼠尾(大老鼠掉落)！';
+$hua = QuestDb::shuWeiHua($shuwei, 5);
+check(str_contains($hua, '找5个鼠尾') && str_contains($hua, '需要5个鼠尾') && !str_contains($hua, '10个'),
+    '鼠尾对话里的10个改成实际要交的5个');
+check(QuestDb::shuWeiHua('杨中顺：需要10个动物碎齿(大老鼠掉落)！', 5) === '杨中顺：需要5个鼠尾(大老鼠掉落)！',
+    '动物碎齿和鼠尾是同一份药引');
+check(QuestDb::shuWeiHua('【收集瘟疫鼠尾x15】', 15) === '【收集瘟疫鼠尾x15】',
+    '瘟疫鼠尾仍按原来的数量');
+$pdo->exec('CREATE TEMPORARY TABLE quest_def (id INT PRIMARY KEY, goal_type VARCHAR(20), goal_ref VARCHAR(80), goal_qty INT, descr TEXT)');
+$pdo->exec('CREATE TEMPORARY TABLE player_quest (player_id INT, quest_id INT, state VARCHAR(10), progress INT, progress_json TEXT)');
+$pdo->exec('CREATE TEMPORARY TABLE item_def (id INT PRIMARY KEY, name VARCHAR(40))');
+$pdo->exec('CREATE TEMPORARY TABLE player_item (id INT PRIMARY KEY, player_id INT, item_id INT, location VARCHAR(10), qty INT)');
+$pdo->exec("INSERT INTO item_def (id, name) VALUES (9424,'鼠尾'), (257,'动物碎齿')");
+$pdo->exec("INSERT INTO quest_def (id, goal_type, goal_ref, goal_qty, descr) VALUES (1035,'item','9424',5,'需要5个鼠尾')");
+$pdo->exec("INSERT INTO player_quest (player_id, quest_id, state, progress) VALUES (10001,1035,'active',0)");
+$pdo->exec("INSERT INTO player_item (id, player_id, item_id, location, qty) VALUES (1,10001,257,'bag',2), (2,10001,9424,'bag',1)");
+$jin = \Hxxy\Module\Quest\QuestService::kai()->diaoJinDu(10001, [9424]);
+check($jin === '任务:鼠尾(3/5)<br/>', '大老鼠掉落鼠尾时显示物品进度，旧编号和新编号加在一起');
