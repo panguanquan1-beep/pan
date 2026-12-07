@@ -549,7 +549,7 @@ trait ShopDongzuo
     /** @return array{0:string,1:string,2:string} */
     private function zhang(int $playerId): array
     {
-        return [$this->yin($playerId), $this->yongZhong($playerId), $this->rongLiang($playerId)];
+        return [$this->yin($playerId), $this->yongZhong($playerId), $this->beiBaoRongLiangXianZhi($playerId)];
     }
 
     private function yin(int $playerId): string
@@ -574,7 +574,8 @@ trait ShopDongzuo
         return $this->shu((string) $cha->fetchColumn());
     }
 
-    private function rongLiang(int $playerId): string
+    // 方法名要与 BagService 返回背包、仓库两个容量的方法区分开。
+    private function beiBaoRongLiangXianZhi(int $playerId): string
     {
         $iniBag = 0;
         $wenjian = 'ache/' . $playerId . '/zt.ini';
@@ -607,7 +608,7 @@ trait ShopDongzuo
             return false;
         }
 
-        return $this->bi($this->jia($this->yongZhong($playerId), $zaiJia), $this->rongLiang($playerId)) > 0;
+        return $this->bi($this->jia($this->yongZhong($playerId), $zaiJia), $this->beiBaoRongLiangXianZhi($playerId)) > 0;
     }
 
     private function cheng(string $a, int $b): string
