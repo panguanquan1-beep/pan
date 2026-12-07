@@ -344,6 +344,17 @@ final class BagService
         return $this->jiaJingyan($playerId, $jingYan, $zuiDuo, $diuYu);
     }
 
+    /**
+     * 新手任务按当前经验发奖：普通环节仍最多升一级，里程碑可补足到指定等级。
+     * @return array{ok:bool,up:int,level:int,exp:string,bag:int,granted?:string}
+     */
+    public function faJingYanJieDuan(int $playerId, int $jingYan, int $min, int $max, int $carry): array
+    {
+        return $this->jiaJingyan($playerId, (string) $jingYan, $min > 0 ? 0 : 1, $min === 0, [
+            'min' => $min, 'max' => $max, 'carry' => $carry,
+        ]);
+    }
+
     public function faYinLiang(int $playerId, string $bian): bool
     {
         return $this->gaiYinliang($playerId, $bian);

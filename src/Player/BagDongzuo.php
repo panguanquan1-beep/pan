@@ -1113,13 +1113,14 @@ trait BagDongzuo
     }
 
     /**
-     * @return array{ok:bool,up:int,level:int,exp:string,bag:int}
+     * @param array{min:int,max:int,carry:int}|null $jieDuan 等级里程碑；只限制本次发的经验，不扣已有经验
+     * @return array{ok:bool,up:int,level:int,exp:string,bag:int,granted?:string}
      */
-    protected function jiaJingyan(int $playerId, string $n, int $zuiDuo, bool $diuYu): array
+    protected function jiaJingyan(int $playerId, string $n, int $zuiDuo, bool $diuYu, ?array $jieDuan = null): array
     {
         $n = $this->shu($n);
         $kong = ['ok' => false, 'up' => 0, 'level' => 0, 'exp' => '0', 'bag' => 0];
-        if ($n === '0') {
+        if ($n === '0' && $jieDuan === null) {
             return ['ok' => true, 'up' => 0, 'level' => 0, 'exp' => '0', 'bag' => 0];
         }
         $cha = $this->youxi->prepare(
@@ -1153,12 +1154,35 @@ trait BagDongzuo
         } else {
             $exp = $this->shu((string) $hang['exp']);
         }
+        // 已做过新手阶段的高等级玩家回村补做普通任务，仍领原来的经验。
+        if ($jieDuan !== null && $jieDuan['min'] === 0 && $level > $jieDuan['max']) {
+            $jieDuan = null;
+        }
+        if ($jieDuan !== null) {
+            $xu = 0;
+            $dao = 0;
+            for ($lv = $level; $lv < $jieDuan['max']; $lv++) {
+                $xu += self::shengJiXuYao($lv);
+                if ($lv + 1 <= $jieDuan['min']) {
+                    $dao = $xu;
+                }
+            }
+            $shangXian = $level > $jieDuan['max'] ? 0 : $xu + $jieDuan['carry'];
+            $max = $this->bi((string) $shangXian, $exp) > 0 ? $this->jian((string) $shangXian, $exp) : '0';
+            $min = $this->bi((string) $dao, $exp) > 0 ? $this->jian((string) $dao, $exp) : '0';
+            if ($this->bi($n, $min) < 0) $n = $min;
+            if ($this->bi($n, $max) > 0) $n = $max;
+            if ($n === '0' && $level >= $jieDuan['min']) {
+                return ['ok' => true, 'up' => 0, 'level' => $level, 'exp' => $exp, 'bag' => $bag, 'granted' => '0'];
+            }
+        }
         $exp = $this->jia($exp, $n);
         $up = 0;
         $ci = 0;
         $ding = $this->dengjiDing($playerId);
+        if ($jieDuan !== null) $ding = min($ding, $jieDuan['max']);
         while ($level < $ding && ($zuiDuo <= 0 || $ci < $zuiDuo)) {
-            $xu = (string) (($level + 1) ** 3 * ($level + 2) + 200);
+            $xu = (string) self::shengJiXuYao($level);
             if ($this->bi($exp, $xu) < 0) {
                 break;
             }
@@ -1179,7 +1203,12 @@ trait BagDongzuo
         $this->youxi->prepare('UPDATE player_char SET level = ?, exp = ? WHERE player_id = ?')->execute([$level, $exp, $playerId]);
         $this->youxi->prepare('UPDATE all_zt SET dj = ?, bbrl = ? WHERE wjid = ?')->execute([$level, $bag, $playerId]);
 
-        return ['ok' => true, 'up' => $up, 'level' => $level, 'exp' => $exp, 'bag' => $bag];
+        return ['ok' => true, 'up' => $up, 'level' => $level, 'exp' => $exp, 'bag' => $bag, 'granted' => $n];
+    }
+
+    private static function shengJiXuYao(int $level): int
+    {
+        return ($level + 1) ** 3 * ($level + 2) + 200;
     }
 
     /** @param array<string,mixed> $hang @param array<string,mixed> $eff */

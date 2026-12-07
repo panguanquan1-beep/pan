@@ -84,7 +84,8 @@ if ($zsspd == 1) {
         // 已接任务可以快速前往（物品可能已在包里，仍要送到交任务处）。
         // 刚在 NPC 处听完交代的任务（state=done）也会带「快速进行任务」，把人送到下一站
         // （例如清清交代把仙露带给杨中顺后，再传到回春药店）。
-        if ($quest && $state && $configuredTravel && ($state['state'] === 'active' || $state['state'] === 'done')) {
+        if ($quest && $state && $configuredTravel
+            && ($state['state'] === 'active' || ($qid !== 1101 && $state['state'] === 'done'))) {
             $travel = $configuredTravel;
         }
     } elseif ($arg === 'old_762') {

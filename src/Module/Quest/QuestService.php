@@ -54,6 +54,8 @@ final readonly class QuestJieguo
 final class QuestService
 {
     private const YU = 'quest';
+    private const YUCUN_QUESTS = [9, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1101, 1102, 1103];
+    private const YUCUN_CARRY = 9410; // 9→10 需要 11200；给路上的战斗经验留出余量。
 
     public function __construct(private readonly BagService $bao)
     {
@@ -963,18 +965,11 @@ final class QuestService
     private function faJiangLi(int $playerId, array $q): ?string
     {
         $wen = '';
-        $jing = (int) ($q['reward_exp'] ?? 0);
-        if ($jing > 0) {
-            $fa = $this->bao->faJingYanXian($playerId, (string) $jing, 1, true);
-            if (!$fa['ok']) {
-                return null;
-            }
-            $this->jiDeng($playerId, $fa);
-            $wen .= '经验+' . $jing . '<br/>';
-            if ((int) $fa['up'] > 0) {
-                $wen .= '升级了，你目前为' . (int) $fa['up'] . '级！<br/>';
-            }
+        $jing = $this->faRenWuJingYan($playerId, $q, false);
+        if ($jing === null) {
+            return null;
         }
+        $wen .= $jing;
         $yin = (int) ($q['reward_silver'] ?? 0);
         if ($yin > 0 && !$this->bao->faYinLiang($playerId, (string) $yin)) {
             return null;
@@ -1005,18 +1000,9 @@ final class QuestService
     /** @param array<string,mixed> $q */
     private function faJie(int $playerId, array $q): ?string
     {
-        $wen = '';
-        $jing = (int) ($q['accept_exp'] ?? 0);
-        if ($jing > 0) {
-            $fa = $this->bao->faJingYanXian($playerId, (string) $jing, 1, true);
-            if (!$fa['ok']) {
-                return null;
-            }
-            $this->jiDeng($playerId, $fa);
-            $wen .= '经验+' . $jing . '<br/>';
-            if ((int) $fa['up'] > 0) {
-                $wen .= '升级了，你目前为' . (int) $fa['up'] . '级！<br/>';
-            }
+        $wen = $this->faRenWuJingYan($playerId, $q, true);
+        if ($wen === null) {
+            return null;
         }
         $yin = (int) ($q['accept_silver'] ?? 0);
         if ($yin > 0) {
@@ -1028,6 +1014,34 @@ final class QuestService
         $lie = $this->faQing($playerId, (string) ($q['accept_items'] ?? ''), 'quest:' . (int) $q['id']);
 
         return $lie === null ? null : $wen . $lie;
+    }
+
+    /** 发实际奖励并显示入账经验；船夫的接取经验合并到交票时发。 */
+    private function faRenWuJingYan(int $playerId, array $q, bool $jie): ?string
+    {
+        $id = (int) $q['id'];
+        $jing = (int) ($q[$jie ? 'accept_exp' : 'reward_exp'] ?? 0);
+        $muBiao = !$jie && in_array($id, [1006, 1007], true) ? 9 : 0;
+        if ($id === 1008) {
+            if ($jie) {
+                return '';
+            }
+            $fa = $this->bao->faJingYanJieDuan($playerId, 0, 10, 10, 0);
+        } elseif ($jing <= 0 && $muBiao === 0) {
+            return '';
+        } elseif (in_array($id, self::YUCUN_QUESTS, true)) {
+            $fa = $this->bao->faJingYanJieDuan($playerId, $jing, $muBiao, 9, self::YUCUN_CARRY);
+        } else {
+            $fa = $this->bao->faJingYanXian($playerId, (string) $jing, 1, true);
+        }
+        if (!$fa['ok']) {
+            return null;
+        }
+        $this->jiDeng($playerId, $fa);
+        $granted = (string) ($fa['granted'] ?? $jing);
+
+        return ($granted !== '0' ? '经验+' . $granted . '<br/>' : '')
+            . ($fa['up'] > 0 ? '升级了，你目前为' . $fa['up'] . '级！<br/>' : '');
     }
 
     /** 放不下时返回 null，调用方回滚。 */

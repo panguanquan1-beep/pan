@@ -56,13 +56,18 @@ class QuestTravel
      */
     public static function get($quest)
     {
-        if (!is_array($quest) || !isset($quest['quick_dtx']) || !isset($quest['quick_dty']) || !isset($quest['quick_fee'])) {
+        if (!is_array($quest)) {
             return null;
+        }
+        // 小兰的旧任务定义没有快传字段；欢欢在潮水洞穴(1,2)，不要传去普通小海龟所在格。
+        if ((int)($quest['id'] ?? 0) === 1101) {
+            return self::locationExists(0, 15) ? array('dtx' => 0, 'dty' => 15, 'fee' => 100) : null;
         }
         // 1039 已改为在回春药店交仙露；旧数据还留着去仙泉的快速前往，不能再用。
         if (isset($quest['id']) && (int)$quest['id'] === 1039) return null;
 
-        if ($quest['quick_dtx'] === null || $quest['quick_dty'] === null || $quest['quick_dtx'] === '' || $quest['quick_dty'] === '') {
+        if (!isset($quest['quick_dtx'], $quest['quick_dty'], $quest['quick_fee'])
+            || $quest['quick_dtx'] === '' || $quest['quick_dty'] === '') {
             return null;
         }
 
