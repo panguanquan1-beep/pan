@@ -346,6 +346,22 @@ class QuestDb
         return $o;
     }
 
+    /** 同一个 NPC 有后续主线时判断能否继续，兼容交完上一环时已自动接取。 */
+    public static function canContinueMainlineAt($pid, $level, $npcId, $qid)
+    {
+        $q = self::def($qid);
+        $nextId = (int)($q['next_id'] ?? 0);
+        if ($nextId <= 0 || (self::state($pid, $qid)['state'] ?? '') !== 'done') return false;
+        $next = self::def($nextId);
+        if (!$next || (int)$next['giver_npc'] !== (int)$npcId || !self::isMainlineKind($next)) return false;
+        $state = self::state($pid, $nextId);
+        if ($state) return $state['state'] === 'active';
+        foreach (self::availableAt($pid, $level, $npcId) as $candidate) {
+            if ((int)$candidate['id'] === $nextId) return true;
+        }
+        return false;
+    }
+
     /** 接受（参考：点开任务即接） */
     public static function accept($pid, $qid, $level)
     {
@@ -686,7 +702,7 @@ class QuestDb
     public static function hasSkill($pid, $jnid)
     {
         $pid = (int)$pid; $jnid = (int)$jnid;
-        if ($pid <= 10000000 || $jnid <= 0) return false;
+        if (!\Hxxy\Player\IdService::isValidPlayerId($pid) || $jnid <= 0) return false;
         $c = ItemDb::conn();
         $st = $c->prepare("SELECT 1 FROM xy_player_jnn WHERE wjid=? AND jnid=? LIMIT 1");
         if (!$st) return false;

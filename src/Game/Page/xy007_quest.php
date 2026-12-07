@@ -322,8 +322,11 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
         1472=>1,
         1476=>1
     );
-    $__needContinue = function ($qid) use (&$__chainContinue, $wjid, $__lv, $__nid) {
+    $__yuFu = (int)$__pos[0] === 0 && (int)$__pos[1] === 2 && in_array((int)$npcc, array(4, 30309), true);
+    $__needContinue = function ($qid) use (&$__chainContinue, $wjid, $__lv, $__nid, $__yuFu) {
         $qid = (int)$qid;
+        // 渔夫处交完后，下一环可能已自动接取，不再出现在「可接任务」里。
+        if ($__yuFu && QuestDb::canContinueMainlineAt($wjid, $__lv, $__nid, $qid)) return true;
         if ($qid === 1001 || isset($__chainContinue[$qid])) {
             return QuestDb::availableAt($wjid, $__lv, $__nid) ? true : false;
         }
