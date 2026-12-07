@@ -736,7 +736,7 @@ final class QuestService
         if ($lei !== '主线' && $lei !== '关键') {
             return '';
         }
-        // 大螃蟹留给下一次点渔夫时接取，上一环只结算自己的奖励。
+        // 大螃蟹留给发布 NPC 的接取页，上一环只结算自己的奖励。
         if (YucunCrab::isBoss($n)) {
             return '';
         }

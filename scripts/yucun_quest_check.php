@@ -65,9 +65,9 @@ $db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_ref,min_level,a
     (1102,'支线',NULL,'talk','8',1,0,1200),
     (1010,'主线',NULL,'none','',1,0,1500)");
 $db->exec("INSERT INTO item_def VALUES (9402,'船票')");
-$db->exec("INSERT INTO monster_def VALUES (336,'潮水螃蟹'),(445,'【大螃蟹】')");
-$db->exec("UPDATE quest_def SET giver_npc=30309, area='东海渔村', descr='', done_text='' WHERE id IN (1002,1003)");
-$db->exec("UPDATE quest_def SET in_menu=1, name='潮水螃蟹', reward_exp=0 WHERE id=1002");
+$db->exec("INSERT INTO monster_def VALUES (336,'潮水螃蟹'),(445,'【大螃蟹】'),(90001,'螃蟹')");
+$db->exec("UPDATE quest_def SET giver_npc=1390, area='东海渔村', descr='', done_text='' WHERE id IN (1002,1003)");
+$db->exec("UPDATE quest_def SET in_menu=1, name='螃蟹泛滥', reward_exp=0 WHERE id=1002");
 $db->exec("UPDATE quest_def SET name='大螃蟹' WHERE id=1003");
 $db->exec("UPDATE quest_def SET giver_npc=1393, area='东海渔村', name='坐船去长安', descr='', done_text='' WHERE id=1008");
 
@@ -128,23 +128,31 @@ $addPlayer(10005, 5, 0);
 $crabState = static function (int $id) use ($db): mixed {
     return $db->query('SELECT state FROM player_quest WHERE player_id=10005 AND quest_id=' . $id)->fetchColumn();
 };
-$quest->jiShaNei(10005, [336]);
-check($quest->jiaoSha(10005) === '' && $crabState(1002) === 'active', '打完潮水螃蟹先记进度，回渔夫处交任务');
-
 // 旧 NPC 页面通过 mysqli 查任务；夹具用同一 PDO 临时表提供这部分只读数据。
 class QuestDb
 {
     public static PDO $db;
 
     public static function npcAt($npc, $x, $y): int { return (int)$npc; }
-    public static function rows2name($npc): string { return (int)$npc === 1393 ? '码头船夫' : '强壮的渔夫'; }
+    public static function rows2name($npc): string { return self::npcName($npc); }
+    public static function npcName($npc): string
+    {
+        return match ((int)$npc) { 1390 => '村长', 1393 => '码头船夫', default => '强壮的渔夫' };
+    }
+    public static function def($id): ?array
+    {
+        $st = self::$db->prepare('SELECT * FROM quest_def WHERE id=?');
+        $st->execute([$id]);
+        return $st->fetch() ?: null;
+    }
     public static function level($pid): int { return 5; }
     public static function talkPending($pid, $npc): ?array { return null; }
     public static function sub($text, $name): string { return $text; }
     public static function talkPageView($text, $id, $kind): array { return ['text' => $text, 'last' => true]; }
     public static function canContinueMainlineAt($pid, $level, $npc, $qid): bool
     {
-        return (int)$qid === 1002 && (bool)self::availableAt($pid, $level, $npc);
+        $next = (int)(self::def($qid)['next_id'] ?? 0);
+        return in_array($next, array_map('intval', array_column(self::availableAt($pid, $level, $npc), 'id')), true);
     }
 
     public static function completableAt($pid, $npc): array
@@ -162,10 +170,11 @@ class QuestDb
 
     public static function availableAt($pid, $level, $npc): array
     {
-        $st = self::$db->prepare("SELECT q.* FROM quest_def q JOIN quest_def pre ON pre.next_id=q.id
-            JOIN player_quest p ON p.quest_id=pre.id AND p.state='done'
-            WHERE q.giver_npc=? AND p.player_id=?");
-        $st->execute([$npc, $pid]);
+        $st = self::$db->prepare("SELECT q.* FROM quest_def q LEFT JOIN quest_def pre ON pre.next_id=q.id
+            LEFT JOIN player_quest p ON p.quest_id=pre.id AND p.player_id=?
+            LEFT JOIN player_quest own ON own.quest_id=q.id AND own.player_id=?
+            WHERE q.giver_npc=? AND own.quest_id IS NULL AND (p.state='done' OR (pre.id IS NULL AND q.in_menu=1))");
+        $st->execute([$pid, $pid, $npc]);
         return $st->fetchAll();
     }
 }
@@ -174,28 +183,46 @@ class Zhuanzhi39
     public static function handleNpc($pid, $npc, $nid): ?string { return null; }
 }
 function pv_info($pid): array { return ['玩家名字' => '测试角色']; }
-function pv_pos($pid): string { return '0,2'; }
+function pv_pos($pid): string { return $GLOBALS['fixturePos']; }
 
 QuestDb::$db = $db;
 $npcPage = static function (int $pid, int $npcc): string {
     global $wjid, $a1;
     $wjid = $pid;
     $a1 = 'fixture';
+    $GLOBALS['fixturePos'] = match ($npcc) { 1390 => '0,1', 1393 => '0,6', default => '0,2' };
     ob_start();
     require dirname(__DIR__) . '/src/Game/Page/xy007_quest.php';
     return ob_get_clean();
 };
 $here = getcwd();
 chdir(dirname(__DIR__) . '/src/Game');
-$turnIn = $npcPage(10005, 30309);
+check($npcPage(10005, 30309) === '' && $crabState(1002) === false, '强壮的渔夫不发布村长的螃蟹任务');
+$npcPage(10005, 1390);
+check($crabState(1002) === 'active', '村长发布螃蟹泛滥');
+$quest->jiShaNei(10005, [336]);
+check($quest->jiaoSha(10005) === '' && $npcPage(10005, 30309) === '' && $crabState(1002) === 'active',
+    '打完潮水螃蟹先记进度，只能回村长处交任务');
+$turnIn = $npcPage(10005, 1390);
 check($crabState(1002) === 'done' && $crabState(1003) === false
-    && str_contains($turnIn, '完成任务【潮水螃蟹】') && str_contains($turnIn, '>继续</a>')
+    && str_contains($turnIn, '完成任务【螃蟹泛滥】') && str_contains($turnIn, '>继续</a>')
     && !str_contains($turnIn, '大螃蟹'), '潮水螃蟹交任务页有继续，不包含大螃蟹接取内容');
 check($quest->jiShaNei(10005, [445]) === '' && $crabState(1003) === false, '打大螃蟹不会跳过接任务页');
-$acceptBoss = $npcPage(10005, 30309);
+$acceptBoss = $npcPage(10005, 1390);
 check(str_contains($acceptBoss, '任务已接取，去未知巢穴挑战【大螃蟹】')
-    && !str_contains($acceptBoss, '潮水螃蟹') && $crabState(1003) === 'active'
+    && !str_contains($acceptBoss, '螃蟹泛滥') && $crabState(1003) === 'active'
     && str_contains($quest->jiShaNei(10005, [445]), '大螃蟹'), '下一页接取后才能推进大螃蟹任务');
+
+$addPlayer(10010, 5, 0);
+$db->exec("UPDATE quest_def SET goal_ref='90001' WHERE id=1002");
+$db->exec("UPDATE quest_def SET giver_npc=30309 WHERE id=1003");
+$npcPage(10010, 1390);
+$quest->jiShaNei(10010, [90001]);
+check($quest->jiaoSha(10010) === '', '沿用螃蟹泛滥任务名的配置也在村长处手动交付');
+$otherNpc = $npcPage(10010, 1390);
+check(str_contains($otherNpc, '下一步：去找强壮的渔夫。') && !str_contains($otherNpc, '>继续</a>')
+    && !str_contains($otherNpc, '大螃蟹') && str_contains($npcPage(10010, 30309), '任务已接取，去未知巢穴挑战【大螃蟹】'),
+    '如果大螃蟹由另一位NPC发布，村长只提示去哪，仍在另一页接取');
 $addPlayer(10006, 10, 0);
 $active(10006, 1008);
 $db->exec('INSERT INTO player_item (player_id,item_id,qty) VALUES (10006,9402,1)');

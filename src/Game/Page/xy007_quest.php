@@ -527,11 +527,20 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 if ($__sailTurnIn && $__jiao->ok) {
                     echo iv_link('南城客栈（免费）', 20, 500) . "<br/>";
                 }
-                // 参考服：同一段对话未结束才显示「继续」（1001 初见后接 螃蟹泛滥，以及下方白名单）。
-                // 最后一页只给 返回NPC / 返回游戏；交完后需回场景再点 NPC 接下一环。
-                if ((!$__tideTurnIn || $__jiao->ok) && $__needContinue($__q['id'])) {
+                // 潮水螃蟹按任务定义交给村长；下一环也由当前 NPC 发布时才在此继续。
+                $__continueHere = $__tideTurnIn
+                    ? $__jiao->ok && QuestDb::canContinueMainlineAt($wjid, $__lv, $__nid, $__q['id'])
+                    : $__needContinue($__q['id']);
+                if ($__continueHere) {
                     echo iv_link('继续', 7, $npcc) . "<br/>";
                 } else {
+                    if ($__tideTurnIn && $__jiao->ok && !empty($__q['next_id'])) {
+                        $__next = QuestDb::def($__q['next_id']);
+                        $__nextNpc = (int)($__next['giver_npc'] ?? 0);
+                        if ($__nextNpc > 0 && $__nextNpc !== (int)$__nid) {
+                            echo '下一步：去找' . iv_h(QuestDb::npcName($__nextNpc)) . "。<br/>";
+                        }
+                    }
                     echo $__foot;
                 }
                 $__qHandled = true;
@@ -540,7 +549,7 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
         }
         // 别让这个 NPC 身上的其它进行中任务挡住大螃蟹的接取页。
         $__bossAvailable = false;
-        if (!$__qHandled && $__yuFu) {
+        if (!$__qHandled) {
             foreach ($__qa as $__candidate) {
                 if (\Hxxy\Module\Quest\YucunCrab::isBoss($__candidate)) {
                     $__qa = array($__candidate);
