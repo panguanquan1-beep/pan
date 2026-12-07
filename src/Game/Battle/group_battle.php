@@ -212,16 +212,16 @@ if (!function_exists('gb_encounter_intro')) {
                 '金刚' => $jg, '抗晕' => $anti,
             );
             if ($id === NpcStore::TUTORIAL_PIRATE && is_array($row)) {
-                // 更新前开打的海贼还在用旧攻值；只下调攻击，不回满血或清除战斗效果。
-                $cached = $iniFile->getCategory($section);
-                if (!is_array($cached)) {
-                    $cached = array();
-                }
-                foreach (array('攻击' => 'atk', 'max攻击' => 'atk', '魔攻' => 'matk', 'max魔攻' => 'matk',
-                    '冰攻' => 'ice_atk', '火攻' => 'fire_atk', '雷攻' => 'thunder_atk') as $field => $stat) {
-                    $cap = $row[$stat];
-                    $current = isset($cached[$field]) ? $cached[$field] : $cap;
-                    $sync[$field] = min(is_numeric($current) ? $current : $cap, $cap);
+                // 海岸上的海贼和宝箱旁边的是同一只。已经开打的下一动改回原来的攻防，当前血量不动。
+                foreach (array(
+                    '攻击' => 'atk', 'max攻击' => 'atk', '魔攻' => 'matk', 'max魔攻' => 'matk',
+                    '防御' => 'def', 'max防御' => 'def', '魔防' => 'mdef',
+                    '冰攻' => 'ice_atk', '火攻' => 'fire_atk', '雷攻' => 'thunder_atk',
+                    '冰防' => 'ice_def', '火防' => 'fire_def', '雷防' => 'thunder_def',
+                ) as $field => $stat) {
+                    if (array_key_exists($stat, $row)) {
+                        $sync[$field] = $row[$stat];
+                    }
                 }
             }
             $iniFile->updItem($section, $sync);

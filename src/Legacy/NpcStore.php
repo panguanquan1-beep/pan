@@ -22,22 +22,7 @@ class NpcStore
         $k = 'm' . (int)$id; if (array_key_exists($k, self::$c)) return self::$c[$k];
         $st = self::ku()->prepare("SELECT * FROM monster_def WHERE id=?"); $id = (int)$id;
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
-        $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
-        if ($id === self::TUTORIAL_PIRATE) {
-            // 大宝的新手试炼，共用普通海贼的单怪、群战和查看属性。海贼头子不受影响。
-            $row = array_replace(['name' => '*海贼', 'lv' => 5, 'exp' => 15, 'talk' => '啊~~~哒哒~~~哒~~~~'], $row ?? []);
-            foreach (['hp' => 120, 'maxhp' => 120, 'atk' => 10, 'atk_min' => 10, 'matk' => 8, 'matk_min' => 8,
-                'def' => 36, 'def_min' => 36, 'mdef' => 36,
-                'ice_atk' => 0, 'fire_atk' => 0, 'thunder_atk' => 0, 'ice_def' => 0, 'fire_def' => 0, 'thunder_def' => 0,
-                'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0] as $stat => $cap) {
-                $row[$stat] = min($row[$stat] ?? $cap, $cap);
-            }
-            $row['hp'] = min($row['hp'], $row['maxhp']);
-            foreach (['atk', 'matk', 'def'] as $stat) {
-                $row[$stat . '_min'] = min($row[$stat . '_min'], $row[$stat]);
-            }
-        }
-        return self::$c[$k] = $row;
+        return self::$c[$k] = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
     }
 
     public static function dialogue($id)
