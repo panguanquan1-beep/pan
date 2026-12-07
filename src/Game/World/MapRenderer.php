@@ -404,15 +404,12 @@ $promoBang = '';
     private static function exitLink($key, $exit, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
         static $map = array('up' => array(3, '上:', 2), 'down' => array(4, '下:', 8), 'left' => array(5, '左:', 4), 'right' => array(6, '右:', 6));
-        // 四方向各用一种绚丽色：上红、下橙、左黄、右绿
-        static $dirColor = array('up' => '#FF2010', 'down' => '#FF8A00', 'left' => '#E6B800', 'right' => '#00B33C');
         $lbl = self::exitLabel($key, $exit);
         $cmid++; $cdid[] = $cmid;
         if (isset($map[$key])) { $clj[] = $map[$key][0]; $npc[] = 0; $ak = " accesskey=\"{$map[$key][2]}\""; }
         else { $clj[] = 3; $npc[] = 'go_' . $key; $ak = ''; }
-        if (isset($dirColor[$key])) {
-            // 四个方向一律横排一行，只上色加粗，不做竖排
-            $lbl = '<span style="color:' . $dirColor[$key] . ';font-weight:bold;white-space:nowrap;">' . $lbl . '</span>';
+        if (isset($map[$key])) {
+            $lbl = '<font color=blue>' . $lbl . '</font>';
         }
         echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'$ak>{$lbl}</a><br/>";
 
