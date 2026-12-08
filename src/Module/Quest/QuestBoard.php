@@ -20,6 +20,20 @@ final class QuestBoard
         return \QuestDb::isMainlineKind($quest) || $quest['tag'] === '' || (int) $quest['in_menu'] !== 0;
     }
 
+    /** 已激活、还没领奖的副本。进度库连不上时任务页仍显示其它已接任务。 */
+    private static function dungeonQuests(int $pid): array
+    {
+        try {
+            $rows = \FubenAlign::acceptedQuestRows($pid);
+
+            return is_array($rows) ? $rows : [];
+        } catch (Throwable $e) {
+            error_log('dungeon quests: ' . $e->getMessage());
+
+            return [];
+        }
+    }
+
     /** 详情和跳转都沿用可接列表的等级、前置任务等条件。 */
     private static function availableDetail(int $pid, int $qid): ?array
     {
@@ -140,6 +154,9 @@ final class QuestBoard
                 $lv = \QuestDb::level($wjid);
                 \QuestDb::ensureCurrentMainline($wjid, $lv);
                 $active = \QuestDb::active($wjid); // accepted_at 正序，同一时刻按任务 ID 稳定排序
+                foreach (self::dungeonQuests((int) $wjid) as $q) {
+                    $active[] = $q;
+                }
                 $per = 20;
                 $pg = min(max(0, (int) $arg), intdiv(max(0, count($active) - 1), $per));
                 echo '[我的任务]<br/>';
@@ -148,6 +165,9 @@ final class QuestBoard
                 }
                 foreach (array_slice($active, $pg * $per, $per) as $i => $q) {
                     $title = \QuestDb::isMainlineKind($q) ? \QuestDb::progressLabel($q) : \QuestDb::title($q);
+                    if (!empty($q['fb_ready'])) {
+                        $title .= '（可领奖）';
+                    }
                     echo iv_link(($pg * $per + $i + 1) . '.' . iv_h($title), 750, 'rw_' . $q['id']) . '<br/>';
                 }
                 $nav = [];
@@ -190,6 +210,22 @@ final class QuestBoard
                 break;
             case 'rw':
             case 'wc':
+                if (str_starts_with((string) $arg, 'fb_')) {
+                    echo '[我的任务]<br/>';
+                    $hit = null;
+                    foreach (self::dungeonQuests((int) $wjid) as $row) {
+                        if ((string) $row['id'] === (string) $arg) {
+                            $hit = $row;
+                        }
+                    }
+                    if (!$hit) {
+                        echo '没有这个任务<br/>';
+                    } else {
+                        echo iv_h(\QuestDb::title($hit)) . '<br/>' . str_replace("\n", '<br/>', $qh((string) $hit['descr'])) . '<br/>';
+                    }
+                    echo iv_link('返回任务列表', 750, 'renwu') . '<br/>----------<br/>' . $back;
+                    break;
+                }
                 $q = \QuestDb::def($arg);
                 echo '[我的任务]<br/>';
                 if ($key === 'wc' && $q && (int) $q['giver_npc'] > 0) {

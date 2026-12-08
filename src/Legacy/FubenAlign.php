@@ -307,6 +307,133 @@ class FubenAlign
         return PlayerDb::get($pid, self::pkey($id, 'claimed'), '') === self::today();
     }
 
+    /** 激活链接收成任务名：【枉死城】(普通)副本激活 → 【枉死城】(普通)。 */
+    public static function questListName($row)
+    {
+        $s = isset($row['activate_label']) ? trim((string)$row['activate_label']) : '';
+        if ($s !== '') {
+            $s = str_replace(array('【每日】', '【副本】', '副本激活', '激活副本', '（每日）', '(每日)'), '', $s);
+            $s = str_replace(array('激活', '副本'), '', $s);
+            $s = trim($s, " \t\n\r\0\x0B　");
+            if ($s !== '') return $s;
+        }
+        if (!empty($row['bosses'])) {
+            $names = array();
+            foreach ($row['bosses'] as $def) {
+                if (empty($def[1])) continue;
+                $names[] = $def[1];
+                if (count($names) >= 3) break;
+            }
+            if ($names) return implode('、', $names);
+        }
+        return '副本';
+    }
+
+    /**
+     * 今日已激活、还没领奖的副本。任务页的已接列表用。
+     * 只挂在母本上的分图（有 share_kill、自己没有激活名）不单独占一条。
+     */
+    public static function acceptedQuestRows($pid)
+    {
+        $pid = (int)$pid;
+        $out = array();
+        if ($pid <= 0) return $out;
+        foreach (self::instances() as $id => $row) {
+            if ($id === 'ttt') continue;
+            $label = isset($row['activate_label']) ? trim((string)$row['activate_label']) : '';
+            if (!empty($row['share_kill']) && $label === '') continue;
+            if ($label === '' && empty($row['ok_text']) && empty($row['ok_lines']) && empty($row['bosses'])) continue;
+            if (!self::active($pid, $id) || self::claimed($pid, $id)) continue;
+            $out[] = self::questRow($pid, $id, $row, self::questListName($row));
+        }
+        if (self::loadIce() && IceTower::active($pid) && !IceTower::claimed($pid)) {
+            $lines = array('您已经成功激活该副本！');
+            $left = array();
+            $done = array();
+            foreach (IceTower::$BOSSES as $mid => $def) {
+                $nm = $def[1] . (empty($def[2]) ? '' : ('(' . $def[2] . ')'));
+                if (IceTower::bossDone($pid, $mid)) $done[] = $nm;
+                else $left[] = $nm;
+            }
+            if ($left) $lines[] = '未击杀：' . implode(' ', $left);
+            if ($done) $lines[] = '已击杀：' . implode(' ', $done);
+            $ready = IceTower::readyToClaim($pid);
+            if ($ready) $lines[] = '首领已清完，回入口领取奖励';
+            $out[] = array(
+                'id' => 'fb_bjt',
+                'kind' => '副本',
+                'name' => '【冰晶塔】',
+                'tag' => '',
+                'descr' => implode("\n", $lines),
+                'area' => '',
+                'goal_type' => 'none',
+                'goal_qty' => 1,
+                'giver_npc' => 0,
+                'fb_ready' => $ready ? 1 : 0,
+            );
+        }
+        return $out;
+    }
+
+    private static function questRow($pid, $id, $row, $name)
+    {
+        $lines = array();
+        $text = '';
+        if (!empty($row['already_text'])) $text = (string)$row['already_text'];
+        elseif (!empty($row['ok_text'])) $text = (string)$row['ok_text'];
+        $parts = $text === '' ? array() : explode(' / ', $text);
+        $hasBoss = !empty($row['bosses']) || !empty($row['kill_need']);
+        if ($parts) {
+            if ($hasBoss) {
+                $head = trim($parts[0]);
+                if ($head !== '') $lines[] = $head;
+            } else {
+                foreach ($parts as $part) {
+                    $part = trim($part);
+                    if ($part !== '') $lines[] = $part;
+                }
+            }
+        } elseif (!empty($row['ok_lines'])) {
+            foreach ($row['ok_lines'] as $line) {
+                $line = trim((string)$line);
+                if ($line !== '') $lines[] = $line;
+            }
+        }
+        if (!empty($row['kill_need'])) {
+            $n = (int)PlayerDb::get((int)$pid, self::pkey($id, 'kills'), '0');
+            $need = (int)$row['kill_need'];
+            if ($n > $need) $n = $need;
+            $lines[] = '击杀进度 ' . $n . '/' . $need;
+        } elseif (!empty($row['bosses'])) {
+            $store = self::killStore($id);
+            $left = array();
+            $done = array();
+            foreach ($row['bosses'] as $mid => $def) {
+                $nm = $def[1];
+                if (!empty($def[2])) $nm .= '(' . $def[2] . ')';
+                if (self::bossDone($pid, $store, $mid)) $done[] = $nm;
+                else $left[] = $nm;
+            }
+            if ($left) $lines[] = '未击杀：' . implode(' ', $left);
+            if ($done) $lines[] = '已击杀：' . implode(' ', $done);
+        }
+        $ready = self::readyToClaim($pid, $id);
+        if ($ready) $lines[] = '首领已清完，回入口领取奖励';
+        if (!$lines) $lines[] = '副本已激活';
+        return array(
+            'id' => 'fb_' . $id,
+            'kind' => '副本',
+            'name' => $name,
+            'tag' => '',
+            'descr' => implode("\n", $lines),
+            'area' => '',
+            'goal_type' => 'none',
+            'goal_qty' => 1,
+            'giver_npc' => 0,
+            'fb_ready' => $ready ? 1 : 0,
+        );
+    }
+
     private static function killedRaw($pid, $id)
     {
         self::sync($pid, $id);
