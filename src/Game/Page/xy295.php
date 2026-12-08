@@ -15,6 +15,9 @@ if ((int) $npcc === 0) {
 }
 $__rememberNext = function ($n) use ($__story) {
     $__story->updItem('开局', ['下一步' => (int) $n]);
+    if (class_exists('DbIniStore', false)) {
+        DbIniStore::flushAll();
+    }
 };
 
 if($npcc ==0){

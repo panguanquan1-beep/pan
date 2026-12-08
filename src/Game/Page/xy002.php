@@ -160,7 +160,14 @@ if ($storyDone) {
 }
 $jcok = (($jcmp >= 1) || $storyDone);
 if(!$storyDone && ($jcmz==""||!$jcok||$jcxb==0)){
+if ($iniFile->getItem('开局', '已取名') == '1' && trim((string) $jcmz) !== '' && (int) $jcxb === 0) {
+    $jcxb = 1;
+    $playerStateIni->updItem('玩家信息', ['性别' => 1]);
+}
 $__storyNext = (int) $iniFile->getItem('开局', '下一步');
+if ($iniFile->getItem('开局', '已取名') == '1' && $__storyNext <= 0) {
+    $__storyNext = 2;
+}
 if ($__storyNext > 0 && $iniFile->getItem('开局', '完成') != '1') {
     $npcc = $__storyNext;
     include("Page/xy295.php");

@@ -17,7 +17,7 @@ class PlayerStore
     {
         if (self::$disabled) return null;
         $key = DbIniStore::pathKey($path);
-        if (!preg_match('#(?:^|/)fqxy/ache/(\d{8,})/(zt|ztt|yl)\.ini$#', $key, $m)) return null;
+        if (!preg_match('#(?:^|/)fqxy/ache/(\d{5,})/(zt|ztt|yl)\.ini$#', $key, $m)) return null;
         return array((int)$m[1], $m[2]);
     }
 

@@ -457,7 +457,7 @@ class DbIniStore
                 }
             }
         }
-        if (preg_match('#^fqxy/ache/(\d{8,})$#', $key, $m)) {
+        if (preg_match('#^fqxy/ache/(\d{5,})$#', $key, $m)) {
             $pid = (int) $m[1];
             $del = $db->prepare('DELETE FROM player_state_kv WHERE player_id=?');
             if (!$del) {

@@ -56,25 +56,25 @@ if($_POST['submit']){
                     $iniFile->updItem('玩家信息', ['玩家名字' => $wjtake, '性别' => $wjsex]);
                     
                     include("./State/user_ini.php");
+                    $iniFile->updItem('开局', ['已取名' => '1', '下一步' => 2]);
+                    if (class_exists('DbIniStore', false)) {
+                        DbIniStore::flushAll();
+                    }
                     if ($iniFile->getItem('开局', '完成') == '1') {
                         $cmdd = 2;
                         $npcc = 0;
                         $iniFile->updItem('验证信息', ['cmid值' => 2]);
                         include("./State/jsini.php");
                         include("Page/xy002.php");
-                        include("./Table/pz01.php");
-                        exit;
+                        return;
                     }
                     $cmdd = 295;
-                    $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);    
-                    
+                    $iniFile->updItem('验证信息', ['cmid值' => $cmdd]);
                     $npcc = 0;
-                    
-                    // 释放锁，然后把原版代码交还给 xy295 剧情
-                    include("./State/jsini.php");
+                    // 不要 exit。退出会跳过本页链接登记，点「天兵下凡」会退回这张表。
+                    $GLOBALS['__kaiJuShown'] = true;
                     include("Page/xy295.php");
-                    include("./Table/pz01.php");
-                    exit;
+                    return;
                 } else {
                     echo "<font color=red>这个名字太火爆了换一个吧！！</font><br>";		
                 }
@@ -96,10 +96,12 @@ if ($showName === '') {
     $showName = reg_random_nickname();
 }
 
+include_once("./Front/helpers.php");
+$__regCmd = cmd_link(297, 0);
 echo "欢迎来到幻想西游，请先注册您的基本资料：<br><br>";
 ?>
 
-<form action="xy.php?uid=<?php echo $wjid; ?>&&cmd=<?php echo $cmid; ?>&&sid=<?php echo $a1; ?>" method="POST">
+<form action="xy.php?uid=<?php echo $wjid; ?>&&cmd=<?php echo $__regCmd; ?>&&sid=<?php echo $a1; ?>" method="POST">
     名字：<input type="text" name="wjtoke" value="<?php echo htmlspecialchars($showName, ENT_QUOTES, 'UTF-8'); ?>" style="width: 150px; border: 1px solid #999; height: 22px; line-height: 22px;">
     <input type="submit" name="randname" value="随机昵称">
     <br>

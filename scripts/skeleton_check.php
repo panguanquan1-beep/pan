@@ -170,6 +170,10 @@ expect(IdService::nextUid(IdService::START_UID) === IdService::START_UID + 1, '�
 expect(IdService::playerId(IdService::START_UID) === IdService::START_PLAYER_ID, '角色号与账号一一对应');
 expect(IdService::uidFromPlayerId(IdService::START_PLAYER_ID) === IdService::START_UID, '角色号能换回账号');
 expect(IdService::isValidPlayerId(IdService::START_PLAYER_ID), '起始角色号合法');
+class_exists('PlayerStore');
+$__wuQian = PlayerStore::match($play . '/ache/' . IdService::START_PLAYER_ID . '/zt.ini');
+expect(is_array($__wuQian) && (int) $__wuQian[0] === IdService::START_PLAYER_ID && $__wuQian[1] === 'zt', '五位数角色号的状态记在玩家库');
+expect(PlayerStore::match($play . '/ache/9999/zt.ini') === null, '不足五位的号码不记成角色状态');
 expect(!IdService::isValidPlayerId(IdService::START_PLAYER_ID - 1), '比起始号小的不是角色');
 $wu = PlayerItem::fromRow([
     'id' => 7,
