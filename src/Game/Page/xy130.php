@@ -113,30 +113,15 @@ $iniFile->updItem('怪物2号属性', ['初始' => '130']);//写入战斗页面
 
 
 
-//查询是否有出战宠物
+//查询是否有出战宠物。按宠物键找，跳过「初始」占位；缓存没有再看表。
 include("./State/cw_ini.php");
-$cwcz=($iniFile->getCategory('宠物出战状态'));
-$m=count($cwcz,0)-1; 
-if($m>=1){
-$cwczid1=($iniFile->getCategory('宠物id'));	
-foreach(array_keys($cwcz) as $key){
-$cwcz1[]=$cwcz[$key];
+$cwcz2=1;
+$cwidd='';
+class_exists('PetSystem');
+if (class_exists('PetSystem', false)) {
+$cwidd=(string)PetSystem::battleOutId($wjid, $iniFile);
+if ($cwidd!=='') $cwcz2=2;
 }
-foreach(array_keys($cwczid1) as $key){
-$cwcz3[]=$cwczid1[$key];
-}
-$i=-1;
-for($x=0;$x<=$m;$x++){	
-$i=$i+1;
-if($cwcz1[$i]==2){
-$cwidd=$cwcz3[$i];
-$cwcz2=2;	
-break;
-} 
-} 
-} else{
-$cwcz2=1;		
-} 
 //查询是否有出战宠物
 include("./State/npc_ini.php");
 $iniFile->updItem('怪物编号', ['初始' => $cwcz2]);//宠物出战状态

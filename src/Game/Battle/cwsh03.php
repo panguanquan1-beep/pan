@@ -52,6 +52,10 @@ include("./State/npc_ini.php");
 $iniFile->updItem('怪物编号', array('初始' => '3'));//宠物阵亡，生命归零下阵，不回满血
 include("./State/cw_ini.php");
 $iniFile->updItem('宠物出战状态', array($ztcwid => '1'));
+class_exists('PetSystem');
+if (class_exists('PetSystem', false) && isset($wjid)) {
+    PetSystem::markRest($wjid, $ztcwid);
+}
 }
 
 

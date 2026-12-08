@@ -16,6 +16,11 @@ if ($zsspd == 1) {
                 }
                 if ((string)$__k === $zbid) {
                     $iniFile->updItem('宠物出战状态', [$zbid => '2']);
+                    $__hp = $iniFile->getItem('宠物hp', $zbid);
+                    $__max = $iniFile->getItem('宠物maxhp', $zbid);
+                    if (($__hp === null || $__hp === '' || (float)$__hp <= 0) && (float)$__max > 0) {
+                        $iniFile->updItem('宠物hp', [$zbid => $__max]);
+                    }
                 } elseif ((string)$__v === '2') {
                     $iniFile->updItem('宠物出战状态', [(string)$__k => '1']);
                 }

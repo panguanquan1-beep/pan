@@ -185,8 +185,53 @@ ON DUPLICATE KEY UPDATE
             } else if ((string)$iniMr !== '' && (string)$iniMr !== $dbMr) {
                 $fields['cwmrjn'] = (string)$iniMr;
             }
+            $dbCz = ($row && isset($row['cwcz'])) ? (int)$row['cwcz'] : 1;
+            if ($dbCz !== 2 && $dbCz !== 3) $dbCz = 1;
+            $iniCz = (string)$ini->getItem('宠物出战状态', $petId);
+            if ($iniCz !== (string)$dbCz) {
+                $ini->updItem('宠物出战状态', array($petId => (string)$dbCz));
+            }
             if ($fields) self::saveFields($pid, $petId, $fields);
         }
+    }
+
+    /**
+     * 这场战斗该带哪只宠物。先看缓存里的出战标记，没有再看表。
+     * 表里是出战、缓存还停在休息时，把缓存改过来，战斗才能读到。
+     */
+    public static function battleOutId($pid, $ini = null)
+    {
+        $pid = (int)$pid;
+        if (!$ini) $ini = self::loadIni($pid);
+        $id = self::outPetId($ini);
+        if ($id !== '') return $id;
+        if ($pid <= 0) return '';
+        self::ensureSchema();
+        $rs = PlayerSqlCompat::query('select cwid,id from xy_player_cw where wjid=' . $pid . ' and cwcz=2 order by id limit 1');
+        $row = ($rs && function_exists('mysql_fetch_array')) ? mysql_fetch_array($rs) : false;
+        if (!$row) return '';
+        $cwid = isset($row['cwid']) ? (int)$row['cwid'] : (isset($row[0]) ? (int)$row[0] : 0);
+        $rid = isset($row['id']) ? (int)$row['id'] : (isset($row[1]) ? (int)$row[1] : 0);
+        if ($cwid <= 0 || $rid <= 0) return '';
+        $id = $cwid . '_' . $rid;
+        $ids = self::petIds($ini);
+        if (!in_array($id, $ids, true)) {
+            if (class_exists('DbIniStore', false)) DbIniStore::unlinkPath('ache/' . $pid . '/cw.ini');
+            $ini = self::loadIni($pid);
+            $again = self::outPetId($ini);
+            return $again !== '' ? $again : $id;
+        }
+        $ini->updItem('宠物出战状态', array($id => '2'));
+        return $id;
+    }
+
+    /** 宠物阵亡或收回时，把表里的出战标记清掉，避免下一场又被带上。 */
+    public static function markRest($pid, $petId)
+    {
+        $rid = self::rowId($petId);
+        if ($rid <= 0) return;
+        self::ensureSchema();
+        PlayerSqlCompat::query('update xy_player_cw set cwcz=1 where wjid=' . (int)$pid . ' and id=' . $rid);
     }
 
     public static function petIds($ini)

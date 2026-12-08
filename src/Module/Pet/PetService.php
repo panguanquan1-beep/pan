@@ -261,7 +261,7 @@ final class PetService
         }
     }
 
-    /** 放出一只。已经有别的宠物出战时不切换。 */
+    /** 放出一只。已经有别的宠物出战时换成这一只。 */
     public function chuZhan(int $playerId, string $chongId): ChongJieguo
     {
         $hang = $this->hangHao($chongId);
@@ -280,15 +280,13 @@ final class PetService
             $suo->execute([$playerId]);
             $lie = $suo->fetchAll();
             $zhe = null;
-            $yiYou = false;
             foreach ($lie as $row) {
                 if (!is_array($row)) {
                     continue;
                 }
                 if ((int) $row['id'] === $hang) {
                     $zhe = $row;
-                } elseif ((int) $row['cwcz'] === 2) {
-                    $yiYou = true;
+                    break;
                 }
             }
             if ($zhe === null || (int) $zhe['cwid'] . '_' . (int) $zhe['id'] !== $chongId) {
@@ -296,16 +294,7 @@ final class PetService
 
                 return $this->kong('出战宠物有误！！请联系GM解决此问题');
             }
-            if ((int) $zhe['cwcz'] === 2) {
-                $this->bao->tiJiaoWu();
-
-                return $this->kong('这只宠物已经在出战。');
-            }
-            if ($yiYou) {
-                $this->bao->cheHuiWu();
-
-                return $this->kong('你放出的宠物不能超过1个');
-            }
+            $db->prepare('UPDATE xy_player_cw SET cwcz = 1 WHERE wjid = ? AND id <> ?')->execute([$playerId, $hang]);
             $db->prepare('UPDATE xy_player_cw SET cwcz = 2 WHERE wjid = ? AND id = ?')->execute([$playerId, $hang]);
             $this->bao->tiJiaoWu();
 

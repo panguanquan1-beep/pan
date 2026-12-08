@@ -491,7 +491,7 @@ class PlayerDb
 
     /**
      * 飞升丹能不能用。空字符串表示可以。拒绝时不消耗丹药。
-     * 109：未转生、上限已经到 99。119：上限已经到 109。
+     * 109：上限或人物等级已经到 99。119：上限已经到 109。
      */
     public static function levelCapPillDeny($pid, $to)
     {
@@ -500,7 +500,7 @@ class PlayerDb
         if ($to !== 109 && $to !== 119) return '这颗丹药暂时不能使用！';
         $cap = self::levelCap($pid);
         if ($cap >= $to) return '你的等级上限已经解开到' . $cap . '级，不必再用这颗丹药！';
-        if ($to === 109 && $cap < 99) return '等级上限还没到99级，现在用不了天道飞升丹！';
+        if ($to === 109 && $cap < 99 && self::shownLevel($pid) < 99) return '等级上限还没到99级，现在用不了天道飞升丹！';
         if ($to === 119 && $cap < 109) return '需要先把等级上限解开到109级，才能使用渡厄丹！';
         return '';
     }
@@ -509,8 +509,48 @@ class PlayerDb
     public static function raiseLevelCap($pid, $to)
     {
         if (self::levelCapPillDeny($pid, $to) !== '') return false;
-        self::set((int)$pid, 'level_cap', (string)(int)$to);
-        return self::levelCap($pid) >= (int)$to;
+        $to = (int)$to;
+        $pid = (int)$pid;
+        self::set($pid, 'level_cap', (string)$to);
+        if (self::levelCap($pid) < $to) return false;
+        self::writeOpenedCap($pid, $to);
+        return true;
+    }
+
+    /** 人物当前等级。角色表、旧等级和状态页取最高的一份。 */
+    private static function shownLevel($pid)
+    {
+        $pid = (int)$pid;
+        $lv = 0;
+        $ch = self::char($pid);
+        if ($ch && isset($ch['level'])) $lv = (int)$ch['level'];
+        $st = self::q('SELECT dj FROM all_zt WHERE wjid=? LIMIT 1', 'i', array($pid));
+        if ($st) {
+            $r = $st->get_result()->fetch_assoc();
+            $st->close();
+            if ($r && (int)$r['dj'] > $lv) $lv = (int)$r['dj'];
+        }
+        $ini = self::openZtIni($pid);
+        if ($ini) {
+            $n = (int)$ini->getItem('玩家信息', '等级');
+            if ($n > $lv) $lv = $n;
+        }
+        return $lv;
+    }
+
+    /** 战斗页读的解封档。丹药解开后写成 109 或 119，不再留着默认的 159。 */
+    private static function writeOpenedCap($pid, $to)
+    {
+        if (!class_exists('iniFile', false)) class_exists('iniFile');
+        if (!class_exists('iniFile', false)) return;
+        if (!class_exists('DbIniStore', false)) class_exists('DbIniStore');
+        $file = 'ache/' . (int)$pid . '/jfdj.ini';
+        if (class_exists('DbIniStore', false) && !DbIniStore::fileExists($file)) {
+            DbIniStore::filePutContents($file, "[玩家等级上限]\n上限=" . (int)$to . "\n");
+            return;
+        }
+        $ini = new iniFile($file);
+        $ini->updItem('玩家等级上限', array('上限' => (int)$to));
     }
 
     /**

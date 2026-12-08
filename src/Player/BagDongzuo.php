@@ -1524,6 +1524,9 @@ trait BagDongzuo
 
     private function dengjiDing(int $playerId): int
     {
+        if (class_exists('PlayerDb')) {
+            return (int) \PlayerDb::levelCap($playerId);
+        }
         $cha = $this->youxi->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ?');
         $cha->execute([$playerId, 'zhuanzhi']);
         $v = $cha->fetchColumn();

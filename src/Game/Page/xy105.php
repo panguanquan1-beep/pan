@@ -11,29 +11,14 @@ $ininalock2=$wjid."_lock".".txt";//对方的id锁
 include("./State/ozsini.php");
 if($zsspd==1&&$zsspd2==1){
 
-//查询是否有出战宠物
+//查询是否有出战宠物。按宠物键找，跳过「初始」占位；缓存没有再看表。
 include("./State/cw_ini.php");
-$ncwcz=($iniFile->getCategory('宠物出战状态'));
-$m=count($ncwcz,0)-1; 
-if($m>=1){
-$ncwczid1=($iniFile->getCategory('宠物id'));	
-foreach(array_keys($ncwcz) as $key){
-$ncwcz1[]=$ncwcz[$key];
-}
-foreach(array_keys($ncwczid1) as $key){
-$ncwcz3[]=$ncwczid1[$key];
-}
-$i=-1;
-for($x=0;$x<=$m;$x++){	
-$i=$i+1;
-if($ncwcz1[$i]==2){
-$ncwidd=$ncwcz3[$i];
-$ncwcz2=2;	
-break;
-} 
-} 
-} else{
-$ncwcz2=1;		
+$ncwcz2=1;
+$ncwidd='';
+class_exists('PetSystem');
+if (class_exists('PetSystem', false)) {
+$ncwidd=(string)PetSystem::battleOutId($wjid, $iniFile);
+if ($ncwidd!=='') $ncwcz2=2;
 } 
 
 if($ncwcz2==2){

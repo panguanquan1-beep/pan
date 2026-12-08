@@ -140,30 +140,15 @@ $iniFile->updItem('战斗令牌', ['值' => $__zhanLing]);
 // 参考服战斗开始页不显示怪物台词（docs/战斗页参考/01_战斗开始.html）
 // echo "<font color=black>$nname:$ntake</font>"."<br>";
 //第一次战斗宠物id写入
-//查询是否有出战宠物
+//查询是否有出战宠物。按宠物键找，跳过「初始」占位；缓存没有再看表。
 include("./State/cw_ini.php");
-$cwcz=($iniFile->getCategory('宠物出战状态'));
-$m=count($cwcz,0)-1; 
-if($m>=1){
-$cwczid1=($iniFile->getCategory('宠物id'));	
-foreach(array_keys($cwcz) as $key){
-$cwcz1[]=$cwcz[$key];
+$cwcz2=1;
+$cwidd='';
+class_exists('PetSystem');
+if (class_exists('PetSystem', false)) {
+$cwidd=(string)PetSystem::battleOutId($wjid, $iniFile);
+if ($cwidd!=='') $cwcz2=2;
 }
-foreach(array_keys($cwczid1) as $key){
-$cwcz3[]=$cwczid1[$key];
-}
-$i=-1;
-for($x=0;$x<=$m;$x++){	
-$i=$i+1;
-if($cwcz1[$i]==2){
-$cwidd=$cwcz3[$i];
-$cwcz2=2;	
-break;
-} 
-} 
-} else{
-$cwcz2=1;		
-} 
 //查询是否有出战宠物
 include("./State/npc_ini.php");
 $iniFile->updItem('怪物编号', ['初始' => $cwcz2]);//宠物出战状态
@@ -205,6 +190,11 @@ $zbid=$cwidd;
 include("./State/cw_ini.php");
 $cww01=($iniFile->getItem('宠物名字',$zbid));
 $cww02=($iniFile->getItem('宠物hp',$zbid));
+$__cwMaxHp=($iniFile->getItem('宠物maxhp',$zbid));
+if (($cww02===null || $cww02==='' || (float)$cww02<=0) && (float)$__cwMaxHp>0) {
+$cww02=$__cwMaxHp;
+$iniFile->updItem('宠物hp', array($zbid => $__cwMaxHp));
+}
 $zbid=$cwidd;
 include("./Battle/cwztt.php");
 $cww03=$cwxx1[血];

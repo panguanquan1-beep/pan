@@ -34,11 +34,13 @@ $jfdj=$wjjfdj;
 } else{
 }
 
-// 79 转职等级上限：zhuanzhi<2 封顶 79，zhuanzhi>=2 封顶 99（战斗经验走本文件）
+// 转职封顶 79/99。天道飞升丹、渡厄丹写入的 109/119 从这里生效。
+// 179/199/220 那档更高的旧解封仍保留，不会被丹药压回去。
 if (isset($wjid)) {
     class_exists('PlayerDb');
-    $__zzCap = PlayerDb::levelCap($wjid);
-    if (!isset($jfdj) || (int)$jfdj > $__zzCap) $jfdj = $__zzCap;
+    $__zzCap = (int)PlayerDb::levelCap($wjid);
+    $__legacy = isset($jfdj) ? (int)$jfdj : 0;
+    if ($__legacy <= 159 || $__zzCap > $__legacy) $jfdj = $__zzCap;
 }
 
 ?>

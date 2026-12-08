@@ -161,6 +161,11 @@ final class BattleService
             }
             if ((int) $jing['up'] > 0) {
                 $jingHtml .= '恭喜你！升级了（目前等级：' . (int) $jing['up'] . '级）<br/>';
+            } elseif ((int) ($jing['level'] ?? 0) > 0 && class_exists('PlayerDb')) {
+                $cap = (int) \PlayerDb::levelCap($playerId);
+                if ($cap > 0 && (int) $jing['level'] >= $cap) {
+                    $jingHtml .= '当前等级已达到目前未解封等级' . $cap . '级（无法获得经验）<br/>';
+                }
             }
             $diaoHtml = '';
             $renWu = new \Hxxy\Module\Quest\QuestService($this->bao);

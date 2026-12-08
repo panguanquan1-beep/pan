@@ -32,7 +32,13 @@ $jfdj=$wjjfdj;
 } else{
 }
 
-
+// 跟人物同一套解封：默认 159 换成丹药解开的上限，已解开的 199/220/300 不动。
+if (isset($wjid)) {
+    class_exists('PlayerDb');
+    $__zzCap = (int)PlayerDb::levelCap($wjid);
+    $__legacy = isset($jfdj) ? (int)$jfdj : 0;
+    if ($__legacy <= 159 || $__zzCap > $__legacy) $jfdj = $__zzCap;
+}
 
 ?>
 
