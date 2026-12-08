@@ -58,6 +58,10 @@ class ItemDb
             self::ensureBookCategory();
             self::ensureBigQtyColumns();
             self::ensureTianGongBatch();
+            if (!class_exists('ItemUsePatch', false)) {
+                require_once __DIR__ . '/ItemUsePatch.php';
+            }
+            ItemUsePatch::ensure(self::$db);
         }
         return self::$db;
     }

@@ -670,6 +670,8 @@ $promoBang = '';
     class_exists('LevelGift');
 }
         LevelGift::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc, $playerLv);
+        class_exists('Zhuanzhi39');
+        Zhuanzhi39::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc, $playerLv);
         class_exists('Zhuanzhi79');
         Zhuanzhi79::renderBanner($wjid);
 

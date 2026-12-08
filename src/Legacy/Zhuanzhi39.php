@@ -286,9 +286,9 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
         // 场景顶栏「快速开始！」：免费传到本门 39 级转职师傅处
         if ($arg === 'zz39_qs') {
             if ($s !== 0 || self::zhuanzhi($pid) >= 1) return null;
+            if (self::levelOf($pid) < 39) return null;
             $i = self::info($pid);
-            if ((int)$i['等级'] < 39) return null;
-            $d = self::def($i['门派']);
+            $d = self::def(is_array($i) ? $i['门派'] : 0);
             return $d ? array((int)$d['master_dtx'], (int)$d['master_dty'], 0) : null;
         }
         if ($arg !== 'zz39') return null;
@@ -312,17 +312,34 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
         return $hua . self::back($full) . "<br/>" . self::game();
     }
 
+    /** 地图上看到的等级。角色表还没写到 39 时，以场景用的 zt.ini 为准。 */
+    private static function levelOf($pid)
+    {
+        $i = self::info($pid);
+        $lv = is_array($i) ? (int)$i['等级'] : 0;
+        if ($lv >= 39) return $lv;
+        $path = 'ache/' . (int)$pid . '/zt.ini';
+        if (!class_exists('DbIniStore') || !DbIniStore::isFile($path) || !class_exists('iniFile')) return $lv;
+        try {
+            $ini = new iniFile($path);
+            return max($lv, (int)$ini->getItem('玩家信息', '等级'));
+        } catch (Exception $e) {
+            return $lv;
+        }
+    }
+
     /** 场景顶栏：满 39 级且尚未转职时提示回师门（参考服红字+感叹号+快速开始） */
-    public static function renderBanner($pid, $a1, &$cmid, &$cdid, &$clj, &$npc)
+    public static function renderBanner($pid, $a1, &$cmid, &$cdid, &$clj, &$npc, $level = null)
     {
         $s = self::stage($pid);
-        $i = self::info($pid);
-        if ((int)$i['等级'] < 39 || self::zhuanzhi($pid) >= 1 || $s !== 0) return;
+        $lv = $level === null ? self::levelOf($pid) : max((int)$level, self::levelOf($pid));
+        if ($lv < 39 || self::zhuanzhi($pid) >= 1 || $s !== 0) return;
         class_exists('RefImg');
         $img = RefImg::tag('g1570_gth', '感叹号');
         echo '<font color="red">' . $img . '【重要】您已经达到39级可以回师门找师傅进行转职获得属性提升！（【十字街头张果老传送】龙宫：紫云公主，将军府：秦安，方寸山：云阳真人）</font>';
-        $def = null;
-        if (self::canStart($pid, $def) && $def) {
+        $i = self::info($pid);
+        $def = self::def(is_array($i) ? $i['门派'] : 0);
+        if ($def && $lv >= (int)$def['min_level']) {
             $cmid++;
             $cdid[] = $cmid;
             $clj[] = 313;
