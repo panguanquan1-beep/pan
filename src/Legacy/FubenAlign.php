@@ -812,8 +812,8 @@ class FubenAlign
         if ($dtx === 33 && $dty !== 90 && $dty !== 91) {
             return array('id' => 90141, 'name' => '幽魂', 'need' => 2);
         }
-        // 枉死城内图（不含枉死门）走动遇三只怨魂
-        if ($dtx === 47 && $dty !== 0) {
+        // 枉死城路上走动遇三只怨魂。怨崖、观刑台、轻生狱是首领站桩，不换成遭遇。
+        if ($dtx === 47 && $dty !== 0 && !self::wscBossDty($dty)) {
             return array('id' => 90203, 'name' => '怨魂', 'need' => 3);
         }
         // 白骨陵墓内图遇三只腐尸鬼；大墓室不打
@@ -3039,6 +3039,20 @@ class FubenAlign
         return $exits;
     }
 
+    /** 夜叉王、索命无常、鬼面判官所在格。普通和困难共用这三间。 */
+    public static function wscBossDty($dty)
+    {
+        $dty = (int)$dty;
+        foreach (array('wsc', 'wsc_h') as $id) {
+            $row = self::inst($id);
+            if (!$row || empty($row['bosses'])) continue;
+            foreach ($row['bosses'] as $def) {
+                if ((int)$def[0] === $dty) return true;
+            }
+        }
+        return false;
+    }
+
     public static function wscFixLoc(&$loc, $dty)
     {
         $dty = (int)$dty;
@@ -3080,7 +3094,7 @@ class FubenAlign
         } else {
             $loc['descr'] = '';
         }
-        if ($dty !== 0) {
+        if ($dty !== 0 && !self::wscBossDty($dty)) {
             $loc['descr'] = ($loc['descr'] === '' ? '' : ($loc['descr'] . "\n")) . '0秒后怨魂将会发起战斗！';
         }
         $loc['desc'] = $loc['descr'];
