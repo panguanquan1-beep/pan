@@ -11,29 +11,7 @@ say() {
 }
 
 is_game_root() {
-    [ -f "$1/src/autoload.php" ] && [ -d "$1/web" ]
-}
-
-need_git() {
-    if command -v git >/dev/null 2>&1; then
-        return 0
-    fi
-    say "正在安装 git…"
-    if [ "$(id -u)" -ne 0 ]; then
-        say "没有 git。请用 root 打开宝塔终端，再执行 gx。"
-        exit 1
-    fi
-    if command -v apt-get >/dev/null 2>&1; then
-        apt-get update -qq
-        apt-get install -y git
-    elif command -v dnf >/dev/null 2>&1; then
-        dnf install -y git
-    elif command -v yum >/dev/null 2>&1; then
-        yum install -y git
-    else
-        say "没有 git。请在宝塔软件商店安装 Git 后再执行 gx。"
-        exit 1
-    fi
+    [ -f "$1/src/autoload.php" ]
 }
 
 find_root() {
@@ -116,9 +94,8 @@ install_cmd() {
     done
 }
 
-need_git
 root=$(find_root) || {
-    say "没找到游戏目录。请先 cd 到能同时看见 src 和 web 的那一层，再执行 gx。"
+    say "没找到游戏目录。请先 cd 到能看见 src 的那一层，再执行 gx。"
     exit 1
 }
 
@@ -139,39 +116,116 @@ esac
 cd "$root"
 export GIT_TERMINAL_PROMPT=0
 
-old=""
-dirty=""
-if [ -e .git ]; then
-    old=$(git rev-parse --short HEAD 2>/dev/null || true)
-    if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-        dirty=1
-    fi
-else
-    git init -q
+MIRROR="https://ghfast.top/https://github.com/panguanquan1-beep/pan.git"
+ZIP_DIRECT="https://github.com/panguanquan1-beep/pan/archive/refs/heads/${BRANCH}.zip"
+ZIP_MIRROR="https://ghfast.top/https://github.com/panguanquan1-beep/pan/archive/refs/heads/${BRANCH}.zip"
+
+envbak=""
+if [ -f .env ]; then
+    envbak=$(mktemp)
+    cp .env "$envbak"
 fi
 
-if ! git remote get-url origin >/dev/null 2>&1; then
-    git remote add origin "$URL"
-fi
+restore_env() {
+    if [ -n "$envbak" ] && [ -f "$envbak" ]; then
+        cp "$envbak" "$root/.env"
+        rm -f "$envbak"
+    fi
+}
+
+apply_zip() {
+    if ! command -v unzip >/dev/null 2>&1; then
+        say "没有 unzip，无法解开更新包。"
+        return 1
+    fi
+    pack=$(mktemp -d)
+    got=0
+    for packurl in "$ZIP_DIRECT" "$ZIP_MIRROR"; do
+        say "正在下载更新包…"
+        if curl -fL --connect-timeout 15 --max-time 180 -o "$pack/src.zip" "$packurl"; then
+            got=1
+            break
+        fi
+        say "这个地址没下下来，换下一个。"
+    done
+    if [ "$got" -ne 1 ]; then
+        rm -rf "$pack"
+        return 1
+    fi
+    if ! unzip -q "$pack/src.zip" -d "$pack"; then
+        rm -rf "$pack"
+        return 1
+    fi
+    srcdir=$(find "$pack" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+    if [ -z "$srcdir" ] || [ ! -f "$srcdir/src/autoload.php" ]; then
+        rm -rf "$pack"
+        return 1
+    fi
+    cp -a "$srcdir"/. "$root"/
+    rm -rf "$pack"
+    return 0
+}
 
 say "正在更新 $root …"
-if ! git fetch origin "$BRANCH"; then
-    say "拉取失败。请确认这台服务器能访问 GitHub。"
+updated=0
+old=""
+dirty=""
+if command -v git >/dev/null 2>&1; then
+    made_git=0
+    if [ -e .git ]; then
+        old=$(git rev-parse --short HEAD 2>/dev/null || true)
+        if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            dirty=1
+        fi
+    else
+        git init -q
+        made_git=1
+    fi
+    if ! git remote get-url origin >/dev/null 2>&1; then
+        git remote add origin "$URL"
+    fi
+    if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin "$BRANCH"; then
+        updated=1
+    else
+        say "直连 GitHub 失败，改走镜像…"
+        if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch "$MIRROR" "$BRANCH"; then
+            updated=1
+        elif [ "$made_git" -eq 1 ]; then
+            rm -rf .git
+        fi
+    fi
+    if [ "$updated" -eq 1 ]; then
+        git checkout -f -B "$BRANCH" FETCH_HEAD >/dev/null
+    fi
+fi
+
+if [ "$updated" -ne 1 ]; then
+    if apply_zip; then
+        updated=2
+    fi
+fi
+
+restore_env
+
+if [ "$updated" -eq 0 ]; then
+    say "更新失败。这台服务器没有连上 GitHub，也没有连上镜像。"
     exit 1
 fi
 
-git checkout -f -B "$BRANCH" "origin/$BRANCH" >/dev/null
-new=$(git rev-parse --short HEAD)
-
-if [ -n "$old" ] && [ "$old" = "$new" ]; then
-    if [ -n "$dirty" ]; then
-        say "本地改过的程序文件已盖回最新（$new）。"
+if [ "$updated" -eq 1 ] && [ -e .git ]; then
+    new=$(git rev-parse --short HEAD)
+    if [ -n "$old" ] && [ "$old" = "$new" ]; then
+        if [ -n "$dirty" ]; then
+            say "本地改过的程序文件已盖回最新（$new）。"
+        else
+            say "已经是最新（$new）。"
+        fi
     else
-        say "已经是最新（$new）。"
+        say "已更新 ${old:-无} → $new"
+        git log -1 --pretty='%s'
     fi
 else
-    say "已更新 ${old:-无} → $new"
-    git log -1 --pretty='%s'
+    say "已用更新包覆盖程序文件。"
 fi
 
 install_cmd "$root/bin/gx"
