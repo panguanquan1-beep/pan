@@ -296,8 +296,9 @@ if (!function_exists('gb_encounter_intro')) {
                 '自愈' => $heal, '独立攻击' => $iatk, '独立防御' => $idef,
                 '金刚' => $jg, '抗晕' => $anti,
             );
-            if (is_array($row) && ($id === NpcStore::TUTORIAL_PIRATE || $id === NpcStore::CARGO_CHEST)) {
-                // 海贼用原来的攻防。？宝箱用压低后的攻防。当前血量不往上加。
+            $tuned = NpcStore::isTunedMonster($id);
+            if (is_array($row) && ($id === NpcStore::TUTORIAL_PIRATE || $id === NpcStore::CARGO_CHEST || $tuned)) {
+                // 海贼用原来的攻防。？宝箱和早期怪用压低后的攻防。当前血量不往上加。
                 foreach (array(
                     '攻击' => 'atk', 'max攻击' => 'atk', '魔攻' => 'matk', 'max魔攻' => 'matk',
                     '防御' => 'def', 'max防御' => 'def', '魔防' => 'mdef',
@@ -308,7 +309,7 @@ if (!function_exists('gb_encounter_intro')) {
                         $sync[$field] = $row[$stat];
                     }
                 }
-                if ($id === NpcStore::CARGO_CHEST && isset($row['maxhp'])) {
+                if (($id === NpcStore::CARGO_CHEST || $tuned) && isset($row['maxhp'])) {
                     $cached = $iniFile->getCategory($section);
                     if (!is_array($cached)) {
                         $cached = array();

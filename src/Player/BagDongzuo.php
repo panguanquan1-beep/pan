@@ -134,6 +134,7 @@ trait BagDongzuo
         if (!IdService::isValidPlayerId($playerId) || $rowId <= 0) {
             return new ItemXiang();
         }
+        \ItemDb::ensureTianGongBatch();
         $fromWh = isset($get['whfrom']) && (int) $get['whfrom'] === 726;
         $fromDep = isset($get['whfrom']) && (int) $get['whfrom'] === 727;
         $hang = $this->hang($playerId, $rowId, false);

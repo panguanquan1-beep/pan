@@ -57,8 +57,41 @@ class ItemDb
             self::$db = \Hxxy\Infrastructure\Db\Database::gameMysqli();
             self::ensureBookCategory();
             self::ensureBigQtyColumns();
+            self::ensureTianGongBatch();
         }
         return self::$db;
+    }
+
+    /**
+     * 天宫仙丹详情要出现「批量使用」。gx 不导 SQL，所以在这里把 batch_use 打开。
+     * 血、攻两种括号都认。
+     */
+    public static function ensureTianGongBatch()
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        if (self::$db === null) {
+            self::conn();
+            return;
+        }
+        $done = true;
+        if (!class_exists('PatchFlag', false)) {
+            $pf = __DIR__ . '/PatchFlag.php';
+            if (is_file($pf)) {
+                require_once $pf;
+            }
+        }
+        if (!class_exists('PatchFlag', false)) {
+            return;
+        }
+        $flag = 'item_tiangong_dan_batch';
+        if (PatchFlag::has(self::$db, $flag)) {
+            return;
+        }
+        @self::$db->query("UPDATE item_def SET batch_use=1 WHERE name LIKE '%天宫仙丹%'");
+        PatchFlag::set(self::$db, $flag);
     }
 
     public static function hasConn()

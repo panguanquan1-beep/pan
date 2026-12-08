@@ -335,6 +335,25 @@ check(is_array($tou) && (int)$tou['hp'] === 700 && (int)$tou['maxhp'] === 700 &&
 check(is_array($yatou) && $yatou['name'] === '野蛮丫头' && (int)$yatou['lv'] === 12 && (int)$yatou['hp'] === 800
     && (int)$yatou['atk'] === 786 && (int)$yatou['exp'] === 1200,
     '教训野蛮丫头用12级800血，不用怪物表里撞号的后期怪');
+$db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,matk,def,mdef,self_heal,ind_atk,exp) VALUES
+ (363,'后期野兔',4000,12800000,12800000,900000,900000,800000,800000,500000,400000,9000000),
+ (103,'后期小流氓',70,140000,140000,14770,14000,16000,16000,0,0,0),
+ (706,'后期飞贼',40,3000,3000,9754,9754,3775,3775,0,0,0)");
+$tu = NpcStore::combat(363);
+$liu = NpcStore::combat(103);
+$fei = NpcStore::combat(706);
+$shu = NpcStore::combat(150);
+check(is_array($tu) && $tu['name'] === '野兔' && (int)$tu['lv'] === 15 && (int)$tu['hp'] === 1200
+    && (int)$tu['atk'] === 998 && (int)$tu['self_heal'] === 0 && (int)$tu['ind_atk'] === 0,
+    '城南荒野野兔用15级1200血998攻，不用怪物表里的后期数值');
+check(is_array($liu) && $liu['name'] === '小流氓' && (int)$liu['lv'] <= 20 && (int)$liu['hp'] <= 2000 && (int)$liu['atk'] < 2000,
+    '街面小流氓不再用等级乘211的空模板');
+check(is_array($fei) && (int)$fei['hp'] === 2600 && (int)$fei['atk'] < 2000 && (int)$fei['lv'] === 20,
+    '教训飞贼收到20级，29级打得过');
+check(is_array($shu) && $shu['name'] === '大老鼠' && (int)$shu['hp'] === 200 && (int)$shu['atk'] === 268,
+    '大老鼠仍是5级200血');
+check(!NpcStore::isTunedMonster(337) && !NpcStore::isTunedMonster(338),
+    '海贼和海贼头子仍走原来的怪物表');
 $db->query('CREATE TEMPORARY TABLE npc_def (id INT PRIMARY KEY, legacy_id INT, name VARCHAR(40), page INT)');
 $db->query('CREATE TEMPORARY TABLE map_npc (dtx INT, dty INT, seq INT, npc_id INT, pos VARCHAR(20), UNIQUE KEY u (dtx,dty,seq))');
 $db->query('CREATE TEMPORARY TABLE map_patch_flag (k varchar(64) PRIMARY KEY, applied_at datetime)');
