@@ -40,6 +40,10 @@ class MapStore
         if (class_exists('QuestHeiyi', false)) {
             QuestHeiyi::ensureWailiuBoy();
         }
+        class_exists('DbSlim');
+        if (class_exists('DbSlim', false)) {
+            DbSlim::ensure();
+        }
         // 天宫补丁只在天宫区域执行，避免每次走路/刷景都跑 ensureHouse 和物品扫描
         if ((int)$dtx === 23) {
             class_exists('TiangongMap');

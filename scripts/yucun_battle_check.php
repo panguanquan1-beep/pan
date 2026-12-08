@@ -347,3 +347,52 @@ check(isset($shown[0]['name']) && $shown[0]['name'] === '小男孩' && (int)$sho
     && $inn === array(),
     '地图上没有记录时，两条歪柳巷也会画出小男孩');
 check(QuestHeiyi::wailiuBoyId() === 1488, '点小男孩交的是糖葫芦那个');
+$slimTables = [
+    'bak_monster_drop_punch_20261124', 'player_ini_kv', 'o_user_list', 'xy_player_table_map',
+    'xy_player_cw', 'cw10000044', 'game_state_store', 'game_state_kv',
+];
+foreach ($slimTables as $slimTable) {
+    $db->query("DROP TABLE IF EXISTS `$slimTable`");
+}
+try {
+    $db->query('CREATE TABLE bak_monster_drop_punch_20261124 (id INT)');
+    $db->query('CREATE TABLE player_ini_kv (player_id INT)');
+    $db->query("CREATE TABLE o_user_list (uid INT PRIMARY KEY, username VARCHAR(25), password VARCHAR(64))");
+    $db->query("INSERT INTO o_user_list VALUES (1,'keepme','x')");
+    $db->query('CREATE TABLE xy_player_table_map (legacy_prefix VARCHAR(32), shared_table VARCHAR(64), enabled TINYINT)');
+    $db->query("INSERT INTO xy_player_table_map VALUES ('cw','xy_player_cw',1)");
+    $db->query('CREATE TABLE xy_player_cw (id INT, cwid INT, cwmz TEXT, cwdj INT, cwxj INT, cwby INT, cwxb INT, cwcz INT, wjid BIGINT)');
+    $db->query('CREATE TABLE cw10000044 (id INT, cwid INT, cwmz TEXT, cwdj INT, cwxj INT, cwby INT, cwxb INT, cwcz INT)');
+    $db->query("INSERT INTO cw10000044 VALUES (1,10,'五行裂云兽',199,0,0,0,1)");
+    $db->query('CREATE TABLE game_state_store (path_hash CHAR(64) PRIMARY KEY, path_key VARCHAR(255))');
+    $db->query('CREATE TABLE game_state_kv (path_hash CHAR(64), section_name VARCHAR(20), field_name VARCHAR(20), field_value TEXT, seq INT)');
+    $db->query("INSERT INTO game_state_store VALUES ('abc','external:/www/server/phpmyadmin/phpmyadmin_x/ip/1.2.3.4.ini'),('def','fqxy/ache/10000001/user.ini')");
+    $db->query("INSERT INTO game_state_kv VALUES ('abc','玩家','','',0),('def','地图坐标','x','1',1)");
+    DbSlim::run($db);
+    $kept = $db->query("SELECT username FROM o_user_list WHERE uid=1")->fetch_assoc();
+    $pet = $db->query("SELECT cwmz, wjid FROM xy_player_cw WHERE id=1")->fetch_assoc();
+    $still = $db->query("SELECT field_value FROM game_state_kv WHERE path_hash='def'")->fetch_assoc();
+    $junk = $db->query("SELECT path_hash FROM game_state_store WHERE path_hash='abc'")->fetch_assoc();
+    $names = [];
+    $tr = $db->query('SHOW TABLES');
+    while ($row = $tr->fetch_row()) $names[] = $row[0];
+    check(is_array($kept) && $kept['username'] === 'keepme'
+        && is_array($pet) && (int)$pet['wjid'] === 10000044 && $pet['cwmz'] === '五行裂云兽'
+        && !in_array('cw10000044', $names, true)
+        && !in_array('bak_monster_drop_punch_20261124', $names, true)
+        && !in_array('player_ini_kv', $names, true)
+        && is_array($still) && $still['field_value'] === '1'
+        && !$junk,
+        '旧宠物表并进共享表，备份和空壳删掉，账号和玩家存档留下');
+    $db->query('DROP TABLE o_user_list');
+    $db->query('CREATE TABLE o_user_list (uid INT, sqid TEXT, m_id VARCHAR(5), password VARCHAR(64))');
+    DbSlim::run($db);
+    $tr = $db->query('SHOW TABLES');
+    $names = [];
+    while ($row = $tr->fetch_row()) $names[] = $row[0];
+    check(!in_array('o_user_list', $names, true), '游戏库里没有账号的空 o_user_list 删掉');
+} finally {
+    foreach ($slimTables as $slimTable) {
+        $db->query("DROP TABLE IF EXISTS `$slimTable`");
+    }
+}
