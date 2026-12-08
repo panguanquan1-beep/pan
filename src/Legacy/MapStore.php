@@ -40,6 +40,12 @@ class MapStore
         if (class_exists('QuestHeiyi', false)) {
             QuestHeiyi::ensureWailiuBoy();
         }
+        if (!class_exists('MapNpcTrim', false)) {
+            class_exists('MapNpcTrim');
+        }
+        if (class_exists('MapNpcTrim', false)) {
+            MapNpcTrim::ensure();
+        }
         class_exists('DbSlim');
         if (class_exists('DbSlim', false)) {
             DbSlim::ensure();

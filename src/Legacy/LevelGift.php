@@ -3,6 +3,8 @@
  * 场景顶上升级公告领物（参考服：红字+g1570_gth 感叹号，一次只显示下一档）。
  *
  * 已确认档位：
+ *   12  公告：等级达到12级即可领取西游币100万
+ *   29  公告：等级达到29级即可领取〖如意毫毛〗
  *   10  公告：等级达到10级即可领取绝版法宝
  *       领取页：继续加油！升级还有更多豪礼哟！ / 得到【海贼头子的飘逸斗篷】x1
  *   20  公告按 30 级同款句式：等级达到20级即可领取【天宫仙丹（血）】x30
@@ -40,6 +42,13 @@ class LevelGift
                     '继续加油！升级还有更多豪礼哟！',
                 ),
             ),
+            12 => array(
+                'need' => 12,
+                'banner' => '等级达到12级即可领取西游币100万',
+                'items' => array(),
+                'coins' => 1000000,
+                'tips' => array(),
+            ),
             20 => array(
                 'need' => 20,
                 'banner' => '等级达到20级即可领取【天宫仙丹（血）】x30',
@@ -50,6 +59,14 @@ class LevelGift
                     '小仙卿，你刚刚得到的【仙丹】使用后就会永久提升你的属性上限咯！快点打开背包使用吧！（提升HP上限类的丹药需要在重新登录游戏或者升级才能够生效）',
                     '继续加油！升级好礼送不停！',
                 ),
+            ),
+            29 => array(
+                'need' => 29,
+                'banner' => '等级达到29级即可领取〖如意毫毛〗',
+                'items' => array(
+                    array('name' => '〖如意毫毛〗', 'qty' => 1, 'gain' => '〖如意毫毛〗x1'),
+                ),
+                'tips' => array(),
             ),
             30 => array(
                 'need' => 30,
@@ -148,7 +165,8 @@ class LevelGift
             $img = RefImg::tag('g1570_gth', '感叹号');
             echo '<font color="red">' . $img . htmlspecialchars($t['banner'], ENT_QUOTES, 'UTF-8') . '</font><br/>';
             $canClaim = (int)$playerLv >= (int)$t['need'];
-            if (!empty($t['no_claim']) || empty($t['items'])) {
+            $hasPay = !empty($t['items']) || !empty($t['coins']);
+            if (!empty($t['no_claim']) || !$hasPay) {
                 $canClaim = false;
             }
             if ($canClaim) {
@@ -215,7 +233,8 @@ class LevelGift
         $lv = (int)$lv;
         $out = array('ok' => false, 'tips' => array(), 'gains' => array());
         $tiers = self::tiers();
-        if (!isset($tiers[$lv]) || !empty($tiers[$lv]['no_claim']) || empty($tiers[$lv]['items'])) {
+        $coinsAsk = isset($tiers[$lv]['coins']) ? (int)$tiers[$lv]['coins'] : 0;
+        if (!isset($tiers[$lv]) || !empty($tiers[$lv]['no_claim']) || (empty($tiers[$lv]['items']) && $coinsAsk <= 0)) {
             return $out;
         }
         $t = $tiers[$lv];
@@ -247,13 +266,32 @@ class LevelGift
             }
             $gains = array();
             foreach ($t['items'] as $it) {
-                $id = (int)$it['id'];
+                $id = isset($it['id']) ? (int)$it['id'] : 0;
+                if ($id <= 0 && !empty($it['name'])) {
+                    $zhao = $db->prepare('SELECT id FROM item_def WHERE name = ? ORDER BY id LIMIT 1');
+                    $zhao->execute(array($it['name']));
+                    $id = (int)$zhao->fetchColumn();
+                }
                 $qty = (int)$it['qty'];
                 if ($id <= 0 || $qty <= 0 || $bag->faDaoJu($pid, $id, (string)$qty, 'lvgift:' . $lv) !== 'ok') {
                     $bag->cheHuiWu();
                     return $out;
                 }
                 $gains[] = '得到' . $it['gain'];
+            }
+            $coins = isset($t['coins']) ? (int)$t['coins'] : 0;
+            if ($coins > 0) {
+                $ck = 'xiyou_coin';
+                $db->prepare('INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE v = v')
+                    ->execute(array($pid, $ck, '0'));
+                $ccha = $db->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1 FOR UPDATE');
+                $ccha->execute(array($pid, $ck));
+                $cur = $ccha->fetchColumn();
+                $cur = ($cur === false || $cur === null || $cur === '') ? '0' : (string)$cur;
+                $new = function_exists('bcadd') ? bcadd($cur, (string)$coins, 0) : (string)((int)$cur + $coins);
+                $db->prepare('UPDATE player_kv SET v = ? WHERE player_id = ? AND k = ?')
+                    ->execute(array($new, $pid, $ck));
+                $gains[] = '得到西游币x' . $coins;
             }
             if (!$gains) {
                 $bag->cheHuiWu();

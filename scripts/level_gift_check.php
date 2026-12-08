@@ -69,6 +69,9 @@ $pdo->exec("INSERT INTO item_def (id, name, stackable, max_stack, bind_type, bas
 
 $route = PageRouter::resolve(797);
 check($route['action'] === 'template' && str_ends_with((string) $route['template'], 'xy797.php'), '等级奖励领取页已经挂上');
+$morning = PageRouter::resolve(814);
+check($morning['action'] === 'template' && str_ends_with((string) $morning['template'], 'xy814.php'), '8点在线礼包领取页已经挂上');
+check(array_keys(LevelGift::tiers()) === [10, 12, 20, 29, 30, 40, 50, 60, 70, 80], '等级公告顺序含12和29');
 
 chdir(AppConfig::playRoot());
 $players = [];
@@ -139,6 +142,18 @@ check(str_contains($again, '这份等级奖励现在不能领取。')
     && !str_contains($again, '得到')
     && $qty($ready, 9452) === 1, '重复打开领取页不会再发一次');
 
+$setLevel($ready, 11);
+$early12 = $render($ready, 12);
+check(str_contains($early12, '这份等级奖励现在不能领取。'), '11级领不了12级西游币');
+$setLevel($ready, 12);
+$coin = $render($ready, 12);
+$coinKv = $pdo->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ?');
+$coinKv->execute([$ready, 'xiyou_coin']);
+check(str_contains($coin, '得到西游币x1000000') && (string) $coinKv->fetchColumn() === '1000000' && $mark($ready, 12) === '1', '12级发放西游币100万');
+$again12 = $render($ready, 12);
+$coinKv->execute([$ready, 'xiyou_coin']);
+check(str_contains($again12, '这份等级奖励现在不能领取。') && (string) $coinKv->fetchColumn() === '1000000', '12级重复领取不再加西游币');
+
 $low = $player();
 $setLevel($low, 9);
 $early = $render($low, 10);
@@ -157,3 +172,12 @@ check($full['ok'] === true
     && $qty($high, 10122) === 1
     && $mark($high, 70) === '1', '70级两件奖励一起到账');
 check(LevelGift::claim($high, 70)['ok'] === false && $qty($high, 10552) === 10, '70级重复领取不再发放');
+
+$pdo->exec("INSERT INTO item_def (id, name, stackable, max_stack, bind_type, base_holes, enabled) VALUES (10140, '〖如意毫毛〗', 1, '999999', 0, 0, 1)");
+$mao = $player();
+$setLevel($mao, 28);
+check(LevelGift::claim($mao, 29)['ok'] === false && $qty($mao, 10140) === 0, '28级领不了如意毫毛');
+$setLevel($mao, 29);
+$hair = LevelGift::claim($mao, 29);
+check($hair['ok'] === true && $hair['gains'] === ['得到〖如意毫毛〗x1'] && $qty($mao, 10140) === 1 && $mark($mao, 29) === '1', '29级发放如意毫毛');
+check(LevelGift::claim($mao, 29)['ok'] === false && $qty($mao, 10140) === 1, '29级重复领取不再发放');

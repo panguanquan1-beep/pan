@@ -265,6 +265,7 @@ class StreetFeat
         echo "朱雀大街<br/>";
         self::renderQuestOffers($wjid, array_fill_keys(self::xiyuQuestIds(), '【赏金】西域商人的请求'),
             $a1, $cmid, $cdid, $clj, $npc);
+        self::renderTurnins($wjid, self::xiyuQuestIds(), $a1, $cmid, $cdid, $clj, $npc);
         $cmid++; $cdid[] = $cmid; $clj[] = 10; $npc[] = 31009;
         echo "<a href='xy.php?uid={$wjid}&&cmd={$cmid}&&sid={$a1}'><font color=blue>攻击西域商人（赏金）</font></a><br/>";
         echo "西域客商：西域虽不比中土富饶，奇珍异宝却是数不胜数！<br/>";

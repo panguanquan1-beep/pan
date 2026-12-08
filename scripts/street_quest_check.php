@@ -5,6 +5,9 @@ declare(strict_types=1);
 // 使用 DB_CHECK_DSN/USER/PASS 和连接级临时表，不改已导入的游戏数据。
 require dirname(__DIR__) . '/src/autoload.php';
 
+use Hxxy\Config\AppConfig;
+use Hxxy\Infrastructure\Db\ConnectionKind;
+use Hxxy\Infrastructure\Db\Database;
 use Hxxy\Module\Quest\QuestBoard;
 
 class iniFile
@@ -24,14 +27,25 @@ foreach (explode(';', substr($dsn, strlen('mysql:'))) as $setting) {
 $db = new mysqli($config['host'] ?? 'localhost', getenv('DB_CHECK_USER') ?: 'root', getenv('DB_CHECK_PASS') ?: '',
     $config['dbname'] ?? '', (int)($config['port'] ?? 3306), $config['unix_socket'] ?? null);
 $db->set_charset('utf8mb4');
+$db->query("CREATE TABLE IF NOT EXISTS map_patch_flag (k varchar(64) NOT NULL, applied_at datetime NOT NULL, PRIMARY KEY (k))");
+$db->query("CREATE TABLE IF NOT EXISTS item_def (id INT PRIMARY KEY, name VARCHAR(80))");
 (new ReflectionProperty(ItemDb::class, 'db'))->setValue(null, $db);
-foreach (['quest_yucun_0437', 'quest_yucun_0438', LibaiCampGuide::patchKey()] as $flag) PatchFlag::prime($flag);
+AppConfig::boot(dirname(__DIR__));
+$pdo = new PDO(
+    'mysql:host=' . ($config['host'] ?? '127.0.0.1') . ';port=' . (int) ($config['port'] ?? 3306) . ';dbname=' . ($config['dbname'] ?? '') . ';charset=utf8mb4',
+    getenv('DB_CHECK_USER') ?: 'root',
+    getenv('DB_CHECK_PASS') ?: '',
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+);
+(new ReflectionProperty(Database::class, 'pdo'))->setValue(null, [ConnectionKind::Game->value => $pdo]);
+foreach (['quest_yucun_0437', 'quest_yucun_0438', 'quest_shuwei_item', 'quest_shuwei_5', LibaiCampGuide::patchKey()] as $flag) PatchFlag::prime($flag);
 foreach ([
     'all_zt' => 'wjid INT PRIMARY KEY, dj INT',
     'player_char' => 'player_id INT PRIMARY KEY, level INT',
     'player_quest' => 'player_id INT, quest_id INT, state VARCHAR(10), done_at DATETIME, accepted_at DATETIME, progress INT DEFAULT 0',
     'quest_def' => 'id INT PRIMARY KEY, kind VARCHAR(10), tag TEXT, name TEXT, giver_npc INT, min_level INT DEFAULT 1, in_menu INT DEFAULT 1,
-                    next_id INT, descr TEXT, area TEXT, menu_loc TEXT, menu_goto TEXT',
+                    next_id INT, descr TEXT, area TEXT, menu_loc TEXT, menu_goto TEXT,
+                    goal_type VARCHAR(16) NOT NULL DEFAULT \'\', goal_ref TEXT, goal_qty INT NOT NULL DEFAULT 1',
     'npc_def' => 'id INT PRIMARY KEY, name TEXT',
 ] as $table => $columns) {
     $db->query("CREATE TEMPORARY TABLE $table ($columns)");

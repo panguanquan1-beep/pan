@@ -628,6 +628,8 @@ $promoBang = '';
     })();
     class_exists('EveningLogin');
 }
+        class_exists('MorningLogin');
+        MorningLogin::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc);
         EveningLogin::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc);
         if (!class_exists('VipPackCorrect', false)) {
     (static function () {

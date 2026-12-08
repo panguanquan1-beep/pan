@@ -259,6 +259,11 @@ final class QuestService
                 || (int) ($hang['id'] ?? 0) === 9 || (string) ($hang['name'] ?? '') === '教训海贼') {
                 continue;
             }
+            // 每日、赏金要回 NPC 交。胜利页只记进度，不能在这里交掉，否则任务栏空了、奖励也没发。
+            $lei = (string) ($hang['kind'] ?? '');
+            if ($lei === '每日' || $lei === '赏金') {
+                continue;
+            }
             $jie = $this->jiao($playerId, (int) $hang['id']);
             if ($jie->shouCi || $jie->ma === 'man' || $jie->ma === 'kou') {
                 $wen .= $jie->html;
@@ -1106,7 +1111,9 @@ final class QuestService
         } elseif (in_array($id, self::YUCUN_QUESTS, true)) {
             $fa = $this->bao->faJingYanJieDuan($playerId, $jing, $muBiao, 9, self::YUCUN_CARRY);
         } else {
-            $fa = $this->bao->faJingYanXian($playerId, (string) $jing, 1, true);
+            // 西域商人的 100 万经验要全额入账，不按「一次只升一级、多余丢掉」裁掉。
+            $man = !$jie && in_array($id, StreetQuest::MERCHANT, true);
+            $fa = $this->bao->faJingYanXian($playerId, (string) $jing, $man ? 0 : 1, !$man);
         }
         if (!$fa['ok']) {
             return null;

@@ -17,7 +17,7 @@ final class PageRouter
     ];
 
     /** @var list<int> 设了乾坤锁、本 sid 还没验证时仍可打开的页 */
-    public const LOCK_ALLOW = [1, 107, 298, 336, 766, 767, 811];
+    public const LOCK_ALLOW = [1, 107, 298, 336, 766, 767, 811, 814];
 
     /**
      * @return array{action:string,template?:string}

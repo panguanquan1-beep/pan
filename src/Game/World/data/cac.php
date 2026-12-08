@@ -1901,13 +1901,6 @@ return array(
         ),
         'npcs' => array(
             array(
-                'id' => 30438,
-                'name' => '雾渊道长',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
-            array(
                 'id' => 30357,
                 'name' => '舞娘',
                 'cmd' => 7,

@@ -8,8 +8,68 @@ class QuestDb
 {
     public static $KINDS = array('主线', '支线', '关键', '副本', '每日', '赏金', '阵营', '转职');
 
+    private static $liveFixes = false;
+
+    /** gx 不导 SQL。西域商人奖励、以及今天被胜利页提前交掉的新手训练员每日，都在这里补。 */
+    private static function ensureLiveFixes()
+    {
+        if (self::$liveFixes) return;
+        self::$liveFixes = true;
+        $db = ItemDb::conn();
+        if (!$db) return;
+        self::ensureXiyuBonus($db);
+        self::ensureTrainerReopen($db);
+    }
+
+    private static function ensureXiyuBonus($db)
+    {
+        $flag = 'xiyu_reward_exp_pack';
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+        $col = @$db->query("SHOW COLUMNS FROM quest_def LIKE 'reward_exp'");
+        $has = $col && $col->num_rows > 0;
+        if ($col) $col->free();
+        if (!$has) return;
+        $col = @$db->query("SHOW COLUMNS FROM quest_def LIKE 'reward_items'");
+        $has = $col && $col->num_rows > 0;
+        if ($col) $col->free();
+        if (!$has) return;
+        if (!class_exists('TiangongItems', false)) class_exists('TiangongItems');
+        if (!class_exists('TiangongItems', false)) return;
+        $pack = (int)TiangongItems::ensureName($db, '〖幸运财富包〗');
+        if ($pack <= 0) return;
+        $sql = "UPDATE quest_def SET reward_exp = reward_exp + 1000000,
+            tag = IF(tag IS NULL OR tag='', '西域', tag),
+            reward_items = CASE
+                WHEN reward_items IS NULL OR reward_items = '' THEN CONCAT($pack, ':1')
+                WHEN CONCAT(',', reward_items, ',') LIKE '%,$pack:%' THEN reward_items
+                ELSE CONCAT(reward_items, ',', $pack, ':1')
+            END
+            WHERE id IN (2104,2105,2201,2202,2203,2204,2205,2206)";
+        if (!$db->query($sql)) return;
+        if (class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
+    }
+
+    /** 今天被胜利页提前交掉的城南荒野每日，交回进行中，让人去新手训练员交。只跑一次。 */
+    private static function ensureTrainerReopen($db)
+    {
+        $flag = 'trainer_daily_reopen_once';
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+        $col = @$db->query("SHOW COLUMNS FROM player_quest LIKE 'done_at'");
+        $has = $col && $col->num_rows > 0;
+        if ($col) $col->free();
+        if (!$has) return;
+        $sql = "UPDATE player_quest SET state='active', done_at=NULL
+            WHERE quest_id IN (2101,2102,2103) AND state='done'
+            AND done_at IS NOT NULL AND DATE(done_at)=CURDATE()";
+        if (!$db->query($sql)) return;
+        if (class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
+    }
+
     private static function rows($sql, $types = '', $p = array())
     {
+        self::ensureLiveFixes();
         $st = ItemDb::conn()->prepare($sql);
         if ($types !== '') { $refs = array($types); foreach ($p as $k => $v) $refs[] = &$p[$k]; call_user_func_array(array($st, 'bind_param'), $refs); }
         $st->execute(); $res = $st->get_result(); $o = $res ? $res->fetch_all(MYSQLI_ASSOC) : array(); $st->close();
@@ -666,7 +726,8 @@ class QuestDb
         }
         if (isset($q['tag']) && $q['tag'] !== '') { // 参考服格式：经验(一次最多升一级) / 银两 / 失去 / 得到
             self::rows("UPDATE player_quest SET state='done', done_at=NOW() WHERE player_id=? AND quest_id=?", 'ii', array((int)$pid, (int)$qid));
-            $out = array_merge($out, self::giveExp($pid, (int)$q['reward_exp']));
+            $oneLevel = !in_array((int)$qid, \Hxxy\Module\Quest\StreetQuest::MERCHANT, true);
+            $out = array_merge($out, self::giveExp($pid, (int)$q['reward_exp'], $oneLevel));
             if ((int)$q['reward_silver'] > 0) { class_exists('PlayerDb'); PlayerDb::addSilver($pid, $q['reward_silver']); $out[] = "银两+" . $q['reward_silver']; }
             \Hxxy\Module\Quest\QuestService::kai()->jiHuo($pid, $q);
             if (isset($q['kind']) && $q['kind'] === '赏金') $out[] = '【活跃度】+5';
@@ -799,12 +860,12 @@ class QuestDb
     }
 
     /** 任务经验直接调用原生数据库接口；保留“一次任务奖励最多升一级”规则。 */
-    public static function giveExp($pid, $n)
+    public static function giveExp($pid, $n, $oneLevel = true)
     {
         $n = (int)$n;
         if ($n <= 0) return array();
         class_exists('PlayerDb');
-        $up = PlayerDb::addExp((int)$pid, $n, 1, true);
+        $up = PlayerDb::addExp((int)$pid, $n, $oneLevel ? 1 : 0, (bool)$oneLevel);
         $out = array('经验+' . $n);
         if ($up === false) return array('经验发放失败：角色数据库记录不存在或写入失败。');
         if ($up) $out[] = '升级了，你目前为' . $up . '级！';
