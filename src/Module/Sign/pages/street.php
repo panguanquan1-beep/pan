@@ -20,7 +20,7 @@ if ($zsspd == 1) {
         $wen = $jie['wen'];
         $lian = new \Hxxy\View\Lian();
         include dirname(__DIR__, 2) . '/Dongtian/views/note.php';
-        include 'fhgame.php';
+        include \Hxxy\Config\AppConfig::playRoot() . '/Page/fhgame.php';
         include './State/jsini.php';
 
         return;
@@ -30,7 +30,7 @@ if ($zsspd == 1) {
         $lian = new \Hxxy\View\Lian();
         $huiEwai = '&&act=active';
         include dirname(__DIR__) . '/views/sign_result.php';
-        include 'fhgame.php';
+        include \Hxxy\Config\AppConfig::playRoot() . '/Page/fhgame.php';
         include './State/jsini.php';
 
         return;
@@ -56,6 +56,6 @@ if ($zsspd == 1) {
 
         return;
     }
-    include 'fhgame.php';
+    include \Hxxy\Config\AppConfig::playRoot() . '/Page/fhgame.php';
     include './State/jsini.php';
 }

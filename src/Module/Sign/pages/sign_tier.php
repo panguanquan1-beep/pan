@@ -4,6 +4,4 @@ $jie = \Hxxy\Module\Sign\SignInService::kai()->lingLei((int) ($wjid ?? ($GLOBALS
 $lian = new \Hxxy\View\Lian();
 $huiEwai = '&&act=sign';
 include dirname(__DIR__) . '/views/sign_result.php';
-if (is_file('./fhgame.php')) {
-    include './fhgame.php';
-}
+include \Hxxy\Config\AppConfig::playRoot() . '/Page/fhgame.php';

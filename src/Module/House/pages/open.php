@@ -14,6 +14,6 @@ if (isset($zsspd) && (int) $zsspd === 1) {
     } else {
         include dirname(__DIR__) . '/views/home.php';
     }
-    include 'fhgame.php';
+    include \Hxxy\Config\AppConfig::playRoot() . '/Page/fhgame.php';
 }
 include './State/jsini.php';

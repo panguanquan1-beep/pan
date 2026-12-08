@@ -197,6 +197,41 @@ if ($npcc === 990001 || $npcc === 5387) {
     return;
 }
 
+// 开封广场马车夫：送回长安十字街头（1,0）。点击号可能是地图 id 30200，也可能是 npc_def.legacy_id。
+if (!function_exists('hxxy_kaifeng_driver')) {
+    function hxxy_kaifeng_driver($npcc)
+    {
+        $npcc = (int)$npcc;
+        if ($npcc === 30200) {
+            return true;
+        }
+        if ($npcc <= 0 || !class_exists('ItemDb')) {
+            return false;
+        }
+        $db = ItemDb::conn();
+        $st = @$db->prepare("SELECT 1 FROM npc_def n INNER JOIN map_npc m ON m.npc_id=n.id WHERE m.dtx=70 AND m.dty=0 AND (n.legacy_id=? OR n.id=?) AND n.name LIKE '%车夫%' LIMIT 1");
+        if (!$st) {
+            return false;
+        }
+        $st->bind_param('ii', $npcc, $npcc);
+        $st->execute();
+        $res = $st->get_result();
+        $ok = $res ? (bool)$res->fetch_row() : false;
+        $st->close();
+        return $ok;
+    }
+}
+if (hxxy_kaifeng_driver($npcc)) {
+    echo "<font color=red>马车夫</font><br>";
+    echo "<font color=black>客官，要回长安吗？</font><br>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 20;
+    $npc[] = 30200;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>十字街头</font></a><br>";
+    return;
+}
+
 // Phase D：NPC 对话信息来自 DB（npc_info）
 $npcDialogueRow = NpcStore::dialogue($npcc);
 
