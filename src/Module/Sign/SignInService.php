@@ -22,13 +22,13 @@ final class SignInService
     /** @var list<int> */
     public const HUO_DIAN = [20, 50, 100, 200, 300, 500, 700];
 
-    /** @var array<int, array{tian:int, wen:string, wu:list<array{0:int,1:int}>}> */
+    /** @var array<int, array{tian:int, wen:string, wu:list<array{0:string,1:int}>}> */
     public const LEI = [
-        1 => ['tian' => 2, 'wen' => '2次', 'wu' => [[302, 2], [308, 10], [309, 10], [236, 10], [237, 10], [5, 1]]],
-        2 => ['tian' => 5, 'wen' => '5次', 'wu' => [[303, 2], [308, 30], [309, 30], [236, 20], [237, 20], [5, 2]]],
-        3 => ['tian' => 10, 'wen' => '10次', 'wu' => [[303, 5], [309, 50], [310, 50], [398, 1], [237, 20], [238, 20], [5, 5]]],
-        4 => ['tian' => 15, 'wen' => '15次', 'wu' => [[303, 8], [311, 50], [310, 50], [398, 2], [239, 20], [238, 20], [5, 10]]],
-        5 => ['tian' => 25, 'wen' => '25次', 'wu' => [[304, 10], [311, 50], [312, 50], [399, 2], [239, 20], [240, 20], [5, 10]]],
+        1 => ['tian' => 2, 'wen' => '2次', 'wu' => [['〖打孔器〗', 2], ['〖铁魂〗', 10], ['〖铜魂〗', 10], ['【小蟠桃】', 10], ['【蟠桃】', 10], ['【VIP练级卷】', 1]]],
+        2 => ['tian' => 5, 'wen' => '5次', 'wu' => [['〖普通打孔器〗', 2], ['〖铁魂〗', 30], ['〖铜魂〗', 30], ['【小蟠桃】', 20], ['【蟠桃】', 20], ['【VIP练级卷】', 2]]],
+        3 => ['tian' => 10, 'wen' => '10次', 'wu' => [['〖普通打孔器〗', 5], ['〖铜魂〗', 50], ['〖银魂〗', 50], ['〖小智慧果〗', 1], ['【蟠桃】', 20], ['【三千年蟠桃】', 20], ['【VIP练级卷】', 5]]],
+        4 => ['tian' => 15, 'wen' => '15次', 'wu' => [['〖普通打孔器〗', 8], ['〖银魂〗', 50], ['〖金魂〗', 50], ['〖小智慧果〗', 2], ['【三千年蟠桃】', 20], ['【六千年蟠桃】', 20], ['【VIP练级卷】', 10]]],
+        5 => ['tian' => 25, 'wen' => '25次', 'wu' => [['〖高级打孔器〗', 10], ['〖金魂〗', 50], ['〖钻魂〗', 50], ['〖大智慧果〗', 2], ['【六千年蟠桃】', 20], ['【九千年蟠桃】', 20], ['【VIP练级卷】', 10]]],
     ];
 
     private const TAO = 9408;
@@ -85,10 +85,11 @@ final class SignInService
                 return new SignJieguo(false, 'huo', [['se' => 'red', 'wen' => '对不起！活跃值不足35点，还不能签到']]);
             }
             $hang = [['se' => 'red', 'wen' => '恭喜你！签到成功！！']];
-            if (!$this->faLie($playerId, $this->meiRi(), $hang, 'sign')) {
+            $fa = $this->faLie($playerId, $this->meiRi(), $hang, 'sign');
+            if ($fa !== 'ok') {
                 $this->bao->cheHuiWu();
 
-                return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '背包已满，签到未生效']]);
+                return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => $fa === 'man' ? '背包已满，签到未生效' : '奖励发放失败，签到未生效']]);
             }
             $tai['ri'] = $jin;
             $tai['ci'] = (int) $tai['ci'] + 1;
@@ -128,10 +129,11 @@ final class SignInService
                 return new SignJieguo(false, 'cha', [['se' => 'red', 'wen' => '对不起！你的签到次数不足（差' . ($tian - (int) $tai['ci']) . '天）']]);
             }
             $hang = [['se' => 'red', 'wen' => '恭喜你！领取到了' . $tian . '次签到奖励']];
-            if (!$this->faLie($playerId, self::LEI[$dang]['wu'], $hang, 'sign_lei')) {
+            $fa = $this->faLie($playerId, self::LEI[$dang]['wu'], $hang, 'sign_lei');
+            if ($fa !== 'ok') {
                 $this->bao->cheHuiWu();
 
-                return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '背包已满，奖励未领取']]);
+                return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => $fa === 'man' ? '背包已满，奖励未领取' : '奖励发放失败，尚未领取']]);
             }
             $ling[] = $dang;
             $tai['ling'] = $ling;
@@ -181,14 +183,28 @@ final class SignInService
             $hang[] = ['se' => 'black', 'wen' => '银两+' . ($dian * 500)];
             $tao = $dian >= 100 ? intdiv($dian, 50) : 0;
             if ($tao > 0) {
-                $ma = $this->bao->faDaoJu($playerId, self::TAO, (string) $tao, 'fuli');
+                $taoId = $this->queDing('【小蟠桃】');
+                if ($taoId <= 0) {
+                    $taoId = self::TAO;
+                }
+                $taoZhong = $this->zhong($taoId) * $tao;
+                if ($taoZhong > 0 && $this->bao->fuZhongBuGou($playerId, (string) $taoZhong)) {
+                    $this->bao->cheHuiWu();
+
+                    return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '背包已满，奖励未领取']]);
+                }
+                $ma = $this->bao->faDaoJu($playerId, $taoId, (string) $tao, 'fuli');
+                if ($ma === 'man') {
+                    $this->fangKai($taoId);
+                    $ma = $this->bao->faDaoJu($playerId, $taoId, (string) $tao, 'fuli');
+                }
                 if ($ma === 'man') {
                     $this->bao->cheHuiWu();
 
                     return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '背包已满，奖励未领取']]);
                 }
                 if ($ma === 'ok') {
-                    $ming = $this->bao->wuPinMing(self::TAO);
+                    $ming = $this->bao->wuPinMing($taoId);
                     $hang[] = ['se' => 'black', 'wen' => '得到' . ($ming !== '' ? $ming : '【小蟠桃】') . 'x' . $tao];
                 }
             }
@@ -412,41 +428,111 @@ final class SignInService
             ->execute([(int) $tai['ci'], (int) date('n'), $biao[1], $biao[2], $biao[3], $biao[4], $biao[5], $shi, $playerId]);
     }
 
-    /** @param list<array{0:int,1:int}> $wu @param list<array{se:string,wen:string}> $hang */
-    private function faLie(int $playerId, array $wu, array &$hang, string $yuan): bool
+    /**
+     * 按物品名字发放。背包满只看负重和背包容量，和背包页上的数字同一套。
+     * 堆叠上限把空负重拦住时，把这件可堆叠物品的上限放开再发一次。
+     *
+     * @param list<array{0:string,1:int}> $wu
+     * @param list<array{se:string,wen:string}> $hang
+     * @return 'ok'|'man'|'wu'
+     */
+    private function faLie(int $playerId, array $wu, array &$hang, string $yuan): string
     {
+        $dai = [];
+        $jia = 0;
         foreach ($wu as $ge) {
-            $ma = $this->bao->faDaoJu($playerId, (int) $ge[0], (string) (int) $ge[1], $yuan);
-            if ($ma !== 'ok') {
-                return false;
+            $ming = (string) $ge[0];
+            $n = (int) $ge[1];
+            if ($ming === '' || $n <= 0) {
+                return 'wu';
             }
-            $ming = $this->bao->wuPinMing((int) $ge[0]);
-            $hang[] = ['se' => 'black', 'wen' => '获得：' . ($ming !== '' ? $ming : '物品') . 'x' . (int) $ge[1]];
+            $id = $this->queDing($ming);
+            if ($id <= 0) {
+                return 'wu';
+            }
+            $jia += $this->zhong($id) * $n;
+            $dai[] = [$id, $n, $ming];
+        }
+        if ($jia > 0 && $this->bao->fuZhongBuGou($playerId, (string) $jia)) {
+            return 'man';
+        }
+        foreach ($dai as $ge) {
+            $id = (int) $ge[0];
+            $n = (int) $ge[1];
+            $ma = $this->bao->faDaoJu($playerId, $id, (string) $n, $yuan);
+            if ($ma === 'man') {
+                $this->fangKai($id);
+                $ma = $this->bao->faDaoJu($playerId, $id, (string) $n, $yuan);
+            }
+            if ($ma !== 'ok') {
+                return 'wu';
+            }
+            $hang[] = ['se' => 'black', 'wen' => '获得：' . (string) $ge[2] . 'x' . $n];
         }
 
-        return true;
+        return 'ok';
     }
 
-    /** @return list<array{0:int,1:int}> */
+    /** @return list<array{0:string,1:int}> */
     private function meiRi(): array
     {
-        $wu = [[730, 1]];
-        $hao = random_int(1, 60);
-        if ($hao <= 10) {
-            $wu[] = [308, 10];
-        } elseif ($hao <= 20) {
-            $wu[] = [309, 10];
-        } elseif ($hao <= 30) {
-            $wu[] = [310, 50];
-        } elseif ($hao <= 40) {
-            $wu[] = [311, 50];
-        } elseif ($hao <= 50) {
-            $wu[] = [312, 50];
-        } else {
-            $wu[] = [5, 1];
-        }
+        $ku = [
+            ['〖铁魂〗', 10],
+            ['〖铜魂〗', 10],
+            ['〖银魂〗', 50],
+            ['〖金魂〗', 50],
+            ['〖钻魂〗', 50],
+            ['【VIP练级卷】', 1],
+        ];
 
-        return $wu;
+        return [$ku[random_int(0, count($ku) - 1)]];
+    }
+
+    /** 按名字找物品。库里没有就补一条可堆叠的，避免用旧分类编号发到别的东西上。 */
+    private function queDing(string $ming): int
+    {
+        $db = $this->bao->lianJie();
+        $cha = $db->prepare('SELECT id FROM item_def WHERE name = ? ORDER BY enabled DESC, id ASC LIMIT 1');
+        $cha->execute([$ming]);
+        $id = $cha->fetchColumn();
+        if ($id !== false && (int) $id > 0) {
+            $you = (int) $id;
+            $db->prepare('UPDATE item_def SET enabled = 1 WHERE id = ? AND enabled <> 1')->execute([$you]);
+
+            return $you;
+        }
+        $bang = str_starts_with($ming, '【') ? 1 : 0;
+        $mai = $bang === 1 ? 0 : 1;
+        $jiao = $bang === 1 ? 8 : 1;
+        $xie = $db->prepare(
+            'INSERT INTO item_def (name,category_id,slot_id,type_text,description,extra_desc,bind,bind_type,trade_type,weight,level_req,stackable,max_stack,usable,consume_on_use,can_sell,can_drop,enabled,base_holes) VALUES (?, 5, NULL, ?, ?, ?, ?, ?, ?, 1, 1, 1, 999999, 0, 0, ?, 0, 1, 0)'
+        );
+        $xie->execute([$ming, '其它', '签到奖励', '', $bang, $bang, $jiao, $mai]);
+        $xin = (int) $db->lastInsertId();
+        if ($xin > 0) {
+            return $xin;
+        }
+        $cha->execute([$ming]);
+        $id = $cha->fetchColumn();
+
+        return $id === false ? 0 : (int) $id;
+    }
+
+    private function zhong(int $id): int
+    {
+        $cha = $this->bao->lianJie()->prepare('SELECT weight FROM item_def WHERE id = ?');
+        $cha->execute([$id]);
+        $zhong = $cha->fetchColumn();
+
+        return max(0, (int) $zhong);
+    }
+
+    /** 装备不改。其它可堆叠物品把上限抬到至少 999999，空着的负重才能继续收。 */
+    private function fangKai(int $id): void
+    {
+        $this->bao->lianJie()->prepare(
+            'UPDATE item_def SET stackable = 1, enabled = 1, max_stack = GREATEST(max_stack, 999999) WHERE id = ? AND (category_id IS NULL OR category_id <> 1)'
+        )->execute([$id]);
     }
 
     private function xie(PDO $db, int $playerId, string $k, string $v): void
