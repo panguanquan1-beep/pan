@@ -38,6 +38,8 @@ final class FuliPage
             $shu['lei'][] = [
                 'id' => $id,
                 'wen' => $dang['wen'],
+                'jing' => (int) $dang['jing'],
+                'yin' => (int) $dang['yin'],
                 'yi' => in_array($id, $shu['ling'], true),
             ];
         }

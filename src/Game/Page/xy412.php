@@ -35,52 +35,15 @@ echo "<font color=red>【".$qdy."签到活动奖励】</font>"."<br>";
 
 
 
-echo "<font color=black>每日签到随机获得铁铜银金钻魂</font>"."<br>";
+echo "<font color=black>每日签到：经验" . (int) \Hxxy\Module\Sign\SignInService::MEI_JING . "，银两" . (int) \Hxxy\Module\Sign\SignInService::MEI_YIN . "</font>"."<br>";
+echo "<font color=black>铁魂、打孔器、蟠桃、智慧果、练级卷已经取消，不再发放。</font>"."<br>";
 
-
-echo "<font color=red>=====2次签到奖励=====</font>"."<br>";
-echo "<font color=black>随机得以下物品：</font>"."<br>";
-echo "<font color=black>〖打孔器〗x2〖铁魂〗x10〖铜魂〗x10【小蟠桃】x10【蟠桃】x10【VIP练级卷】x1</font>"."<br>";
-
-
-
-
-echo "<font color=red>=====2次签到奖励=====</font>"."<br>";
-
+foreach (\Hxxy\Module\Sign\SignInService::LEI as $__dang) {
 echo "<br>";
-echo "<font color=red>=====5次签到奖励=====</font>"."<br>";
-echo "<font color=black>随机得以下物品：</font>"."<br>";
-echo "<font color=black>〖普通打孔器〗x2〖铁魂〗x30〖铜魂〗x30【小蟠桃】x20【蟠桃】x20【VIP练级卷】x2</font>"."<br>";
-
-
-echo "<font color=red>=====5次签到奖励=====</font>"."<br>";
-
-
-
-echo "<br>";
-echo "<font color=red>=====10次签到奖励=====</font>"."<br>";
-
-
-echo "<font color=black>随机得以下物品：</font>"."<br>";
-echo "<font color=black>〖普通打孔器〗x5〖铜魂〗x50〖银魂〗x50〖小智慧果〗x1【蟠桃】x20【三千年蟠桃】x20【VIP练级卷】x5</font>"."<br>";
-
-
-echo "<font color=red>=====10次签到奖励=====</font>"."<br>";
-
-
-echo "<br>";
-echo "<font color=red>=====15次签到奖励=====</font>"."<br>";
-
-echo "<font color=black>〖普通打孔器〗x8〖银魂〗x50〖金魂〗x50〖小智慧果〗x2【三千年蟠桃】x20【六千年蟠桃】x20【VIP练级卷】x10</font>"."<br>";
-
-echo "<font color=red>=====15次签到奖励=====</font>"."<br>";
-
-
-echo "<br>";
-echo "<font color=red>=====25次签到奖励=====</font>"."<br>";
-echo "<font color=black>〖高级打孔器〗x10〖金魂〗x50〖钻魂〗x50〖大智慧果〗x2【六千年蟠桃】x20【九千年蟠桃】x20【VIP练级卷】x10</font>"."<br>";
-
-echo "<font color=red>=====25次签到奖励=====</font>"."<br>";
+echo "<font color=red>=====" . $__dang['wen'] . "签到奖励=====</font>"."<br>";
+echo "<font color=black>经验" . (int) $__dang['jing'] . "，银两" . (int) $__dang['yin'] . "</font>"."<br>";
+echo "<font color=red>=====" . $__dang['wen'] . "签到奖励=====</font>"."<br>";
+}
 
 
 
