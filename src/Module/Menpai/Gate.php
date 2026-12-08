@@ -39,9 +39,17 @@ final class Gate
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '提督'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '小龙神'],
         ],
+        3 => [
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '玉女'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '仙女'],
+        ],
         4 => [
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '小天师'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '真人'],
+        ],
+        5 => [
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '行者'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '尊者'],
         ],
     ];
 

@@ -973,7 +973,7 @@ class QuestMainlineVis
             'cmd' => 7,
             'dtx' => 11,
             'dty' => 5,
-            'quests' => array(1267),
+            'quests' => array(1266, 1267),
         ),
         array(
             'npc_id' => 1566,

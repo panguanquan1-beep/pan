@@ -55,10 +55,60 @@ class Zhuanzhi39
     /** 门派配置（只取 enabled=1） */
     public static function def($mp)
     {
+        self::ensureExtra();
         return self::one("SELECT * FROM zhuanzhi_def WHERE mp=? AND zz=1 AND enabled=1", 'i', array((int)$mp));
+    }
+
+    /**
+     * 月宫、普陀山补进转职表。gx 不导入 SQL，所以在读配置时写入。
+     * 39 和 79 都挂在门派里已有的师傅身上：嫦娥、观音菩萨。
+     */
+    public static function ensureExtra()
+    {
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (!class_exists('PatchFlag', false) || PatchFlag::known('zzmp35a')) return;
+        $db = ItemDb::conn();
+        if (!$db || PatchFlag::has($db, 'zzmp35a')) return;
+        $rows = array(
+            array(3, 1, 39, 1231, 301, 16, '去长思馆', '嫦娥', '玉女', 936, 381, 97, 270,
+                '【到长安城天监台与袁天罡说话】嫦娥：{name}近来可有偷懒？{name}：弟子不敢，习武锻炼徒儿时刻也不曾松懈！嫦娥:你现如今也修行这么久了，也该是看看你修行成果的时候了！我已经请了袁天罡先生来考验，你去找他吧！{name}：徒儿领命！',
+                '嫦娥：你的表现袁天师已经告诉我了！现在擢升你为月宫玉女！{name}：谢谢师傅'),
+            array(5, 1, 39, 1253, 13, 3, '去潮音洞', '观音菩萨', '行者', 936, 381, 97, 270,
+                '【到长安城天监台与袁天罡说话】观音菩萨：{name}近来可有偷懒？{name}：弟子不敢，习武锻炼徒儿时刻也不曾松懈！观音菩萨:你现如今也修行这么久了，也该是看看你修行成果的时候了！我已经请了袁天罡先生来考验，你去找他吧！{name}：徒儿领命！',
+                '观音菩萨：你的表现袁天师已经告诉我了！现在擢升你为普陀山行者！{name}：谢谢师傅'),
+            array(3, 2, 79, 1231, 301, 16, '去长思馆', '嫦娥', '仙女', 0, 1619, 321, 1335,
+                '【去东营房与程咬金说话】嫦娥:你如果想提升自己的话，就去找长安的程咬金吧！',
+                "嫦娥:我已经收到了咬金给我的信，我现在正式宣布西王母对你的任命:册封{name}为月宫仙女！\n等级解封至99级！\n基础属性提升！\n可以阵营区域兑换新的师门技能书！"),
+            array(5, 2, 79, 1253, 13, 3, '去潮音洞', '观音菩萨', '尊者', 0, 1619, 321, 1335,
+                '【去东营房与程咬金说话】观音菩萨:你如果想提升自己的话，就去找长安的程咬金吧！',
+                "观音菩萨:我已经收到了咬金给我的信，我现在正式宣布菩萨对你的任命:册封{name}为普陀山尊者！\n等级解封至99级！\n基础属性提升！\n可以阵营区域兑换新的师门技能书！"),
+        );
+        $sel = $db->prepare('SELECT mp FROM zhuanzhi_def WHERE mp=? AND zz=?');
+        $ins = $db->prepare('INSERT INTO zhuanzhi_def (mp,zz,min_level,master_npc,master_dtx,master_dty,go_label,master_name,chengwei,bonus_hp,bonus_atk,bonus_def,bonus_matk,start_text,done_text,enabled) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)');
+        $upd = $db->prepare('UPDATE zhuanzhi_def SET min_level=?,master_npc=?,master_dtx=?,master_dty=?,go_label=?,master_name=?,chengwei=?,bonus_hp=?,bonus_atk=?,bonus_def=?,bonus_matk=?,start_text=?,done_text=?,enabled=1 WHERE mp=? AND zz=?');
+        if (!$sel || !$ins || !$upd) return;
+        foreach ($rows as $r) {
+            $mp = (int)$r[0];
+            $zz = (int)$r[1];
+            $sel->bind_param('ii', $mp, $zz);
+            $sel->execute();
+            $have = $sel->get_result()->fetch_row();
+            if ($have) {
+                $upd->bind_param('iiiisssiiiissii', $r[2], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8], $r[9], $r[10], $r[11], $r[12], $r[13], $r[14], $mp, $zz);
+                if (!$upd->execute()) { $sel->close(); $ins->close(); $upd->close(); return; }
+            } else {
+                $ins->bind_param('iiiiiisssiiiiss', $r[0], $r[1], $r[2], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8], $r[9], $r[10], $r[11], $r[12], $r[13], $r[14]);
+                if (!$ins->execute()) { $sel->close(); $ins->close(); $upd->close(); return; }
+            }
+        }
+        $sel->close();
+        $ins->close();
+        $upd->close();
+        PatchFlag::set($db, 'zzmp35a');
     }
     public static function allDefs()
     {
+        self::ensureExtra();
         $o = array(); $res = ItemDb::conn()->query("SELECT * FROM zhuanzhi_def WHERE zz=1 ORDER BY FIELD(mp,1,2,4,3,5)");
         while ($res && ($r = $res->fetch_assoc())) $o[] = $r;
         return $o;
@@ -193,7 +243,7 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
             $jie = self::bu($pid, 1, 2, 800);
             if (!$jie->ok) return self::jiang($jie) . self::game();
             return self::h('袁天罡：你就是{name}？你师傅既然然我来考验你，哪我不会客气的！{name}:麻烦袁天师了，不知如何试验？袁天罡：我测出东海有异样可是考验你的好机会，你去龙宫找龟八斗便知！', $pid) . "<br/>"
-                . "（PS：可以在师门师傅处使用金豆快捷完成39级转职任务！<br/>（龙宫：紫云公主，将军府：秦安，方寸山：云阳真人）<br/>）<br/>"
+                . "（PS：可以在师门师傅处使用金豆快捷完成39级转职任务！<br/>（龙宫：紫云公主，将军府：秦安，方寸山：云阳真人，月宫：嫦娥，普陀山：观音菩萨）<br/>）<br/>"
                 . self::jiang($jie) . self::quick(500) . $foot;
         case self::N_GUI:
             if ($s === 2) { $jie = self::bu($pid, 2, 3, 1200, 800); if (!$jie->ok) return self::jiang($jie) . self::game();
@@ -221,7 +271,7 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
                 return $t . self::jiang($jie) . $t . self::go(); }
             if ($s === 19) { $jie = self::bu($pid, 19, 20, 0, 0, array(array(self::I_RED_APPLE, 1, QuestDb::itemName(self::I_RED_APPLE)))); if (!$jie->ok) return self::jiang($jie) . self::game();
                 $o = "【回师门找师傅说话】军师龟八斗：好样的，你的本事的确不凡，日后必然飞升天道！袁天师让我告诉你，你回到师门找你师傅去吧！<br/>"
-                    . "（龙宫：公主绣房&nbsp;-紫云公主<br/>将军府：将军府-&nbsp;秦安<br/>方寸山：讲经堂-云阳真人）<br/>"
+                    . "（龙宫：公主绣房&nbsp;-紫云公主<br/>将军府：将军府-&nbsp;秦安<br/>方寸山：讲经堂-云阳真人<br/>月宫：长思馆-嫦娥<br/>普陀山：潮音洞-观音菩萨）<br/>"
                     . self::jiang($jie);
                 foreach (self::allDefs() as $d) if ($d['go_label'] !== '') $o .= self::L(iv_h($d['go_label']), 313, 'zz39_m' . (int)$d['mp']) . "<br/>";
                 return $o; }
@@ -336,7 +386,7 @@ private static function back($full) { return iv_link('返回' . iv_h($full), 7, 
         if ($lv < 39 || self::zhuanzhi($pid) >= 1 || $s !== 0) return;
         class_exists('RefImg');
         $img = RefImg::tag('g1570_gth', '感叹号');
-        echo '<font color="red">' . $img . '【重要】您已经达到39级可以回师门找师傅进行转职获得属性提升！（【十字街头张果老传送】龙宫：紫云公主，将军府：秦安，方寸山：云阳真人）</font>';
+        echo '<font color="red">' . $img . '【重要】您已经达到39级可以回师门找师傅进行转职获得属性提升！（【十字街头张果老传送】龙宫：紫云公主，将军府：秦安，方寸山：云阳真人，月宫：嫦娥，普陀山：观音菩萨）</font>';
         $i = self::info($pid);
         $def = self::def(is_array($i) ? $i['门派'] : 0);
         if ($def && $lv >= (int)$def['min_level']) {
