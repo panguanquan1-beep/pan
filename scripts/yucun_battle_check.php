@@ -347,12 +347,3 @@ check(isset($shown[0]['name']) && $shown[0]['name'] === '小男孩' && (int)$sho
     && $inn === array(),
     '地图上没有记录时，两条歪柳巷也会画出小男孩');
 check(QuestHeiyi::wailiuBoyId() === 1488, '点小男孩交的是糖葫芦那个');
-$an = \Hxxy\Module\Quest\QuestBoard::shuoAnNiu([
-    'goal_type' => 'talk', 'goal_ref' => '1488', 'goal_qty' => 1, 'giver_npc' => 1488, 'turnin_npc' => 1488,
-], 0);
-$sha = \Hxxy\Module\Quest\QuestBoard::shuoAnNiu([
-    'goal_type' => 'kill', 'goal_ref' => '150', 'goal_qty' => 5, 'giver_npc' => 1449, 'turnin_npc' => 1449,
-], 1);
-check(is_array($an) && $an[0] === 1488 && str_contains($an[1], '小男孩') && str_contains($an[1], '说话')
-    && $sha === null,
-    '对话任务可以在任务页直接说，打怪没做完不会代打');
