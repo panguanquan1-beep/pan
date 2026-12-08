@@ -432,6 +432,12 @@ class Xuanwumen
         $msg = '';
 
         if ($act === 3 && isset($list[$slot])) {
+            if (self::waiZhan()) {
+                echo "请从游戏页面里购买。<br/>";
+                echo self::link('返回列表', $page, self::code($key, 1, 0)) . "<br/>";
+                echo self::link('返回游戏', 2, 0) . "<br/>";
+                return;
+            }
             $qty = 1;
             if (isset($_REQUEST['buy_qty'])) $qty = (int)$_REQUEST['buy_qty'];
             elseif (isset($_REQUEST['count'])) $qty = (int)$_REQUEST['count'];
@@ -456,6 +462,11 @@ class Xuanwumen
         }
 
         if ($act === 4 && !empty($shop['exchanges']) && isset($shop['exchanges'][$slot - 1])) {
+            if (self::waiZhan()) {
+                echo "请从游戏页面里兑换。<br/>";
+                echo self::link('返回游戏', 2, 0) . "<br/>";
+                return;
+            }
             echo self::doExchange($shop['exchanges'][$slot - 1]);
             echo self::link('返回游戏', 2, 0) . "<br/>";
             echo self::link('返回场景', 2, 0) . "<br/>";
@@ -610,9 +621,13 @@ class Xuanwumen
         foreach (self::upgrades() as $g) {
             foreach ($g as $r) $recipes[] = $r;
         }
-        if ($doIndex > 0 && isset($recipes[$doIndex - 1])) {
-            $r = $recipes[$doIndex - 1];
-            echo self::tryUpgrade($r);
+        if ($doIndex > 0 && $doIndex <= count($recipes) && isset($recipes[$doIndex - 1])) {
+            if (self::waiZhan()) {
+                echo "请从游戏页面里升级。<br/>";
+            } else {
+                $r = $recipes[$doIndex - 1];
+                echo self::tryUpgrade($r);
+            }
         }
         echo "在这里可以将〖财气宝石〗系列进行升级<br/>";
         $idx = 1;
@@ -677,6 +692,10 @@ class Xuanwumen
         $ticket = '〖财神专属兑换券(徽章)〗';
         $flashOnly = false;
         $continueAct = 0;
+        if ($act >= 1 && $act <= 11 && self::waiZhan()) {
+            echo "请从游戏页面里兑换。<br/>";
+            $act = 0;
+        }
         if ($act >= 1 && $act <= 7) {
             $name = $cfg['ex'][$act - 1];
             $tid = self::idByName($ticket);
@@ -752,5 +771,40 @@ class Xuanwumen
         }
         echo self::link('返回游戏', 2, 0) . "<br/>";
         echo self::link('返回场景', 2, 0) . "<br/>";
+    }
+
+    /** 地图点【每日开宝箱额外礼】进来。npcc 是档位时才领取，30018 只打开列表。 */
+    public static function renderDailyBox($act)
+    {
+        global $wjid;
+        $tiers = array(50, 100, 200, 500, 1000, 2000, 5000, 10000);
+        $act = (int)$act;
+        if (in_array($act, $tiers, true)) {
+            if (self::waiZhan()) {
+                echo "请从游戏页面里领取。<br/>";
+            } else {
+                echo RuyiDb::claimBoxReward($wjid, $act) . "<br/>";
+            }
+        }
+        $quota = (int)RuyiDb::getDailyQuota($wjid);
+        echo "【每日开宝箱额外礼】<br/>";
+        echo "今日开宝箱额度：" . $quota . "<br/>";
+        echo "购买并使用宝箱后，按今天累计的额度领取。北京时间每天重置。<br/>";
+        foreach ($tiers as $need) {
+            if (RuyiDb::hasClaimedBoxReward($wjid, $need)) {
+                echo "满" . $need . "【已领取】<br/>";
+            } else {
+                echo "满" . $need . self::link('领取', 788, $need) . "<br/>";
+            }
+        }
+        echo self::link('返回游戏', 2, 0) . "<br/>";
+        echo self::link('返回场景', 2, 0) . "<br/>";
+    }
+
+    /** 别的网站发来的改数据请求不执行。没有这个头的本机请求照常做。 */
+    private static function waiZhan()
+    {
+        $site = isset($_SERVER['HTTP_SEC_FETCH_SITE']) ? (string)$_SERVER['HTTP_SEC_FETCH_SITE'] : '';
+        return $site !== '' && $site !== 'same-origin' && $site !== 'none';
     }
 }
