@@ -1,0 +1,178 @@
+#!/bin/sh
+# 宝塔终端里输入 gx：把游戏文件更新到仓库最新版。
+# 不导入 SQL，不改 .env，不删玩家数据。
+set -eu
+
+URL="https://github.com/panguanquan1-beep/pan.git"
+BRANCH="main"
+
+say() {
+    printf '%s\n' "$*"
+}
+
+is_game_root() {
+    [ -f "$1/src/autoload.php" ] && [ -d "$1/web" ]
+}
+
+need_git() {
+    if command -v git >/dev/null 2>&1; then
+        return 0
+    fi
+    say "正在安装 git…"
+    if [ "$(id -u)" -ne 0 ]; then
+        say "没有 git。请用 root 打开宝塔终端，再执行 gx。"
+        exit 1
+    fi
+    if command -v apt-get >/dev/null 2>&1; then
+        apt-get update -qq
+        apt-get install -y git
+    elif command -v dnf >/dev/null 2>&1; then
+        dnf install -y git
+    elif command -v yum >/dev/null 2>&1; then
+        yum install -y git
+    else
+        say "没有 git。请在宝塔软件商店安装 Git 后再执行 gx。"
+        exit 1
+    fi
+}
+
+find_root() {
+    if [ -n "${HXXY_ROOT:-}" ] && is_game_root "$HXXY_ROOT"; then
+        printf '%s\n' "$HXXY_ROOT"
+        return 0
+    fi
+
+    dir=$(pwd)
+    while [ "$dir" != "/" ]; do
+        if is_game_root "$dir"; then
+            printf '%s\n' "$dir"
+            return 0
+        fi
+        dir=$(dirname "$dir")
+    done
+
+    found=$(mktemp)
+    : >"$found"
+    for dir in /www/wwwroot /www/wwwroot/* /www/wwwroot/*/* /www/wwwroot/*/*/*; do
+        if is_game_root "$dir"; then
+            printf '%s\n' "$dir" >>"$found"
+        fi
+    done
+    sort -u "$found" >"$found.sorted"
+    mv "$found.sorted" "$found"
+    count=$(grep -c . "$found" || true)
+    if [ "$count" -eq 0 ]; then
+        rm -f "$found"
+        return 1
+    fi
+    if [ "$count" -eq 1 ]; then
+        cat "$found"
+        rm -f "$found"
+        return 0
+    fi
+    gitroots=$(mktemp)
+    : >"$gitroots"
+    while IFS= read -r dir; do
+        if [ -e "$dir/.git" ]; then
+            printf '%s\n' "$dir" >>"$gitroots"
+        fi
+    done <"$found"
+    gcount=$(grep -c . "$gitroots" || true)
+    if [ "$gcount" -eq 1 ]; then
+        cat "$gitroots"
+        rm -f "$found" "$gitroots"
+        return 0
+    fi
+    say "找到多个游戏目录，请先 cd 到要更新的那一层，再执行 gx："
+    cat "$found"
+    rm -f "$found" "$gitroots"
+    exit 1
+}
+
+install_cmd() {
+    if [ "${HXXY_GX_NO_INSTALL:-}" = 1 ]; then
+        return 0
+    fi
+    if [ "$(id -u)" -ne 0 ]; then
+        return 0
+    fi
+    src=$1
+    if [ ! -f "$src" ]; then
+        return 0
+    fi
+    for dest in /usr/local/bin/gx /usr/bin/gx; do
+        dir=$(dirname "$dest")
+        if [ ! -d "$dir" ] || [ ! -w "$dir" ]; then
+            continue
+        fi
+        if [ "$src" = "$dest" ]; then
+            chmod 755 "$dest" 2>/dev/null || true
+            continue
+        fi
+        tmp=$(mktemp "$dir/gx.XXXXXX")
+        cp "$src" "$tmp"
+        chmod 755 "$tmp"
+        mv -f "$tmp" "$dest"
+    done
+}
+
+need_git
+root=$(find_root) || {
+    say "没找到游戏目录。请先 cd 到能同时看见 src 和 web 的那一层，再执行 gx。"
+    exit 1
+}
+
+script=$0
+case "$script" in
+    /*) ;;
+    *) script=$(pwd)/$script ;;
+esac
+case "$script" in
+    "$root"/*)
+        tmp=$(mktemp)
+        cp "$script" "$tmp"
+        chmod 755 "$tmp"
+        HXXY_ROOT="$root" exec "$tmp"
+        ;;
+esac
+
+cd "$root"
+export GIT_TERMINAL_PROMPT=0
+
+old=""
+dirty=""
+if [ -e .git ]; then
+    old=$(git rev-parse --short HEAD 2>/dev/null || true)
+    if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+        dirty=1
+    fi
+else
+    git init -q
+fi
+
+if ! git remote get-url origin >/dev/null 2>&1; then
+    git remote add origin "$URL"
+fi
+
+say "正在更新 $root …"
+if ! git fetch origin "$BRANCH"; then
+    say "拉取失败。请确认这台服务器能访问 GitHub。"
+    exit 1
+fi
+
+git checkout -f -B "$BRANCH" "origin/$BRANCH" >/dev/null
+new=$(git rev-parse --short HEAD)
+
+if [ -n "$old" ] && [ "$old" = "$new" ]; then
+    if [ -n "$dirty" ]; then
+        say "本地改过的程序文件已盖回最新（$new）。"
+    else
+        say "已经是最新（$new）。"
+    fi
+else
+    say "已更新 ${old:-无} → $new"
+    git log -1 --pretty='%s'
+fi
+
+install_cmd "$root/bin/gx"
+say "数据库不用再导。进一次游戏就会用上新文件。.env 和玩家数据没有动。"
