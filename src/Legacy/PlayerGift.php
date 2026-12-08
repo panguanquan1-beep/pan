@@ -98,7 +98,7 @@ class PlayerGift
         $rowId = (int)$rowId;
         $oid = (int)$oid;
         $qty = (int)$qty;
-        if ($giver <= 10000000 || $oid <= 10000000 || $giver === $oid) {
+        if (!\Hxxy\Player\IdService::isValidPlayerId($giver) || !\Hxxy\Player\IdService::isValidPlayerId($oid) || $giver === $oid) {
             return '对方ID有误~~请重新赠送';
         }
         if ($qty <= 0) {

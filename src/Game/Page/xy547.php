@@ -7,7 +7,7 @@ if($zsspd==1){
 include("./State/post_ini.php");
 $ckname=($iniFile->getItem('赠送人','初始'));
 $ckid=($iniFile->getItem('赠送人ID','初始'));
-if($ckid>10000000){
+if(\Hxxy\Player\IdService::isValidPlayerId((int)$ckid)){
 
 
 $wpid=$npcc;

@@ -74,9 +74,9 @@ $wpsl=($iniFile->getItem('宝箱数量',$npcc));
 
 include("./State/post_ini.php");
 $ckid=($iniFile->getItem('赠送人ID','初始'));
-if($ckid>10000000 && GongnengSet::rejectsGift((int)$ckid)){
+if(\Hxxy\Player\IdService::isValidPlayerId((int)$ckid) && GongnengSet::rejectsGift((int)$ckid)){
     $dqwp=0;
-} elseif($ckid>10000000){
+} elseif(\Hxxy\Player\IdService::isValidPlayerId((int)$ckid)){
 
 $wjid=$ckid;
 //阻塞代码防止出现脏数据

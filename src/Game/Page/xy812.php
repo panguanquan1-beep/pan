@@ -18,7 +18,7 @@ $ininalock = $wjid . "_lock" . ".txt";
 include "./State/zsini.php";
 if ($zsspd == 1) {
     list($ckid, $ckname) = PlayerGift::target($wjid);
-    if ($ckid <= 10000000) {
+    if (!\Hxxy\Player\IdService::isValidPlayerId((int) $ckid)) {
         echo "<font color=red>对方ID有误~~请重新赠送</font><br/>";
         echo iv_link('返回游戏', 2, 0) . "<br/>";
         include "./State/jsini.php";

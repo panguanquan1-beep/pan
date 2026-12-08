@@ -247,7 +247,7 @@ final class HouseStore
 
     private function mai(object $ku, int $playerId, string $lei, int $shiLi): string
     {
-        if ($playerId < 10000000) {
+        if (!\Hxxy\Player\IdService::isValidPlayerId($playerId)) {
             return '玩家账号验证失败。';
         }
         $ku->begin_transaction();
@@ -406,7 +406,7 @@ final class HouseStore
         }
         if (ctype_digit($wen)) {
             $hao = (int) $wen;
-            if ($hao < 10000000) {
+            if (!\Hxxy\Player\IdService::isValidPlayerId($hao)) {
                 return null;
             }
             $ming = $this->ming($ku, $hao);
@@ -467,7 +467,7 @@ final class HouseStore
 
     private function tongBu(int $playerId, string $ming, int $fang, string $lei): void
     {
-        if ($playerId < 10000000 || !class_exists('DbIniStore', false) || !class_exists('iniFile', false)) {
+        if (!\Hxxy\Player\IdService::isValidPlayerId($playerId) || !class_exists('DbIniStore', false) || !class_exists('iniFile', false)) {
             return;
         }
         $lu = AppConfig::fqxyRoot() . '/ache/' . $playerId . '/zt.ini';

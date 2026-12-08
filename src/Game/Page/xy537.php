@@ -28,7 +28,7 @@ $ckid=($iniFile->getItem('赠送人ID','初始'));
 
 
 echo "<font color=black>请输入你要赠送给".$ckname."(".$ckid.")的银两:</font><br>";
-if($ckid>10000000){
+if(\Hxxy\Player\IdService::isValidPlayerId((int)$ckid)){
 	
 //阻塞代码防止出现脏数据//自己的id锁
 $ininalock=$wjid."_lock".".txt";
