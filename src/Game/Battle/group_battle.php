@@ -135,7 +135,12 @@ if (!function_exists('gb_encounter_intro')) {
             foreach ($npcs as $npc) {
                 $id = isset($npc['id']) ? (int)$npc['id'] : 0;
                 $cmd = isset($npc['cmd']) ? (int)$npc['cmd'] : 10;
+                $name = isset($npc['name']) ? (string)$npc['name'] : '';
                 if ($id <= 0 || $id === $chest || ($cmd !== 10 && $cmd !== 18)) {
+                    continue;
+                }
+                // 主线单挑和区域 Boss 不进这批。否则大雁塔门口打狐妖女会把千面塔妖拉进来。
+                if (gb_pack_excluded($id, $name)) {
                     continue;
                 }
                 if (class_exists('NpcStore', false) && NpcStore::combat($id) === null) {
@@ -147,6 +152,17 @@ if (!function_exists('gb_encounter_intro')) {
         } catch (Throwable $e) {
             return array();
         }
+    }
+
+    /** 主线单挑、区域 Boss 单独打，也不做别人的陪打。 */
+    function gb_pack_excluded($id, $name = '')
+    {
+        $id = (int)$id;
+        if (in_array($id, array(703, 709, 710, 31130, 31131, 31132, 31133), true)) {
+            return true;
+        }
+        $name = (string)$name;
+        return $name !== '' && strpos($name, '杀死') !== false;
     }
 
     /** 这一场要打的怪物。点中的在最前，其余从本页怪物里抽，不够就重复本页上的。 */
@@ -341,7 +357,10 @@ if (!function_exists('gb_encounter_intro')) {
 
         $available = gb_same_count_on_map($wjid, $monsterId);
         $fighters = gb_page_fighters($wjid);
-        if (in_array($monsterId, $fighters, true) && count($fighters) > $available) {
+        if (gb_pack_excluded($monsterId)) {
+            $available = 1;
+            $fighters = array($monsterId);
+        } elseif (in_array($monsterId, $fighters, true) && count($fighters) > $available) {
             $available = count($fighters);
         }
         $count = gb_roll_count($available);

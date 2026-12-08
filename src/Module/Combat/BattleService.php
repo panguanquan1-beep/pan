@@ -115,6 +115,9 @@ final class BattleService
         if (class_exists('QuestDb', false) || class_exists('QuestDb')) {
             \QuestDb::ensureShuWei();
         }
+        if (class_exists('StreetMaterialDrop', false) || class_exists('StreetMaterialDrop')) {
+            \StreetMaterialDrop::ensure();
+        }
         if (!$this->bao->suoWan($playerId)) {
             return new BattleJieguo(false, false, '系统繁忙，请稍后再试！<br/>', '', 0, 0, '0', 0);
         }

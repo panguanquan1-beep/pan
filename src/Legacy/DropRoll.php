@@ -27,6 +27,9 @@ class DropRoll
         $got = array();
         $db = ItemDb::conn();
         if (!$db) return $got;
+        if (class_exists('StreetMaterialDrop', false) || class_exists('StreetMaterialDrop')) {
+            StreetMaterialDrop::ensure();
+        }
         $maxCol = self::hasQtyMax($db) ? ', m.qty_max' : ', NULL AS qty_max';
         $sql = 'SELECT m.item_id, m.qty, m.chance_num, m.chance_den' . $maxCol . ', d.name'
              . ' FROM monster_drop m JOIN item_def d ON d.id=m.item_id'
