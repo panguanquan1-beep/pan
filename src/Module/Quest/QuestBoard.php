@@ -20,6 +20,36 @@ final class QuestBoard
         return \QuestDb::isMainlineKind($quest) || $quest['tag'] === '' || (int) $quest['in_menu'] !== 0;
     }
 
+    /**
+     * 任务页上的说话/交任务按钮。对话没说完就直接去说，做完了就去交。
+     * 打怪、找东西没做完时不给按钮。
+     *
+     * @param array<string,mixed> $q
+     * @return array{0:int,1:string}|null
+     */
+    public static function shuoAnNiu(array $q, int $progress): ?array
+    {
+        $need = \QuestDb::needQty($q);
+        if (($q['goal_type'] ?? '') === 'talk' && $progress < $need) {
+            $id = \QuestDb::talkTarget($q);
+            if ($id <= 0) {
+                return null;
+            }
+
+            return [$id, '跟' . htmlspecialchars(\QuestDb::npcName($id), ENT_QUOTES, 'UTF-8') . '说话'];
+        }
+        if ($progress >= $need) {
+            $id = \QuestDb::turnInNpc($q);
+            if ($id <= 0) {
+                return null;
+            }
+
+            return [$id, '找' . htmlspecialchars(\QuestDb::npcName($id), ENT_QUOTES, 'UTF-8') . '交任务'];
+        }
+
+        return null;
+    }
+
     /** 详情和跳转都沿用可接列表的等级、前置任务等条件。 */
     private static function availableDetail(int $pid, int $qid): ?array
     {
@@ -219,6 +249,10 @@ final class QuestBoard
                         echo iv_h($ren->duoWen((int) $wjid, $q)) . '<br/>';
                     } elseif (!in_array($q['goal_type'], ['none', 'skill'], true)) {
                         echo iv_h(\QuestDb::goalName($q)) . 'x' . (int) $q['goal_qty'] . ',已完成x' . $n . ';<br/>';
+                    }
+                    $an = self::shuoAnNiu($q, $n);
+                    if ($an) {
+                        echo iv_link($an[1], 7, $an[0]) . '<br/>';
                     }
                     if ($q['tag'] !== '') {
                     } elseif ((int) $q['giver_npc'] > 0) {
