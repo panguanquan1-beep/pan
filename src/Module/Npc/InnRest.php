@@ -53,7 +53,7 @@ final class InnRest
     /** 上限在 ztt 的「血」「蓝」，当前值写回 zt 的「红」「蓝」。 */
     public function fill(int $pid): bool
     {
-        if ($pid <= 10000000) {
+        if (!\Hxxy\Player\IdService::isValidPlayerId($pid)) {
             return false;
         }
         $fqxy = AppConfig::playRoot();

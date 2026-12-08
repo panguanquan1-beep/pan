@@ -46,6 +46,45 @@ final class DongtianStore
         return $biao[$ceng] ?? '';
     }
 
+    /** 每一层打死一只怪都掉这些银两。层数越高，掉得越多。 */
+    public static function cengYin(int $ceng): int
+    {
+        $biao = [
+            1 => 8000,
+            2 => 15000,
+            3 => 25000,
+            4 => 40000,
+            5 => 80000,
+            6 => 150000,
+        ];
+
+        return $biao[$ceng] ?? 8000;
+    }
+
+    /**
+     * 铜钱小妖、金钱小妖：每只都掉银两，并掉一块【宝物碎片】。
+     *
+     * @return list<string>
+     */
+    public function jiSha(int $playerId, int $monsterId, int $dtx, int $dty): array
+    {
+        if ($monsterId !== 31101 && $monsterId !== 31102) {
+            return [];
+        }
+        $ceng = ($dtx === self::QU && $dty >= 0 && $dty <= 5) ? $dty + 1 : ($monsterId === 31102 ? 2 : 1);
+        $hang = [];
+        $yin = self::cengYin($ceng);
+        if ($this->bao->faYinLiang($playerId, (string) $yin)) {
+            $hang[] = '银两+' . $yin;
+        }
+        $sui = $this->wuHao('【宝物碎片】');
+        if ($sui > 0 && $this->bao->faDaoJu($playerId, $sui, '1', 'dongtian:drop') === 'ok') {
+            $hang[] = '得到【宝物碎片】x1';
+        }
+
+        return $hang;
+    }
+
     public static function cengFei(int $ceng): string
     {
         $fei = [

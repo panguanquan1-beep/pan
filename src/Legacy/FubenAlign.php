@@ -947,8 +947,8 @@ class FubenAlign
         if ($dtx === 46 && $dty !== 0) {
             return array('id' => 90205, 'name' => '腐尸鬼', 'need' => 3);
         }
-        // 波月洞内图遇三只巡逻小妖；绣房本轮走进不打
-        if ($dtx === 50 && $dty !== 21) {
+        // 波月洞路上遇三只巡逻小妖。清点房、烤肉房、巡洞厅、演武厅、后洞大厅是首领站桩。
+        if ($dtx === 50 && $dty !== 21 && !self::bydBossDty($dty)) {
             return array('id' => 90206, 'name' => '巡逻小妖', 'need' => 3);
         }
         // 莲花洞、压龙洞本轮走路不遇小怪
@@ -3180,6 +3180,18 @@ class FubenAlign
         return false;
     }
 
+    /** 山妖将军、黑熊厨子、巡逻妖将、黄袍老妖、野鹿大王所在格。 */
+    public static function bydBossDty($dty)
+    {
+        $dty = (int)$dty;
+        $row = self::inst('byd_in');
+        if (!$row || empty($row['bosses'])) return false;
+        foreach ($row['bosses'] as $def) {
+            if ((int)$def[0] === $dty) return true;
+        }
+        return false;
+    }
+
     public static function wscFixLoc(&$loc, $dty)
     {
         $dty = (int)$dty;
@@ -3517,7 +3529,7 @@ class FubenAlign
         if (isset($names[$dty])) $loc['name'] = $names[$dty];
         if (isset($descr[$dty])) $loc['descr'] = $descr[$dty];
         elseif (isset($names[$dty])) $loc['descr'] = '';
-        if (isset($names[$dty]) && $dty !== 0 && empty($noCd[$dty])) {
+        if (isset($names[$dty]) && $dty !== 0 && empty($noCd[$dty]) && !self::bydBossDty($dty)) {
             $loc['descr'] = ($loc['descr'] === '' ? '' : ($loc['descr'] . "\n")) . '0秒后巡逻小妖将会发起战斗！';
         }
         $loc['desc'] = isset($loc['descr']) ? $loc['descr'] : '';

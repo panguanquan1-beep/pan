@@ -256,6 +256,9 @@ final class VictoryPage
             $__fb = \FubenAlign::onKill($wjid, (int)$__gbKid, (int)$__gbPos[0], (int)$__gbPos[1]);
             foreach ($__fb['task'] as $__fbLine) echo htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
             foreach ($__fb['drops'] as $__fbLine) $__dropOut .= htmlspecialchars($__fbLine, ENT_QUOTES, "UTF-8") . "<br/>";
+            foreach (\Hxxy\Module\Dongtian\DongtianStore::kai()->jiSha((int) $wjid, (int) $__gbKid, (int) $__gbPos[0], (int) $__gbPos[1]) as $__dtLine) {
+                $__dropOut .= htmlspecialchars($__dtLine, ENT_QUOTES, 'UTF-8') . '<br/>';
+            }
             \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi39::onKill($wjid, (int) $__gbKid));
             \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi79::onKill($wjid, (int) $__gbKid, (int) $__gbPos[0]));
         }
