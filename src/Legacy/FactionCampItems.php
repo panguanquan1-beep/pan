@@ -172,6 +172,18 @@ class FactionCampItems
                 $st->close();
             }
         }
+        if (!$isEq && !empty($d['effect_type'])) {
+            $et = (string)$d['effect_type'];
+            $ex = isset($d['effect_x']) ? (int)$d['effect_x'] : 0;
+            $st = $db->prepare('UPDATE item_def SET effect_type=?, effect_x=?, consume_on_use=1, usable=1 WHERE id=?');
+            if ($st) {
+                foreach ($ids as $id) {
+                    $st->bind_param('sii', $et, $ex, $id);
+                    $st->execute();
+                }
+                $st->close();
+            }
+        }
         foreach ($ids as $id) {
             self::replaceAttrs($db, $id, isset($d['attrs']) ? $d['attrs'] : array());
             if (method_exists('ItemDb', 'clearDef')) ItemDb::clearDef($id);
@@ -349,7 +361,7 @@ class FactionCampItems
             self::els(135, 180)
         ));
 
-        // ----- 消耗品（只对齐官方物品页文案，不发明解封流程） -----
+        // ----- 消耗品：使用后把等级上限解封到 effect_x -----
         $list[] = array(
             'name' => '【天道飞升丹】',
             'kind' => 'consumable',
@@ -360,6 +372,8 @@ class FactionCampItems
             'holes' => 0,
             'level' => 1,
             'weight' => 1,
+            'effect_type' => 'level_cap',
+            'effect_x' => 109,
             'attrs' => array(),
         );
         $list[] = array(
@@ -372,6 +386,8 @@ class FactionCampItems
             'holes' => 0,
             'level' => 1,
             'weight' => 1,
+            'effect_type' => 'level_cap',
+            'effect_x' => 119,
             'attrs' => array(),
         );
         return $list;

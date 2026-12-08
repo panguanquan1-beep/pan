@@ -100,22 +100,6 @@ return array(
                 'seq' => 2,
             ),
         ),
-        'npcs' => array(
-            array(
-                'id' => 30422,
-                'name' => '鹿蹄印～',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
-            array(
-                'id' => 30423,
-                'name' => '被夹住的雄鹿',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
-        ),
     ),
     array(
         'name' => '松树林(2，3)',
@@ -145,20 +129,6 @@ return array(
             ),
         ),
         'npcs' => array(
-            array(
-                'id' => 30426,
-                'name' => '捕兽夹',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
-            array(
-                'id' => 30424,
-                'name' => '受惊的雄鹿',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
-            ),
             array(
                 'id' => 30270,
                 'name' => '？捡起银杏果',
@@ -262,6 +232,15 @@ return array(
                 'seq' => 3,
             ),
         ),
+        'npcs' => array(
+            array(
+                'id' => 30421,
+                'name' => '雄鹿',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+        ),
     ),
     array(
         'name' => '松树林(2，2)',
@@ -291,8 +270,15 @@ return array(
         ),
         'npcs' => array(
             array(
-                'id' => 30425,
-                'name' => '受惊的雄鹿',
+                'id' => 30422,
+                'name' => '鹿蹄印～',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+            array(
+                'id' => 30423,
+                'name' => '被夹住的雄鹿',
                 'cmd' => 7,
                 'color' => 'blue',
                 'pos' => 'below_img',
@@ -317,15 +303,6 @@ return array(
                 'name' => '松树林(2，2)',
                 'dty' => 10,
                 'seq' => 2,
-            ),
-        ),
-        'npcs' => array(
-            array(
-                'id' => 30421,
-                'name' => '雄鹿',
-                'cmd' => 7,
-                'color' => 'blue',
-                'pos' => 'below_img',
             ),
         ),
     ),
@@ -366,6 +343,15 @@ return array(
                 'seq' => 2,
             ),
         ),
+        'npcs' => array(
+            array(
+                'id' => 30424,
+                'name' => '受惊的雄鹿',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
+            ),
+        ),
     ),
     array(
         'name' => '松树林(3，1)',
@@ -386,6 +372,15 @@ return array(
                 'name' => '松树林(4，1)',
                 'dty' => 15,
                 'seq' => 2,
+            ),
+        ),
+        'npcs' => array(
+            array(
+                'id' => 30425,
+                'name' => '受惊的雄鹿',
+                'cmd' => 7,
+                'color' => 'blue',
+                'pos' => 'below_img',
             ),
         ),
     ),

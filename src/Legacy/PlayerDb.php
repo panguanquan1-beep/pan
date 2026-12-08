@@ -477,12 +477,40 @@ class PlayerDb
     }
 
     /**
-     * 转职决定的等级上限：zhuanzhi<2 为 79，zhuanzhi>=2 为 99。不另做 39 级封顶。
+     * 转职决定的等级上限：zhuanzhi<2 为 79，zhuanzhi>=2 为 99。
+     * 天道飞升丹、渡厄丹写入 player_kv.level_cap 后，可以再把上限解到 109、119。
      */
     public static function levelCap($pid)
     {
-        $zz = (int)self::get((int)$pid, 'zhuanzhi', '0');
-        return $zz >= 2 ? 99 : 79;
+        $pid = (int)$pid;
+        $zz = (int)self::get($pid, 'zhuanzhi', '0');
+        $base = $zz >= 2 ? 99 : 79;
+        $opened = (int)self::get($pid, 'level_cap', '0');
+        return $opened > $base ? $opened : $base;
+    }
+
+    /**
+     * 飞升丹能不能用。空字符串表示可以。拒绝时不消耗丹药。
+     * 109：未转生、上限已经到 99。119：上限已经到 109。
+     */
+    public static function levelCapPillDeny($pid, $to)
+    {
+        $pid = (int)$pid;
+        $to = (int)$to;
+        if ($to !== 109 && $to !== 119) return '这颗丹药暂时不能使用！';
+        $cap = self::levelCap($pid);
+        if ($cap >= $to) return '你的等级上限已经解开到' . $cap . '级，不必再用这颗丹药！';
+        if ($to === 109 && $cap < 99) return '等级上限还没到99级，现在用不了天道飞升丹！';
+        if ($to === 119 && $cap < 109) return '需要先把等级上限解开到109级，才能使用渡厄丹！';
+        return '';
+    }
+
+    /** 解开等级上限。条件不满时返回 false，不写 player_kv。 */
+    public static function raiseLevelCap($pid, $to)
+    {
+        if (self::levelCapPillDeny($pid, $to) !== '') return false;
+        self::set((int)$pid, 'level_cap', (string)(int)$to);
+        return self::levelCap($pid) >= (int)$to;
     }
 
     /**

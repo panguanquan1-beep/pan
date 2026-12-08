@@ -716,15 +716,15 @@ class EmsyAbyss
     public static function takeSilver($pid, $n)
     {
         $n = (int)$n;
-        if (class_exists('CurrencyDb', false) && method_exists('CurrencyDb', 'adjust')) {
-            return \Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $n, 'bag');
-        }
+        if ($n <= 0) return false;
         if (class_exists('PlayerDb', false) && isset(PlayerDb::$silver)) {
             if (PlayerDb::$silver < $n) return false;
             PlayerDb::$silver -= $n;
             return true;
         }
-        return false;
+        // 银两在 all_yl。旧 CurrencyDb 已去掉，这里直接扣背包，余额不够时 legacyAdjust 返回 false。
+        if (!class_exists('BagService', false)) class_exists('BagService');
+        return \Hxxy\Player\BagService::kai()->legacyAdjust($pid, '-' . $n, 'bag') !== false;
     }
 
     public static function consumeLingshi($pid, $n)

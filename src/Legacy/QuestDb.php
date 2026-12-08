@@ -19,6 +19,38 @@ class QuestDb
         if (!$db) return;
         self::ensureXiyuBonus($db);
         self::ensureTrainerReopen($db);
+        self::ensureTrapMainline($db);
+    }
+
+    /**
+     * 恢复药方捕兽夹这一段：对话里的人和快速传送对不上，点了不交任务。
+     * 1265 去猎户，1266 去松林(4,1)的捕兽夹，1272 仍在被夹住的鹿那里，1273/1274 才是小乞丐。
+     */
+    private static function ensureTrapMainline($db)
+    {
+        $flag = 'quest_trap_mainline_1265';
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+        $col = @$db->query("SHOW COLUMNS FROM quest_def LIKE 'goal_ref'");
+        $has = $col && $col->num_rows > 0;
+        if ($col) $col->free();
+        if (!$has) return;
+        @$db->query("INSERT INTO npc_def (id,legacy_id,name,page,color) VALUES (1585,30440,'猎户',7,'blue')
+            ON DUPLICATE KEY UPDATE legacy_id=VALUES(legacy_id), name=VALUES(name), page=VALUES(page)");
+        @$db->query("INSERT INTO map_npc (dtx,dty,seq,npc_id,pos)
+            SELECT 10,14,-9,1585,'below_img' FROM DUAL
+            WHERE NOT EXISTS (SELECT 1 FROM map_npc WHERE dtx=10 AND dty=14 AND npc_id=1585)");
+        $sql = "UPDATE quest_def SET giver_npc=1585, turnin_npc=1585, goal_ref='1585' WHERE id=1265 AND goal_ref='1536'";
+        if (!$db->query($sql)) return;
+        $sql = "UPDATE quest_def SET giver_npc=1565, turnin_npc=1565, goal_ref='1565' WHERE id=1266 AND goal_ref='1537'";
+        if (!$db->query($sql)) return;
+        $sql = "UPDATE quest_def SET quick_dtx=11, quick_dty=10, quick_fee=100 WHERE id=1272 AND quick_dtx=21 AND quick_dty=8";
+        if (!$db->query($sql)) return;
+        $sql = "UPDATE quest_def SET giver_npc=1587, turnin_npc=1587, goal_ref='1587', quick_dtx=21, quick_dty=22, quick_fee=100 WHERE id=1273 AND goal_ref='1562'";
+        if (!$db->query($sql)) return;
+        $sql = "UPDATE quest_def SET giver_npc=1587, turnin_npc=1587, goal_ref='1587', quick_dtx=21, quick_dty=22, quick_fee=100 WHERE id=1274 AND goal_ref='1579'";
+        if (!$db->query($sql)) return;
+        if (class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
     }
 
     private static function ensureXiyuBonus($db)

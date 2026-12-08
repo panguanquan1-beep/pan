@@ -927,7 +927,7 @@ class QuestMainlineVis
             'name' => '雄鹿',
             'cmd' => 7,
             'dtx' => 11,
-            'dty' => 11,
+            'dty' => 9,
             'quests' => array(1269),
         ),
         array(
@@ -936,7 +936,7 @@ class QuestMainlineVis
             'name' => '鹿蹄印～',
             'cmd' => 7,
             'dtx' => 11,
-            'dty' => 4,
+            'dty' => 10,
             'quests' => array(1268),
         ),
         array(
@@ -945,7 +945,7 @@ class QuestMainlineVis
             'name' => '被夹住的雄鹿',
             'cmd' => 7,
             'dtx' => 11,
-            'dty' => 4,
+            'dty' => 10,
             'quests' => array(1272),
         ),
         array(
@@ -954,7 +954,7 @@ class QuestMainlineVis
             'name' => '受惊的雄鹿',
             'cmd' => 7,
             'dtx' => 11,
-            'dty' => 5,
+            'dty' => 13,
             'quests' => array(1271),
         ),
         array(
@@ -963,7 +963,7 @@ class QuestMainlineVis
             'name' => '受惊的雄鹿',
             'cmd' => 7,
             'dtx' => 11,
-            'dty' => 10,
+            'dty' => 14,
             'quests' => array(1270),
         ),
         array(
@@ -972,7 +972,7 @@ class QuestMainlineVis
             'name' => '捕兽夹',
             'cmd' => 7,
             'dtx' => 11,
-            'dty' => 5,
+            'dty' => 15,
             'quests' => array(1266, 1267),
             // 主线物件，不进 NPC 名单。场景里另画 ！/？ 链接。
             'story' => 1,
@@ -1108,7 +1108,7 @@ class QuestMainlineVis
             'cmd' => 7,
             'dtx' => 10,
             'dty' => 14,
-            'quests' => array(1266),
+            'quests' => array(1265, 1266),
         ),
         array(
             'npc_id' => 1544,
@@ -1307,7 +1307,7 @@ class QuestMainlineVis
 
     /**
      * 主线物件（捕兽夹）：！/？ 加链接，不带头像。
-     * 点击编号仍是 legacy 30426，松树林(2，3) 上会落到 npc 1565，1267 才能交。
+     * 点击编号仍是 legacy 30426，松树林(4，1) 上会落到 npc 1565，1266、1267 才能交。
      */
     public static function renderStory($pid, $dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl)
     {

@@ -23,6 +23,7 @@ if (!class_exists('TitleDb', false)) {
     class_exists('TitleDb');
 }
 class_exists('QuestDb');
+class_exists('PlayerDb');
 if (!class_exists('CountrySystem', false)) {
     (static function () {
         $d = __DIR__;
@@ -60,6 +61,12 @@ if ($__d && PlayerBless::isBlessItemDef($__d) && (empty($__d['effect_type']) || 
     $__d['effect_type'] = 'player_bless';
     $__d['usable'] = 1;
     $__d['consume_on_use'] = 1;
+}
+if ($__d && ($__d['name'] === '【天道飞升丹】' || $__d['name'] === '【渡厄丹(119)】')) {
+    $__d['effect_type'] = 'level_cap';
+    $__d['usable'] = 1;
+    $__d['consume_on_use'] = 1;
+    $__d['effect_x'] = ($__d['name'] === '【天道飞升丹】') ? 109 : 119;
 }
 $__eff = $__d['use_effect'] ? json_decode($__d['use_effect'], true) : array();
 if (!is_array($__eff)) $__eff = array();
@@ -169,6 +176,8 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
     echo iv_h($__blessDeny) . "<br/>";
 } elseif ($__d['effect_type'] === 'reduce_emz' && $__emzNow <= 0) {
     echo "你没有罪恶值，无需使用！<br/>";
+} elseif ($__d['effect_type'] === 'level_cap' && ($__capDeny = PlayerDb::levelCapPillDeny($wjid, (int)$__d['effect_x'])) !== '') {
+    echo iv_h($__capDeny) . "<br/>";
 } elseif ($__d['effect_type'] === 'gift' && $__pickPool && $__pickId <= 0) {
     echo "请选择要召唤的物品：<br/>";
     foreach ($__pickPool as $__pid) {
@@ -520,6 +529,16 @@ if (!empty($__eff['daily_amount'])) {
             }
             echo implode('<br/>', array_map('iv_h', $__lines)) . '<br/>';
             $itemUseOk = true;
+            break;
+        case 'level_cap':
+            class_exists('PlayerDb');
+            if (PlayerDb::raiseLevelCap($wjid, (int)$__d['effect_x'])) {
+                echo "失去" . iv_h($__d['name']) . "x1<br/>";
+                echo "等级上限已解开到" . (int)$__d['effect_x'] . "级！<br/>";
+                $itemUseOk = true;
+            } else {
+                echo "使用失败！<br/>";
+            }
             break;
         case 'house_scepter':
             if (!class_exists('HouseFurniture', false)) {

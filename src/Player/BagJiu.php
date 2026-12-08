@@ -117,7 +117,7 @@ trait BagJiu
     public function legacyBalances(mixed $pid): array
     {
         $pid = (int) $pid;
-        if ($pid <= 10000000) {
+        if (!IdService::isValidPlayerId($pid)) {
             return ['bag' => '0', 'warehouse' => '0'];
         }
         $hang = $this->yinHang($pid, false);
@@ -135,7 +135,7 @@ trait BagJiu
     public function legacySetBalance(mixed $pid, mixed $value, mixed $wallet = 'bag'): string|false
     {
         $pid = (int) $pid;
-        if ($pid <= 10000000) {
+        if (!IdService::isValidPlayerId($pid)) {
             return false;
         }
         $wen = trim((string) $value);
@@ -149,7 +149,7 @@ trait BagJiu
     public function legacyAdjust(mixed $pid, mixed $delta, mixed $wallet = 'bag'): string|false
     {
         $pid = (int) $pid;
-        if ($pid <= 10000000) {
+        if (!IdService::isValidPlayerId($pid)) {
             return false;
         }
         $cang = $this->shiCang($wallet);
@@ -171,7 +171,7 @@ trait BagJiu
     {
         $pid = (int) $pid;
         $n = $this->shu((string) $amount);
-        if ($pid <= 10000000 || $this->bi($n, '1') < 0) {
+        if (!IdService::isValidPlayerId($pid) || $this->bi($n, '1') < 0) {
             return false;
         }
 
@@ -182,7 +182,7 @@ trait BagJiu
     public function legacyTransfer(mixed $pid, mixed $from, mixed $to, mixed $amount, mixed $targetLimit = null): array|false
     {
         $pid = (int) $pid;
-        if ($pid <= 10000000) {
+        if (!IdService::isValidPlayerId($pid)) {
             return false;
         }
         $congCang = $this->shiCang($from);

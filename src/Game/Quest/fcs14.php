@@ -87,12 +87,8 @@ include("./Quest/rwpdd.php");//调用任务判断
 
 include("./Quest/fcs14_ts.php");//任务提示	
 
-// 恢复药方要在对话页记下「与猎户对话」。旧任务页 43 不会写 player_quest，进度会一直是 0。
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=7;
-$npc[]=$npcc;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>猎户</font></a>"."<br>";
+// 猎户改由 QuestMainlineVis 在 1265/1266 画出。这里再画一条会和任务猎户重复，
+// 而且旧链接 npcc=210 曾经被指到错误的任务号，点了交不了「和猎户说话」。
 
 
 
