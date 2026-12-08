@@ -64,7 +64,7 @@ body{background:#f5f5f5;font-family:-apple-system,Helvetica,Arial,sans-serif;fon
 <input type="hidden" name="lingpai" value="<?php echo $lingpaiHtml; ?>" />
 <div class="card">
 <div class="row"><label>账号:</label><input type="text" name="zhanghao" placeholder="用户名，3-30个字符" value="<?php echo $zhanghaoHtml; ?>" /></div>
-<div class="row"><label>密码:</label><input type="password" name="mima" placeholder="至少 8 个字符" /></div>
+<div class="row"><label>密码:</label><input type="password" name="mima" placeholder="至少 6 个字符" /></div>
 </div>
 <div class="redtip">请求无效请刷新再试；请勿恶意或批量注册。</div>
 <button class="btn" type="submit">注册</button>

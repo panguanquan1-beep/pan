@@ -162,7 +162,8 @@ expect(AuthService::yz('abc12345', $hash), '新密码能用 password_verify 对�
 expect(!AuthService::yz('wrong-pass', $hash), '错误密码对不上');
 expect(!str_starts_with($hash, md5('abc12345')), '新密码不再是 md5');
 expect(AuthService::jy('ab', '12345678', true) === '账号只能为3-30位字母、数字或下划线', '新注册拒绝过短账号');
-expect(AuthService::jy('abc', '1234567', true) !== null, '新注册密码短于 8 位拒绝');
+expect(AuthService::jy('abc', '12345', true) !== null, '新注册密码短于 6 位拒绝');
+expect(AuthService::jy('abc', '123456', true) === null, '新注册 6 位密码通过');
 expect(AuthService::jy('abc_01', '12345678', true) === null, '新注册格式通过');
 expect(IdService::nextUid(0) === IdService::START_UID, '空表时账号从起始号起');
 expect(IdService::nextUid(IdService::START_UID) === IdService::START_UID + 1, '下一个账号由 IdService 给出');

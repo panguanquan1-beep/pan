@@ -135,8 +135,8 @@ final class AuthService
             if (preg_match('/^[A-Za-z0-9_\-.]{3,30}$/', $zhanghao) !== 1) {
                 return '账号只能为3-30位字母、数字或下划线';
             }
-            if (mb_strlen($mima) < 8 || strlen($mima) > 72) {
-                return '密码至少 8 个字符，且不能超过 72 个字节';
+            if (mb_strlen($mima) < 6 || strlen($mima) > 72) {
+                return '密码至少 6 个字符，且不能超过 72 个字节';
             }
 
             return null;
