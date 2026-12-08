@@ -513,11 +513,38 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
                 if ($__moreDialogue()) {
                     echo iv_link('继续', 7, $npcc) . "<br/>";
                 } else {
-                    if ($__tideTurnIn && $__jiao->ok && !empty($__q['next_id'])) {
-                        $__next = QuestDb::def($__q['next_id']);
-                        $__nextNpc = (int)($__next['giver_npc'] ?? 0);
-                        if ($__nextNpc > 0 && $__nextNpc !== (int)$__nid) {
-                            echo '下一步：去找' . iv_h(QuestDb::npcName($__nextNpc)) . "。<br/>";
+                    // 大螃蟹的下一环是村长当场发完的「前往长安城」（没有目标，当场交掉）。
+                    // 再下一环才换到船夫，所以要顺着跳过这些当场交掉的环节，提示去找船夫。
+                    if ($__jiao->ok) {
+                        $__cursor = $__q;
+                        $__hintNpc = 0;
+                        $__passedNone = ($__q['goal_type'] ?? '') === 'none';
+                        for ($__i = 0; $__i < 6 && !empty($__cursor['next_id']); $__i++) {
+                            $__next = QuestDb::def($__cursor['next_id']);
+                            if (!is_array($__next)) {
+                                break;
+                            }
+                            $__nextNpc = (int)($__next['giver_npc'] ?? 0);
+                            if ($__nextNpc <= 0) {
+                                $__nextNpc = (int)($__next['turnin_npc'] ?? 0);
+                            }
+                            if (($__next['goal_type'] ?? '') === 'none') {
+                                $__passedNone = true;
+                                $__cursor = $__next;
+                                continue;
+                            }
+                            if ($__nextNpc > 0 && $__nextNpc !== (int)$__nid) {
+                                $__hintNpc = $__nextNpc;
+                            } else {
+                                $__turn = (int)($__next['turnin_npc'] ?? 0);
+                                if ($__turn > 0 && $__turn !== (int)$__nid) {
+                                    $__hintNpc = $__turn;
+                                }
+                            }
+                            break;
+                        }
+                        if ($__hintNpc > 0 && ($__tideTurnIn || $__passedNone || \Hxxy\Module\Quest\YucunCrab::isBoss($__q))) {
+                            echo '下一步：去找' . iv_h(QuestDb::npcName($__hintNpc)) . "。<br/>";
                         }
                     }
                     echo $__foot;

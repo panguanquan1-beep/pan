@@ -222,6 +222,15 @@ check($quest->jiaoSha(10005) === '' && $crabState(1003) === 'active' && $stats(1
 $bossTurnIn = $npcPage(10005, 1390);
 check(str_contains($bossTurnIn, '经验+500') && $crabState(1003) === 'done'
     && !$quest->jiao(10005, 1003)->shouCi && $stats(10005)['exp'] === 1000, '大螃蟹交任务才发奖且不重复发放');
+$db->exec("INSERT INTO quest_def (id,kind,next_id,goal_type,goal_ref,min_level,accept_exp,reward_exp,giver_npc,name,done_text,area) VALUES
+    (1005,'主线',1007,'kill','445',1,0,500,1390,'大螃蟹','这下好了，解决了螃蟹祸患。','东海渔村')");
+$addPlayer(10015, 9, 0);
+$active(10015, 1005);
+$bossHint = $npcPage(10015, 1390);
+check(str_contains($bossHint, '这下好了，解决了螃蟹祸患。')
+    && str_contains($bossHint, '下一步：去找' . QuestDb::npcName(1393) . '。')
+    && $db->query("SELECT state FROM player_quest WHERE player_id=10015 AND quest_id=1008")->fetchColumn() === 'active',
+    '交完大螃蟹要提示去找船夫，并接到坐船任务');
 
 $addPlayer(10013, 4, 0);
 $db->exec("INSERT INTO player_quest (player_id,quest_id,state,progress) VALUES (10013, 9, 'active', 3)");
