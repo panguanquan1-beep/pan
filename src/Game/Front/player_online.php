@@ -22,7 +22,8 @@ if (!function_exists('xy_player_last_active')) {
     {
         static $cache = array();
         $playerId = (int)$playerId;
-        if ($playerId <= 10000000) return 0;
+        // 角色号从 10000 起。10000000 以上是另一批号，两边都要算在线。
+        if ($playerId < 10000) return 0;
         if (isset($cache[$playerId])) return $cache[$playerId];
 
         $file = dirname(__DIR__) . '/ache/' . $playerId . '/user.ini';
@@ -50,7 +51,7 @@ if (!function_exists('xy_player_last_active')) {
     {
         static $cache = array();
         $playerId = (int)$playerId;
-        if ($playerId <= 10000000) return false;
+        if ($playerId < 10000) return false;
         if ($now === null && isset($cache[$playerId])) return $cache[$playerId];
         if ($now === null) $now = time();
         $last = xy_player_last_active($playerId);
@@ -68,7 +69,7 @@ if (!function_exists('xy_player_last_active')) {
             foreach ($cmdIds as $idx => $cmdValue) {
                 $page = isset($pageIds[$idx]) ? (int)$pageIds[$idx] : 0;
                 $target = isset($targetIds[$idx]) ? (int)$targetIds[$idx] : 0;
-                if (($page === 93 || $page === 742) && $target > 10000000 && $cmdValue !== '') {
+                if (($page === 93 || $page === 742) && $target >= 10000 && $cmdValue !== '') {
                     $targets[(string)$cmdValue] = $target;
                 }
             }

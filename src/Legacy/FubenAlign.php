@@ -1202,11 +1202,14 @@ class FubenAlign
     }
 
     /** 入口枢纽功能行（国家挑战 / 激活 / 传送门 / 特殊） */
-    public static function renderHubLinks($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
+    public static function renderHubLinks($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $roomName = '')
     {
         $dtx = (int)$dtx;
         $dty = (int)$dty;
-        if ($dtx === 49 && self::loadIce() && $dty === IceTower::HUB_DTY) {
+        $roomName = preg_replace('/\(危\)$/u', '', (string)$roomName);
+        // 塔阶枢纽。活站同一张图里「塔阶」不一定落在 dty=0，名字是塔阶也给出激活。
+        $iceHub = $dtx === 49 && self::loadIce() && ($dty === IceTower::HUB_DTY || $roomName === '塔阶');
+        if ($iceHub) {
             echo self::link('[国家挑战副本]', 773, 'nation', $wjid, $a1, $cmid, $cdid, $clj, $npc, '#8B0000') . "<br/>";
             echo self::fubenMarkHtml($wjid, 'bjt');
             echo self::link('激活【冰晶塔】副本（每日）', 768, 0, $wjid, $a1, $cmid, $cdid, $clj, $npc, 'blue') . "<br/>";

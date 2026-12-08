@@ -761,7 +761,8 @@ $promoBang = '';
         // 雪山迷宫(7，9) 进入【冰晶塔】等：地图图之后、怪物列表之前
         self::renderSceneEnterLinks($loc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
         class_exists('FubenAlign');
-        FubenAlign::renderHubLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
+        $__roomName = isset($loc['name']) ? (string)$loc['name'] : '';
+        FubenAlign::renderHubLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc, $__roomName);
         if (class_exists('XianhunUpgrade')) {
             XianhunUpgrade::renderSceneLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
         }
@@ -778,6 +779,10 @@ $promoBang = '';
                 include($__incPath);
                 echo self::stripAlreadyShownNpcs(ob_get_clean(), $npcs);
             }
+        }
+
+        if (class_exists('QuestMainlineVis', false) || class_exists('QuestMainlineVis')) {
+            QuestMainlineVis::renderStory($wjid, $mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc, $tpbl);
         }
 
         $__gwHtml = '';

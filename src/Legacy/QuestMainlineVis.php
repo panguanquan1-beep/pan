@@ -974,6 +974,8 @@ class QuestMainlineVis
             'dtx' => 11,
             'dty' => 5,
             'quests' => array(1266, 1267),
+            // 主线物件，不进 NPC 名单。场景里另画 ！/？ 链接。
+            'story' => 1,
         ),
         array(
             'npc_id' => 1566,
@@ -1252,9 +1254,10 @@ class QuestMainlineVis
         $show = array();
         $had = array();
         foreach ($rules as $i => $r) {
-            $show[$i] = QuestHeiyi::chainOpen($pid, $r['quests']);
+            // story：地图上的同名行一律拿掉，不当作站着的 NPC。
+            $show[$i] = !empty($r['story']) ? false : QuestHeiyi::chainOpen($pid, $r['quests']);
             // mainline-level-gate：链首只差等级时（官方 30 级就能看到 被打书生），NPC 照样站在场景里
-            if (!$show[$i] && method_exists('QuestDb', 'gatedMainline')) {
+            if (!$show[$i] && empty($r['story']) && method_exists('QuestDb', 'gatedMainline')) {
                 if (!isset($__gatedIds)) {
                     $__gatedIds = array();
                     foreach (QuestDb::gatedMainline($pid, QuestDb::level($pid)) as $__gq) $__gatedIds[(int)$__gq['id']] = true;
@@ -1300,6 +1303,30 @@ class QuestMainlineVis
             $i--;
         }
         return $out;
+    }
+
+    /**
+     * 主线物件（捕兽夹）：！/？ 加链接，不带头像。
+     * 点击编号仍是 legacy 30426，松树林(2，3) 上会落到 npc 1565，1267 才能交。
+     */
+    public static function renderStory($pid, $dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl)
+    {
+        $pid = (int)$pid;
+        $dtx = (int)$dtx;
+        $dty = (int)$dty;
+        class_exists('QuestNpcUi');
+        foreach (self::$RULES as $r) {
+            if (empty($r['story'])) continue;
+            if ((int)$r['dtx'] !== $dtx || (int)$r['dty'] !== $dty) continue;
+            if (!QuestHeiyi::chainOpen($pid, $r['quests'])) continue;
+            $mark = QuestNpcUi::markerHtml($pid, (int)$r['npc_id'], (int)$tpbl);
+            if ($mark === '') $mark = QuestNpcUi::typeHtml(1, (int)$tpbl);
+            $cmid = $cmid + 1;
+            $cdid[] = $cmid;
+            $clj[] = (int)$r['cmd'];
+            $npc[] = (int)$r['legacy'] ? (int)$r['legacy'] : (int)$r['npc_id'];
+            echo $mark . "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>" . $r['name'] . "</font></a><br/>";
+        }
     }
 }
 
