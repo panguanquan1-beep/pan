@@ -171,31 +171,34 @@ updated=0
 old=""
 dirty=""
 if command -v git >/dev/null 2>&1; then
+    git_repo() {
+        git -c safe.directory="$root" -c safe.directory='*' "$@"
+    }
     made_git=0
     if [ -e .git ]; then
-        old=$(git rev-parse --short HEAD 2>/dev/null || true)
-        if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+        old=$(git_repo rev-parse --short HEAD 2>/dev/null || true)
+        if [ -n "$(git_repo status --porcelain --untracked-files=no 2>/dev/null || true)" ]; then
             dirty=1
         fi
     else
-        git init -q
+        git_repo init -q
         made_git=1
     fi
-    if ! git remote get-url origin >/dev/null 2>&1; then
-        git remote add origin "$URL"
+    if ! git_repo remote get-url origin >/dev/null 2>&1; then
+        git_repo remote add origin "$URL" || true
     fi
-    if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin "$BRANCH"; then
+    if git_repo -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin "$BRANCH"; then
         updated=1
     else
         say "直连 GitHub 失败，改走镜像…"
-        if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch "$MIRROR" "$BRANCH"; then
+        if git_repo -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch "$MIRROR" "$BRANCH"; then
             updated=1
         elif [ "$made_git" -eq 1 ]; then
             rm -rf .git
         fi
     fi
     if [ "$updated" -eq 1 ]; then
-        git checkout -f -B "$BRANCH" FETCH_HEAD >/dev/null
+        git_repo checkout -f -B "$BRANCH" FETCH_HEAD >/dev/null
     fi
 fi
 
@@ -213,7 +216,7 @@ if [ "$updated" -eq 0 ]; then
 fi
 
 if [ "$updated" -eq 1 ] && [ -e .git ]; then
-    new=$(git rev-parse --short HEAD)
+    new=$(git_repo rev-parse --short HEAD)
     if [ -n "$old" ] && [ "$old" = "$new" ]; then
         if [ -n "$dirty" ]; then
             say "本地改过的程序文件已盖回最新（$new）。"
@@ -222,7 +225,7 @@ if [ "$updated" -eq 1 ] && [ -e .git ]; then
         fi
     else
         say "已更新 ${old:-无} → $new"
-        git log -1 --pretty='%s'
+        git_repo log -1 --pretty='%s'
     fi
 else
     say "已用更新包覆盖程序文件。"
