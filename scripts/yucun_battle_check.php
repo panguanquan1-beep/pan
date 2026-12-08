@@ -319,17 +319,22 @@ $pdo->exec("INSERT INTO player_quest (player_id, quest_id, state, progress) VALU
 $pdo->exec("INSERT INTO player_item (id, player_id, item_id, location, qty) VALUES (1,10001,257,'bag',2), (2,10001,9424,'bag',1)");
 $jin = \Hxxy\Module\Quest\QuestService::kai()->diaoJinDu(10001, [9424]);
 check($jin === '任务:鼠尾(3/5)<br/>', '大老鼠掉落鼠尾时显示物品进度，旧编号和新编号加在一起');
-$db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,matk,def,mdef,self_heal,ind_atk) VALUES
- (447,'黑衣头领',4000,12800000,12800000,900000,900000,800000,800000,500000,400000),
- (698,'黑衣大汉',4000,12800000,12800000,900000,900000,800000,800000,500000,400000),
- (699,'黑衣头领',4000,12800000,12800000,900000,900000,800000,800000,500000,400000)");
+$db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,atk,matk,def,mdef,self_heal,ind_atk,exp) VALUES
+ (447,'黑衣头领',4000,12800000,12800000,900000,900000,800000,800000,500000,400000,9000000),
+ (698,'黑衣大汉',4000,12800000,12800000,900000,900000,800000,800000,500000,400000,9000000),
+ (699,'黑衣头领',4000,12800000,12800000,900000,900000,800000,800000,500000,400000,9000000),
+ (701,'后期怪',4000,12800000,12800000,900000,900000,800000,800000,500000,400000,9000000)");
 $tou = NpcStore::combat(447);
 $han = NpcStore::combat(698);
 $ling = NpcStore::combat(699);
+$yatou = NpcStore::combat(701);
 check(is_array($tou) && (int)$tou['hp'] === 700 && (int)$tou['maxhp'] === 700 && $tou['name'] === '黑衣头领' && (int)$tou['ind_atk'] === 0
     && is_array($han) && (int)$han['hp'] === 500 && $han['name'] === '黑衣大汉'
     && is_array($ling) && (int)$ling['hp'] === 700 && $ling['name'] === '黑衣头领' && (int)$ling['self_heal'] === 0,
     '客栈黑衣大汉是500血，黑衣头领是700血，不用怪物表里的千万血');
+check(is_array($yatou) && $yatou['name'] === '野蛮丫头' && (int)$yatou['lv'] === 12 && (int)$yatou['hp'] === 800
+    && (int)$yatou['atk'] === 786 && (int)$yatou['exp'] === 1200,
+    '教训野蛮丫头用12级800血，不用怪物表里撞号的后期怪');
 $db->query('CREATE TEMPORARY TABLE npc_def (id INT PRIMARY KEY, legacy_id INT, name VARCHAR(40), page INT)');
 $db->query('CREATE TEMPORARY TABLE map_npc (dtx INT, dty INT, seq INT, npc_id INT, pos VARCHAR(20), UNIQUE KEY u (dtx,dty,seq))');
 $db->query('CREATE TEMPORARY TABLE map_patch_flag (k varchar(64) PRIMARY KEY, applied_at datetime)');
@@ -338,14 +343,14 @@ QuestHeiyi::ensureWailiuBoy();
 $boy = $db->query('SELECT npc_id FROM map_npc WHERE dtx=1 AND dty=51 AND npc_id=1488')->fetch_assoc();
 $north = $db->query('SELECT npc_id FROM map_npc WHERE dtx=1 AND dty=52 AND npc_id=1488')->fetch_assoc();
 $leg = $db->query('SELECT legacy_id FROM npc_def WHERE id=1488')->fetch_assoc();
-check(is_array($boy) && is_array($north) && (int)$leg['legacy_id'] === 91, '两条歪柳巷都挂上小男孩，点击号是91');
+check(is_array($boy) && $north === null && (int)$leg['legacy_id'] === 91, '小男孩只挂在卖糖人的歪柳巷，点击号是91');
 $shown = QuestHeiyi::showWailiuBoy(array(), 1, 51);
-$also = QuestHeiyi::showWailiuBoy(array(array('id' => 30360, 'name' => '小男孩', 'cmd' => 7, 'pos' => 'above_img')), 1, 52);
+$also = QuestHeiyi::showWailiuBoy(array(array('id' => 30360, 'name' => '小男孩', 'cmd' => 7, 'pos' => 'above_img'), array('id' => 94, 'name' => '香客', 'cmd' => 10)), 1, 52);
 $inn = QuestHeiyi::showWailiuBoy(array(), 1, 96);
 check(isset($shown[0]['name']) && $shown[0]['name'] === '小男孩' && (int)$shown[0]['id'] === 91 && (int)$shown[0]['cmd'] === 7
-    && count($also) === 1 && (int)$also[0]['id'] === 91 && $also[0]['pos'] === 'below_img'
+    && count($also) === 1 && $also[0]['name'] === '香客'
     && $inn === array(),
-    '地图上没有记录时，两条歪柳巷也会画出小男孩');
+    '卖糖人那里留小男孩，香客那条歪柳巷去掉小男孩');
 check(QuestHeiyi::wailiuBoyId() === 1488, '点小男孩交的是糖葫芦那个');
 $slimTables = [
     'bak_monster_drop_punch_20261124', 'player_ini_kv', 'o_user_list', 'xy_player_table_map',

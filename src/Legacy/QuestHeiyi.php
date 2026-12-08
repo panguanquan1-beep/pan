@@ -80,8 +80,8 @@ class QuestHeiyi
     public static $QINGQING_QUESTS = array(1060, 1064, 1065);
 
     /**
-     * 歪柳巷小男孩。地图数据里经常没有他，糖葫芦走到巷子里看不到人。
-     * 南边（白虎大街上来）和北边（往城隍庙）两条都叫歪柳巷，两处都挂。
+     * 歪柳巷小男孩。只留卖糖人那一格（南边，从白虎大街上来）。
+     * 北边往城隍庙的那格站着香客，不再挂小男孩。
      */
     private static $boyId = null;
 
@@ -126,7 +126,18 @@ class QuestHeiyi
     public static function showWailiuBoy($npcs, $dtx, $dty)
     {
         if (!is_array($npcs)) $npcs = array();
-        if ((int)$dtx !== 1 || ((int)$dty !== 51 && (int)$dty !== 52)) return $npcs;
+        if ((int)$dtx !== 1) return $npcs;
+        if ((int)$dty === 52) {
+            $out = array();
+            foreach ($npcs as $n) {
+                $name = isset($n['name']) ? $n['name'] : '';
+                $base = preg_replace('/（.*$|\(.*$/u', '', $name);
+                if ($base === '小男孩') continue;
+                $out[] = $n;
+            }
+            return $out;
+        }
+        if ((int)$dty !== 51) return $npcs;
         $out = array();
         $kept = false;
         foreach ($npcs as $n) {
@@ -190,11 +201,43 @@ class QuestHeiyi
         return (bool)$placed;
     }
 
+    /** 香客那条歪柳巷上的小男孩撤掉。已经挂过的号也删。 */
+    private static function dropPilgrimBoy()
+    {
+        static $done = false;
+        if ($done) return;
+        class_exists('PatchFlag');
+        $flag = 'quest_wailiu_boy_candy_only';
+        if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
+            $done = true;
+            return;
+        }
+        $c = ItemDb::conn();
+        if (!$c) return;
+        if (class_exists('PatchFlag', false) && PatchFlag::has($c, $flag)) {
+            $done = true;
+            return;
+        }
+        @$c->query("DELETE m FROM map_npc m INNER JOIN npc_def n ON n.id=m.npc_id WHERE m.dtx=1 AND m.dty=52 AND n.name='小男孩'");
+        if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
+        $done = true;
+        if (class_exists('MapStore', false)) MapStore::forgetZone(1);
+    }
+
+    private static function dropBoyRow($c, $dty, $npcId)
+    {
+        $dty = (int)$dty;
+        $npcId = (int)$npcId;
+        if ($dty <= 0 || $npcId <= 0) return;
+        @$c->query("DELETE FROM map_npc WHERE dtx=1 AND dty=$dty AND npc_id=$npcId");
+    }
+
     public static function ensureWailiuBoy()
     {
         static $done = false;
         if ($done) return;
         try {
+            self::dropPilgrimBoy();
             class_exists('PatchFlag');
             $flag = 'quest_wailiu_boy_v2';
             if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
@@ -217,8 +260,8 @@ class QuestHeiyi
             if ($boy <= 0) return;
             @$c->query("UPDATE npc_def SET legacy_id=91, page=7 WHERE id=$boy AND name='小男孩'");
             $south = self::hangBoy($c, 51, $boy);
-            $north = self::hangBoy($c, 52, $boy);
-            if (!$south && !$north) return;
+            self::dropBoyRow($c, 52, $boy);
+            if (!$south) return;
             if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
             $done = true;
             MapStore::forgetZone(1);

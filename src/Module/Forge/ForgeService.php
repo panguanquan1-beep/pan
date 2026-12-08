@@ -469,10 +469,15 @@ final class ForgeService
 
     private function jiaKong(PDO $db, int $playerId, int $hangId, int $n): bool
     {
-        $geng = $db->prepare('UPDATE player_item SET holes = holes + ?, max_holes = GREATEST(max_holes, holes + ?) WHERE id = ? AND player_id = ?');
-        $geng->execute([$n, $n, $hangId, $playerId]);
+        // 先加孔再抬最高记录。写在同一句里时，后半句会用到已经加过的孔数，活动超级打孔会变成 6 个。
+        $geng = $db->prepare('UPDATE player_item SET holes = holes + ? WHERE id = ? AND player_id = ?');
+        $geng->execute([$n, $hangId, $playerId]);
+        if ($geng->rowCount() !== 1) {
+            return false;
+        }
+        $db->prepare('UPDATE player_item SET max_holes = GREATEST(max_holes, holes) WHERE id = ? AND player_id = ?')->execute([$hangId, $playerId]);
 
-        return $geng->rowCount() === 1;
+        return true;
     }
 
     private function jiGong(PDO $db, int $hangId, int $tid): bool

@@ -56,7 +56,18 @@ class NpcStore
             'ice_def' => 9, 'fire_def' => 9, 'thunder_def' => 9,
             'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
         );
-        $sheet = array(446 => $dahan, 698 => $dahan, 447 => $touling, 699 => $touling);
+        $yatou = array(
+            'name' => '野蛮丫头', 'lv' => 12,
+            'hp' => 800, 'maxhp' => 800, 'mp' => 300, 'maxmp' => 300,
+            'atk' => 786, 'atk_min' => 786, 'matk' => 434, 'matk_min' => 434,
+            'def' => 213, 'def_min' => 213, 'mdef' => 213,
+            'ice_atk' => 17, 'fire_atk' => 17, 'thunder_atk' => 17,
+            'ice_def' => 9, 'fire_def' => 9, 'thunder_def' => 9,
+            'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
+            'exp' => 1200, 'talk' => '啊~~~哒哒~~~哒~~~~',
+        );
+        // 701 在怪物表里和后期怪撞号。歪柳巷「教训野蛮丫头」用原对白里的 12 级数值。
+        $sheet = array(446 => $dahan, 698 => $dahan, 447 => $touling, 699 => $touling, 701 => $yatou);
         if (!isset($sheet[$id])) {
             return $row;
         }

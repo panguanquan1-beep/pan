@@ -51,7 +51,7 @@ if ($ye->isEquip) {
     }
     $da = '';
     if ($ye->showSuperPunch) {
-        $da .= $lian->a('[活动]超级打孔（限免2）', 719, $ye->id, $ye->contextExtra);
+        $da .= $lian->a('[活动]超级打孔（+3）', 719, $ye->id, $ye->contextExtra);
     }
     if ($ye->showPunch) {
         $da .= $lian->a('打孔+1', 715, $ye->id, $ye->contextExtra);

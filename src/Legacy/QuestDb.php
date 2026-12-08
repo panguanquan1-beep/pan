@@ -230,7 +230,7 @@ class QuestDb
 
     /**
      * 鼠尾药引：对话里写成 10 个，交任务只要 5 个。
-     * 动物碎齿是同一份药引，对话和物品名都改成鼠尾。
+     * 动物碎齿仍可凑这 5 个，但道具名保持原样，不改成鼠尾。
      */
     public static function shuWeiHua($descr, $need)
     {
@@ -245,6 +245,7 @@ class QuestDb
 
     public static function ensureShuWei()
     {
+        self::ensureShuWeiItem();
         static $done = false;
         if ($done) return;
         class_exists('PatchFlag');
@@ -259,7 +260,6 @@ class QuestDb
             $done = true;
             return;
         }
-        @$c->query("UPDATE item_def SET name='鼠尾' WHERE name='动物碎齿'");
         $st = @$c->query("SELECT id, descr, goal_ref, goal_qty FROM quest_def WHERE goal_type='item' AND (descr LIKE '%鼠尾%' OR descr LIKE '%动物碎齿%' OR descr LIKE '%大老鼠%')");
         if (!$st) return;
         $rows = array();
@@ -278,6 +278,28 @@ class QuestDb
             unset(self::$defCache[$id]);
         }
         $up->close();
+        if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
+        $done = true;
+    }
+
+    /** 9424 才是任务鼠尾。早先把动物碎齿改名成鼠尾，背包里会看到两个鼠尾。 */
+    private static function ensureShuWeiItem()
+    {
+        static $done = false;
+        if ($done) return;
+        class_exists('PatchFlag');
+        $flag = 'quest_shuwei_item';
+        if (class_exists('PatchFlag', false) && PatchFlag::known($flag)) {
+            $done = true;
+            return;
+        }
+        $c = ItemDb::conn();
+        if (!$c) return;
+        if (class_exists('PatchFlag', false) && PatchFlag::has($c, $flag)) {
+            $done = true;
+            return;
+        }
+        @$c->query("UPDATE item_def SET name='动物碎齿' WHERE name='鼠尾' AND id<>9424");
         if (class_exists('PatchFlag', false)) PatchFlag::set($c, $flag);
         $done = true;
     }
