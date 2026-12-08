@@ -1,0 +1,48 @@
+#!/bin/sh
+# 清空全部账号和角色。不改地图、怪物、物品、任务配置，不改 .env。
+# 宝塔终端：qing yes
+set -eu
+
+say() {
+    printf '%s\n' "$*"
+}
+
+is_game_root() {
+    [ -f "$1/src/autoload.php" ] && [ -f "$1/scripts/clear_players.php" ]
+}
+
+find_root() {
+    if [ -n "${HXXY_ROOT:-}" ] && is_game_root "$HXXY_ROOT"; then
+        printf '%s\n' "$HXXY_ROOT"
+        return 0
+    fi
+    dir=$(pwd)
+    while [ "$dir" != "/" ]; do
+        if is_game_root "$dir"; then
+            printf '%s\n' "$dir"
+            return 0
+        fi
+        dir=$(dirname "$dir")
+    done
+    for dir in /www/wwwroot /www/wwwroot/* /www/wwwroot/*/*; do
+        if is_game_root "$dir"; then
+            printf '%s\n' "$dir"
+            return 0
+        fi
+    done
+    return 1
+}
+
+if [ "${1:-}" != "yes" ]; then
+    say "这会删掉全部账号和角色，地图和物品配置不动。"
+    say "确认请执行：qing yes"
+    exit 1
+fi
+
+root=$(find_root) || {
+    say "没找到游戏目录。请先 cd 到能看见 src 的那一层。"
+    exit 1
+}
+
+cd "$root"
+php scripts/clear_players.php yes

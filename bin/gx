@@ -232,4 +232,13 @@ else
 fi
 
 install_cmd "$root/bin/gx"
+if [ "$(id -u)" -eq 0 ] && [ -f "$root/bin/qing" ]; then
+    for dest in /usr/local/bin/qing /usr/bin/qing; do
+        dir=$(dirname "$dest")
+        if [ -d "$dir" ] && [ -w "$dir" ]; then
+            cp "$root/bin/qing" "$dest"
+            chmod 755 "$dest"
+        fi
+    done
+fi
 say "数据库不用再导。进一次游戏就会用上新文件。.env 和玩家数据没有动。"
