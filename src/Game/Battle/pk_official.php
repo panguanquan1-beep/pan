@@ -380,9 +380,31 @@ if (!function_exists('pk_official_action_line')) {
         return $html;
     }
 
-    function battle_echo_pve_round_result($round)
+    /** 参考服回合顶：生命+、内力+、内力-。没有的项不写。 */
+    function battle_echo_pve_gains($round)
+    {
+        if (!is_array($round)) {
+            return;
+        }
+        if (!empty($round['lifeGain'])) {
+            echo '生命+' . $round['lifeGain'] . '<br/>';
+        }
+        if (!empty($round['mpGain'])) {
+            echo '内力+' . $round['mpGain'] . '<br/>';
+        }
+        if (isset($round['mpCost']) && $round['mpCost'] !== '') {
+            echo '内力-' . $round['mpCost'] . '<br/>';
+        }
+    }
+
+    function battle_echo_pve_round_result($round, $victory = false)
     {
         if ($round === null) return;
+        if ($victory) {
+            battle_echo_pve_gains($round);
+            if ($round['action'] !== '') echo $round['action'] . "<br/>";
+            return;
+        }
         if ($round['action'] !== '') echo $round['action'] . "<br/>";
         echo $round['monsterHpLine'] . "<br/>";
         echo $round['monsterActions'];

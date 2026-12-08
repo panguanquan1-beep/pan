@@ -132,12 +132,7 @@ if (!empty($combat_last_result['lifesteal_heal'])) {
         $GLOBALS['__lifesteal_applied'] = true;
         $GLOBALS['__lifesteal_total'] = isset($GLOBALS['__lifesteal_total'])
             ? $GLOBALS['__lifesteal_total'] + $heal : $heal;
-        $gain = $newhp - $before;
-        if ($gain > 0) {
-            echo "<font color=#00AA00>吸血：回复 " . sprintf('%.0f', $gain) . " 点生命</font><br/>";
-        } else {
-            echo "<font color=#00AA00>吸血：已触发（生命已满，本次无可回复）</font><br/>";
-        }
+        // 参考服把吸血写在下一页顶上：生命+N。这里只记账，不在结算前插一行绿字。
     }
 }
 ?>

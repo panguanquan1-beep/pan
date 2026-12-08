@@ -40,7 +40,7 @@ echo $lian->a('挂牌物品列表', 714, 0) . '<br/>';
 echo '----------<br/>';
 echo $lian->a('我的装备', 709, 0) . '<br/>';
 echo $lian->a('我的状态', 11, 0) . '<br/>';
-echo 'Y币赞助<br/>';
+echo '丫币赞助<br/>';
 echo (isset($huiYou) && is_array($huiYou)
     ? $lian->a('返回游戏', (int) $huiYou['page'], (int) $huiYou['npc'])
     : $lian->fanHui()) . '<br/>';

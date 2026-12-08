@@ -118,8 +118,8 @@ expect(str_contains(battle_pve_action_line('玩家', '螃蟹', '排山', 4), '�
 $hpAfterHit = combat_settle_hp(17, 100, 200, []);
 expect(combat_hp_removed(17, $hpAfterHit['new_hp_s']) === 17.0, '致命一击只显示实际失去的生命');
 $mobs = [1 => ['hp' => '0'], 2 => ['hp' => '100'], 3 => ['hp' => '38000000000']];
-expect(gb_hp_line($mobs, [1 => 17, 2 => 10], 5, true, 2) === 'HP:0-17,100-10,-5,38000000000', '群战显示每个目标和宠物的实际扣血');
-expect(gb_hp_line($mobs, [1 => 17, 2 => 10], 5, false, 2) === 'HP:100,38000000000', '非出手页不显示上一回合扣血');
+expect(gb_hp_line($mobs, [1 => 17, 2 => 10], 5, true, 2) === 'HP:100,38000000000', '群战只列出还活着的怪的当前血');
+expect(gb_hp_line($mobs, [1 => 17, 2 => 10], 5, false, 2) === 'HP:100,38000000000', '非出手页同样只列存活怪的当前血');
 
 $oldCapture = static function (bool $pk) use ($play): array {
     $wjid = 10000; $a1 = 'test'; $cmid = 0; $jn = 1; $jnfor = 1;

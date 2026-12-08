@@ -487,23 +487,19 @@ if (!function_exists('gb_encounter_intro')) {
     }
 
     /**
-     * 战斗页 HP 行。参考服开场：HP:819037,819037
-     * 回合中：被打到的槽写 剩余-实际扣血；宠物伤害紧跟它自己打到的槽。
+     * 战斗页 HP 行。参考服只列还活着的怪，当前血用逗号隔开：HP:2298,2298,2298。
+     * 打死的不留在这一行。$dmgMap、$petDmg、$isRound、$petTarget 仍保留，避免旧调用改签名。
      */
     function gb_hp_line($slots, $dmgMap, $petDmg, $isRound, $petTarget = 1)
     {
+        unset($dmgMap, $petDmg, $isRound, $petTarget);
         $parts = array();
-        foreach ($slots as $i => $s) {
+        foreach ($slots as $s) {
             $hp = max(0.0, (float)($s['attr']['hp'] ?? $s['hp']));
-            $hit = $isRound && isset($dmgMap[$i]);
-            $petHit = $isRound && $i == $petTarget && $petDmg > 0;
-            if ($hp <= 0 && !$hit && !$petHit) {
+            if ($hp <= 0) {
                 continue;
             }
-            $bit = sprintf('%.0f', $hp);
-            if ($hit) $bit .= '-' . sprintf('%.0f', $dmgMap[$i]);
-            if ($petHit) $bit .= ($hit ? ',-' : '-') . sprintf('%.0f', $petDmg);
-            $parts[] = $bit;
+            $parts[] = sprintf('%.0f', $hp);
         }
         if (!$parts) {
             return 'HP:0';

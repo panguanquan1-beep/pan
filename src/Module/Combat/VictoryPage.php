@@ -42,7 +42,7 @@ final class VictoryPage
         }
         if ($round !== null) {
             include_once("./Battle/pk_official.php");
-            battle_echo_pve_round_result($round);
+            battle_echo_pve_round_result($round, true);
         }
         $zhblq=$npcc;
         // 群战：把其余倒下的怪经验并入本场；掉落和击杀任务按每只结算

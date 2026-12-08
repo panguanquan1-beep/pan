@@ -5,9 +5,8 @@ if (!class_exists('HunyuanBless', false)) {
 $__hyAdd = 0;
 if (isset($wjid)) $__hyAdd = (int)HunyuanBless::onCast($wjid);
 if ($__hyAdd > 0) {
-    echo "内力+" . $__hyAdd . "<br/>";
     $GLOBALS['__battle_heal_echoed'] = 1;
-    $GLOBALS['__hunyuan_mp_gain'] = $__hyAdd;
+    $GLOBALS['__hunyuan_mp_gain'] = (int)($GLOBALS['__hunyuan_mp_gain'] ?? 0) + $__hyAdd;
 }
 
 

@@ -192,6 +192,13 @@ final class RoundPage
         $__pveRound = null;
         if ($mppppd == 2 || $__pveMonsterAttacks || $__pveHpLoss > 0) {
             $__pveSelfName = $wjxx['玩家名字'] ?? '';
+            $__pveMpCost = 0;
+            if (function_exists('combat_official_skill')) {
+                $__pveShu = combat_official_skill((int) $__pveSkillId);
+                if (is_array($__pveShu) && isset($__pveShu['mp'])) {
+                    $__pveMpCost = (int) $__pveShu['mp'];
+                }
+            }
             $__pveRound = array(
                 'action' => $__pvePlayerCast
                     ? battle_pve_action_line($__pveSelfName, $__pveTargetName, $__pveSkillName, $__pveSkillId)
@@ -199,6 +206,9 @@ final class RoundPage
                 'monsterActions' => battle_pve_monster_actions($__pveMonsterAttacks, $__pveSelfName),
                 'playerLoss' => combat_fmt($__pveHpLoss),
                 'petLoss' => combat_fmt($__pvePetLoss),
+                'lifeGain' => combat_fmt($GLOBALS['__lifesteal_total'] ?? 0),
+                'mpGain' => combat_fmt($GLOBALS['__hunyuan_mp_gain'] ?? 0),
+                'mpCost' => $__pvePlayerCast ? (string) $__pveMpCost : '',
             );
             if ($cljpost == 130) {
                 $__pveRound['monsterHpLine'] = '体力:(' . $dxssh . '/' . $nmaxhp . ')-' . combat_fmt($__pveMonsterLoss[1] ?? 0);

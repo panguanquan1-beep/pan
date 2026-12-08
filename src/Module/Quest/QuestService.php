@@ -171,21 +171,15 @@ final class QuestService
         $db = $this->bao->lianJie();
         $deng = $this->dengJi($db, $playerId);
         $wen = '';
-        $yiJia = [];
         foreach ($npcIds as $npcId) {
             foreach ($this->keSha($db, $playerId, $deng, $npcId) as $q) {
-                $qid = (int) $q['id'];
                 $this->jieYiHang($db, $playerId, $q);
                 $jia = $this->jiaSha($db, $playerId, $q, $npcId);
                 if ($jia === null) {
                     continue;
                 }
-                $yiJia[$qid] = $jia;
+                $wen .= '任务:' . QuestJieguo::yi((string) $jia['ming']) . '(' . $jia['jin'] . '/' . $jia['xu'] . ')<br/>';
             }
-        }
-        foreach ($yiJia as $qid => $jia) {
-            $wen .= '任务:' . QuestJieguo::yi((string) $jia['ming']) . '(' . $jia['jin'] . '/' . $jia['xu'] . ')<br/>';
-            unset($qid);
         }
 
         return $wen;

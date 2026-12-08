@@ -609,15 +609,20 @@ echo str_replace('<!--SEEN-->', $ivSeenHtml, $ivMapHtml);
 include_once("./Item/item_view.php");
 class_exists('SceneMenu'); // KAITIANMEN_MALL_LINK
 $ivNa = function ($t) { return iv_link($t, 746, 2); };
-$ivS = "|"; 
-echo iv_link('拍卖市场', 692, 0) . "|" . $ivNa('基础操作屏蔽') . "<br/>";
+$ivS = "|";
+$__wei = false;
+if (isset($dtx) && (class_exists('MapStore') || class_exists('MapStore', false))) {
+    $__loc = MapStore::loc((int) $dtx, (int) ($dty ?? 0));
+    $__wei = is_array($__loc) && isset($__loc['name']) && str_contains((string) $__loc['name'], '(危)');
+}
+echo ($__wei ? '拍卖市场' : iv_link('拍卖市场', 692, 0)) . "|" . $ivNa('基础操作屏蔽') . "<br/>";
 echo iv_link('最新活动', 686, 0) . "|" . $ivNa('<font color="red">玩法交流中心</font>') . "<br/>";
 echo iv_link('状态', 11, 0) . $ivS . iv_link('物品', 701, 0) . $ivS . iv_link('未接', 750, 'weijie') . $ivS . SceneMenu::mallLink($wjid) . "<br/>";
 echo iv_link('队伍', 111, 0) . $ivS . iv_link('国家', 172, 0) . $ivS . iv_link('聊天', 21, 0) . $ivS . iv_link('宠物', 362, 0) . "<br/>";
 // 住宅由 xy002 根据入口参数切换 user.ini 地图坐标，再交给原版 mapid.php 加载数据地图。
 echo iv_link('排行', 740, 0) . $ivS . iv_link('<font color="red">攻城</font>', 187, 0) . $ivS . iv_link('住宅', 2, 'house_enter_0') . $ivS . iv_link('好友', 751, 0) . "<br/>";
 echo iv_link('功能', 750, 'gongneng') . $ivS . iv_link('修炼', 750, 'xiulian') . $ivS . iv_link('<font color="teal">腾云</font>', 476, 0) . $ivS . iv_link('<font color="red">福利</font>', 307, 1) . "<br/>";
-echo iv_link('娱乐', 750, 'yule') . $ivS . iv_link('攻略', 750, 'gonglve') . $ivS . iv_link('宝宝', 750, 'baobao') . $ivS . iv_link('天赋', 750, 'tianfu') . "<br/>";
+echo iv_link('娱乐', 750, 'yule') . $ivS . iv_link('攻略', 750, 'gonglve') . $ivS . ($__wei ? '宝宝' : iv_link('宝宝', 750, 'baobao')) . $ivS . iv_link('天赋', 750, 'tianfu') . "<br/>";
 echo "---------------------<br/>";
 echo iv_link('<font color="#ff00ff">游戏首页</font>', 1, 0) . "<br/>";
 $weekarray = array("日", "一", "二", "三", "四", "五", "六");

@@ -346,10 +346,12 @@ if ($__pkRenderOnly && $__bvRound) {
     $__bvAct = pk_official_action_line(isset($wjxx['玩家名字']) ? $wjxx['玩家名字'] : '', $nname, $__bvSkill, $__bvJnid);
     if ($__bvAct !== '') echo $__bvAct . "<br/>";
 } elseif (!$__pkRenderOnly && $__bvRound && $__pveRound['action'] !== '') {
+    battle_echo_pve_gains($__pveRound);
     echo $__pveRound['action'] . "<br/>";
 }
 echo $__bvRow1;
-echo $nname . "<br/>";
+$__keZhuo = in_array((int) $npcc, array(719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729), true);
+echo $nname . ($__keZhuo ? '[可捉]' : '') . "<br/>";
 if ($__pkRenderOnly) {
     $__dxRaw = 0;
     if (isset($dxsh) && $dxsh !== '') $__dxRaw = abs((int)$dxsh);
