@@ -152,12 +152,26 @@ final class LegacyFileStream
         if (!is_resource($this->fp)) {
             return false;
         }
+        // file_put_contents(LOCK_EX) 会先用 0 问这个流能不能锁。
+        // 0 不是 flock 的合法参数，PHP 8 会直接抛 ValueError，金银山公告整页中断。
+        if ($operation === 0) {
+            return true;
+        }
+        $base = $operation & ~LOCK_NB;
+        if ($base !== LOCK_SH && $base !== LOCK_EX && $base !== LOCK_UN) {
+            return true;
+        }
         // 手机外部存储经常不支持 flock。抢不到锁时旧页面会整页显示「服务器开小差了」。
         // 先试真正的锁；如果同一目录里新建的探针文件也锁不上，说明这个盘不支持锁，放行。
         if (self::$lockSupported === false) {
             return true;
         }
-        if (@flock($this->fp, $operation)) {
+        try {
+            $locked = @flock($this->fp, $operation);
+        } catch (\Throwable $e) {
+            $locked = false;
+        }
+        if ($locked) {
             self::$lockSupported = true;
             return true;
         }

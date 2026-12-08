@@ -9,8 +9,8 @@
  * 这里改成：先算“有效数量 N”（受 拥有数量 / 总限用次数 / 每日限用次数 / 系列共用次数 四道闸门限制），
  * 再把“单次效果 × N”一次性写进库，只扣一次物品、只记一次次数、只刷新一次状态。
  *
- * 支持批量的效果类型：stat_bonus / add_hp / item_hp / heal / bag_capacity / gift（纯数值奖励） / hunyuan_bless / ruyi_privilege
- * 不支持（会提示逐个使用）：title / learn_skill / teleport_menu / battle_regen / house_scepter /
+ * 支持批量的效果类型：stat_bonus / add_hp / item_hp / heal / bag_capacity / gift（纯数值奖励） / hunyuan_bless / ruyi_privilege / title
+ * 不支持（会提示逐个使用）：learn_skill / teleport_menu / battle_regen / house_scepter /
  *   return_town，以及含 pick 自选、random 随机、chance 概率、items 附赠 的 gift。
  *
  * PHP 5.6 兼容。
@@ -20,7 +20,7 @@ class_exists('PlayerDb');
 class ItemBatchUse
 {
     /** 能一次乘出来的效果类型 */
-    private static $OK_TYPES = array('stat_bonus', 'add_hp', 'item_hp', 'heal', 'bag_capacity', 'gift', 'sw_bonus', 'hunyuan_bless', 'ruyi_privilege');
+    private static $OK_TYPES = array('stat_bonus', 'add_hp', 'item_hp', 'heal', 'bag_capacity', 'gift', 'sw_bonus', 'hunyuan_bless', 'ruyi_privilege', 'title');
 
     private static function attrLabel($k)
     {
@@ -234,6 +234,25 @@ class ItemBatchUse
                 $msgs[] = '使用了' . $d['name'] . 'x' . $n . '，获得' . ($days * $n) . '天如意特权祝福。';
                 $left = FuliActive::ruyiLeftText($pid);
                 if ($left !== '') $msgs[] = '祝福剩余：' . $left;
+                break;
+            }
+            case 'title': {
+                class_exists('TitleDb');
+                $tid = (int)$d['effect_value'];
+                $td = TitleDb::def($tid);
+                if (!$td) { $ok = false; $res['why'] = '称号不存在！'; break; }
+                if (empty($td['upgradeable']) && ($n > 1 || TitleDb::level($pid, $tid) > 0)) {
+                    $ok = false;
+                    $res['why'] = '你已拥有称号[' . $td['name'] . ']，不能重复使用！';
+                    break;
+                }
+                $lv = TitleDb::grantTimes($pid, $tid, $n);
+                if ($lv <= 0) { $ok = false; $res['why'] = '称号发放失败，请稍后再试！'; break; }
+                $attr = isset($td['attr']) ? (string)$td['attr'] : 'hp';
+                $label = isset(TitleDb::$ATTR_NAME[$attr]) ? TitleDb::$ATTR_NAME[$attr] : '生命';
+                $msgs[] = '使用成功！获得称号' . TitleDb::html($td, $lv);
+                $msgs[] = $label . '+' . ((int)$td['per_use'] * $n);
+                $res['refresh'] = true;
                 break;
             }
             case 'bag_capacity': {

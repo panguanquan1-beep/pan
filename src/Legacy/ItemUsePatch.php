@@ -13,6 +13,19 @@ class ItemUsePatch
         if (!$db) return;
         self::silver($db);
         self::ruyi($db);
+        self::fuhao($db);
+    }
+
+    /** 去掉括号后正好是这类称号名。十大富豪不在这里。 */
+    public static function fuhaoCore($name)
+    {
+        $s = preg_replace('/[〖〗【】\s]/u', '', (string)$name);
+        $s = preg_replace('/[（(].*$/u', '', $s);
+        $order = array('超级大富豪', '至尊大富豪', '小富豪', '大富豪', '富豪');
+        foreach ($order as $one) {
+            if ($s === $one) return $one;
+        }
+        return '';
     }
 
     /** 名字里的银两数额。认不出来返回空字符串。 */
@@ -121,6 +134,158 @@ class ItemUsePatch
         $in = implode(',', $ids);
         if (!@$db->query('UPDATE item_def SET ' . $set . ' WHERE id IN (' . $in . ')')) return;
         PatchFlag::set($db, $flag);
+    }
+
+    /**
+     * 富豪称号：线上 055/056 入库时效果是空的，使用会提示不能直接使用。
+     * 称号和生命按已经配好的 title_def：小 3 万、富豪 10 万、大 25 万、至尊 50 万、超级 1000 万。
+     */
+    private static function fuhao($db)
+    {
+        if (!self::ensureTitleTables($db)) return;
+        $cols = self::cols($db);
+        foreach (array('effect_type', 'effect_value', 'usable', 'consume_on_use', 'batch_use') as $c) {
+            if (empty($cols[$c])) return;
+        }
+        $specs = self::fuhaoSpecs();
+        $ids = array();
+        foreach ($specs as $spec) {
+            $tid = self::ensureTitle($db, $spec);
+            if ($tid <= 0) return;
+            $ids[$spec['name']] = $tid;
+        }
+        $res = @$db->query("SELECT id, name FROM item_def WHERE name LIKE '%富豪%'");
+        if (!$res) return;
+        $plan = array();
+        while ($row = $res->fetch_assoc()) {
+            $core = self::fuhaoCore($row['name']);
+            if ($core === '' || !isset($ids[$core])) continue;
+            $plan[] = array((int)$row['id'], (string)$row['name'], $core, $ids[$core]);
+        }
+        if (!$plan) return;
+        usort($plan, function ($a, $b) { return $a[0] - $b[0]; });
+        $sig = array();
+        foreach ($plan as $one) $sig[$one[0]] = $one[2] . ':' . $one[3];
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (!class_exists('PatchFlag', false)) return;
+        $flag = PatchFlag::key('fuhao1_', $sig);
+        if (PatchFlag::has($db, $flag)) return;
+        $hasDesc = !empty($cols['description']);
+        $hasExtra = !empty($cols['extra_desc']);
+        $hasMax = !empty($cols['max_use']);
+        $hasEff = !empty($cols['use_effect']);
+        $sql = 'UPDATE item_def SET usable=1, consume_on_use=1, batch_use=?, effect_type=?, effect_value=?';
+        $types = 'isi';
+        if ($hasMax) { $sql .= ', max_use=?'; $types .= 'i'; }
+        if ($hasEff) { $sql .= ', use_effect=?'; $types .= 's'; }
+        if ($hasDesc) { $sql .= ', description=?'; $types .= 's'; }
+        if ($hasExtra) { $sql .= ', extra_desc=?'; $types .= 's'; }
+        $sql .= ' WHERE id=?';
+        $types .= 'i';
+        $st = @$db->prepare($sql);
+        if (!$st) return;
+        $type = 'title';
+        foreach ($plan as $one) {
+            $spec = $specs[$one[2]];
+            $batch = (int)$spec['batch'];
+            $tid = (int)$one[3];
+            $max = (int)$spec['max_use'];
+            $eff = (string)$spec['effect'];
+            $desc = (string)$spec['desc'];
+            $extra = (strpos($one[1], '【') !== false) ? (string)$spec['extra_s'] : (string)$spec['extra_h'];
+            $id = (int)$one[0];
+            $bind = array($types, &$batch, &$type, &$tid);
+            if ($hasMax) $bind[] = &$max;
+            if ($hasEff) $bind[] = &$eff;
+            if ($hasDesc) $bind[] = &$desc;
+            if ($hasExtra) $bind[] = &$extra;
+            $bind[] = &$id;
+            if (!call_user_func_array(array($st, 'bind_param'), $bind)) { $st->close(); return; }
+            if (!$st->execute()) { $st->close(); return; }
+        }
+        $st->close();
+        PatchFlag::set($db, $flag);
+    }
+
+    private static function fuhaoSpecs()
+    {
+        $grp = '{"grp":"1","grp_label":"小富豪","grp_max":300}';
+        return array(
+            '小富豪' => array('name' => '小富豪', 'id' => 4, 'disp' => '{lv}级小富豪', 'color' => 'red', 'hp' => 30000, 'sort' => 40, 'item' => 9204, 'batch' => 0, 'max_use' => 300, 'effect' => $grp, 'desc' => '使用后获得称号【小富豪】并永久生命+30000！', 'extra_h' => '限用300次！(与【小富豪】共用次数！)', 'extra_s' => '限用300次！(与〖小富豪〗共用次数！)'),
+            '富豪' => array('name' => '富豪', 'id' => 3, 'disp' => '{lv}级富豪', 'color' => '#ff0669', 'hp' => 100000, 'sort' => 30, 'item' => 9203, 'batch' => 0, 'max_use' => 0, 'effect' => '', 'desc' => '使用后获得称号【富豪】，永久生命+100000，可重复使用，每次称号+1级、属性叠加', 'extra_h' => '', 'extra_s' => ''),
+            '大富豪' => array('name' => '大富豪', 'id' => 2, 'disp' => '{lv}级大富豪', 'color' => 'red', 'hp' => 250000, 'sort' => 20, 'item' => 9202, 'batch' => 1, 'max_use' => 0, 'effect' => '', 'desc' => '别看我胖，我这是钱多撑的！使用后获得【大富豪】专属称号，血条已加厚，请放心输出。', 'extra_h' => '永久增加250000HP上限！', 'extra_s' => '永久增加250000HP上限！'),
+            '至尊大富豪' => array('name' => '至尊大富豪', 'id' => 1, 'disp' => '☆{lv}级☆至尊大富豪☆', 'color' => 'red', 'hp' => 500000, 'sort' => 10, 'item' => 9201, 'batch' => 1, 'max_use' => 0, 'effect' => '', 'desc' => '金钱的力量震碎血条上限！获得【至尊大富豪】称号，让你的血量和你的存款一样深不可测。', 'extra_h' => '永久增加500000HP上限！', 'extra_s' => '永久增加500000HP上限！'),
+            '超级大富豪' => array('name' => '超级大富豪', 'id' => 33, 'disp' => '★{lv}级★超级大富豪★', 'color' => 'red', 'hp' => 10000000, 'sort' => 10, 'item' => 10090, 'batch' => 0, 'max_use' => 0, 'effect' => '', 'desc' => '什么叫‘超级’？就是血条长得能绕地球三圈！获得【超级大富豪】称号，行走的纯金超级血库，流出来的不是血，是神仙水！', 'extra_h' => '增加1000万hp上限！！', 'extra_s' => '增加1000万hp上限！！'),
+        );
+    }
+
+    private static function ensureTitleTables($db)
+    {
+        $ok = @$db->query("CREATE TABLE IF NOT EXISTS title_def (
+            id INT NOT NULL,
+            name VARCHAR(32) NOT NULL,
+            disp VARCHAR(64) NOT NULL,
+            suffix VARCHAR(32) NOT NULL DEFAULT '',
+            color VARCHAR(16) NOT NULL DEFAULT '',
+            upgradeable TINYINT NOT NULL DEFAULT 0,
+            attr VARCHAR(16) NOT NULL DEFAULT 'hp',
+            per_use INT NOT NULL DEFAULT 0,
+            sort INT NOT NULL DEFAULT 0,
+            item_id INT NOT NULL DEFAULT 0,
+            PRIMARY KEY (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$ok) return false;
+        $ok = @$db->query("CREATE TABLE IF NOT EXISTS player_title (
+            player_id INT NOT NULL,
+            title_id INT NOT NULL,
+            level INT NOT NULL DEFAULT 1,
+            got_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (player_id, title_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        return (bool)$ok;
+    }
+
+    /** @return int 称号 id，写失败返回 0 */
+    private static function ensureTitle($db, $spec)
+    {
+        $id = (int)$spec['id'];
+        $name = (string)$spec['name'];
+        $st = @$db->prepare('SELECT id, name FROM title_def WHERE id=?');
+        if (!$st) return 0;
+        $st->bind_param('i', $id);
+        $st->execute();
+        $res = $st->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $st->close();
+        if ($row && (string)$row['name'] !== '' && (string)$row['name'] !== $name) {
+            $by = @$db->prepare('SELECT id FROM title_def WHERE name=? LIMIT 1');
+            if (!$by) return 0;
+            $by->bind_param('s', $name);
+            $by->execute();
+            $got = $by->get_result();
+            $hit = $got ? $got->fetch_assoc() : null;
+            $by->close();
+            return $hit ? (int)$hit['id'] : 0;
+        }
+        $disp = (string)$spec['disp'];
+        $color = (string)$spec['color'];
+        $hp = (int)$spec['hp'];
+        $sort = (int)$spec['sort'];
+        $item = (int)$spec['item'];
+        if (!$row) {
+            $ins = @$db->prepare("INSERT INTO title_def (id,name,disp,suffix,color,upgradeable,attr,per_use,sort,item_id) VALUES (?,?,?,'',?,1,'hp',?,?,?)");
+            if (!$ins) return 0;
+            $ins->bind_param('isssiii', $id, $name, $disp, $color, $hp, $sort, $item);
+            $ok = $ins->execute();
+            $ins->close();
+            return $ok ? $id : 0;
+        }
+        $up = @$db->prepare("UPDATE title_def SET disp=?, color=?, upgradeable=1, attr='hp', per_use=?, sort=?, item_id=? WHERE id=? AND name=?");
+        if (!$up) return 0;
+        $up->bind_param('ssiiiis', $disp, $color, $hp, $sort, $item, $id, $name);
+        $ok = $up->execute();
+        $up->close();
+        return $ok ? $id : 0;
     }
 
     private static function amountWords($name)

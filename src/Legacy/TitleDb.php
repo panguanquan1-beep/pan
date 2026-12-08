@@ -32,7 +32,17 @@ class TitleDb
     /** 授予/升级，返回新等级 */
     public static function grant($pid, $tid)
     {
-        self::rows("INSERT INTO player_title (player_id,title_id,level) VALUES (?,?,1) ON DUPLICATE KEY UPDATE level=level+1", 'ii', array((int)$pid, (int)$tid));
+        return self::grantTimes($pid, $tid, 1);
+    }
+
+    /** 一次使用 n 个可升级称号，等级加 n。返回新等级，失败为 0。 */
+    public static function grantTimes($pid, $tid, $n)
+    {
+        $pid = (int)$pid;
+        $tid = (int)$tid;
+        $n = (int)$n;
+        if ($pid <= 0 || $tid <= 0 || $n < 1) return 0;
+        self::rows("INSERT INTO player_title (player_id,title_id,level) VALUES (?,?,?) ON DUPLICATE KEY UPDATE level=level+?", 'iiii', array($pid, $tid, $n, $n));
         return self::level($pid, $tid);
     }
     /** 授予称号但已有则保持原等级，不升级。用于成就绑定。 */
