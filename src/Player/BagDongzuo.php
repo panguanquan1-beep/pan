@@ -284,6 +284,9 @@ trait BagDongzuo
                     return new UseJieguo(htmlspecialchars($xian, ENT_QUOTES, 'UTF-8') . '<br/>', 701, $category);
                 }
             }
+            if ($lei === 'ruyi_privilege' && (int) $hang['usable'] === 1) {
+                return $this->yongRuYi($playerId, $hang, $category);
+            }
 
             return $this->jiuXiaoguo($playerId, $hang, $category);
         }
@@ -520,6 +523,45 @@ trait BagDongzuo
         $html = '';
         foreach ($lines as $line) {
             $html .= htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '<br/>';
+        }
+
+        return new UseJieguo($html, 701, $category);
+    }
+
+    /**
+     * 点「使用」走这里，和批量使用同一笔如意特权。
+     * 不再转去旧效果页，避免那个页面缺函数时整段被吃成「使用失败！」。
+     *
+     * @param array<string,mixed> $hang
+     */
+    private function yongRuYi(int $playerId, array $hang, int $category): UseJieguo
+    {
+        $days = (int) $hang['effect_x'];
+        if ($days < 1) {
+            $days = 28;
+        }
+        $this->youxi->beginTransaction();
+        $suo = $this->hang($playerId, (int) $hang['id'], true);
+        if ($suo === null || (string) $suo['location'] !== 'bag' || (int) $suo['locked'] === 1) {
+            $this->youxi->rollBack();
+
+            return new UseJieguo('物品不存在！<br/>', 701, $category);
+        }
+        if ($this->kou($playerId, (int) $hang['id'], '1', 'use:ruyi_privilege') === false) {
+            $this->youxi->rollBack();
+
+            return new UseJieguo('你没有' . htmlspecialchars((string) $hang['name'], ENT_QUOTES, 'UTF-8') . '！<br/>', 701, $category);
+        }
+        $this->jiCi($playerId, $hang, $this->xiao($hang));
+        if (!class_exists('FuliActive', false)) {
+            class_exists('FuliActive');
+        }
+        \FuliActive::grantRuyi($playerId, $days);
+        $this->youxi->commit();
+        $html = '使用成功！获得' . $days . '天如意特权祝福。<br/>';
+        $left = \FuliActive::ruyiLeftText($playerId);
+        if ($left !== '') {
+            $html .= '祝福剩余：' . htmlspecialchars($left, ENT_QUOTES, 'UTF-8') . '<br/>';
         }
 
         return new UseJieguo($html, 701, $category);

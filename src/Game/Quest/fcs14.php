@@ -87,24 +87,12 @@ include("./Quest/rwpdd.php");//调用任务判断
 
 include("./Quest/fcs14_ts.php");//任务提示	
 
-if ($m==1) {
-	
-$strr1=$xrwidd."_".$xrwfl."_".$npcc;
-
-//cmd及超链接值
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=43;
-$npc[]=$strr1;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>猎户</font></a>"."<br>";
-} else {
-//cmd及超链接值
+// 恢复药方要在对话页记下「与猎户对话」。旧任务页 43 不会写 player_quest，进度会一直是 0。
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=7;
 $npc[]=$npcc;
 echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>猎户</font></a>"."<br>";
-}
 
 
 

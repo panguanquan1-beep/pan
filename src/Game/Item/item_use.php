@@ -6,6 +6,10 @@
  */
 $itemUseOk = false;
 $itemPickPending = false;
+// 背包「使用」是单独一次请求，不会先加载物品页函数。缺了 iv_player_level 会直接中断，页面只剩「使用失败！」。
+if (!function_exists('iv_player_level')) {
+    include_once __DIR__ . '/item_view.php';
+}
 if (!class_exists('TitleDb', false)) {
     (static function () {
         $d = __DIR__;

@@ -100,6 +100,13 @@ class NpcStore
      */
     private static function paintEarly($id, $row)
     {
+        // 松树林刷的是 353/354。怪物表里这两号仍叫老狼，进战后名字以这里为准。
+        if ($id === 353 || $id === 354) {
+            if (!is_array($row)) {
+                $row = array();
+            }
+            $row['name'] = $id === 354 ? '【梅花鹿】' : '梅花鹿';
+        }
         $spec = self::earlySpec($id);
         if ($spec === null) {
             return $row;
