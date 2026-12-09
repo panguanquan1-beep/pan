@@ -14,6 +14,76 @@ class ItemUsePatch
         self::silver($db);
         self::ruyi($db);
         self::fuhao($db);
+        self::coupleScroll($db);
+    }
+
+    /**
+     * 夫妻声望卷按名字里的数量加夫妻声望。
+     * 认「三万」「一万」「1千」「50万」「十五万」，卷和卷轴都算。
+     * 认不出来返回 0。
+     */
+    public static function coupleScrollAmount($name)
+    {
+        $s = preg_replace('/[〖〗【】\s]/u', '', (string)$name);
+        $s = preg_replace('/[（(].*$/u', '', $s);
+        if (!preg_match('/^(.+)夫妻声望卷轴?$/u', $s, $m)) return 0;
+        $head = $m[1];
+        if (preg_match('/^(\d+)亿$/u', $head, $n)) return (int)$n[1] * 100000000;
+        if (preg_match('/^(\d+)万$/u', $head, $n)) return (int)$n[1] * 10000;
+        if (preg_match('/^(\d+)千$/u', $head, $n)) return (int)$n[1] * 1000;
+        if (preg_match('/^\d+$/', $head)) return (int)$head;
+        $cn = self::cnAmount($head);
+        if ($cn === '' || $cn === '0') return 0;
+        return (int)$cn;
+    }
+
+    /** 线上有的卷效果是空的，有的被写成永久加血。统一改成夫妻声望。 */
+    private static function coupleScroll($db)
+    {
+        $cols = self::cols($db);
+        foreach (array('effect_type', 'effect_value', 'usable', 'consume_on_use') as $c) {
+            if (empty($cols[$c])) return;
+        }
+        $res = @$db->query("SELECT id, name FROM item_def WHERE name LIKE '%夫妻声望卷%'");
+        if (!$res) return;
+        $plan = array();
+        while ($row = $res->fetch_assoc()) {
+            $amt = self::coupleScrollAmount($row['name']);
+            if ($amt <= 0) continue;
+            $plan[] = array((int)$row['id'], $amt);
+        }
+        if (!$plan) return;
+        usort($plan, function ($a, $b) { return $a[0] - $b[0]; });
+        $sig = array();
+        foreach ($plan as $one) $sig[$one[0]] = $one[1];
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (!class_exists('PatchFlag', false)) return;
+        $flag = PatchFlag::key('fqsw1_', $sig);
+        if (PatchFlag::has($db, $flag)) return;
+        $hasBatch = !empty($cols['batch_use']);
+        $hasEff = !empty($cols['use_effect']);
+        $sql = 'UPDATE item_def SET usable=1, consume_on_use=1, effect_type=?, effect_value=?';
+        $types = 'si';
+        if ($hasBatch) { $sql .= ', batch_use=1'; }
+        if ($hasEff) { $sql .= ', use_effect=?'; $types .= 's'; }
+        $sql .= ' WHERE id=?';
+        $types .= 'i';
+        $st = @$db->prepare($sql);
+        if (!$st) return;
+        $type = 'sw_bonus';
+        $empty = '';
+        $amt = 0;
+        $id = 0;
+        if ($hasEff) $st->bind_param($types, $type, $amt, $empty, $id);
+        else $st->bind_param($types, $type, $amt, $id);
+        foreach ($plan as $one) {
+            $amt = (int)$one[1];
+            $id = (int)$one[0];
+            if (!$st->execute()) { $st->close(); return; }
+        }
+        $st->close();
+        ItemDb::clearDef();
+        PatchFlag::set($db, $flag);
     }
 
     /** 去掉括号后正好是这类称号名。十大富豪不在这里。 */

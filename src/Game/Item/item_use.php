@@ -63,6 +63,15 @@ if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'ensureLingsh
     EmsyAbyss::ensureLingshiPacks();
 }
 $__d = ItemDb::def($r['item_id']);
+if ($__d && class_exists('ItemUsePatch', false)) {
+    $__fqSw = ItemUsePatch::coupleScrollAmount(isset($__d['name']) ? $__d['name'] : '');
+    if ($__fqSw > 0) {
+        $__d['effect_type'] = 'sw_bonus';
+        $__d['effect_value'] = $__fqSw;
+        $__d['usable'] = 1;
+        $__d['consume_on_use'] = 1;
+    }
+}
 if ($__d && PlayerBless::isBlessItemDef($__d) && (empty($__d['effect_type']) || $__d['effect_type'] === '')) {
     $__d['effect_type'] = 'player_bless';
     $__d['usable'] = 1;

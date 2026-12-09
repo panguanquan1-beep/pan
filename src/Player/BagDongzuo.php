@@ -717,6 +717,10 @@ trait BagDongzuo
     /** @param array<string,mixed> $hang */
     private function teShu(int $playerId, array $hang): ?UseJieguo
     {
+        $sheng = $this->fuQiJuan($playerId, $hang);
+        if ($sheng !== null) {
+            return $sheng;
+        }
         $id = (int) $hang['item_id'];
         if ($id === 9302) {
             return $this->jinLong($playerId, $hang);
@@ -735,6 +739,41 @@ trait BagDongzuo
         }
 
         return null;
+    }
+
+    /**
+     * 夫妻声望卷按名字加声望。三万的不再加血，一万的也能用。
+     *
+     * @param array<string,mixed> $hang
+     */
+    private function fuQiJuan(int $playerId, array $hang): ?UseJieguo
+    {
+        if (!class_exists('ItemUsePatch', false)) {
+            class_exists('ItemUsePatch');
+        }
+        if (!class_exists('ItemUsePatch', false)) {
+            return null;
+        }
+        $shu = ItemUsePatch::coupleScrollAmount((string) ($hang['name'] ?? ''));
+        if ($shu <= 0) {
+            return null;
+        }
+        if ((int) $hang['locked'] === 1) {
+            return new UseJieguo('物品已上锁，请先解锁！<br/>');
+        }
+        if ($this->kou($playerId, (int) $hang['id'], '1', 'use:sw_bonus') === false) {
+            return new UseJieguo('你没有' . $this->mingHtml($hang) . '！<br/>');
+        }
+        if (!class_exists('CouplePrestige', false)) {
+            class_exists('CouplePrestige');
+        }
+        if (!class_exists('CouplePrestige', false) || !CouplePrestige::add($playerId, $shu)) {
+            $this->faWu($playerId, (int) $hang['item_id'], '1', 'use_refund');
+
+            return new UseJieguo('发放夫妻声望失败，请稍后再试！<br/>');
+        }
+
+        return new UseJieguo('失去' . $this->mingHtml($hang) . 'x1<br/>获得' . $shu . '夫妻声望！！<br/>');
     }
 
     /** @param array<string,mixed> $hang */

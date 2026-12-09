@@ -26,6 +26,9 @@ if (!class_exists('DbIniStore', false)) {
     class_exists('DbIniStore');
 }
 
+// 打造婚饰会先写好 $swmz 再进来读声望。这里中途会改这个变量，离开前还回去。
+$__swmzCaller = isset($swmz) ? $swmz : null;
+$__swidCaller = isset($swid) ? $swid : null;
 
 //判断ini文件是否存在如不没有则从数据库提取并且写入ini
 $inina="sw.ini";
@@ -160,10 +163,13 @@ if (class_exists('ItemDb', false) && method_exists('ItemDb', 'conn')) {
             }
         }
         $__st->close();
-        unset($__rs, $__row, $__now, $__sqlv, $__have, $swmz);
+        unset($__rs, $__row, $__now, $__sqlv, $__have);
     }
     unset($__db, $__pid, $__st);
 }
+
+if ($__swmzCaller !== null) $swmz = $__swmzCaller;
+if ($__swidCaller !== null) $swid = $__swidCaller;
 
 
 ?>

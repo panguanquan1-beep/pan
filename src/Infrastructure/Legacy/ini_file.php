@@ -57,9 +57,15 @@ if (!class_exists('iniFile', false)) {
         public function getItem($category_name, $item_name)
         {
             $items = $this->getCategory($category_name);
+            if ($item_name === null) {
+                return null;
+            }
             if (is_array($item_name)) {
                 $out = [];
                 foreach ($item_name as $name) {
+                    if ($name === null || $name === '') {
+                        continue;
+                    }
                     $out[$name] = $items[$name] ?? null;
                 }
                 return $out;
