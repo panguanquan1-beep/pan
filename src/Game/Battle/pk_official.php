@@ -532,7 +532,7 @@ if (!function_exists('pk_official_action_line')) {
         if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'onPlayerDeath')) {
             EmsyAbyss::onPlayerDeath($loser);
         }
-        if ($loser <= 10000000) {
+        if (!xy_is_player_id($loser)) {
             return;
         }
         $itemLib = dirname(__DIR__, 3) . '/src/Legacy/ItemDb.php';

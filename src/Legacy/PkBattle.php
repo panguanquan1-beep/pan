@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/wan.php';
+require_once __DIR__ . '/../Game/Front/player_online.php';
 
 /**
  * PK 共用：技能名、默认技能还击、拉进战斗、银两 1/1000。
@@ -47,7 +48,7 @@ class PkBattle
     {
         $out = array('id' => 1, 'name' => '普攻', 'fl' => 1);
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return $out;
         }
         class_exists('PlayerDb');
@@ -95,7 +96,7 @@ class PkBattle
     {
         $jnid = (int)$jnid;
         $pid = (int)$pid;
-        if ($jnid <= 1 || $pid <= 10000000) {
+        if ($jnid <= 1 || !xy_is_player_id($pid)) {
             return 1.0;
         }
         global $wjid, $iniFile;
@@ -155,7 +156,7 @@ class PkBattle
     {
         $pid = (int)$pid;
         $opp = (int)$opp;
-        if ($pid <= 10000000 || $opp <= 10000000 || $pid === $opp) {
+        if (!xy_is_player_id($pid) || !xy_is_player_id($opp) || $pid === $opp) {
             return false;
         }
         if (self::markIsActive($pid, $opp)) {
@@ -224,7 +225,7 @@ class PkBattle
     public static function pendingOpponent($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return 0;
         }
         global $wjid, $iniFile;
@@ -261,7 +262,7 @@ class PkBattle
                     } else {
                         $opp = (int)$k;
                     }
-                    if ($opp > 10000000 && $opp !== $pid) {
+                    if (xy_is_player_id($opp) && $opp !== $pid) {
                         $found = $opp;
                         break;
                     }
@@ -279,7 +280,7 @@ class PkBattle
     public static function lastOpponent($pid, $allowDead)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return 0;
         }
         global $wjid, $iniFile;
@@ -318,7 +319,7 @@ class PkBattle
                     } else {
                         $opp = (int)$k;
                     }
-                    if ($opp > 10000000 && $opp !== $pid) {
+                    if (xy_is_player_id($opp) && $opp !== $pid) {
                         $found = $opp;
                         if (is_array($nameCat) && isset($nameCat[$k])) {
                             $foundName = (string)$nameCat[$k];
@@ -368,10 +369,10 @@ class PkBattle
         if (strpos($npcc, '_') !== false) {
             $arr = explode('_', $npcc);
             $id = (int)$arr[count($arr) - 1];
-            return $id > 10000000 ? $id : 0;
+            return xy_is_player_id($id) ? $id : 0;
         }
         $id = (int)$npcc;
-        return $id > 10000000 ? $id : 0;
+        return xy_is_player_id($id) ? $id : 0;
     }
 
     /** 进行中或最近一次 PK 的对手 */
@@ -388,7 +389,7 @@ class PkBattle
     public static function isPlayerOffline($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return true;
         }
         $f = hxxy_play() . '/Front/player_online.php';
@@ -431,7 +432,7 @@ class PkBattle
     public static function clearPlayerFight($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return;
         }
         $official = hxxy_play() . '/Battle/pk_official.php';
@@ -449,10 +450,10 @@ class PkBattle
     {
         $a = (int)$a;
         $b = (int)$b;
-        if ($a > 10000000) {
+        if (xy_is_player_id($a)) {
             self::clearPlayerFight($a);
         }
-        if ($b > 10000000 && $b !== $a) {
+        if (xy_is_player_id($b) && $b !== $a) {
             self::clearPlayerFight($b);
         }
     }
@@ -462,7 +463,7 @@ class PkBattle
     {
         $pid = (int)$pid;
         $page = 0;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return 0;
         }
         global $wjid, $iniFile;
@@ -530,7 +531,7 @@ class PkBattle
     {
         $loser = (int)$loser;
         $winner = (int)$winner;
-        if ($loser <= 10000000 || $winner <= 10000000 || $loser === $winner) {
+        if (!xy_is_player_id($loser) || !xy_is_player_id($winner) || $loser === $winner) {
             return 0;
         }
         if (!empty($GLOBALS['__pkSilverDone'])) {
@@ -651,7 +652,7 @@ class PkBattle
     public static function isDeadPendingReturn($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return false;
         }
         global $wjid, $iniFile;
@@ -691,7 +692,7 @@ class PkBattle
     public static function isInCombat($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return false;
         }
         if (self::pendingOpponent($pid) > 0) {

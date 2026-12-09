@@ -63,7 +63,7 @@ if($yymid==93 || $yymid==742){
         include_once("./Item/player_view.php");
         $ckid = (int)$npcc;
         $pkqy = 2;
-        if($ckid <= 10000000){
+        if(!xy_is_player_id($ckid)){
             $__pkFailMessage = '玩家资料无效，无法发起PK';
         } elseif($ckid == (int)$wjid1){
             $__pkFailMessage = '不能向自己发起PK';

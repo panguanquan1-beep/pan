@@ -1,5 +1,5 @@
 <?php
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid1=$wjid;
 $ckid=$npcc;
 $wjid=$ckid;
@@ -19,7 +19,7 @@ if($zsspd==1){
 	
 	
 	
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$wjid1;
 } else{
 
@@ -571,7 +571,7 @@ $wpsl=($iniFile->getCategory('其他数量'));
 
 
 } elseif($ymid==219||$ymid==222){ //挂售物品
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$ckid;
 } else{
 
@@ -594,7 +594,7 @@ $wpmz=($iniFile->getCategory('物品名字'));
 # 获取一个分类下所有数据
 $wpsl=($iniFile->getCategory('物品数量'));
 
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$wjid1;
 //调用zt.ini是否存在
 include("./State/gswp_ini.php");
@@ -607,7 +607,7 @@ $iniFile->updItem('物品id', ['初始' => $ym]);
 
 } elseif($ymid==229||$ymid==232){ //挂售装备
 
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$ckid;
 } else{
 
@@ -631,7 +631,7 @@ $wpmz=($iniFile->getCategory('装备名字'));
 
 # 获取一个分类下所有数据
 $wpsl=($iniFile->getCategory('装备数量'));
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$wjid1;
 //调用zt.ini是否存在
 include("./State/gszb_ini.php");
@@ -643,7 +643,7 @@ $iniFile->updItem('装备id', ['初始' => $ym]);
 }
 } elseif($ymid==236||$ymid==239){ //挂售其他
 
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$ckid;
 } else{
 
@@ -667,7 +667,7 @@ $wpmz=($iniFile->getCategory('其他名字'));
 # 获取一个分类下所有数据
 $wpsl=($iniFile->getCategory('其他数量'));
 
-if($npcc>10000000){
+if(xy_is_player_id($npcc)){
 $wjid=$wjid1;
 //调用zt.ini是否存在
 include("./State/gsqt_ini.php");

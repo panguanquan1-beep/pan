@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/wan.php';
+require_once __DIR__ . '/../Game/Front/player_online.php';
 
 /**
  * 聊天存储：公共/国家/私聊，以及系统历史。
@@ -59,7 +60,7 @@ class ChatStore
     {
         $toPid = (int)$toPid;
         $fromPid = (int)$fromPid;
-        if ($toPid < 10000000 || $toPid === $fromPid) return false;
+        if (!xy_is_player_id($toPid) || $toPid === $fromPid) return false;
         if ($channel !== 'public' && $channel !== 'nation') return false;
 
         $dir = self::fqxy() . '/ache/' . $toPid;
@@ -87,7 +88,7 @@ class ChatStore
     {
         if (!class_exists('ItemDb', false)) require_once __DIR__ . '/ItemDb.php';
         $db = ItemDb::conn();
-        $sql = 'SELECT wjid FROM all_zt WHERE wjid >= 10000000';
+        $sql = 'SELECT wjid FROM all_zt WHERE wjid >= 10000';
         if ($channel === 'nation') {
             $bpid = (int)$bpid;
             if ($bpid < 1) return 0;
@@ -103,7 +104,7 @@ class ChatStore
         $count = 0;
         while ($row = $res->fetch_assoc()) {
             $toPid = isset($row['wjid']) ? (int)$row['wjid'] : 0;
-            if ($toPid < 10000000 || $toPid === (int)$fromPid) continue;
+            if (!xy_is_player_id($toPid) || $toPid === (int)$fromPid) continue;
             if (self::appendPlayerChatFeed($toPid, $channel, $fromPid, $name, $vip, $msg)) $count++;
         }
         $res->free();
@@ -121,7 +122,7 @@ class ChatStore
     {
         $pid = (int)$pid;
         $limit = (int)$limit;
-        if ($pid < 10000000 || $limit < 1 || (!$allowPublic && !$allowNation)) return array();
+        if (!xy_is_player_id($pid) || $limit < 1 || (!$allowPublic && !$allowNation)) return array();
         $file = self::playerChatFeedFile($pid);
         if (!is_file($file)) return array();
 
@@ -172,7 +173,7 @@ class ChatStore
     public static function setPlayerNotice($pid)
     {
         $pid = (int)$pid;
-        if ($pid < 10000000) return false;
+        if (!xy_is_player_id($pid)) return false;
         $dir = self::fqxy() . '/ache/' . $pid;
         if (!is_dir($dir) && !@mkdir($dir, 0777, true)) return false;
         $file = $dir . '/chat_notice_once.txt';
@@ -194,7 +195,7 @@ class ChatStore
     public static function consumePlayerNotice($pid)
     {
         $pid = (int)$pid;
-        if ($pid < 10000000) return false;
+        if (!xy_is_player_id($pid)) return false;
         $file = self::fqxy() . '/ache/' . $pid . '/chat_notice_once.txt';
         if (!is_file($file)) return false;
         $fp = @fopen($file, 'c+');

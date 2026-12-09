@@ -92,7 +92,7 @@ $dwid=($iniFile->getItem('队伍id','已加队伍id'));
 
 
 
-if($dwid>10000000){
+if(xy_is_player_id($dwid)){
 
 $__partyInviteTip="对不起！".$ckname."已经有队伍了！";
 

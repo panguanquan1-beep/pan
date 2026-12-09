@@ -11,6 +11,7 @@ if (!class_exists('PlayerSqlCompat', false)) {
     })();
     class_exists('PlayerSqlCompat');
 }
+require_once __DIR__ . '/../Front/player_online.php';
 
 // 统一数据库状态存储：历史 .ini 路径不再访问磁盘
 if (!class_exists('DbIniStore', false)) {
@@ -47,7 +48,7 @@ $sql1=PlayerSqlCompat::query("select wjid from $q2 where lh=$id",$conn);
 $info1=@mysql_fetch_array($sql1);	
 $lhid=$info1[wjid];
 
-if($lhid>=10000000){
+if(xy_is_player_id($lhid)){
 	$id=$lhid;
 	
 } else{
@@ -134,7 +135,7 @@ echo "<font color=black>性别：女</font><br>";
 } else{
 echo "<font color=black>性别：人妖</font><br>";
 }
-if($wjxx[配偶id]>=10000000){
+if(xy_is_player_id($wjxx[配偶id])){
 echo "<font color=black>配偶：</font>".$wjxx[配偶名字]."<br>";
 } else{
 echo "<font color=black>配偶：暂无</font><br>";	

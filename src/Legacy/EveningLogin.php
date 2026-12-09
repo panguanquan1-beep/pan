@@ -3,6 +3,7 @@
  * 西游晚间登录礼包：每天 20:00-21:30（Asia/Shanghai）由玩家手动领取一次。
  * PHP 5.6。
  */
+require_once __DIR__ . '/../Game/Front/player_online.php';
 class_exists('PlayerDb');
 class_exists('FuliActive');
 
@@ -56,7 +57,7 @@ class EveningLogin
     public static function claim($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return 'fail';
         }
         if (!self::inWindow()) {
@@ -77,7 +78,7 @@ class EveningLogin
     public static function canClaim($pid)
     {
         $pid = (int)$pid;
-        return $pid > 10000000 && self::inWindow() && !self::grantedToday($pid);
+        return xy_is_player_id($pid) && self::inWindow() && !self::grantedToday($pid);
     }
 
     /**

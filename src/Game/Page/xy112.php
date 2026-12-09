@@ -35,7 +35,7 @@ $ltwjid=($iniFile->getItem('玩家id',$ltpx));
 
 $zbidd=$ltwjid."_".$ltpx;
 
-if ($ltwjid>10000000){
+if (xy_is_player_id($ltwjid)){
 $ltwjname=($iniFile->getItem('玩家名字',$ltpx));
 	
 # 删除一个子项

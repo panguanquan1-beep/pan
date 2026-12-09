@@ -6,6 +6,7 @@
  * PHP 5.6 兼容。
  */
 require_once __DIR__ . '/wan.php';
+require_once __DIR__ . '/../Game/Front/player_online.php';
 if (!class_exists('DbIniStore', false)) {
     class_exists('DbIniStore');
 }
@@ -51,7 +52,7 @@ class Party
     public static function partyId($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return 0;
         }
         $path = self::dwPath($pid);
@@ -60,7 +61,7 @@ class Party
         }
         $ini = new iniFile($path);
         $dwid = (int)$ini->getItem('队伍id', '已加队伍id');
-        return ($dwid > 10000000) ? $dwid : 0;
+        return xy_is_player_id($dwid) ? $dwid : 0;
     }
 
     public static function memberIds($leaderId)
@@ -81,7 +82,7 @@ class Party
                 continue;
             }
             $id = (int)$v;
-            if ($id > 10000000 && !in_array($id, $out)) {
+            if (xy_is_player_id($id) && !in_array($id, $out)) {
                 $out[] = $id;
             }
         }
@@ -106,7 +107,7 @@ class Party
     {
         $leaderId = (int)$leaderId;
         $memberId = (int)$memberId;
-        if ($leaderId <= 10000000 || $memberId <= 10000000) {
+        if (!xy_is_player_id($leaderId) || !xy_is_player_id($memberId)) {
             return;
         }
         $path = self::dwPath($leaderId);
@@ -133,7 +134,7 @@ class Party
     public static function dissolve($leaderId)
     {
         $leaderId = (int)$leaderId;
-        if ($leaderId <= 10000000) {
+        if (!xy_is_player_id($leaderId)) {
             return;
         }
         $members = self::memberIds($leaderId);
@@ -195,7 +196,7 @@ class Party
     public static function dropDueToOffline($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return;
         }
         self::leaveOrDissolve($pid);
@@ -245,7 +246,7 @@ class Party
     public static function effectiveSize($leaderId)
     {
         $leaderId = (int)$leaderId;
-        if ($leaderId <= 10000000) {
+        if (!xy_is_player_id($leaderId)) {
             return 0;
         }
         $ids = self::memberIds($leaderId);
@@ -262,7 +263,7 @@ class Party
     public static function enforceMax($leaderId)
     {
         $leaderId = (int)$leaderId;
-        if ($leaderId <= 10000000) {
+        if (!xy_is_player_id($leaderId)) {
             return;
         }
         $ids = self::memberIds($leaderId);

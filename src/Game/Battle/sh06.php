@@ -38,7 +38,10 @@ $GLOBALS['__control_triggered'] = '';
 $__controlStatus = '';
 $__controlNpcId = 0;
 $__controlFloor = 0;
-if (isset($iniFile) && is_object($iniFile) && isset($wjid) && (int)$wjid > 10000000) {
+if (!function_exists('xy_is_player_id')) {
+    require_once __DIR__ . '/../Front/player_online.php';
+}
+if (isset($iniFile) && is_object($iniFile) && isset($wjid) && xy_is_player_id($wjid)) {
     if (!class_exists('CombatControl', false)) {
     (static function () {
         $d = __DIR__;

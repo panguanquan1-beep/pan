@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/wan.php';
+require_once __DIR__ . '/../Game/Front/player_online.php';
 
 /** Phase D：任务（quest_def / player_quest） */
 require_once __DIR__ . '/ItemDb.php';
@@ -505,7 +506,7 @@ class QuestDb
     public static function migrateLegacyCrabTask($pid, $qid)
     {
         $pid = (int)$pid; $qid = (int)$qid;
-        if ($pid <= 10000000 || $qid <= 0) return false;
+        if (!xy_is_player_id($pid) || $qid <= 0) return false;
         $c = ItemDb::conn();
         $st = $c->prepare("SELECT rwbl,yisg,ysg FROM xy_player_yxrw WHERE wjid=? AND rwid=1 AND rwfl=1 ORDER BY id LIMIT 1");
         if (!$st) return false;

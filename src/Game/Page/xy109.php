@@ -55,7 +55,7 @@ $iniFile = new iniFile($ininame);
 $dwid=($iniFile->getItem('队伍id','已加队伍id'));
 
 
-if($dwid>10000000){
+if(xy_is_player_id($dwid)){
 echo "<font color=red>对不起！你已经有队伍了！</font>"."<br>";
 
 

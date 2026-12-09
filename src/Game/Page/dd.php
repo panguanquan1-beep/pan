@@ -13,7 +13,7 @@ if (!class_exists('PlayerSqlCompat', false)) {
 }
 
 
-if($wjid >=10000000){	
+if((int)$wjid >= 10000){	
 //写入数据库
 include("./Sql/mysql.php");//调用数据库连接 
  //获取最大值

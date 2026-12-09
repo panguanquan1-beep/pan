@@ -3,6 +3,8 @@
  * 已领取过 VIP9/10/13/15/18/19/21 回馈的玩家，场景顶公告补发加持并收回旧物品。
  * 新领取的礼包已自动生效，不会看到这条公告。PHP 5.6。
  */
+require_once __DIR__ . '/../Game/Front/player_online.php';
+
 class VipPackCorrect
 {
     const PAGE = 831;
@@ -128,7 +130,7 @@ class VipPackCorrect
     public static function canShow($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return false;
         }
         if (self::done($pid)) {
@@ -147,7 +149,7 @@ class VipPackCorrect
     {
         $pid = (int)$pid;
         $out = array('status' => 'fail', 'lines' => array());
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return $out;
         }
         if (self::done($pid)) {

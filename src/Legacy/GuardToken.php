@@ -15,6 +15,7 @@
  * PHP 5.6 兼容。
  */
 require_once __DIR__ . '/wan.php';
+require_once __DIR__ . '/../Game/Front/player_online.php';
 if (!class_exists('DbIniStore', false)) {
     class_exists('DbIniStore');
 }
@@ -63,7 +64,7 @@ class GuardToken
         }
         $ini = new iniFile($path);
         $dwid = $ini->getItem('队伍id', '已加队伍id');
-        return ((int)$dwid > 10000000);
+        return xy_is_player_id($dwid);
     }
 
     public static function count($wjid)

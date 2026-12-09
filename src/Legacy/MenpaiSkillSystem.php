@@ -10,6 +10,8 @@
  * 熟练度每次成功施放 +1；1-8级；等级提升只影响技能最终倍率。
  */
 
+require_once __DIR__ . '/../Game/Front/player_online.php';
+
 class MenpaiSkillSystem
 {
     const VERSION = '20261117_v1';
@@ -137,7 +139,7 @@ class MenpaiSkillSystem
     public static function equippedWeapon($playerId)
     {
         $playerId = (int)$playerId;
-        if ($playerId <= 10000000) return false;
+        if (!xy_is_player_id($playerId)) return false;
         $db = ItemDb::conn();
         $st = $db->prepare('SELECT d.id,d.name,d.type_text,d.sub_type FROM player_equip e JOIN player_item p ON p.id=e.player_item_id JOIN item_def d ON d.id=p.item_id WHERE e.player_id=? AND e.slot_id=1 LIMIT 1');
         if (!$st) return false;
@@ -257,7 +259,7 @@ class MenpaiSkillSystem
     public static function current($playerId, $skillId)
     {
         $playerId = (int)$playerId; $skillId = (int)$skillId;
-        if ($playerId <= 10000000 || !self::isSectSkill($skillId)) return false;
+        if (!xy_is_player_id($playerId) || !self::isSectSkill($skillId)) return false;
         $db = ItemDb::conn();
         $st = $db->prepare('SELECT jndj,jnjy FROM xy_player_jnn WHERE wjid=? AND jnid=? ORDER BY id LIMIT 1');
         if (!$st) return false;
@@ -277,7 +279,7 @@ class MenpaiSkillSystem
     public static function recordUse($playerId, $skillId)
     {
         $playerId = (int)$playerId; $skillId = (int)$skillId;
-        if ($playerId <= 10000000 || !self::isSectSkill($skillId)) return false;
+        if (!xy_is_player_id($playerId) || !self::isSectSkill($skillId)) return false;
         $db = ItemDb::conn();
         $st = $db->prepare('UPDATE xy_player_jnn SET jnjy=jnjy+1 WHERE wjid=? AND jnid=?');
         if (!$st) return false;

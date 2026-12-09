@@ -261,7 +261,7 @@ echo "<font color=black>性别：女</font><br>";
 echo "<font color=black>性别：人妖</font><br>";
 }
 
-if($ckpoid>=10000000){
+if(xy_is_player_id($ckpoid)){
 echo "<font color=black>配偶：</font>".$ckponame."<br>";
 } else{
 echo "<font color=black>配偶：暂无</font><br>";	

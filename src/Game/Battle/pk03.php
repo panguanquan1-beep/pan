@@ -73,7 +73,7 @@ $__pkDefName = isset($GLOBALS['__pkDefSkillName']) ? $GLOBALS['__pkDefSkillName'
 $__pkAtkId = isset($wjid1) ? (int)$wjid1 : (isset($wjid) ? (int)$wjid : 0);
 $__pkDefId = isset($ckid) ? (int)$ckid : 0;
 $__pkKeepWj = isset($wjid) ? $wjid : null;
-if ($__pkDefId > 10000000 && $__pkAtkId > 10000000) {
+if (xy_is_player_id($__pkDefId) && xy_is_player_id($__pkAtkId)) {
     $wjid = $__pkDefId;
     include("./State/pkblxx_ini.php");
     $iniFile->addItem('还击技能', array($__pkAtkId => (string)$__pkDefName));

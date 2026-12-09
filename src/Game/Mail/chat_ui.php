@@ -169,7 +169,7 @@ function chat_handle_private($wjid, $npcc)
     if ($toName !== '') {
         $toId = ChatStore::findByName($toName);
     }
-    if ($toId < 1 && (int)$npcc > 10000000) {
+    if ($toId < 1 && xy_is_player_id($npcc)) {
         $toId = (int)$npcc;
     }
     $text = ChatStore::sanitize(chat_post_text());
@@ -241,7 +241,7 @@ function chat_page_private($wjid, $npcc)
     chat_handle_private($wjid, $npcc);
     $toName = '';
     if (isset($_POST['to'])) $toName = trim((string)$_POST['to']);
-    if ($toName === '' && (int)$npcc > 10000000) {
+    if ($toName === '' && xy_is_player_id($npcc)) {
         $info = ChatStore::playerInfo((int)$npcc);
         $toName = $info['name'];
     }
@@ -249,7 +249,7 @@ function chat_page_private($wjid, $npcc)
     chat_channel_line('priv');
     echo "</p>\n";
     global $a1;
-    $npcForm = ((int)$npcc > 10000000) ? (int)$npcc : 0;
+    $npcForm = xy_is_player_id($npcc) ? (int)$npcc : 0;
     $cmd = cmd_link(24, $npcForm);
     $keep = chat_keep_value($wjid);
     echo '<form action="xy.php?uid=' . (int)$wjid . '&&cmd=' . (int)$cmd . '&&sid=' . chat_h($a1) . '" method="post">' . "\n";

@@ -24,7 +24,7 @@ $wjid1=$wjid;
 
 
 
-if ($dwid>10000000){
+if (xy_is_player_id($dwid)){
 
 if ($dwid!=$wjid1){
 $wjid=$dwid;

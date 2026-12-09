@@ -300,7 +300,7 @@ function gn_do_hm_del($tid)
     global $wjid;
     $tid = (int)$tid;
     $pid = (int)$wjid;
-    if ($tid > 10000000) {
+    if (xy_is_player_id($tid)) {
         include "./State/hy_ini.php";
         $file = 'ache/' . $pid . '/hy.ini';
         $iniFile = new iniFile($file);

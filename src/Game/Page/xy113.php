@@ -153,7 +153,7 @@ echo "<font color=black>你解散了队伍</font><br>";
 	
 	
 	
-} elseif($dwid>10000000&&$dwid!=$wjid){
+} elseif(xy_is_player_id($dwid)&&$dwid!=$wjid){
 $iniFile->updItem('队伍id', ['已加队伍id' => '0']);
 
 $wjid=$npcc;
@@ -176,7 +176,7 @@ $ltwjid=($iniFile->getItem('玩家id',$ltpx));
 
 $zbidd=$ltwjid."_".$ltpx;
 
-if ($ltwjid>10000000){
+if (xy_is_player_id($ltwjid)){
 $ltwjname=($iniFile->getItem('玩家名字',$ltpx));
 	
 # 删除一个子项

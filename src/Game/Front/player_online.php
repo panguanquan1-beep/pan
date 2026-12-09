@@ -109,3 +109,39 @@ if (!function_exists('xy_player_last_active')) {
         }, $html);
     }
 }
+
+if (!function_exists('xy_is_player_id')) {
+    /**
+     * 角色号从 10000 起，10000000 以上仍是旧号。
+     * 10000 到 10000000 和 NPC 编号重叠，必须在人物表或存档里才算玩家。
+     */
+    function xy_is_player_id($id)
+    {
+        static $cache = array();
+        $id = (int)$id;
+        if ($id < 10000) {
+            return false;
+        }
+        if ($id > 10000000) {
+            return true;
+        }
+        if (isset($cache[$id])) {
+            return $cache[$id];
+        }
+        $file = dirname(__DIR__) . '/ache/' . $id . '/user.ini';
+        if (class_exists('DbIniStore', false) && DbIniStore::isFile($file)) {
+            $cache[$id] = true;
+            return true;
+        }
+        if (!class_exists('ItemDb', false)) {
+            class_exists('ItemDb');
+        }
+        $ok = false;
+        if (class_exists('ItemDb', false)) {
+            $row = ItemDb::one('SELECT wjid FROM all_zt WHERE wjid=? LIMIT 1', 'i', array($id));
+            $ok = ($row && isset($row['wjid']));
+        }
+        $cache[$id] = $ok;
+        return $ok;
+    }
+}

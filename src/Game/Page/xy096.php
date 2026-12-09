@@ -249,7 +249,7 @@ echo "<font color=black>性别：人妖</font><br>";
 
 }
 
-if($wjxx[配偶id]>=10000000){
+if(xy_is_player_id($wjxx[配偶id])){
 
 echo "<font color=black>配偶：</font>".$wjxx[配偶名字]."<br>";
 } else{

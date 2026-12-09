@@ -4,6 +4,8 @@
  * 场景顶部显示，点击即发放一枚；领过或已由 VIP9 礼包发过则不再显示。
  * PHP 5.6。
  */
+require_once __DIR__ . '/../Game/Front/player_online.php';
+
 class HundunEggNotice
 {
     const ITEM_ID = 11518;
@@ -40,7 +42,7 @@ class HundunEggNotice
     public static function canShow($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return false;
         }
         if (self::claimed($pid)) {
@@ -62,7 +64,7 @@ class HundunEggNotice
     public static function claim($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!xy_is_player_id($pid)) {
             return 'fail';
         }
         if (self::claimed($pid) || self::hasEggItem($pid)) {

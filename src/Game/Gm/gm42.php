@@ -32,17 +32,14 @@ $czid=$wpid;
 $ppwpsl=$wpsl;
 
 include("./Sql/mysql.php");//调用数据库连接 
-$q2="o_user_list";
-$sql1=PlayerSqlCompat::query("select MAX(uid) from $q2");
-$abc=mysql_fetch_array($sql1);
-$maxuid=$abc[0];
-
-$i=0;	
-for($d=0;$d<$maxuid;$d++){
-$wjid="";	
+$q2="all_zt";
+$sqlPlayers=PlayerSqlCompat::query("select wjid from $q2 where wjid>=10000 order by wjid", $conn);
+while ($abc=@mysql_fetch_array($sqlPlayers)) {
+$wjid=(int)$abc['wjid'];
+if ($wjid < 10000) {
+continue;
+}
 $bbrlb="";
-$i=$i+1;	
-$wjid=$i+10000000;
 //查询如果没有则添加
 $q2="zzck".$wjid;
 $sql1=PlayerSqlCompat::query("select * from $q2 where wpid=$czid",$conn);

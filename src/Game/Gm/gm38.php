@@ -17,18 +17,15 @@ if (!class_exists('PlayerSqlCompat', false)) {
 echo "<font color=red>【补给背包数据】</font>"."<br>";
 
 
-$i=0;	
-for($d=0;$d<200;$d++){
-$wjid="";	
+include("./Sql/mysql.php");//调用数据库连接
+$q2="all_zt";
+$sqlPlayers=PlayerSqlCompat::query("select wjid,dj,bbrl from $q2 where wjid>=10000 order by wjid", $conn);
+while ($info1=@mysql_fetch_array($sqlPlayers)) {
+$wjid=(int)$info1['wjid'];
+if ($wjid < 10000) {
+continue;
+}
 $bbrlb="";
-
-$i=$i+1;	
-$wjid=$i+10000000;
-	
-include("./Sql/mysql.php");//调用数据库连接 
-$q2="all_zt";	
-$sql1=PlayerSqlCompat::query("select * from $q2 where wjid=$wjid",$conn);
-$info1=@mysql_fetch_array($sql1);
 $dj=$info1[dj];
 $bbrl=$info1[bbrl];
 
@@ -40,21 +37,9 @@ include("./State/zt_ini.php");
 
 $iniFile->updItem('玩家信息', ['背包容量' => $bbrlb]);
 
+}
 
-
-if($wjid==10000001){
 echo "<font color=red>恭喜所有玩家背包补给完毕</font>"."<br>";
-break;
-
-
-
-}
-
-
-
-
-
-}
 
 
 

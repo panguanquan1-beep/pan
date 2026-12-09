@@ -313,7 +313,7 @@ if ($__pkRenderOnly) {
     $__bvRound = isset($__pveRound);
 }
 $__bvHp = (int)$wjxx['红']; $__bvHpMax = (int)$wjxx1['血'];
-if ($__pkRenderOnly && isset($ckid) && (int)$ckid > 10000000) {
+if ($__pkRenderOnly && isset($ckid) && xy_is_player_id($ckid)) {
     $cmid = $cmid + 1;
     $cdid[] = $cmid;
     $clj[] = 522;
