@@ -67,6 +67,7 @@ class ItemDb
             }
             if (class_exists('SchoolBook', false)) {
                 SchoolBook::ensureItems(self::$db);
+                SchoolBook::ensurePlayable(self::$db);
             }
         }
         return self::$db;

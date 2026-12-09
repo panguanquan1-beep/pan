@@ -260,6 +260,10 @@ trait BagDongzuo
         if ($hang === null || (string) $hang['location'] !== 'bag') {
             return new UseJieguo('物品不存在！<br/>', 701, $category);
         }
+        $shu = $this->yongJiNengShu($playerId, $hang, $category);
+        if ($shu !== null) {
+            return $shu;
+        }
         if ((int) $hang['category_id'] === 1) {
             return (new \Hxxy\Module\Equip\EquipmentService($this))->chuanZaiSuo($playerId, (int) $hang['id'])->chengYong($category);
         }
@@ -712,6 +716,57 @@ trait BagDongzuo
         $this->jiCi($playerId, $hang, $eff);
 
         return new UseJieguo('使用成功！战斗时每回合自动回复hp' . $xue . '点，剩余' . $sheng . '次<br/>', 701, $category);
+    }
+
+    /**
+     * 进阶、入门、仙体术在背包里直接学。不走装备穿戴，也不转旧使用页。
+     *
+     * @param array<string,mixed> $hang
+     */
+    private function yongJiNengShu(int $playerId, array $hang, int $category): ?UseJieguo
+    {
+        if (!class_exists('SchoolBook', false)) {
+            class_exists('SchoolBook');
+        }
+        if (!class_exists('SchoolBook', false)) {
+            return null;
+        }
+        $name = (string) ($hang['name'] ?? '');
+        if (SchoolBook::specByName($name) === null) {
+            return null;
+        }
+        if ((int) $hang['locked'] === 1) {
+            return new UseJieguo('物品已上锁，请先解锁！<br/>', 701, $category);
+        }
+        $pan = SchoolBook::prepareUse($playerId, ['name' => $name]);
+        if ($pan['err'] !== '') {
+            return new UseJieguo(htmlspecialchars($pan['err'], ENT_QUOTES, 'UTF-8') . '<br/>', 701, $category);
+        }
+        $spec = $pan['spec'];
+        $this->youxi->beginTransaction();
+        try {
+            if ($this->kou($playerId, (int) $hang['id'], '1', 'use:school_book') === false) {
+                $this->youxi->rollBack();
+
+                return new UseJieguo('你没有' . $this->mingHtml($hang) . '！<br/>', 701, $category);
+            }
+            $this->sheShu($playerId, 'sb_' . $spec['kind'], (int) $spec['layer']);
+            $this->youxi->commit();
+        } catch (Throwable $e) {
+            if ($this->youxi->inTransaction()) {
+                $this->youxi->rollBack();
+            }
+
+            return new UseJieguo('学习失败，请稍后再试！<br/>', 701, $category);
+        }
+        SchoolBook::cacheLayer($playerId, $spec['kind'], (int) $spec['layer']);
+        $this->qingZhuangtai($playerId);
+        $html = '';
+        foreach (explode("\n", SchoolBook::lines($spec)) as $line) {
+            $html .= htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '<br/>';
+        }
+
+        return new UseJieguo($html, 701, $category);
     }
 
     /** @param array<string,mixed> $hang */

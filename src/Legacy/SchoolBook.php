@@ -53,20 +53,28 @@ class SchoolBook
         return '书籍。第' . $layer . '层，增加总防御的2%。' . $need;
     }
 
-    /** 按物品名认出是哪一本。认〖〗和【】。 */
+    /** 按物品名认出是哪一本。认〖〗【】，层数可写在括号里。没有层数时 layer 为 0，表示学下一层。 */
     public static function specByName($name)
     {
-        $bare = preg_replace('/[〖〗【】\s]/u', '', (string)$name);
+        $bare = preg_replace('/[〖〗【】\[\]\s]/u', '', (string)$name);
+        if (!is_string($bare) || $bare === '') return null;
+        $bare = str_replace(array('（', '）', '(', ')', '第', '层'), '', $bare);
         $labels = array('兵器进阶', '武器进阶', '法术进阶', '兵器入门', '法术入门', '仙体术');
         $cn = array('一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5);
         foreach ($labels as $label) {
-            $len = strlen($label);
-            if (strlen($bare) < $len || substr($bare, 0, $len) !== $label) continue;
-            $rest = substr($bare, $len);
+            $at = strpos($bare, $label);
+            if ($at === false) continue;
+            $rest = substr($bare, $at + strlen($label));
             $layer = 0;
-            if (isset($cn[$rest])) $layer = $cn[$rest];
-            elseif (preg_match('/^[1-5]$/', $rest)) $layer = (int)$rest;
-            if ($layer < 1) continue;
+            if ($rest === '') {
+                $layer = 0;
+            } elseif (isset($cn[$rest])) {
+                $layer = $cn[$rest];
+            } elseif (preg_match('/^[1-5]$/', $rest)) {
+                $layer = (int)$rest;
+            } else {
+                continue;
+            }
             $side = 'any';
             $kind = 'xt';
             if ($label === '兵器进阶' || $label === '武器进阶') { $kind = 'wq_jj'; $side = 'any'; }
@@ -86,11 +94,15 @@ class SchoolBook
         return null;
     }
 
-    /** 不能用时返回原因，能用返回空字符串。不扣物品。 */
-    public static function usePrecheck($pid, $d)
+    /**
+     * 能不能学。err 为空时 spec 里的 layer 已是要记下的层。
+     * 名字没写层数时，学当前的下一层。
+     * @return array{err:string,spec:array|null}
+     */
+    public static function prepareUse($pid, $d)
     {
         $spec = self::specOf($d);
-        if (!$spec) return '这本技能书无法使用。';
+        if (!$spec) return array('err' => '这本技能书无法使用。', 'spec' => null);
         $pid = (int)$pid;
         $side = $spec['side'];
         if ($spec['kind'] === 'wq_jj' || $spec['kind'] === 'fs_jj') {
@@ -101,36 +113,55 @@ class SchoolBook
             $phys = ($men === 1 || $men === 2);
             $magic = ($men === 3 || $men === 4 || $men === 5);
             if ($side === 'phys' && !$phys) {
-                if ($magic) return '月宫、方寸山、普陀山只能用法术，不能用兵器。';
-                if ($men <= 0) return '你还没有门派，不能使用这本技能书。';
-                return '你的门派不能使用兵器技能书。';
+                if ($magic) return array('err' => '月宫、方寸山、普陀山只能用法术，不能用兵器。', 'spec' => null);
+                if ($men <= 0) return array('err' => '你还没有门派，不能使用这本技能书。', 'spec' => null);
+                return array('err' => '你的门派不能使用兵器技能书。', 'spec' => null);
             }
             if ($side === 'magic' && !$magic) {
-                if ($phys) return '龙宫和将军府只能用兵器，不能用法术。';
-                if ($men <= 0) return '你还没有门派，不能使用这本技能书。';
-                return '你的门派不能使用法术技能书。';
+                if ($phys) return array('err' => '龙宫和将军府只能用兵器，不能用法术。', 'spec' => null);
+                if ($men <= 0) return array('err' => '你还没有门派，不能使用这本技能书。', 'spec' => null);
+                return array('err' => '你的门派不能使用法术技能书。', 'spec' => null);
             }
         }
         $have = self::layer($pid, $spec['kind']);
         $n = (int)$spec['layer'];
-        if ($have >= $n) return '你已经学过【' . $spec['label'] . '】第' . $n . '层。';
+        if ($n < 1) {
+            if ($have >= 5) return array('err' => '【' . $spec['label'] . '】已经学到第5层。', 'spec' => null);
+            $spec['layer'] = $have + 1;
+            return array('err' => '', 'spec' => $spec);
+        }
+        if ($have >= $n) return array('err' => '你已经学过【' . $spec['label'] . '】第' . $n . '层。', 'spec' => null);
         if ($have < $n - 1) {
             $cn = array(1 => '一', 2 => '二', 3 => '三', 4 => '四', 5 => '五');
             $prev = isset($cn[$n - 1]) ? $cn[$n - 1] : (string)($n - 1);
-            return '需要先使用〖' . $spec['label'] . $prev . '〗。';
+            return array('err' => '需要先使用〖' . $spec['label'] . $prev . '〗。', 'spec' => null);
         }
-        return '';
+        return array('err' => '', 'spec' => $spec);
+    }
+
+    /** 不能用时返回原因，能用返回空字符串。不扣物品。 */
+    public static function usePrecheck($pid, $d)
+    {
+        $pan = self::prepareUse($pid, $d);
+        return $pan['err'];
     }
 
     /** 记下这一层。成功返回两行提示，失败返回空字符串。 */
     public static function apply($pid, $d)
     {
-        $why = self::usePrecheck($pid, $d);
-        if ($why !== '') return '';
-        $spec = self::specOf($d);
-        if (!$spec) return '';
+        $pan = self::prepareUse($pid, $d);
+        if ($pan['err'] !== '' || !$pan['spec']) return '';
+        $spec = $pan['spec'];
         if (!self::setLayer((int)$pid, $spec['kind'], (int)$spec['layer'])) return '';
         return self::lines($spec);
+    }
+
+    /** 背包已经把层数写入 player_stat_bonus 后，补上本次请求里的缓存。 */
+    public static function cacheLayer($pid, $kind, $layer)
+    {
+        $pid = (int)$pid;
+        if (!isset(self::$cache[$pid])) self::progress($pid);
+        if (isset(self::$cache[$pid][$kind])) self::$cache[$pid][$kind] = (int)$layer;
     }
 
     public static function lines($spec)
@@ -194,6 +225,41 @@ class SchoolBook
         return true;
     }
 
+    /** 名字对得上的进阶、入门、仙体术改成可使用的书籍，避免被当成装备去穿。 */
+    public static function ensurePlayable($db)
+    {
+        static $done = false;
+        if ($done || !$db) return true;
+        $res = @$db->query("SELECT id, name FROM item_def WHERE name LIKE '%进阶%' OR name LIKE '%入门%' OR name LIKE '%仙体术%'");
+        if (!$res) {
+            $done = true;
+            return false;
+        }
+        $ids = array();
+        while ($row = $res->fetch_assoc()) {
+            if (!self::specByName($row['name'])) continue;
+            $ids[] = (int)$row['id'];
+        }
+        if (!$ids) {
+            $done = true;
+            return true;
+        }
+        sort($ids);
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        $flag = class_exists('PatchFlag', false) ? PatchFlag::key('schoolplay1_', $ids) : '';
+        if ($flag !== '' && PatchFlag::has($db, $flag)) {
+            $done = true;
+            return true;
+        }
+        $in = implode(',', $ids);
+        $ok = @$db->query("UPDATE item_def SET category_id=6, usable=1, consume_on_use=1, effect_type='school_book' WHERE id IN (" . $in . ")");
+        if (!$ok) return false;
+        if (method_exists('ItemDb', 'clearDef')) ItemDb::clearDef();
+        if ($flag !== '') PatchFlag::set($db, $flag);
+        $done = true;
+        return true;
+    }
+
     private static function scale(&$stats, $key, $pct)
     {
         $pct = (int)$pct;
@@ -228,13 +294,16 @@ class SchoolBook
         $st = $db->prepare('SELECT attr_key, value FROM player_stat_bonus WHERE player_id=? AND attr_key IN (?,?,?,?,?)');
         if (!$st) return $blank;
         $st->bind_param('isssss', $pid, $keys[0], $keys[1], $keys[2], $keys[3], $keys[4]);
-        $st->execute();
-        $res = $st->get_result();
-        if ($res) {
-            while ($row = $res->fetch_assoc()) {
-                $kind = substr((string)$row['attr_key'], 3);
-                if (isset($blank[$kind])) $blank[$kind] = (int)$row['value'];
-            }
+        if (!$st->execute()) {
+            $st->close();
+            return $blank;
+        }
+        $attr = '';
+        $val = 0;
+        $st->bind_result($attr, $val);
+        while ($st->fetch()) {
+            $kind = substr((string)$attr, 3);
+            if (isset($blank[$kind])) $blank[$kind] = (int)$val;
         }
         $st->close();
         self::$cache[$pid] = $blank;

@@ -156,6 +156,12 @@ final class EquipmentService
         if ($xin === null) {
             return new EquipJieguo(false, 'que', '');
         }
+        if (!class_exists('SchoolBook', false)) {
+            class_exists('SchoolBook');
+        }
+        if (class_exists('SchoolBook', false) && SchoolBook::specByName((string) ($xin['name'] ?? '')) !== null) {
+            return new EquipJieguo(false, 'fei', '');
+        }
         if ((int) $xin['category_id'] !== 1) {
             return new EquipJieguo(false, 'fei', '');
         }
