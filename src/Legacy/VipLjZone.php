@@ -99,6 +99,66 @@ class VipLjZone
         return 'ok';
     }
 
+    public static function blessLeft($pid)
+    {
+        $until = PlayerDb::get($pid, 'ruyi_vip_bless_until', '');
+        if ($until === '') {
+            return 0;
+        }
+        $t = strtotime($until);
+        if ($t === false) {
+            return 0;
+        }
+        $left = $t - time();
+        return $left > 0 ? $left : 0;
+    }
+
+    /** 黄金小妖不在世界地图里，第一次进区时写入怪物表。 */
+    public static function ensureMob()
+    {
+        if (!class_exists('ItemDb', false)) {
+            class_exists('ItemDb');
+        }
+        if (!class_exists('ItemDb', false) || !method_exists('ItemDb', 'conn')) {
+            return;
+        }
+        $db = ItemDb::conn();
+        $id = self::MOB_ID;
+        $st = $db->prepare('SELECT id FROM monster_def WHERE id=? LIMIT 1');
+        if (!$st) {
+            return;
+        }
+        $st->bind_param('i', $id);
+        $st->execute();
+        $row = $st->get_result()->fetch_row();
+        $st->close();
+        if ($row) {
+            return;
+        }
+        $db->query("INSERT INTO monster_def (id,name,lv,hp,maxhp,mp,maxmp,atk,matk,def,mdef,ice_atk,fire_atk,thunder_atk,ice_def,fire_def,thunder_def,talk,exp) VALUES (31134,'黄金小妖',10,5000,5000,200,200,548,446,292,292,7,7,7,7,7,7,'不自量力！',20000)");
+    }
+
+    /** 练级区场景。祝福期内可以打黄金小妖和刷新，结束后只留离开。 */
+    public static function renderScene($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
+    {
+        $wjid = (int)$wjid;
+        self::ensureMob();
+        echo "<font color=black>vip练级专区(危)</font><br/>";
+        echo "<font color=black>这里是如意特权的练级专区，黄金小妖经验丰厚。</font><br/>";
+        if (self::blessActive($wjid)) {
+            $fen = (int)ceil(self::blessLeft($wjid) / 60);
+            if ($fen < 1) {
+                $fen = 1;
+            }
+            echo "<font color=black>祝福剩余：" . $fen . "分钟</font><br/>";
+            echo StreetFeat::a('黄金小妖', 763, 'ruyi_atk_confirm', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+            echo StreetFeat::a('刷新', 763, 'ruyi_vip_refresh', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+        } else {
+            echo "<font color=black>祝福已经结束，今天的练级时间用完了。</font><br/>";
+        }
+        echo StreetFeat::a('离开练级区', 763, 'ruyi_use_leave', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
+    }
+
     public static function echoContinue($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
         echo StreetFeat::a('继续', 763, 'ruyi_use_enter', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";
@@ -179,6 +239,7 @@ class VipLjZone
             if (!self::isHere($wjid) || !self::blessActive($wjid)) {
                 return StreetFeat::goScene($wjid, $a1, $cmid, $cdid, $clj, $npc);
             }
+            self::ensureMob();
             return array('fight' => self::MOB_ID);
         }
         if ($arg === 'ruyi_vip_refresh') {
@@ -190,6 +251,7 @@ class VipLjZone
                 return StreetFeat::goScene($wjid, $a1, $cmid, $cdid, $clj, $npc);
             }
             if (mt_rand(1, 100) <= 97) {
+                self::ensureMob();
                 self::markRefreshPack();
                 return array('fight' => self::MOB_ID);
             }

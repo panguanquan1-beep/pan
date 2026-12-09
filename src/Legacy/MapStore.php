@@ -61,6 +61,13 @@ class MapStore
         // 缓存必须带上玩家：副本“当天击杀后消失”的状态是按玩家区分的
         $k = "$dtx,$dty,$pid";
         if (array_key_exists($k, self::$cache)) return self::$cache[$k];
+        if ($dtx === 96) {
+            return self::$cache[$k] = array(
+                'name' => 'vip练级专区(危)',
+                'desc' => '这里是如意特权的练级专区。',
+                'exits' => array(),
+            );
+        }
         $db = ItemDb::conn();
         $st = $db->prepare("SELECT name,descr,monster_inc,include_before,body FROM map_loc WHERE dtx=? AND dty=?");
         $st->bind_param('ii', $dtx, $dty); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();

@@ -7,6 +7,16 @@ require_once __DIR__ . '/MapRenderer.php';
 
 function load_and_render_map($dtx, $dty, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc, $tpbl = 0, $fjmap = 0)
 {
+    // VIP 练级区不进世界地图表，坐标 96 直接画专区。
+    if ((int)$dtx === 96) {
+        if (!class_exists('VipLjZone', false)) {
+            class_exists('VipLjZone');
+        }
+        if (class_exists('VipLjZone', false)) {
+            VipLjZone::renderScene($wjid, $a1, $cmid, $cdid, $clj, $npc);
+            return true;
+        }
+    }
     // Phase D：地图数据来自 DB（map_loc/map_exit/map_npc）
     if (!class_exists('MapStore', false)) {
     (static function () {

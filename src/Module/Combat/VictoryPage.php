@@ -104,7 +104,22 @@ final class VictoryPage
 
 
 
-        if ($npcc==638) {//vip练级区域怪物
+        $__vipShu = 0;
+        if ((int)$npcc === 638 || (int)$npcc === 31134) {
+            $__vipShu = 1;
+        }
+        if (isset($__gbAllKilled) && is_array($__gbAllKilled)) {
+            $__vipN = 0;
+            foreach ($__gbAllKilled as $__gbKid) {
+                if ((int)$__gbKid === 638 || (int)$__gbKid === 31134) {
+                    $__vipN++;
+                }
+            }
+            if ($__vipN > 0) {
+                $__vipShu = $__vipN;
+            }
+        }
+        if ($__vipShu > 0) {//vip练级区域怪物，黄金小妖按只数给经验
         include("./State/zt_ini.php");
         //按照等级区分经验
         $wjdj=($iniFile->getItem('玩家信息','等级'));
@@ -114,8 +129,6 @@ final class VictoryPage
         $npjy=30000;//经验
         } elseif ($wjdj>=61&&$wjdj<=90) {
         $npjy=40000;//经验
-        } elseif ($wjdj>=61&&$wjdj<=90) {
-        $npjy=50000;//经验
         } elseif ($wjdj>=91&&$wjdj<=120) {
         $npjy=60000;//经验
         } elseif ($wjdj>=121&&$wjdj<=150) {
@@ -130,7 +143,8 @@ final class VictoryPage
 
         } else{	
         $npjy=1;//经验
-        } 
+        }
+        $npjy = (int)$npjy * $__vipShu;
         } else{	
         } 
 
