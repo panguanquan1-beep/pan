@@ -20,7 +20,7 @@ class ItemUsePatch
 
     /**
      * 冰火雷神丹、至尊灵丹/至尊仙丹的永久属性。认不出来返回空数组。
-     * 普通神丹 +2，高级 +10，超级 +20。元丹 +1。至尊丹对应几率 +1。
+     * 冰火雷神丹、高级神丹、元丹都是对应元素 +1。至尊丹对应几率 +1。
      * @return array<string,int>
      */
     public static function pillStats($name)
@@ -37,24 +37,16 @@ class ItemUsePatch
             return array();
         }
         $elem = '';
-        $yuan = false;
-        if (strpos($s, '冰神丹') !== false) $elem = 'ice';
-        elseif (strpos($s, '火神丹') !== false) $elem = 'fire';
-        elseif (strpos($s, '雷神丹') !== false) $elem = 'thunder';
-        elseif (strpos($s, '冰元丹') !== false) { $elem = 'ice'; $yuan = true; }
-        elseif (strpos($s, '火元丹') !== false) { $elem = 'fire'; $yuan = true; }
-        elseif (strpos($s, '雷元丹') !== false) { $elem = 'thunder'; $yuan = true; }
+        if (strpos($s, '冰神丹') !== false || strpos($s, '冰元丹') !== false) $elem = 'ice';
+        elseif (strpos($s, '火神丹') !== false || strpos($s, '火元丹') !== false) $elem = 'fire';
+        elseif (strpos($s, '雷神丹') !== false || strpos($s, '雷元丹') !== false) $elem = 'thunder';
         if ($elem === '') return array();
         $gong = strpos($s, '攻') !== false;
         $fang = strpos($s, '防') !== false;
         if (!$gong && !$fang) return array();
-        $n = 2;
-        if ($yuan) $n = 1;
-        elseif (strpos($s, '超级') !== false) $n = 20;
-        elseif (strpos($s, '高级') !== false) $n = 10;
         $out = array();
-        if ($gong) $out['atk_' . $elem] = $n;
-        if ($fang) $out['def_' . $elem] = $n;
+        if ($gong) $out['atk_' . $elem] = 1;
+        if ($fang) $out['def_' . $elem] = 1;
         return $out;
     }
 
