@@ -4,7 +4,8 @@
  * 进阶：第1到5层把攻击上限提高到 2%、4%、6%、8%、10%。
  * 入门：每层提高 2% 造成暴击伤害的几率。
  * 仙体术：每层增加总防御的 2%。
- * 将军府、龙宫只能用兵器。月宫、方寸山、普陀山只能用法术。
+ * 兵器进阶、法术进阶不限门派，谁都能用。武器进阶与兵器进阶是同一本。
+ * 入门仍分门派：将军府、龙宫用兵器，月宫、方寸山、普陀山用法术。
  * 用下一层之前必须已经用过上一层。
  * PHP 5.6：不用 ??、不用类型声明、函数调用参数末尾不加逗号。
  */
@@ -14,8 +15,8 @@ class SchoolBook
     {
         $cn = array(1 => '一', 2 => '二', 3 => '三', 4 => '四', 5 => '五');
         $kinds = array(
-            array('kind' => 'wq_jj', 'label' => '兵器进阶', 'side' => 'phys'),
-            array('kind' => 'fs_jj', 'label' => '法术进阶', 'side' => 'magic'),
+            array('kind' => 'wq_jj', 'label' => '兵器进阶', 'side' => 'any'),
+            array('kind' => 'fs_jj', 'label' => '法术进阶', 'side' => 'any'),
             array('kind' => 'wq_rm', 'label' => '兵器入门', 'side' => 'phys'),
             array('kind' => 'fs_rm', 'label' => '法术入门', 'side' => 'magic'),
             array('kind' => 'xt', 'label' => '仙体术', 'side' => 'any'),
@@ -56,7 +57,7 @@ class SchoolBook
     public static function specByName($name)
     {
         $bare = preg_replace('/[〖〗【】\s]/u', '', (string)$name);
-        $labels = array('兵器进阶', '法术进阶', '兵器入门', '法术入门', '仙体术');
+        $labels = array('兵器进阶', '武器进阶', '法术进阶', '兵器入门', '法术入门', '仙体术');
         $cn = array('一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5);
         foreach ($labels as $label) {
             $len = strlen($label);
@@ -68,8 +69,8 @@ class SchoolBook
             if ($layer < 1) continue;
             $side = 'any';
             $kind = 'xt';
-            if ($label === '兵器进阶') { $kind = 'wq_jj'; $side = 'phys'; }
-            elseif ($label === '法术进阶') { $kind = 'fs_jj'; $side = 'magic'; }
+            if ($label === '兵器进阶' || $label === '武器进阶') { $kind = 'wq_jj'; $side = 'any'; }
+            elseif ($label === '法术进阶') { $kind = 'fs_jj'; $side = 'any'; }
             elseif ($label === '兵器入门') { $kind = 'wq_rm'; $side = 'phys'; }
             elseif ($label === '法术入门') { $kind = 'fs_rm'; $side = 'magic'; }
             return array('kind' => $kind, 'label' => $label, 'side' => $side, 'layer' => $layer);
@@ -92,6 +93,9 @@ class SchoolBook
         if (!$spec) return '这本技能书无法使用。';
         $pid = (int)$pid;
         $side = $spec['side'];
+        if ($spec['kind'] === 'wq_jj' || $spec['kind'] === 'fs_jj') {
+            $side = 'any';
+        }
         if ($side !== 'any') {
             $men = self::menpai($pid);
             $phys = ($men === 1 || $men === 2);
