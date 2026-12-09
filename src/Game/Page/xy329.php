@@ -27,26 +27,48 @@ if (!class_exists('DbIniStore', false)) {
 }
 
 /**
- * 修改角色昵称（10金豆）
+ * 状态页修改昵称。参考服：银两 + 【易容丹】x1。
+ * 第 n 次费用 = n × 10400000 两。第 4 次正好是 41600000 两。
  * 路由：cmdd==329 → Page/xy329.php
  */
 $ininalock = $wjid . "_lock" . ".txt";
 include("./State/zsini.php");
 if ($zsspd == 1) {
 
-    $costBeans = 10; // 改名费用：金豆数量
-    $beanWpid  = 127; // 〖金豆〗物品ID
+    class_exists('PlayerDb');
+    class_exists('ItemDb');
+    class_exists('BigQty');
+
+    $doneTimes = 0;
+    if (class_exists('PlayerDb', false)) {
+        $doneTimes = (int)PlayerDb::get($wjid, 'rename_times', '0');
+    }
+    if ($doneTimes < 0) {
+        $doneTimes = 0;
+    }
+    $thisTime = $doneTimes + 1;
+    $needSilver = (string)($thisTime * 10400000);
+
+    $pillId = 0;
+    $pillHave = '0';
+    if (class_exists('ItemDb', false)) {
+        $pillRow = ItemDb::one("SELECT id FROM item_def WHERE name='【易容丹】' ORDER BY id LIMIT 1");
+        if ($pillRow && isset($pillRow['id'])) {
+            $pillId = (int)$pillRow['id'];
+            $pillHave = (string)ItemDb::qty($wjid, $pillId, 'bag');
+        }
+    }
+
+    $bag = \Hxxy\Player\BagService::kai();
+    $silverHave = $bag->legacyBalance($wjid, 'bag');
 
     include("./State/zt_ini.php");
     $oldName = $iniFile->getItem('玩家信息', '玩家名字');
     if ($oldName === '' || $oldName === null) {
-        $oldName = '未知';
+        $oldName = '';
     }
 
-    echo "<font color=black>当前昵称：</font><font color=red>" . $oldName . "</font><br>";
-    echo "<font color=black>修改昵称需消耗〖金豆〗x" . $costBeans . "</font><br>";
-    echo "<font color=black>要求：1～7个字，勿含特殊符号</font><br><br>";
-
+    $taken = false;
     if (!empty($_POST['submit'])) {
         $newName = isset($_POST['wjtoke']) ? trim($_POST['wjtoke']) : '';
         $nameLen = 0;
@@ -66,75 +88,74 @@ if ($zsspd == 1) {
             echo "<font color=red>名字包含敏感字符，请重新输入</font><br>";
         } elseif ($newName === $oldName) {
             echo "<font color=red>新名字与当前名字相同</font><br>";
+        } elseif (BigQty::cmp($silverHave, $needSilver) < 0) {
+            echo "<font color=red>银两不足</font><br>";
+        } elseif ($pillId <= 0 || BigQty::cmp($pillHave, '1') < 0) {
+            echo "<font color=red>【易容丹】不足</font><br>";
         } else {
-            // 检查重名
-            include("./Sql/mysql.php");
-            PlayerSqlCompat::query("set names utf8");
-            $q2 = "all_zt";
-            $safeName = addslashes($newName);
-            $sql1 = PlayerSqlCompat::query("select wjid from $q2 where username='$safeName' limit 1", $conn);
-            $row = @mysql_fetch_array($sql1);
-            if ($row && isset($row['wjid']) && (int)$row['wjid'] > 0 && (int)$row['wjid'] != (int)$wjid) {
-                echo "<font color=red>该名字已被使用，请换一个</font><br>";
+            $dup = ItemDb::one('SELECT wjid FROM all_zt WHERE username=? AND wjid<>? LIMIT 1', 'si', array($newName, (int)$wjid));
+            if ($dup && (int)$dup['wjid'] > 0) {
+                echo "<font color=red>这个名字太火爆了换一个吧！！</font><br>";
             } else {
-                // 检查金豆
-                include("./State/sc_ini.php");
-                $wpsl = (int)$iniFile->getItem('商城数量', (string)$beanWpid);
-                if ($wpsl < $costBeans) {
-                    echo "<font color=red>金豆不足（需要" . $costBeans . "个，当前" . $wpsl . "个）</font><br>";
+                $db = ItemDb::conn();
+                $safeNew = $db->real_escape_string($newName);
+                $safeOld = $db->real_escape_string((string)$oldName);
+                $wrote = $db->query("UPDATE all_zt SET username='" . $safeNew . "' WHERE wjid=" . (int)$wjid);
+                if (!$wrote) {
+                    echo "<font color=red>使用失败！</font><br>";
                 } else {
-                    // 扣金豆
-                    $wpsl = $wpsl - $costBeans;
-                    $qwp = "wp" . $wjid;
-                    if ($wpsl <= 0) {
-                        $strsql = "delete from $qwp where wpid=$beanWpid";
-                        @PlayerSqlCompat::query($strsql);
-                        $wpsl = 0;
-                    } else {
-                        $strsql = "update $qwp set wpsl=$wpsl where wpid=$beanWpid";
-                        @PlayerSqlCompat::query($strsql);
-                    }
-                    // 刷新商城缓存
-                    $scIni = 'ache/' . $wjid . '/sc.ini';
-                    if (DbIniStore::isFile($scIni)) {
-                        @DbIniStore::unlinkPath($scIni);
-                    }
-
-                    // 改数据库名字
-                    $strsql = "update all_zt set username='$safeName' where wjid=$wjid";
-                    @PlayerSqlCompat::query($strsql);
-
-                    // 改 zt.ini
                     include("./State/zt_ini.php");
                     $iniFile->updItem('玩家信息', array('玩家名字' => $newName));
-
-                    echo "<font color=red>恭喜！昵称已改为：" . $newName . "</font><br>";
-                    echo "<font color=red>失去〖金豆〗x" . $costBeans . "</font><br>";
-                    $oldName = $newName;
+                    if (!$bag->legacyDebit($wjid, $needSilver)) {
+                        $db->query("UPDATE all_zt SET username='" . $safeOld . "' WHERE wjid=" . (int)$wjid);
+                        $iniFile->updItem('玩家信息', array('玩家名字' => $oldName));
+                        echo "<font color=red>银两不足</font><br>";
+                    } else {
+                        $left = ItemDb::consume($wjid, $pillId, '1', 'rename');
+                        if ($left === false) {
+                            $bag->legacyAdjust($wjid, $needSilver, 'bag');
+                            $db->query("UPDATE all_zt SET username='" . $safeOld . "' WHERE wjid=" . (int)$wjid);
+                            $iniFile->updItem('玩家信息', array('玩家名字' => $oldName));
+                            echo "<font color=red>【易容丹】不足</font><br>";
+                        } else {
+                            if (class_exists('PlayerDb', false)) {
+                                PlayerDb::set($wjid, 'rename_times', (string)$thisTime);
+                            }
+                            $doneTimes = $thisTime;
+                            $thisTime = $doneTimes + 1;
+                            $needSilver = (string)($thisTime * 10400000);
+                            $silverHave = $bag->legacyBalance($wjid, 'bag');
+                            $pillHave = (string)ItemDb::qty($wjid, $pillId, 'bag');
+                            $oldName = $newName;
+                            $taken = true;
+                            echo "<font color=red>名字已改为：" . htmlspecialchars($newName, ENT_QUOTES, 'UTF-8') . "</font><br>";
+                        }
+                    }
                 }
             }
         }
     }
+
+    if (!empty($taken)) {
+        $paid = (string)($doneTimes * 10400000);
+        echo "<font color=black>失去" . $paid . "两银两，【易容丹】x1</font><br>";
+    }
+
+    echo "<font color=black>修改名字将收取一定的费用，你目前为第" . $thisTime . "次修改，该次修改的需要" . $needSilver . "两银两， 【易容丹】x1</font><br>";
+    echo "<font color=black>你身上有银两:" . $silverHave . "两， 【易容丹】x" . $pillHave . "</font><br>";
+
+    $showName = htmlspecialchars((string)$oldName, ENT_QUOTES, 'UTF-8');
+    include_once("./Front/helpers.php");
+    $postCmd = cmd_link(329, 0);
 ?>
-<form action="" method="POST">
-<font color=black>请输入新昵称：</font><br>
-<input type="text" name="wjtoke" placeholder="1-7个字" id="search"><br>
-<input type="submit" name="submit" value="确认改名" id="search1"><br>
+<form action="xy.php?uid=<?php echo (int)$wjid; ?>&&cmd=<?php echo (int)$postCmd; ?>&&sid=<?php echo htmlspecialchars((string)$a1, ENT_QUOTES, 'UTF-8'); ?>" method="POST">
+名字：<input type="text" name="wjtoke" id="search" value="<?php echo $showName; ?>"><br>
+<input type="submit" name="submit" value="修改" id="search1"><br>
 </form>
 <?php
     echo "<br>";
-    // 返回状态
-    $cmid = $cmid + 1;
-    $cdid[] = $cmid;
-    $clj[] = 11;
-    $npc[] = 0;
-    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回状态</font></a><br>";
-
-    $cmid = $cmid + 1;
-    $cdid[] = $cmid;
-    $clj[] = 2;
-    $npc[] = 0;
-    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>返回游戏</font></a><br>";
+    echo cmd_a('返回我的状态', 11) . "<br>";
+    echo cmd_a('返回游戏', 2) . "<br>";
 
     include("fhgame.php");
 
