@@ -513,34 +513,12 @@ ON DUPLICATE KEY UPDATE
         return true;
     }
 
-    /** 资料页按参考服用「那个男人 / 那个女人」，不写昵称。 */
-    public static function profileWho($pid, $name)
-    {
-        $sex = 0;
-        if (!class_exists('PlayerDb', false)) {
-            class_exists('PlayerDb');
-        }
-        if (class_exists('PlayerDb', false) && method_exists('PlayerDb', 'char')) {
-            $c = PlayerDb::char((int)$pid);
-            if (is_array($c) && isset($c['sex'])) {
-                $sex = (int)$c['sex'];
-            }
-        }
-        if ($sex === 2) {
-            return '那个女人';
-        }
-        if ($sex === 1) {
-            return '那个男人';
-        }
-        return (string)$name;
-    }
-
     /** 他人资料页输出加持/护法行（自己的状态页不要调用） */
     public static function renderProfileLines($pid, $name)
     {
         $pid = (int)$pid;
+        $name = (string)$name;
         self::syncFromClaims($pid);
-        $who = self::profileWho($pid, $name);
         $html = '';
         $order = self::displayOrder();
         for ($i = 0; $i < count($order); $i++) {
@@ -549,7 +527,7 @@ ON DUPLICATE KEY UPDATE
                 continue;
             }
             $d = self::def($key);
-            $line = isset($d['line']) ? str_replace('{name}', $who, $d['line']) : '';
+            $line = isset($d['line']) ? str_replace('{name}', $name, $d['line']) : '';
             if ($line === '') {
                 continue;
             }
