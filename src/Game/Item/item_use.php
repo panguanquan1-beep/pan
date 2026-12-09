@@ -533,12 +533,12 @@ if (!empty($__eff['daily_amount'])) {
             break;
         case 'level_cap':
             class_exists('PlayerDb');
-            if (PlayerDb::raiseLevelCap($wjid, (int)$__d['effect_x'])) {
+            $__kai = PlayerDb::raiseLevelCap($wjid, (int)$__d['effect_x']);
+            if ($__kai) {
                 echo "失去" . iv_h($__d['name']) . "x1<br/>";
                 echo "等级上限已解开到" . (int)$__d['effect_x'] . "级！<br/>";
-                $__sheng = PlayerDb::shownLevelPublic($wjid);
-                if ((int)$__sheng > 0) {
-                    echo "目前等级：" . (int)$__sheng . "级<br/>";
+                if (is_int($__kai)) {
+                    echo "恭喜你！升级了（目前等级：" . $__kai . "级）<br/>";
                 }
                 $itemUseOk = true;
             } else {

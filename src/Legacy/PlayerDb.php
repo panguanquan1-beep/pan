@@ -484,14 +484,12 @@ class PlayerDb
         if ($level !== $dbLevel || $level !== (int)$row['dj'] || $level !== (int)$row['level'] || $level !== $iniLevel || $bag !== (int)$row['bbrl']) {
             self::writeLevelStores($pid, $level, $exp, $bag);
         }
-        $sheng = self::settleOverflowExp($pid);
-        return $sheng > 0 ? $sheng : $level;
+        return $level;
     }
 
     /**
-     * 经验已经够升级、人还停在当前等级时，按上限把多出来的经验换成等级。
-     * 飞升丹只改上限、不发经验，所以要在这里把已经攒下的经验结算掉。
-     * 返回升级后的等级；没有升级返回 0。
+     * 解开上限后，经验够下一级就只升一级，剩下的经验留着。
+     * 返回升级后的等级；经验不够返回 0。
      */
     public static function settleOverflowExp($pid)
     {
@@ -540,15 +538,14 @@ class PlayerDb
         $level = max($dbLevel, $iniLevel);
         $cap = self::levelCap($pid);
         $up = 0;
-        $guard = 0;
-        while ($level < $cap && $guard < 400) {
+        if ($level < $cap) {
             $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
-            if (self::compareDecimalStrings($exp, $need) < 0) break;
-            $exp = self::subtractDecimalStrings($exp, $need);
-            $level++;
-            $bag += 50;
-            $up = $level;
-            $guard++;
+            if (self::compareDecimalStrings($exp, $need) >= 0) {
+                $exp = self::subtractDecimalStrings($exp, $need);
+                $level++;
+                $bag += 50;
+                $up = $level;
+            }
         }
         if ($up <= 0) return 0;
         $minBag = 1000000 + 50 * ($level - 1);
@@ -595,14 +592,8 @@ class PlayerDb
         self::set($pid, 'level_cap', (string)$to);
         if (self::levelCap($pid) < $to) return false;
         self::writeOpenedCap($pid, $to);
-        self::settleOverflowExp($pid);
-        return true;
-    }
-
-    /** 人物当前等级。使用丹药后的提示要读到刚结算完的等级。 */
-    public static function shownLevelPublic($pid)
-    {
-        return self::shownLevel($pid);
+        $sheng = self::settleOverflowExp($pid);
+        return $sheng > 0 ? $sheng : true;
     }
 
     /** 人物当前等级。角色表、旧等级和状态页取最高的一份。 */
