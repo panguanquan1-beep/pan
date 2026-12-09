@@ -136,10 +136,8 @@ class PrestigeExchange
     {
         echo '<font color=black>个人声望&gt;&gt;&gt;&gt;获取声望</font><br/>';
         echo '<font color=black>这里可以使用【金豆】x1兑换各区域声望</font><br/>';
-        $have = 0;
-        if (class_exists('ItemDb', false)) {
-            $have = (int)ItemDb::qty($wjid, self::GOLD_BEAN_ID);
-        }
+        $beanId = self::beanId($wjid);
+        $have = $beanId > 0 ? (int)ItemDb::qty($wjid, $beanId) : 0;
         echo '<font color=black>当前金豆：' . $have . '</font><br/>';
         foreach (self::items() as $it) {
             $lab = $it['label'];
@@ -163,7 +161,8 @@ class PrestigeExchange
             self::echoFooter($wjid, $a1, $cmid, $cdid, $clj, $npc, true);
             return;
         }
-        $have = class_exists('ItemDb', false) ? (int)ItemDb::qty($wjid, self::GOLD_BEAN_ID) : 0;
+        $beanId = self::beanId($wjid);
+        $have = $beanId > 0 ? (int)ItemDb::qty($wjid, $beanId) : 0;
         $max = $have;
         if ($max > self::MAX_BATCH) $max = self::MAX_BATCH;
         echo '<font color=black>批量兑换</font><br/>';
@@ -202,10 +201,11 @@ class PrestigeExchange
         if (!$it) return array('ok' => 0, 'msg' => '没有这个兑换项！');
         if ($qty < 1 || $qty > self::MAX_BATCH) return array('ok' => 0, 'msg' => '兑换数量需在 1~' . self::MAX_BATCH . ' 之间。');
         if (empty($it['batch']) && $qty !== 1) return array('ok' => 0, 'msg' => '此项只能单次兑换。');
-        if (!class_exists('ItemDb', false)) return array('ok' => 0, 'msg' => '系统繁忙，请稍后再试。');
-        $have = (int)ItemDb::qty($pid, self::GOLD_BEAN_ID);
+        $beanId = self::beanId($pid);
+        if ($beanId <= 0) return array('ok' => 0, 'msg' => '系统繁忙，请稍后再试。');
+        $have = (int)ItemDb::qty($pid, $beanId);
         if ($have < $qty) return array('ok' => 0, 'msg' => '金豆不足，需要【金豆】x' . $qty . '，当前：' . $have . '。');
-        if (!self::consumeBeans($pid, $qty, 'prestige_ex_' . $key)) {
+        if (!self::consumeBeans($pid, $beanId, $qty, 'prestige_ex_' . $key)) {
             return array('ok' => 0, 'msg' => '金豆扣除失败，请确认金豆未被上锁。');
         }
         $gain = (int)$it['amount'] * $qty;
@@ -220,11 +220,14 @@ class PrestigeExchange
             class_exists('XianhunUpgrade');
             if (class_exists('XianhunUpgrade', false)) {
                 $ok = XianhunUpgrade::prestigeAdd($pid, (int)$it['swid'], $gain, $it['sw_name']);
-                if ($ok) self::writePrestigeIni($pid, $it['sw_name'], XianhunUpgrade::prestigeGet($pid, (int)$it['swid']));
+                if ($ok) {
+                    $now = XianhunUpgrade::prestigeGet($pid, (int)$it['swid']);
+                    self::writePrestigeIni($pid, (int)$it['swid'], $it['sw_name'], $gain, $now);
+                }
             }
         }
         if (!$ok) {
-            \Hxxy\Player\BagService::kai()->legacyGive($pid, self::GOLD_BEAN_ID, $qty, 'prestige_ex_refund', $key);
+            \Hxxy\Player\BagService::kai()->legacyGive($pid, $beanId, $qty, 'prestige_ex_refund', $key);
             return array('ok' => 0, 'msg' => '兑换失败，金豆已退回。');
         }
         return array(
@@ -235,35 +238,105 @@ class PrestigeExchange
         );
     }
 
-    private static function consumeBeans($pid, $n, $reason)
+    private static function consumeBeans($pid, $beanId, $n, $reason)
     {
         $pid = (int)$pid;
+        $beanId = (int)$beanId;
         $need = (int)$n;
-        if ($pid <= 0 || $need <= 0) return false;
+        if ($pid <= 0 || $beanId <= 0 || $need <= 0) return false;
         class_exists('XianhunUpgrade');
         if (class_exists('XianhunUpgrade', false) && method_exists('XianhunUpgrade', 'consumeBag')) {
-            return XianhunUpgrade::consumeBag($pid, self::GOLD_BEAN_ID, $need, $reason);
+            return XianhunUpgrade::consumeBag($pid, $beanId, $need, $reason);
         }
         return false;
     }
 
-    private static function writePrestigeIni($pid, $name, $value)
+    /**
+     * 背包里的金豆。优先 9322；没有时再按〖金豆〗、【金豆】找。
+     */
+    private static function beanId($pid)
+    {
+        self::ensureDeps();
+        $pid = (int)$pid;
+        if ($pid <= 0 || !class_exists('ItemDb', false)) return 0;
+        $id = self::GOLD_BEAN_ID;
+        if ((int)ItemDb::qty($pid, $id) > 0) return $id;
+        if (!class_exists('XianhunUpgrade', false)) return $id;
+        $names = array('〖金豆〗', '【金豆】');
+        foreach ($names as $name) {
+            $byName = (int)XianhunUpgrade::findItemId($name, 0);
+            if ($byName > 0 && (int)ItemDb::qty($pid, $byName) > 0) return $byName;
+        }
+        return $id;
+    }
+
+    /**
+     * 声望页读 sw.ini。库里的数和页面上原来的数取更高的那个，避免把旧档写低。
+     */
+    private static function writePrestigeIni($pid, $swid, $name, $gain, $sqlNow)
     {
         if ($name === '' || $name === null) return;
+        $pid = (int)$pid;
+        $swid = (int)$swid;
+        $gain = (int)$gain;
+        $sqlNow = (int)$sqlNow;
         class_exists('DbIniStore');
-        $file = 'ache/' . (int)$pid . '/sw.ini';
-        if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
         if (!class_exists('iniFile', false)) {
-            $p = dirname(__DIR__, 2) . '/src/Game/Runtime/iniclass.php';
+            $p = '';
+            if (function_exists('hxxy_play')) $p = hxxy_play() . '/Runtime/iniclass.php';
+            if ($p === '' || !is_file($p)) $p = dirname(__DIR__) . '/Game/Runtime/iniclass.php';
             if (is_file($p)) require_once $p;
         }
         if (!class_exists('iniFile', false)) return;
+        $file = 'ache/' . $pid . '/sw.ini';
         $f = new iniFile($file);
-        $f->updItem('声望值', array($name => (int)$value));
+        $old = $f->getItem('声望值', $name);
+        $old = ($old === null || $old === '') ? 0 : (int)$old;
+        $show = $sqlNow;
+        $raised = $old + $gain;
+        if ($raised > $show) $show = $raised;
+        if ($old > $show) $show = $old;
+        if ($show !== $old) {
+            $f->updItem('声望值', array($name => $show));
+        }
+        self::writeLegacySw($pid, $swid, $show);
+    }
+
+    /** 旧声望表 sw{玩家号}。表不存在就跳过，不中断兑换。 */
+    private static function writeLegacySw($pid, $swid, $value)
+    {
+        $pid = (int)$pid;
+        $swid = (int)$swid;
+        $value = (int)$value;
+        if ($pid <= 0 || $swid <= 0) return;
+        if (!class_exists('ItemDb', false)) return;
+        $db = ItemDb::conn();
+        if (!$db) return;
+        $table = 'sw' . $pid;
+        $upd = $db->prepare('UPDATE `' . $table . '` SET swzz=? WHERE swid=?');
+        if (!$upd) return;
+        $upd->bind_param('ii', $value, $swid);
+        $upd->execute();
+        $upd->close();
+        $cha = $db->prepare('SELECT swid FROM `' . $table . '` WHERE swid=? LIMIT 1');
+        if (!$cha) return;
+        $cha->bind_param('i', $swid);
+        $cha->execute();
+        $you = $cha->get_result();
+        $hang = $you ? $you->fetch_assoc() : null;
+        $cha->close();
+        if ($hang) return;
+        $ins = $db->prepare('INSERT INTO `' . $table . '` (swid, swzz) VALUES (?, ?)');
+        if (!$ins) return;
+        $ins->bind_param('ii', $swid, $value);
+        $ins->execute();
+        $ins->close();
     }
 
     private static function ensureDeps()
     {
         class_exists('XianhunUpgrade');
+        class_exists('ItemDb');
+        class_exists('DbIniStore');
     }
 }
