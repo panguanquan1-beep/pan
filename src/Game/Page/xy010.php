@@ -380,7 +380,7 @@ battle_echo_lifesteal_tip(isset($wjxx1) ? $wjxx1 : array());
 // 只有真正出战且有名字的宠物才显示，避免「宠物 / 生命(/)」残留。
 $__cwName = isset($cww01) ? trim((string)$cww01) : '';
 if ($__cwName === '' || $__cwName === '123') {
-    if (function_exists('pk_official_out_pet')) {
+    if (!empty($__pkRenderOnly) && function_exists('pk_official_out_pet')) {
         $__outPet = pk_official_out_pet();
         $__outName = (is_array($__outPet) && isset($__outPet['name'])) ? trim((string)$__outPet['name']) : '';
         if ($__outName !== '' && $__outName !== '123') {
@@ -394,6 +394,9 @@ if ($__cwName === '' || $__cwName === '123') {
             $cwcz2 = 1;
             $__cwName = '';
         }
+    } elseif ((int)$cwcz2 === 2 && isset($cwidd) && (string)$cwidd !== '') {
+        $__cwName = '宠物';
+        $cww01 = $__cwName;
     } else {
         $cwcz2 = 1;
         $__cwName = '';

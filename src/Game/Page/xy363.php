@@ -11,20 +11,19 @@ if ($zsspd == 1) {
         $__zhuang = $iniFile->getCategory('宠物出战状态');
         if (is_array($__zhuang)) {
             foreach ($__zhuang as $__k => $__v) {
-                if ((string)$__k === '初始') {
+                if ((string)$__k === '初始' || (string)$__k === $zbid) {
                     continue;
                 }
-                if ((string)$__k === $zbid) {
-                    $iniFile->updItem('宠物出战状态', [$zbid => '2']);
-                    $__hp = $iniFile->getItem('宠物hp', $zbid);
-                    $__max = $iniFile->getItem('宠物maxhp', $zbid);
-                    if (($__hp === null || $__hp === '' || (float)$__hp <= 0) && (float)$__max > 0) {
-                        $iniFile->updItem('宠物hp', [$zbid => $__max]);
-                    }
-                } elseif ((string)$__v === '2') {
+                if ((string)$__v === '2') {
                     $iniFile->updItem('宠物出战状态', [(string)$__k => '1']);
                 }
             }
+        }
+        $iniFile->updItem('宠物出战状态', [$zbid => '2']);
+        $__hp = $iniFile->getItem('宠物hp', $zbid);
+        $__max = $iniFile->getItem('宠物maxhp', $zbid);
+        if (($__hp === null || $__hp === '' || (float)$__hp <= 0) && (float)$__max > 0) {
+            $iniFile->updItem('宠物hp', [$zbid => $__max]);
         }
     }
     $npcc = $zbid;

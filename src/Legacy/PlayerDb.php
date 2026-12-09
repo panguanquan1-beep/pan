@@ -12,6 +12,9 @@ class PlayerDb
         'def' => array('防之命石', '防御', 500), 'mag' => array('魔之命石', '魔攻', 375),
     );
 
+    /** 结算溢出经验时，补血会再次打开状态页，避免来回调用。 */
+    private static $settling = false;
+
     private static function ku()
     {
         return \Hxxy\Infrastructure\Db\Database::gameMysqli();
@@ -435,6 +438,7 @@ class PlayerDb
      */
     public static function reconcileLevel($pid)
     {
+        if (self::$settling) return 0;
         $pid = (int)$pid;
         if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return 0;
         if (!self::ensureCharRow($pid)) return 0;
@@ -467,13 +471,90 @@ class PlayerDb
         }
         $floor = self::questLevelFloor($pid);
         $level = max($dbLevel, $iniLevel, $floor);
+        if ($iniLevel > $dbLevel && isset($info) && is_array($info) && isset($info['经验'])) {
+            $exp = (string)$info['经验'];
+        } elseif ($iniLevel === $dbLevel && isset($info) && is_array($info) && isset($info['经验'])
+            && self::compareDecimalStrings((string)$info['经验'], $exp) > 0) {
+            // 状态页上的经验已经超过角色表时，以玩家看到的那一份为准。
+            $exp = (string)$info['经验'];
+        }
         if ($floor > $dbLevel && $floor > $iniLevel) $exp = '0';
         $minBag = 1000000 + 50 * ($level - 1);
         if ($bag < $minBag) $bag = $minBag;
         if ($level !== $dbLevel || $level !== (int)$row['dj'] || $level !== (int)$row['level'] || $level !== $iniLevel || $bag !== (int)$row['bbrl']) {
             self::writeLevelStores($pid, $level, $exp, $bag);
         }
-        return $level;
+        $sheng = self::settleOverflowExp($pid);
+        return $sheng > 0 ? $sheng : $level;
+    }
+
+    /**
+     * 经验已经够升级、人还停在当前等级时，按上限把多出来的经验换成等级。
+     * 飞升丹只改上限、不发经验，所以要在这里把已经攒下的经验结算掉。
+     * 返回升级后的等级；没有升级返回 0。
+     */
+    public static function settleOverflowExp($pid)
+    {
+        if (self::$settling) return 0;
+        self::$settling = true;
+        $up = self::settleOverflowExpNow($pid);
+        self::$settling = false;
+        if ($up > 0) self::fillHpMp($pid);
+        return $up;
+    }
+
+    private static function settleOverflowExpNow($pid)
+    {
+        $pid = (int)$pid;
+        if (!\Hxxy\Player\IdService::isValidPlayerId((int) $pid)) return 0;
+        if (!self::ensureCharRow($pid)) return 0;
+        $st = self::q(
+            "SELECT z.dj AS dj,z.bbrl,pc.level,pc.exp
+             FROM all_zt z INNER JOIN player_char pc ON pc.player_id=z.wjid
+             WHERE z.wjid=? LIMIT 1",
+            'i', array($pid)
+        );
+        if (!$st) return 0;
+        $row = $st->get_result()->fetch_assoc();
+        $st->close();
+        if (!$row) return 0;
+        $dbLevel = max(1, (int)$row['dj'], (int)$row['level']);
+        $bag = (int)$row['bbrl'];
+        $exp = isset($row['exp']) ? (string)$row['exp'] : '0';
+        $iniLevel = 0;
+        $ini = self::openZtIni($pid);
+        if ($ini) {
+            $info = $ini->getCategory('玩家信息');
+            if (is_array($info)) {
+                $iniLevel = isset($info['等级']) ? (int)$info['等级'] : 0;
+                $iniBag = isset($info['背包容量']) ? (int)$info['背包容量'] : 0;
+                if ($iniBag > $bag) $bag = $iniBag;
+                $iniExp = isset($info['经验']) ? (string)$info['经验'] : '';
+                if ($iniLevel > $dbLevel && $iniExp !== '') {
+                    $exp = $iniExp;
+                } elseif ($iniLevel === $dbLevel && $iniExp !== '' && self::compareDecimalStrings($iniExp, $exp) > 0) {
+                    $exp = $iniExp;
+                }
+            }
+        }
+        $level = max($dbLevel, $iniLevel);
+        $cap = self::levelCap($pid);
+        $up = 0;
+        $guard = 0;
+        while ($level < $cap && $guard < 400) {
+            $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
+            if (self::compareDecimalStrings($exp, $need) < 0) break;
+            $exp = self::subtractDecimalStrings($exp, $need);
+            $level++;
+            $bag += 50;
+            $up = $level;
+            $guard++;
+        }
+        if ($up <= 0) return 0;
+        $minBag = 1000000 + 50 * ($level - 1);
+        if ($bag < $minBag) $bag = $minBag;
+        if (!self::writeLevelStores($pid, $level, $exp, $bag)) return 0;
+        return $up;
     }
 
     /**
@@ -514,7 +595,14 @@ class PlayerDb
         self::set($pid, 'level_cap', (string)$to);
         if (self::levelCap($pid) < $to) return false;
         self::writeOpenedCap($pid, $to);
+        self::settleOverflowExp($pid);
         return true;
+    }
+
+    /** 人物当前等级。使用丹药后的提示要读到刚结算完的等级。 */
+    public static function shownLevelPublic($pid)
+    {
+        return self::shownLevel($pid);
     }
 
     /** 人物当前等级。角色表、旧等级和状态页取最高的一份。 */

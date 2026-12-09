@@ -289,10 +289,21 @@ final class PetService
                     break;
                 }
             }
-            if ($zhe === null || (int) $zhe['cwid'] . '_' . (int) $zhe['id'] !== $chongId) {
-                $this->bao->cheHuiWu();
+            if ($zhe === null) {
+                $zhong = 0;
+                $duan = explode('_', $chongId);
+                if (isset($duan[0])) {
+                    $zhong = (int) $duan[0];
+                }
+                if ($zhong <= 0) {
+                    $this->bao->cheHuiWu();
 
-                return $this->kong('出战宠物有误！！请联系GM解决此问题');
+                    return $this->kong('出战宠物有误！！请联系GM解决此问题');
+                }
+                $db->prepare(
+                    'INSERT INTO xy_player_cw (id, wjid, cwid, cwmz, cwdj, cwxj, cwby, cwxb, cwcz)
+                     VALUES (?, ?, ?, ?, 1, 0, 1, 1, 1)'
+                )->execute([$hang, $playerId, $zhong, '']);
             }
             $db->prepare('UPDATE xy_player_cw SET cwcz = 1 WHERE wjid = ? AND id <> ?')->execute([$playerId, $hang]);
             $db->prepare('UPDATE xy_player_cw SET cwcz = 2 WHERE wjid = ? AND id = ?')->execute([$playerId, $hang]);

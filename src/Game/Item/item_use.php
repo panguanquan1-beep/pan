@@ -62,11 +62,12 @@ if ($__d && PlayerBless::isBlessItemDef($__d) && (empty($__d['effect_type']) || 
     $__d['usable'] = 1;
     $__d['consume_on_use'] = 1;
 }
-if ($__d && ($__d['name'] === '【天道飞升丹】' || $__d['name'] === '【渡厄丹(119)】')) {
+$__capName = ($__d && isset($__d['name'])) ? (string)$__d['name'] : '';
+if ($__capName !== '' && (strpos($__capName, '天道飞升丹') !== false || strpos($__capName, '渡厄丹') !== false)) {
     $__d['effect_type'] = 'level_cap';
     $__d['usable'] = 1;
     $__d['consume_on_use'] = 1;
-    $__d['effect_x'] = ($__d['name'] === '【天道飞升丹】') ? 109 : 119;
+    $__d['effect_x'] = (strpos($__capName, '渡厄丹') !== false) ? 119 : 109;
 }
 $__eff = $__d['use_effect'] ? json_decode($__d['use_effect'], true) : array();
 if (!is_array($__eff)) $__eff = array();
@@ -535,6 +536,10 @@ if (!empty($__eff['daily_amount'])) {
             if (PlayerDb::raiseLevelCap($wjid, (int)$__d['effect_x'])) {
                 echo "失去" . iv_h($__d['name']) . "x1<br/>";
                 echo "等级上限已解开到" . (int)$__d['effect_x'] . "级！<br/>";
+                $__sheng = PlayerDb::shownLevelPublic($wjid);
+                if ((int)$__sheng > 0) {
+                    echo "目前等级：" . (int)$__sheng . "级<br/>";
+                }
                 $itemUseOk = true;
             } else {
                 echo "使用失败！<br/>";

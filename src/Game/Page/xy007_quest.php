@@ -260,6 +260,12 @@ if (empty($_GET['npcplain']) && (int)$__pos[0] === 1 && ((int)$__pos[1] === 51 |
 }
 // 动态挂上的仙泉/荒野任务 NPC：就算库里暂时没有 npc_def 行，点击编号 1601-1605 本身就是任务里的 NPC id
 if (!$__nid && empty($_GET['npcplain']) && (int)$npcc >= 1601 && (int)$npcc <= 1605) $__nid = (int)$npcc;
+// 方寸山（dtx 10）上的猎户就是 1265「和猎户说话」。旧点击号 210 / 30440 和格子对不上时也算这个人。
+if (empty($_GET['npcplain']) && (int)$__pos[0] === 10) {
+    $__hunterClick = in_array((int)$npcc, array(210, 30440, 1585), true);
+    $__hunterName = (!$__hunterClick && $__nid) ? QuestDb::rows2name($__nid) : '';
+    if ($__hunterClick || $__hunterName === '猎户') $__nid = 1585;
+}
 // 79 / 39 级转职：先试 Zhuanzhi79 再 Zhuanzhi39。云阳真人按阶段分派（zhuanzhi=0 走 39，已 39 未 79 走 79 菜单）。
 // 79 师傅处必须点 NPC 页菜单【转职-门派称谓】才出对白（zz79=1），不在这里自动接任。
 if ($__nid) {
@@ -480,6 +486,9 @@ $__foot = iv_link('返回' . iv_h($__full), 7, $npcc, '&&npcplain=1') . "<br/>" 
             }
             $__preLines = array();
         };
+        if ((int)$__nid === 1585 && method_exists('QuestDb', 'onTalk')) {
+            QuestDb::onTalk($wjid, 1585);
+        }
         \Hxxy\Module\Quest\QuestService::kai()->biao((int) $wjid, (int) $__nid);
         $__qc = QuestDb::completableAt($wjid, $__nid);
         foreach ($__qc as $__k => $__q) if (!empty($__q['done_level']) && $__lv < (int)$__q['done_level']) unset($__qc[$__k]);

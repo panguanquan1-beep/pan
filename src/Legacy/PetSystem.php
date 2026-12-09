@@ -185,11 +185,14 @@ ON DUPLICATE KEY UPDATE
             } else if ((string)$iniMr !== '' && (string)$iniMr !== $dbMr) {
                 $fields['cwmrjn'] = (string)$iniMr;
             }
-            $dbCz = ($row && isset($row['cwcz'])) ? (int)$row['cwcz'] : 1;
-            if ($dbCz !== 2 && $dbCz !== 3) $dbCz = 1;
-            $iniCz = (string)$ini->getItem('宠物出战状态', $petId);
-            if ($iniCz !== (string)$dbCz) {
-                $ini->updItem('宠物出战状态', array($petId => (string)$dbCz));
+            // 表里还没有这一只时，不要把缓存里的出战标记改回休息。
+            if ($row && isset($row['cwcz'])) {
+                $dbCz = (int)$row['cwcz'];
+                if ($dbCz !== 2 && $dbCz !== 3) $dbCz = 1;
+                $iniCz = (string)$ini->getItem('宠物出战状态', $petId);
+                if ($iniCz !== (string)$dbCz) {
+                    $ini->updItem('宠物出战状态', array($petId => (string)$dbCz));
+                }
             }
             if ($fields) self::saveFields($pid, $petId, $fields);
         }
