@@ -21,16 +21,16 @@ final class HouseKeeper
     public static function currentHouse($playerId)
     {
         $playerId = (int)$playerId;
-        if ($playerId <= 0 || !HouseDb::schemaReady()) return null;
+        if ($playerId <= 0 || !\HouseDb::schemaReady()) return null;
         try {
-            $ini = new iniFile('ache/' . $playerId . '/user.ini');
+            $ini = new \iniFile('ache/' . $playerId . '/user.ini');
             $state = $ini->getCategory('住宅状态');
             $instanceId = isset($state['instance_id']) ? (int)$state['instance_id'] : 0;
             if ($instanceId <= 0) return null;
-            $house = HouseDb::houseByInstance($instanceId);
-            if (!$house || !HouseDb::canVisitHouse($house, $playerId)) return null;
+            $house = \HouseDb::houseByInstance($instanceId);
+            if (!$house || !\HouseDb::canVisitHouse($house, $playerId)) return null;
             return $house;
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return null;
         }
     }

@@ -3489,7 +3489,9 @@ return array(
                 'dty' => 92,
             ),
             'right' => array(
-                'name' => '兵马佣(1,1)',
+                'name' => '兵马俑坑(1,1)',
+                'dtx' => 19,
+                'dty' => 11,
                 'seq' => 1,
             ),
         ),

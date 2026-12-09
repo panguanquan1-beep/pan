@@ -507,19 +507,37 @@ if (!function_exists('gb_encounter_intro')) {
     }
 
     /**
-     * 战斗页 HP 行。参考服只列还活着的怪，当前血用逗号隔开：HP:2298,2298,2298。
-     * 打死的不留在这一行。$dmgMap、$petDmg、$isRound、$petTarget 仍保留，避免旧调用改签名。
+     * 战斗页 HP 行。还活着的怪当前血用逗号隔开。
+     * 本回合掉了血的，在当前血后面写上扣掉的数量：HP:249635680-15902687。
      */
     function gb_hp_line($slots, $dmgMap, $petDmg, $isRound, $petTarget = 1)
     {
-        unset($dmgMap, $petDmg, $isRound, $petTarget);
         $parts = array();
-        foreach ($slots as $s) {
-            $hp = max(0.0, (float)($s['attr']['hp'] ?? $s['hp']));
-            if ($hp <= 0) {
+        if (!is_array($dmgMap)) {
+            $dmgMap = array();
+        }
+        foreach ($slots as $i => $s) {
+            $hp = 0.0;
+            if (isset($s['attr']['hp'])) {
+                $hp = (float)$s['attr']['hp'];
+            } elseif (isset($s['hp'])) {
+                $hp = (float)$s['hp'];
+            }
+            if ($hp < 0) {
+                $hp = 0;
+            }
+            $loss = isset($dmgMap[$i]) ? (float)$dmgMap[$i] : 0;
+            if ($isRound && (int)$i === (int)$petTarget && (float)$petDmg > 0) {
+                $loss += (float)$petDmg;
+            }
+            if ($hp <= 0 && $loss <= 0) {
                 continue;
             }
-            $parts[] = sprintf('%.0f', $hp);
+            $text = sprintf('%.0f', $hp);
+            if ($loss > 0) {
+                $text .= '-' . sprintf('%.0f', $loss);
+            }
+            $parts[] = $text;
         }
         if (!$parts) {
             return 'HP:0';

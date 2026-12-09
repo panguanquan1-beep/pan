@@ -358,6 +358,11 @@ final class NpcDesk
         }
         $npcId = (int) $def['id'];
         $shop = $this->shopRows($npcId);
+        $libaiName = isset($def['name']) ? (string) $def['name'] : '';
+        $libaiLegacy = isset($def['legacy_id']) ? (int) $def['legacy_id'] : 0;
+        if (\KaitianmenQuest::isLibaiNpc($npcId, $libaiLegacy) || strpos($libaiName, '李白') !== false) {
+            \KaitianmenQuest::ensureLibaiRoads($npcId);
+        }
         $tps = $this->teleports($npcId);
         if ($shop === [] && $tps === []) {
             return;

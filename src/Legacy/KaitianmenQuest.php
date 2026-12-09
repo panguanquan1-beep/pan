@@ -470,9 +470,101 @@ class KaitianmenQuest
     }
 
     /**
+     * 李白的传送表里如果没有地府、傲来国，补上这两条（各 2 万两）。
+     * 已有同目的地时不重复插入。
+     */
+    public static function ensureLibaiRoads($npcId)
+    {
+        static $done = array();
+        $npcId = (int)$npcId;
+        if ($npcId <= 0 || isset($done[$npcId])) return;
+        $done[$npcId] = true;
+        if (!class_exists('ItemDb')) return;
+        $db = ItemDb::conn();
+        if (!$db) return;
+        $tbl = @$db->query("SHOW TABLES LIKE 'npc_teleport'");
+        if (!$tbl || $tbl->num_rows < 1) return;
+        if ($tbl) $tbl->free();
+        $cr = @$db->query('SHOW COLUMNS FROM npc_teleport');
+        if (!$cr) return;
+        $cols = array();
+        while ($c = $cr->fetch_assoc()) $cols[$c['Field']] = $c;
+        $cr->free();
+        if (empty($cols['npc_id']) || empty($cols['dtx']) || empty($cols['dty'])) return;
+
+        $roads = array(
+            array('label' => '地府(2万两)', 'dtx' => 22, 'dty' => 0, 'cost' => 20000, 'sort' => 20, 'mark' => '地府'),
+            array('label' => '傲来国(2万两)', 'dtx' => 24, 'dty' => 0, 'cost' => 20000, 'sort' => 21, 'mark' => '傲来'),
+        );
+        $have = array();
+        $st = @$db->prepare('SELECT label, dtx, dty FROM npc_teleport WHERE npc_id=?');
+        if (!$st) return;
+        $st->bind_param('i', $npcId);
+        if ($st->execute()) {
+            $res = $st->get_result();
+            while ($res && ($row = $res->fetch_assoc())) $have[] = $row;
+        }
+        $st->close();
+
+        foreach ($roads as $road) {
+            $skip = false;
+            foreach ($have as $row) {
+                $label = isset($row['label']) ? (string)$row['label'] : '';
+                if ($label !== '' && strpos($label, $road['mark']) !== false) { $skip = true; break; }
+                if ((int)$row['dtx'] === (int)$road['dtx'] && (int)$row['dty'] === (int)$road['dty']) { $skip = true; break; }
+            }
+            if ($skip) continue;
+            $fields = array(
+                'npc_id' => $npcId,
+                'label' => $road['label'],
+                'dtx' => (int)$road['dtx'],
+                'dty' => (int)$road['dty'],
+                'cost_silver' => (int)$road['cost'],
+                'sort' => (int)$road['sort'],
+                'enabled' => 1,
+                'min_lv' => 0,
+                'req_quest' => 0,
+                'req_camp' => '',
+            );
+            $names = array();
+            $marks = array();
+            $types = '';
+            $params = array();
+            $blocked = false;
+            foreach ($cols as $field => $meta) {
+                if ($field === 'id') continue;
+                if (array_key_exists($field, $fields)) {
+                    $names[] = '`' . $field . '`';
+                    $marks[] = '?';
+                    $val = $fields[$field];
+                    $types .= is_int($val) ? 'i' : 's';
+                    $params[] = $val;
+                    continue;
+                }
+                $nullOk = isset($meta['Null']) && $meta['Null'] === 'YES';
+                $hasDefault = array_key_exists('Default', $meta) && $meta['Default'] !== null;
+                $extra = isset($meta['Extra']) ? (string)$meta['Extra'] : '';
+                if (!$nullOk && !$hasDefault && stripos($extra, 'auto_increment') === false) {
+                    $blocked = true;
+                    break;
+                }
+            }
+            if ($blocked || !$names) continue;
+            $sql = 'INSERT INTO npc_teleport (' . implode(',', $names) . ') VALUES (' . implode(',', $marks) . ')';
+            $ins = @$db->prepare($sql);
+            if (!$ins) continue;
+            $bind = array($types);
+            foreach ($params as $k => $v) $bind[] = &$params[$k];
+            call_user_func_array(array($ins, 'bind_param'), $bind);
+            $ins->execute();
+            $ins->close();
+        }
+    }
+
+    /**
      * 过滤传送：
-     * 李白完成前只保留 傲来国(2万两)，并隐藏活动大厅/宠物岛/开封广场/天宫；
-     * 交完 100 内丹后只保留 天宫（2万两）。
+     * 李白完成前隐藏活动大厅/宠物岛/开封广场/天宫，地府和傲来国保留。
+     * 交完 100 内丹后保留天宫、地府、傲来国。
      * 通天塔接引仙子(传送)：完成前只保留 长安城（免费）；
      * 交完 100 内丹后出现官方 天宫(8万两)。不处理天宫接引殿 1614。
      */
@@ -502,7 +594,10 @@ class KaitianmenQuest
         $s = (string)$label;
         if ($isLibai) {
             if ($chainDone) {
-                return (strpos($s, '天宫') === false);
+                if (strpos($s, '天宫') !== false) return false;
+                if (strpos($s, '地府') !== false) return false;
+                if (strpos($s, '傲来') !== false) return false;
+                return true;
             }
             if (strpos($s, '天宫') !== false) {
                 return true;

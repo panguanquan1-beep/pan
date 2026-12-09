@@ -25,6 +25,7 @@ class NpcStore
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
         $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
         if ($row === null) $row = self::dungeonStandin($id);
+        if ($row === null && (int)$id === 31131) $row = self::marshalStandin();
         $row = self::storyMonster($id, $row);
         $row = self::paintEarly($id, $row);
         if ($id === self::CARGO_CHEST) {
@@ -349,6 +350,21 @@ class NpcStore
         }
         $tpl['name'] = $names[$id];
         return $tpl;
+    }
+
+    /** 兵马俑坑(4,4)【兵马大元帅】。怪物表没有这一行时仍能进战斗。 */
+    private static function marshalStandin()
+    {
+        return array(
+            'name' => '【兵马大元帅】', 'lv' => 70,
+            'hp' => 28000, 'maxhp' => 28000, 'mp' => 2000, 'maxmp' => 2000,
+            'atk' => 8000, 'atk_min' => 6000, 'matk' => 4000, 'matk_min' => 3000,
+            'def' => 3000, 'def_min' => 2000, 'mdef' => 2000,
+            'ice_atk' => 20, 'fire_atk' => 20, 'thunder_atk' => 20,
+            'ice_def' => 20, 'fire_def' => 20, 'thunder_def' => 20,
+            'talk' => '', 'exp' => 6000,
+            'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
+        );
     }
 
     private static function ku()

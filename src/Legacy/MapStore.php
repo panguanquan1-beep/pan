@@ -151,6 +151,32 @@ class MapStore
         }
         if ($npcs) $loc['npcs'] = $npcs;
 
+        // 长安兵马俑坑入口原来没有目的地，点了进不去。落到兵马俑坑(1,1)。
+        if ($dtx === 1 && $dty === 93 && isset($loc['exits']) && is_array($loc['exits'])) {
+            foreach ($loc['exits'] as $__dir => $__ex) {
+                if (!is_array($__ex)) continue;
+                $__nm = isset($__ex['name']) ? (string)$__ex['name'] : '';
+                if (strpos($__nm, '兵马') === false) continue;
+                if (!empty($__ex['dtx'])) continue;
+                $loc['exits'][$__dir]['name'] = '兵马俑坑(1,1)';
+                $loc['exits'][$__dir]['dtx'] = 19;
+                $loc['exits'][$__dir]['dty'] = 11;
+            }
+        }
+        // 【兵马大元帅】在兵马俑坑(4,4)。地图上没有时补上，才能打到玄铁令。
+        $__bmyMarshal = ($dtx === 19 && ($dty === 44 || (isset($loc['name']) && strpos((string)$loc['name'], '(4,4)') !== false)));
+        if ($__bmyMarshal) {
+            $__hasMarshal = false;
+            $__bmyNpcs = isset($loc['npcs']) ? $loc['npcs'] : array();
+            foreach ($__bmyNpcs as $__bn) {
+                if ((int)$__bn['id'] === 31131) { $__hasMarshal = true; break; }
+            }
+            if (!$__hasMarshal) {
+                $__bmyNpcs[] = array('id' => 31131, 'name' => '【兵马大元帅】', 'cmd' => 10, 'color' => 'red', 'pos' => 'after_name', 'promo_icon' => '');
+                $loc['npcs'] = $__bmyNpcs;
+            }
+        }
+
         // 雪山迷宫(7，9) 进入冰晶塔（dtx=49,dty=0 塔阶）；塔阶可返回迷宫。
         // scene_enter：由 MapRenderer 在地图图后、怪物列表前单独画链接，不进「请选择出口」。
         if ($dtx === 44 && $dty === 179) {

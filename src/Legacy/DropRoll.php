@@ -30,6 +30,7 @@ class DropRoll
         if (class_exists('StreetMaterialDrop', false) || class_exists('StreetMaterialDrop')) {
             StreetMaterialDrop::ensure();
         }
+        self::ensureMarshalToken($db);
         $maxCol = self::hasQtyMax($db) ? ', m.qty_max' : ', NULL AS qty_max';
         $sql = 'SELECT m.item_id, m.qty, m.chance_num, m.chance_den' . $maxCol . ', d.name'
              . ' FROM monster_drop m JOIN item_def d ON d.id=m.item_id'
@@ -51,5 +52,90 @@ class DropRoll
             }
         }
         return $got;
+    }
+
+    /** 【兵马大元帅】击杀有 10% 概率掉落〖玄铁令〗。没有这条掉落时补上。 */
+    private static function ensureMarshalToken($db)
+    {
+        static $done = false;
+        if ($done) return;
+        $done = true;
+        $itemId = 11104;
+        $npcId = 31131;
+        $tbl = @$db->query("SHOW TABLES LIKE 'monster_drop'");
+        if (!$tbl || $tbl->num_rows < 1) return;
+        if ($tbl) $tbl->free();
+
+        $hasItem = false;
+        $see = @$db->prepare('SELECT id FROM item_def WHERE id=? LIMIT 1');
+        if ($see) {
+            $see->bind_param('i', $itemId);
+            if ($see->execute()) {
+                $res = $see->get_result();
+                $hasItem = $res && $res->fetch_row();
+            }
+            $see->close();
+        }
+        if (!$hasItem) {
+            $cols = array();
+            $cr = @$db->query('SHOW COLUMNS FROM item_def');
+            if ($cr) {
+                while ($c = $cr->fetch_assoc()) $cols[$c['Field']] = true;
+                $cr->free();
+            }
+            $fields = array(
+                'id' => $itemId,
+                'name' => '〖玄铁令〗',
+                'description' => '建立国家所需的令牌。兵马俑坑(4,4)【兵马大元帅】有几率掉落。',
+                'stackable' => 1,
+                'max_stack' => 99999999,
+                'enabled' => 1,
+                'weight' => 1,
+                'can_drop' => 1,
+                'can_sell' => 0,
+                'usable' => 0,
+                'bind' => 0,
+                'category_id' => 1,
+                'type_text' => '道具',
+            );
+            $names = array();
+            $marks = array();
+            $types = '';
+            $params = array();
+            foreach ($fields as $col => $val) {
+                if (empty($cols[$col])) continue;
+                $names[] = '`' . $col . '`';
+                $marks[] = '?';
+                $types .= is_int($val) ? 'i' : 's';
+                $params[] = $val;
+            }
+            if ($names && !empty($cols['id']) && !empty($cols['name'])) {
+                $sql = 'INSERT INTO item_def (' . implode(',', $names) . ') VALUES (' . implode(',', $marks) . ')';
+                $ins = @$db->prepare($sql);
+                if ($ins) {
+                    $bind = array($types);
+                    foreach ($params as $k => $v) $bind[] = &$params[$k];
+                    call_user_func_array(array($ins, 'bind_param'), $bind);
+                    $ins->execute();
+                    $ins->close();
+                }
+            }
+        }
+
+        $have = false;
+        $st = @$db->prepare('SELECT 1 FROM monster_drop WHERE npc_id=? AND item_id=? LIMIT 1');
+        if (!$st) return;
+        $st->bind_param('ii', $npcId, $itemId);
+        if ($st->execute()) {
+            $res = $st->get_result();
+            $have = $res && $res->fetch_row();
+        }
+        $st->close();
+        if ($have) return;
+        $wr = @$db->prepare('INSERT INTO monster_drop (npc_id, item_id, qty, chance_num, chance_den) VALUES (?, ?, 1, 10, 100)');
+        if (!$wr) return;
+        $wr->bind_param('ii', $npcId, $itemId);
+        $wr->execute();
+        $wr->close();
     }
 }

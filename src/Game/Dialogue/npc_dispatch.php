@@ -232,6 +232,42 @@ if (hxxy_kaifeng_driver($npcc)) {
     return;
 }
 
+// 金不换：出售初始夫妻装备。打造走原来的婚戒、婚链配方。
+if ($npcc === 30116) {
+    echo "<font color=red>金不换</font><br>";
+    echo "<font color=black>这里出售初始夫妻装备。</font><br>";
+    echo "<font color=black>【心心相印】（婚戒）1000万+1万夫妻声望</font>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 91;
+    $npc[] = 47;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>购买</font></a><br>";
+    echo "<font color=black>【心心相印】（婚链）1000万+1万夫妻声望</font>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 91;
+    $npc[] = 48;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>购买</font></a><br>";
+    return;
+}
+
+// 月下老人：打造婚饰，并打开后续婚饰升级。
+if ($npcc === 30168) {
+    echo "<font color=red>【夫妻】月下老人</font><br>";
+    echo "<font color=black>月下老人：千里姻缘一线牵~愿天下有情人终成眷属！</font><br>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 245;
+    $npc[] = 0;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>打造婚饰</font></a><br>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 809;
+    $npc[] = 'tg_hunshi';
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>婚饰升级</font></a><br>";
+    return;
+}
+
 // Phase D：NPC 对话信息来自 DB（npc_info）
 $npcDialogueRow = NpcStore::dialogue($npcc);
 

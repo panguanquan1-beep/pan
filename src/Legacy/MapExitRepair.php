@@ -28,6 +28,7 @@ class MapExitRepair
         $k = self::FLAG;
         // 海底莽林地图连通修复：独立版本标记，不受旧补丁标记影响。
         self::ensureHdmlConnectivity($db);
+        self::ensureBmyGate($db);
         if (class_exists('PatchFlag', false) && (PatchFlag::known($k) || PatchFlag::has($db, $k))) {
             return;
         }
@@ -182,6 +183,63 @@ class MapExitRepair
         }
         if ($failed) $db->rollback();
         else $db->commit();
+    }
+
+    /**
+     * 长安兵马俑坑入口（1,93）右侧原来没有目的地。补到兵马俑坑(1,1)。
+     */
+    private static function ensureBmyGate($db)
+    {
+        $flag = 'bmy_gate_20261209';
+        class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+
+        $toDtx = 19;
+        $toDty = 11;
+        $name = '兵马俑坑(1,1)';
+        $fromDtx = 1;
+        $fromDty = 93;
+        $dir = 'right';
+        $ok = false;
+
+        $find = @$db->prepare('SELECT dir FROM map_exit WHERE dtx=? AND dty=? AND name LIKE ? LIMIT 1');
+        if ($find) {
+            $like = '%兵马%';
+            $find->bind_param('iis', $fromDtx, $fromDty, $like);
+            if ($find->execute()) {
+                $res = $find->get_result();
+                $row = $res ? $res->fetch_assoc() : null;
+                if ($row && isset($row['dir']) && $row['dir'] !== '') $dir = (string)$row['dir'];
+            }
+            $find->close();
+        }
+
+        $has = false;
+        $see = @$db->prepare('SELECT 1 FROM map_exit WHERE dtx=? AND dty=? AND dir=? LIMIT 1');
+        if ($see) {
+            $see->bind_param('iis', $fromDtx, $fromDty, $dir);
+            if ($see->execute()) {
+                $res = $see->get_result();
+                $has = $res && $res->fetch_row();
+            }
+            $see->close();
+        }
+        if ($has) {
+            $upd = @$db->prepare('UPDATE map_exit SET to_dtx=?, to_dty=?, name=? WHERE dtx=? AND dty=? AND dir=?');
+            if ($upd) {
+                $upd->bind_param('iisiis', $toDtx, $toDty, $name, $fromDtx, $fromDty, $dir);
+                $ok = $upd->execute();
+                $upd->close();
+            }
+        } else {
+            $ins = @$db->prepare('INSERT INTO map_exit (dtx,dty,dir,name,seq,to_dtx,to_dty) VALUES (?,?,?,?,1,?,?)');
+            if ($ins) {
+                $ins->bind_param('iissii', $fromDtx, $fromDty, $dir, $name, $toDtx, $toDty);
+                $ok = $ins->execute();
+                $ins->close();
+            }
+        }
+        if ($ok && class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
     }
 
     private static function upsertOfficialDirs($db, $dtx, $key)
