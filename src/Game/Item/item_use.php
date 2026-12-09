@@ -193,9 +193,15 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
     switch ($__d['effect_type']) {
         case 'player_bless':
             $__blessMsg = PlayerBless::useItem($wjid, $__d);
-            echo "失去" . iv_h($__d['name']) . "x1<br/>";
-            echo iv_h($__blessMsg) . "<br/>";
-            $itemUseOk = true;
+            $__blessFail = ($__blessMsg === '' || $__blessMsg === '使用失败！' || $__blessMsg === '该物品无法使用！');
+            if ($__blessFail) {
+                \Hxxy\Player\BagService::kai()->legacyGive($wjid, (int)$__d['id'], 1, 'bless_refund');
+                echo "使用失败，物品已退回！<br/>";
+            } else {
+                echo "失去" . iv_h($__d['name']) . "x1<br/>";
+                echo iv_h($__blessMsg) . "<br/>";
+                $itemUseOk = true;
+            }
             break;
         case 'guard_token':
             // 〖站岗符〗：召唤一名金甲神；未与玩家组队、且未满4名时才能使用。

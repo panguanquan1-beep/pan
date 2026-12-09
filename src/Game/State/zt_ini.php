@@ -133,6 +133,8 @@ $iniFile = new iniFile($file);
 if (isset($wjid) && \Hxxy\Player\IdService::isValidPlayerId((int)$wjid)) {
     class_exists('PlayerDb');
     PlayerDb::reconcileLevel((int)$wjid);
+    class_exists('PlayerBless');
+    PlayerBless::repairSpent((int)$wjid);
     $iniFile = new iniFile($file);
 }
 ?>

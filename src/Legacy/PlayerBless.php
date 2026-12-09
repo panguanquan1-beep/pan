@@ -193,7 +193,7 @@ class PlayerBless
         $pid = (int)$pid;
         $stacks = (int)$stacks;
         $d = self::def($key);
-        if (!$d || $pid <= 10000000 || $stacks <= 0) {
+        if (!$d || !self::playerOk($pid) || $stacks <= 0) {
             return '';
         }
         if (!class_exists('ItemDb', false)) {
@@ -218,7 +218,7 @@ class PlayerBless
     public static function syncFromClaims($pid)
     {
         $pid = (int)$pid;
-        if ($pid <= 10000000) {
+        if (!self::playerOk($pid)) {
             return;
         }
         if (!class_exists('RuyiDb', false)) {
@@ -353,6 +353,78 @@ class PlayerBless
             return '使用失败！';
         }
         return $msg;
+    }
+
+    /** 角色号从 10000 起。旧的「大于 10000000」会把真人全部挡在护法外面。 */
+    private static function playerOk($pid)
+    {
+        $pid = (int)$pid;
+        if (class_exists('\\Hxxy\\Player\\IdService', true)) {
+            return \Hxxy\Player\IdService::isValidPlayerId($pid);
+        }
+        return $pid >= 10000;
+    }
+
+    /**
+     * 召唤卡已经扣掉、护法却没写上时，按使用记录补一次。
+     * 只补不能叠加的护法，每个角色只查一遍。
+     */
+    public static function repairSpent($pid)
+    {
+        $pid = (int)$pid;
+        if (!self::playerOk($pid)) {
+            return;
+        }
+        if (!class_exists('PlayerDb', false)) {
+            class_exists('PlayerDb');
+        }
+        if (class_exists('PlayerDb', false) && PlayerDb::get($pid, 'bless_spent_repair', '') === '1') {
+            return;
+        }
+        if (!class_exists('ItemDb', false)) {
+            class_exists('ItemDb');
+        }
+        $defs = self::defs();
+        foreach ($defs as $key => $d) {
+            if (!empty($d['stack']) || self::has($pid, $key)) {
+                continue;
+            }
+            $ids = array();
+            if (!empty($d['item_ids']) && is_array($d['item_ids'])) {
+                foreach ($d['item_ids'] as $id) {
+                    $ids[(int)$id] = 1;
+                }
+            }
+            if (!empty($d['item_names']) && is_array($d['item_names'])) {
+                foreach ($d['item_names'] as $nm) {
+                    $row = ItemDb::one('SELECT id FROM item_def WHERE name=? LIMIT 1', 's', array($nm));
+                    if ($row && isset($row['id'])) {
+                        $ids[(int)$row['id']] = 1;
+                    }
+                }
+            }
+            $spent = false;
+            foreach ($ids as $id => $_) {
+                if ((int)$id <= 0) {
+                    continue;
+                }
+                $log = ItemDb::one(
+                    "SELECT id FROM item_log WHERE player_id=? AND item_id=? AND reason='use:player_bless' LIMIT 1",
+                    'ii',
+                    array($pid, (int)$id)
+                );
+                if ($log) {
+                    $spent = true;
+                    break;
+                }
+            }
+            if ($spent) {
+                self::apply($pid, $key, 1);
+            }
+        }
+        if (class_exists('PlayerDb', false)) {
+            PlayerDb::set($pid, 'bless_spent_repair', '1');
+        }
     }
 
     public static function isBlessItemDef($d)
