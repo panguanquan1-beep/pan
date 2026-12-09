@@ -1,7 +1,7 @@
 <?php
 /**
- * 已领取过 VIP9/10/13/15/18/19/21 回馈的玩家，场景顶公告补发加持并收回旧物品。
- * 新领取的礼包已自动生效，不会看到这条公告。PHP 5.6。
+ * 已领取过 VIP9/10/13/15/18/19/21 回馈的玩家，可补发加持并收回旧物品。
+ * 场景顶的更正礼包公告已撤下。PHP 5.6。
  */
 require_once __DIR__ . '/../Game/Front/player_online.php';
 
@@ -219,16 +219,7 @@ class VipPackCorrect
 
     public static function renderBanner($pid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
-        $pid = (int)$pid;
-        if (!self::canShow($pid)) {
-            return;
-        }
-        class_exists('RefImg');
-        $img = RefImg::tag('g1570_gth', '感叹号');
-        $cmid = $cmid + 1;
-        $cdid[] = $cmid;
-        $clj[] = self::PAGE;
-        $npc[] = 0;
-        echo $img . "<a href='xy.php?uid=$pid&&cmd=$cmid&&sid=$a1'><font color=red>" . self::BANNER . "</font></a><br/>";
+        // V9更正礼包公告已撤下，场景顶不再显示。
+        return;
     }
 }
