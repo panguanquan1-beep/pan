@@ -413,17 +413,17 @@ final class EquipmentService
                 class_exists('ItemUsePatch');
             }
             if (class_exists('ItemUsePatch', false)) {
-                if (ItemUsePatch::pillStats($name) !== []) {
+                if (\ItemUsePatch::pillStats($name) !== []) {
                     return true;
                 }
-                if (ItemUsePatch::coupleScrollAmount($name) > 0) {
+                if (\ItemUsePatch::coupleScrollAmount($name) > 0) {
                     return true;
                 }
             }
             if (!class_exists('SchoolBook', false)) {
                 class_exists('SchoolBook');
             }
-            if (class_exists('SchoolBook', false) && SchoolBook::specByName($name) !== null) {
+            if (class_exists('SchoolBook', false) && \SchoolBook::specByName($name) !== null) {
                 return true;
             }
         } catch (Throwable) {

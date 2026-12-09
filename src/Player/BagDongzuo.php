@@ -738,7 +738,7 @@ trait BagDongzuo
         if (!class_exists('ItemUsePatch', false)) {
             return null;
         }
-        $jia = ItemUsePatch::pillStats((string) ($hang['name'] ?? ''));
+        $jia = \ItemUsePatch::pillStats((string) ($hang['name'] ?? ''));
         if ($jia === []) {
             return null;
         }
@@ -787,13 +787,13 @@ trait BagDongzuo
             return null;
         }
         $name = (string) ($hang['name'] ?? '');
-        if (SchoolBook::specByName($name) === null) {
+        if (\SchoolBook::specByName($name) === null) {
             return null;
         }
         if ((int) $hang['locked'] === 1) {
             return new UseJieguo('物品已上锁，请先解锁！<br/>', 701, $category);
         }
-        $pan = SchoolBook::prepareUse($playerId, ['name' => $name]);
+        $pan = \SchoolBook::prepareUse($playerId, ['name' => $name]);
         if ($pan['err'] !== '') {
             return new UseJieguo(htmlspecialchars($pan['err'], ENT_QUOTES, 'UTF-8') . '<br/>', 701, $category);
         }
@@ -814,10 +814,10 @@ trait BagDongzuo
 
             return new UseJieguo('学习失败，请稍后再试！<br/>', 701, $category);
         }
-        SchoolBook::cacheLayer($playerId, $spec['kind'], (int) $spec['layer']);
+        \SchoolBook::cacheLayer($playerId, $spec['kind'], (int) $spec['layer']);
         $this->qingZhuangtai($playerId);
         $html = '';
-        foreach (explode("\n", SchoolBook::lines($spec)) as $line) {
+        foreach (explode("\n", \SchoolBook::lines($spec)) as $line) {
             $html .= htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '<br/>';
         }
 
@@ -864,7 +864,7 @@ trait BagDongzuo
         if (!class_exists('ItemUsePatch', false)) {
             return null;
         }
-        $shu = ItemUsePatch::coupleScrollAmount((string) ($hang['name'] ?? ''));
+        $shu = \ItemUsePatch::coupleScrollAmount((string) ($hang['name'] ?? ''));
         if ($shu <= 0) {
             return null;
         }
@@ -877,7 +877,7 @@ trait BagDongzuo
         if (!class_exists('CouplePrestige', false)) {
             class_exists('CouplePrestige');
         }
-        if (!class_exists('CouplePrestige', false) || !CouplePrestige::add($playerId, $shu)) {
+        if (!class_exists('CouplePrestige', false) || !\CouplePrestige::add($playerId, $shu)) {
             $this->faWu($playerId, (int) $hang['item_id'], '1', 'use_refund');
 
             return new UseJieguo('发放夫妻声望失败，请稍后再试！<br/>');
