@@ -82,6 +82,15 @@ if ($__d && class_exists('SchoolBook', false) && SchoolBook::specOf($__d)) {
     $__d['usable'] = 1;
     $__d['consume_on_use'] = 1;
 }
+if ($__d && class_exists('ItemUsePatch', false)) {
+    $__pill = ItemUsePatch::pillStats(isset($__d['name']) ? $__d['name'] : '');
+    if ($__pill) {
+        $__d['effect_type'] = 'stat_bonus';
+        $__d['usable'] = 1;
+        $__d['consume_on_use'] = 1;
+        $__d['use_effect'] = json_encode($__pill);
+    }
+}
 $__capName = ($__d && isset($__d['name'])) ? (string)$__d['name'] : '';
 if ($__capName !== '' && (strpos($__capName, '天道飞升丹') !== false || strpos($__capName, '渡厄丹') !== false)) {
     $__d['effect_type'] = 'level_cap';

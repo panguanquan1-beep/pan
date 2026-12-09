@@ -264,8 +264,15 @@ trait BagDongzuo
         if ($shu !== null) {
             return $shu;
         }
+        $dan = $this->yongDan($playerId, $hang, $category);
+        if ($dan !== null) {
+            return $dan;
+        }
         if ((int) $hang['category_id'] === 1) {
-            return (new \Hxxy\Module\Equip\EquipmentService($this))->chuanZaiSuo($playerId, (int) $hang['id'])->chengYong($category);
+            $chuan = (new \Hxxy\Module\Equip\EquipmentService($this))->chuanZaiSuo($playerId, (int) $hang['id']);
+            if ($chuan->ma !== 'fei' && $chuan->ma !== 'que') {
+                return $chuan->chengYong($category);
+            }
         }
         if ((int) $hang['punch_holes'] > 0) {
             return new UseJieguo($this->mingHtml($hang) . '不能直接使用<br/>', 701, 5);
@@ -716,6 +723,54 @@ trait BagDongzuo
         $this->jiCi($playerId, $hang, $eff);
 
         return new UseJieguo('使用成功！战斗时每回合自动回复hp' . $xue . '点，剩余' . $sheng . '次<br/>', 701, $category);
+    }
+
+    /**
+     * 冰火雷神丹、至尊灵丹在背包里直接加永久属性。
+     *
+     * @param array<string,mixed> $hang
+     */
+    private function yongDan(int $playerId, array $hang, int $category): ?UseJieguo
+    {
+        if (!class_exists('ItemUsePatch', false)) {
+            class_exists('ItemUsePatch');
+        }
+        if (!class_exists('ItemUsePatch', false)) {
+            return null;
+        }
+        $jia = ItemUsePatch::pillStats((string) ($hang['name'] ?? ''));
+        if ($jia === []) {
+            return null;
+        }
+        if ((int) $hang['locked'] === 1) {
+            return new UseJieguo('物品已上锁，请先解锁！<br/>', 701, $category);
+        }
+        $xian = $this->xianci($playerId, $hang, []);
+        if ($xian !== '') {
+            return new UseJieguo(htmlspecialchars($xian, ENT_QUOTES, 'UTF-8') . '<br/>', 701, $category);
+        }
+        $this->youxi->beginTransaction();
+        try {
+            if ($this->kou($playerId, (int) $hang['id'], '1', 'use:stat_bonus') === false) {
+                $this->youxi->rollBack();
+
+                return new UseJieguo('你没有' . $this->mingHtml($hang) . '！<br/>', 701, $category);
+            }
+            $wen = $this->jiaShuXing($playerId, $jia);
+            $hang['effect_type'] = 'stat_bonus';
+            $this->jiCi($playerId, $hang, []);
+            $this->youxi->commit();
+        } catch (Throwable $e) {
+            if ($this->youxi->inTransaction()) {
+                $this->youxi->rollBack();
+            }
+
+            return new UseJieguo('使用失败，请稍后再试！<br/>', 701, $category);
+        }
+        $this->qingZhuangtai($playerId);
+        $ti = $wen === [] ? '' : implode(' ', $wen);
+
+        return new UseJieguo('使用成功！永久提升' . $ti . '<br/>', 701, $category);
     }
 
     /**

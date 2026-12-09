@@ -41,6 +41,8 @@ final readonly class EquipJieguo
  */
 final class EquipmentService
 {
+    private ?bool $youCao = null;
+
     public function __construct(private readonly BagService $bao)
     {
     }
@@ -57,6 +59,10 @@ final class EquipmentService
     public function ruKou(int $playerId, int $rowId): ?EquipJieguo
     {
         if (!IdService::isValidPlayerId($playerId) || $rowId <= 0) {
+            return null;
+        }
+        $kan = $this->kanHang($playerId, $rowId);
+        if ($kan === null || !$this->keChuan($kan)) {
             return null;
         }
         if (!$this->bao->suoWan($playerId)) {
@@ -156,13 +162,7 @@ final class EquipmentService
         if ($xin === null) {
             return new EquipJieguo(false, 'que', '');
         }
-        if (!class_exists('SchoolBook', false)) {
-            class_exists('SchoolBook');
-        }
-        if (class_exists('SchoolBook', false) && SchoolBook::specByName((string) ($xin['name'] ?? '')) !== null) {
-            return new EquipJieguo(false, 'fei', '');
-        }
-        if ((int) $xin['category_id'] !== 1) {
+        if (!$this->keChuan($xin)) {
             return new EquipJieguo(false, 'fei', '');
         }
         if ((int) $xin['slot_id'] <= 0) {
@@ -200,15 +200,19 @@ final class EquipmentService
             $db->prepare('DELETE FROM player_equip WHERE player_id = ? AND slot_id = ?')->execute([$playerId, $cao]);
         }
         $bang = ((int) $xin['bind_type'] & 2) ? 1 : (int) $xin['bound'];
-        $geng = $db->prepare("UPDATE player_item SET location = 'equip', bound = ?, holes = max_holes WHERE id = ? AND player_id = ? AND location = 'bag'");
+        $geng = $db->prepare("UPDATE player_item SET location = 'equip', bound = ?, holes = IFNULL(max_holes, holes) WHERE id = ? AND player_id = ? AND location = 'bag'");
         $geng->execute([$bang, (int) $xin['id'], $playerId]);
-        if ($geng->rowCount() !== 1) {
+        if ($this->duanWei($db, $playerId, (int) $xin['id']) !== 'equip') {
             return new EquipJieguo(false, 'bai', '穿戴失败！<br/>');
         }
         if ($jiuId !== (int) $xin['id']) {
             $db->prepare('INSERT INTO player_equip (player_id, slot_id, player_item_id) VALUES (?, ?, ?)')->execute([$playerId, $cao, (int) $xin['id']]);
         }
-        $this->jiLu($db, $playerId, (int) $xin['item_id'], (int) $xin['id'], 'equip', 'equip');
+        try {
+            $this->jiLu($db, $playerId, (int) $xin['item_id'], (int) $xin['id'], 'equip', 'equip');
+        } catch (Throwable $e) {
+            error_log('equip log: ' . $e->getMessage());
+        }
         $html = '你装备了' . $this->ming($xin) . '<br/>';
         if ($gems !== []) {
             $html .= '换下来的宝石已放回背包。<br/>';
@@ -304,14 +308,38 @@ final class EquipmentService
         return null;
     }
 
+    /** 不锁行，只用来判断这次该穿还是该用。 */
+    private function kanHang(int $playerId, int $rowId): ?array
+    {
+        try {
+            return $this->duHang($this->bao->lianJie(), $playerId, $rowId, false);
+        } catch (Throwable $e) {
+            error_log('equip peek: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
     /** @return array<string,mixed>|null */
     private function suoHang(PDO $db, int $playerId, int $rowId): ?array
     {
+        try {
+            return $this->duHang($db, $playerId, $rowId, true);
+        } catch (Throwable $e) {
+            error_log('equip lock row: ' . $e->getMessage());
+
+            return $this->duHang($db, $playerId, $rowId, false);
+        }
+    }
+
+    /** @return array<string,mixed>|null */
+    private function duHang(PDO $db, int $playerId, int $rowId, bool $suo): ?array
+    {
+        $wei = $suo ? ' FOR UPDATE' : '';
         $cha = $db->prepare(
             'SELECT id, item_id, location, qty, bound, enhance_lv
              FROM player_item
-             WHERE id = ? AND player_id = ?
-             FOR UPDATE'
+             WHERE id = ? AND player_id = ?' . $wei
         );
         $cha->execute([$rowId, $playerId]);
         $hang = $cha->fetch();
@@ -319,8 +347,11 @@ final class EquipmentService
             return null;
         }
         $ding = $db->prepare(
-            'SELECT name, color, category_id, slot_id, level_req, bind_type, weight
-             FROM item_def WHERE id = ?'
+            'SELECT d.name, d.color, d.category_id, d.slot_id, d.level_req, d.bind_type, d.weight,
+                    d.usable, d.effect_type, d.type_text, d.description, s.name AS slot_name
+             FROM item_def d
+             LEFT JOIN equip_slot s ON s.id = d.slot_id
+             WHERE d.id = ?'
         );
         $ding->execute([(int) $hang['item_id']]);
         $def = $ding->fetch();
@@ -329,6 +360,91 @@ final class EquipmentService
         }
 
         return array_merge($hang, $def);
+    }
+
+    /** 装备栏里有没有登记过部位。没有这张表时，仍按物品自己的部位号穿。 */
+    private function biaoYouCao(): bool
+    {
+        if ($this->youCao !== null) {
+            return $this->youCao;
+        }
+        try {
+            $n = $this->bao->lianJie()->query('SELECT id FROM equip_slot LIMIT 1')->fetchColumn();
+            $this->youCao = $n !== false && $n !== null;
+        } catch (Throwable) {
+            $this->youCao = false;
+        }
+
+        return $this->youCao;
+    }
+
+    /** 分类是装备、部位在装备栏里，并且不是丹药卷轴这类拿来用的物品。 */
+    private function keChuan(array $xin): bool
+    {
+        if ((int) ($xin['category_id'] ?? 0) !== 1) {
+            return false;
+        }
+        if ((int) ($xin['slot_id'] ?? 0) <= 0) {
+            return false;
+        }
+        if (trim((string) ($xin['slot_name'] ?? '')) === '' && $this->biaoYouCao()) {
+            return false;
+        }
+        if ($this->shiYongPin($xin)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /** @param array<string,mixed> $xin */
+    private function shiYongPin(array $xin): bool
+    {
+        $type = (string) ($xin['type_text'] ?? '');
+        if (in_array($type, ['消耗品', '丹药', '书籍', '书卷', '任务物品', '任务', '宝箱', '材料', '商城', '农场'], true)) {
+            return true;
+        }
+        if (trim((string) ($xin['effect_type'] ?? '')) !== '') {
+            return true;
+        }
+        $name = (string) ($xin['name'] ?? '');
+        try {
+            if (!class_exists('ItemUsePatch', false)) {
+                class_exists('ItemUsePatch');
+            }
+            if (class_exists('ItemUsePatch', false)) {
+                if (ItemUsePatch::pillStats($name) !== []) {
+                    return true;
+                }
+                if (ItemUsePatch::coupleScrollAmount($name) > 0) {
+                    return true;
+                }
+            }
+            if (!class_exists('SchoolBook', false)) {
+                class_exists('SchoolBook');
+            }
+            if (class_exists('SchoolBook', false) && SchoolBook::specByName($name) !== null) {
+                return true;
+            }
+        } catch (Throwable) {
+        }
+        foreach (['银两', '宝箱', '礼包', '礼盒', '卷轴', '声望卷', '神丹', '元丹', '灵丹', '仙丹'] as $ci) {
+            if ($name !== '' && str_contains($name, $ci)) {
+                return true;
+            }
+        }
+        $desc = (string) ($xin['description'] ?? '');
+
+        return (int) ($xin['usable'] ?? 0) === 1 && $desc !== '' && str_contains($desc, '使用');
+    }
+
+    private function duanWei(PDO $db, int $playerId, int $rowId): string
+    {
+        $cha = $db->prepare('SELECT location FROM player_item WHERE id = ? AND player_id = ?');
+        $cha->execute([$rowId, $playerId]);
+        $wei = $cha->fetchColumn();
+
+        return is_string($wei) ? $wei : '';
     }
 
     private function suoCao(PDO $db, int $playerId, int $slot): int

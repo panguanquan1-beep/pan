@@ -15,6 +15,90 @@ class ItemUsePatch
         self::ruyi($db);
         self::fuhao($db);
         self::coupleScroll($db);
+        self::pills($db);
+    }
+
+    /**
+     * 冰火雷神丹、至尊灵丹/至尊仙丹的永久属性。认不出来返回空数组。
+     * 普通神丹 +2，高级 +10，超级 +20。元丹 +1。至尊丹对应几率 +1。
+     * @return array<string,int>
+     */
+    public static function pillStats($name)
+    {
+        $s = preg_replace('/[〖〗【】\[\]『』\s]/u', '', (string)$name);
+        if (!is_string($s) || $s === '') return array();
+        $s = str_replace(array('（', '）', '(', ')'), '', $s);
+        if (strpos($s, '宝箱') !== false || strpos($s, '礼包') !== false || strpos($s, '礼盒') !== false) return array();
+        if (strpos($s, '至尊灵丹') !== false || strpos($s, '至尊仙丹') !== false) {
+            if (strpos($s, '暴击') !== false) return array('crit_rate' => 1);
+            if (strpos($s, '闪避') !== false) return array('dodge_rate' => 1);
+            if (strpos($s, '命中') !== false) return array('hit_rate' => 1);
+            if (strpos($s, '抗暴') !== false || strpos($s, '抗爆') !== false) return array('crit_resist' => 1);
+            return array();
+        }
+        $elem = '';
+        $yuan = false;
+        if (strpos($s, '冰神丹') !== false) $elem = 'ice';
+        elseif (strpos($s, '火神丹') !== false) $elem = 'fire';
+        elseif (strpos($s, '雷神丹') !== false) $elem = 'thunder';
+        elseif (strpos($s, '冰元丹') !== false) { $elem = 'ice'; $yuan = true; }
+        elseif (strpos($s, '火元丹') !== false) { $elem = 'fire'; $yuan = true; }
+        elseif (strpos($s, '雷元丹') !== false) { $elem = 'thunder'; $yuan = true; }
+        if ($elem === '') return array();
+        $gong = strpos($s, '攻') !== false;
+        $fang = strpos($s, '防') !== false;
+        if (!$gong && !$fang) return array();
+        $n = 2;
+        if ($yuan) $n = 1;
+        elseif (strpos($s, '超级') !== false) $n = 20;
+        elseif (strpos($s, '高级') !== false) $n = 10;
+        $out = array();
+        if ($gong) $out['atk_' . $elem] = $n;
+        if ($fang) $out['def_' . $elem] = $n;
+        return $out;
+    }
+
+    /** 线上这些丹效果是空的，点使用会失败。按名字补上永久属性。 */
+    private static function pills($db)
+    {
+        $cols = self::cols($db);
+        foreach (array('effect_type', 'use_effect', 'usable', 'consume_on_use') as $c) {
+            if (empty($cols[$c])) return;
+        }
+        $res = @$db->query("SELECT id, name FROM item_def WHERE name LIKE '%神丹%' OR name LIKE '%元丹%' OR name LIKE '%至尊灵丹%' OR name LIKE '%至尊仙丹%'");
+        if (!$res) return;
+        $plan = array();
+        while ($row = $res->fetch_assoc()) {
+            $stats = self::pillStats($row['name']);
+            if (!$stats) continue;
+            $plan[] = array((int)$row['id'], $stats);
+        }
+        if (!$plan) return;
+        usort($plan, function ($a, $b) { return $a[0] - $b[0]; });
+        $sig = array();
+        foreach ($plan as $one) $sig[$one[0]] = json_encode($one[1]);
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (!class_exists('PatchFlag', false)) return;
+        $flag = PatchFlag::key('pill1_', $sig);
+        if (PatchFlag::has($db, $flag)) return;
+        $hasBatch = !empty($cols['batch_use']);
+        $sql = 'UPDATE item_def SET usable=1, consume_on_use=1, effect_type=?, use_effect=?';
+        if ($hasBatch) $sql .= ', batch_use=1';
+        $sql .= ' WHERE id=?';
+        $st = @$db->prepare($sql);
+        if (!$st) return;
+        $type = 'stat_bonus';
+        $json = '';
+        $id = 0;
+        $st->bind_param('ssi', $type, $json, $id);
+        foreach ($plan as $one) {
+            $json = json_encode($one[1]);
+            $id = (int)$one[0];
+            if (!$st->execute()) { $st->close(); return; }
+        }
+        $st->close();
+        if (class_exists('ItemDb', false) && method_exists('ItemDb', 'clearDef')) ItemDb::clearDef();
+        PatchFlag::set($db, $flag);
     }
 
     /**
