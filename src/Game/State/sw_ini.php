@@ -130,5 +130,40 @@ if ($__needFill) {
 }
 unset($__swHave, $__needFill, $__i);
 
+// 副本声望写在 xy_player_sw。页面以前只读 sw.ini，领奖文案有加声望，这里仍是 0。
+// 库里的数比页面高时，把页面补上。页面已经更高的（例如旧档傲来国）不往下改。
+if (class_exists('ItemDb', false) || class_exists('ItemDb')) {
+    class_exists('ItemDb');
+}
+if (class_exists('ItemDb', false) && method_exists('ItemDb', 'conn')) {
+    $__db = ItemDb::conn();
+    $__pid = (int)$wjid;
+    $__st = $__db ? $__db->prepare('SELECT swid, swzz FROM xy_player_sw WHERE wjid=?') : false;
+    if ($__st) {
+        $__st->bind_param('i', $__pid);
+        $__st->execute();
+        $__rs = $__st->get_result();
+        $__now = $iniFile->getCategory('声望值');
+        if (!is_array($__now)) $__now = array();
+        if ($__rs) {
+            while ($__row = $__rs->fetch_assoc()) {
+                $swid = (int)$__row['swid'];
+                $swmz = '';
+                include("./Item/swxx.php");
+                if ($swmz === '' || $swmz === null) continue;
+                $__sqlv = (int)$__row['swzz'];
+                $__have = isset($__now[$swmz]) ? (int)$__now[$swmz] : 0;
+                if ($__sqlv > $__have) {
+                    $iniFile->updItem('声望值', array($swmz => $__sqlv));
+                    $__now[$swmz] = $__sqlv;
+                }
+            }
+        }
+        $__st->close();
+        unset($__rs, $__row, $__now, $__sqlv, $__have, $swmz);
+    }
+    unset($__db, $__pid, $__st);
+}
+
 
 ?>

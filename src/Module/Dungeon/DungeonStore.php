@@ -906,7 +906,8 @@ final class DungeonStore
         }
         if (!empty($row['reward_prestige']) && is_array($row['reward_prestige'])) {
             $pr = $row['reward_prestige'];
-            if (!$this->jiaSheng($playerId, (int) $pr[0], (int) $pr[1])) {
+            $shengMing = isset($pr[2]) ? (string) $pr[2] : '';
+            if (!$this->jiaSheng($playerId, (int) $pr[0], (int) $pr[1], $shengMing)) {
                 return $this->cuo('error', ['声望没有加上，奖励没有发放。']);
             }
         }
@@ -929,7 +930,7 @@ final class DungeonStore
         $this->xie($playerId, 'fuli_pts', (string) ((int) $this->zhi($playerId, 'fuli_pts') + $n));
     }
 
-    private function jiaSheng(int $playerId, int $swid, int $delta): bool
+    private function jiaSheng(int $playerId, int $swid, int $delta, string $name = ''): bool
     {
         if ($delta === 0) {
             return true;
@@ -942,8 +943,46 @@ final class DungeonStore
             $db->prepare('INSERT INTO xy_player_sw (swid, swzz, wjid) VALUES (?, 0, ?)')->execute([$swid, $playerId]);
         }
         $db->prepare('UPDATE xy_player_sw SET swzz = swzz + ? WHERE swid = ? AND wjid = ?')->execute([$delta, $swid, $playerId]);
+        $du = $db->prepare('SELECT swzz FROM xy_player_sw WHERE swid = ? AND wjid = ?');
+        $du->execute([$swid, $playerId]);
+        $now = $du->fetchColumn();
+        $this->xieShengYe($playerId, $name, $delta, $now === false ? 0 : (int) $now);
 
         return true;
+    }
+
+    /** 声望页读 sw.ini。领奖只写 xy_player_sw 时，页面一直是 0。 */
+    private function xieShengYe(int $playerId, string $name, int $delta, int $sqlNow): void
+    {
+        if ($name === '') {
+            return;
+        }
+        class_exists('DbIniStore');
+        $file = 'ache/' . $playerId . '/sw.ini';
+        if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) {
+            return;
+        }
+        if (!class_exists('iniFile', false)) {
+            $p = dirname(__DIR__, 2) . '/Game/Runtime/iniclass.php';
+            if (is_file($p)) {
+                require_once $p;
+            }
+        }
+        if (!class_exists('iniFile', false)) {
+            return;
+        }
+        $f = new \iniFile($file);
+        $old = $f->getItem('声望值', $name);
+        $old = ($old === null || $old === '') ? 0 : (int) $old;
+        $show = $sqlNow;
+        $raised = $old + $delta;
+        if ($raised > $show) {
+            $show = $raised;
+        }
+        if ($show === $old) {
+            return;
+        }
+        $f->updItem('声望值', [$name => $show]);
     }
 
     private function faMing(int $playerId, string $ming, int $shu): DungeonJieguo

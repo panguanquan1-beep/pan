@@ -71,7 +71,17 @@ class MapStore
         $db = ItemDb::conn();
         $st = $db->prepare("SELECT name,descr,monster_inc,include_before,body FROM map_loc WHERE dtx=? AND dty=?");
         $st->bind_param('ii', $dtx, $dty); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
-        if (!$r) return self::$cache[$k] = null;
+        // 演武斗法图、四圣试真心等整图由代码生成，map_loc 没有行。
+        // 这里若直接返回 null，后面的首领挂载走不到，场景上就没有任务怪。
+        if (!$r) {
+            class_exists('FubenAlignNeed');
+            if (!class_exists('FubenAlignNeed', false) || !FubenAlignNeed::hasVirtualZone($dtx)) {
+                return self::$cache[$k] = null;
+            }
+            $loc = array('name' => '', 'exits' => array());
+            $npcs = array();
+            $r = null;
+        } else {
         $loc = array('name' => $r['name'], 'exits' => array());
         // 冰晶塔 dty=15：原版 bjt.php 明确显示为「黑暗角落」，数据库转换时误写成「塔沿」。
         // 仅修正这一处地点标题，不改地图出口、正文或任何副本数据。
@@ -97,6 +107,7 @@ class MapStore
         $st->bind_param('ii', $dtx, $dty); $st->execute(); $res = $st->get_result(); $npcs = array();
         while ($n = $res->fetch_assoc()) $npcs[] = array('id' => (int)$n['legacy_id'], 'name' => $n['name'], 'cmd' => (int)$n['page'], 'color' => $n['color'], 'pos' => $n['pos'], 'promo_icon' => isset($n['promo_icon']) ? $n['promo_icon'] : '');
         $st->close();
+        }
 
         // 084：姻缘考验房【拾得】【寒山】当天被打死后从地图消失，次日 00:00:00 自动刷新出现
         if ($npcs) {

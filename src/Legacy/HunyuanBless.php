@@ -215,12 +215,13 @@ class HunyuanBless
             $st->close();
             if (!$ok) return false;
         }
-        self::syncPrestigeIni($pid, $name);
+        self::syncPrestigeIni($pid, $swid, $name, $delta);
         return true;
     }
 
-    private static function syncPrestigeIni($pid, $name)
+    private static function syncPrestigeIni($pid, $swid, $name, $delta)
     {
+        if ($name === '' || $name === null) return;
         class_exists('DbIniStore');
         $file = 'ache/' . (int)$pid . '/sw.ini';
         if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) return;
@@ -229,11 +230,15 @@ class HunyuanBless
             if (is_file($p)) require_once $p;
         }
         if (!class_exists('iniFile', false)) return;
-        $shop = null;
-        // 用当前值回写对应声望名
         $f = new iniFile($file);
-        // 不知道 swid 时按传入的名字写
-        // 调用方会再给当前值
+        $old = $f->getItem('声望值', $name);
+        $old = ($old === null || $old === '') ? 0 : (int)$old;
+        $now = self::prestigeGet($pid, $swid);
+        $show = $now;
+        $raised = $old + (int)$delta;
+        if ($raised > $show) $show = $raised;
+        if ($show === $old) return;
+        self::writePrestigeIni($pid, $name, $show);
     }
 
     private static function writePrestigeIni($pid, $name, $value)

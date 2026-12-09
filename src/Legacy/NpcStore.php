@@ -24,6 +24,7 @@ class NpcStore
         $st = self::ku()->prepare("SELECT * FROM monster_def WHERE id=?"); $id = (int)$id;
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
         $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
+        if ($row === null) $row = self::dungeonStandin($id);
         $row = self::storyMonster($id, $row);
         $row = self::paintEarly($id, $row);
         if ($id === self::CARGO_CHEST) {
@@ -300,6 +301,54 @@ class NpcStore
             $st->bind_param('issis', $id, $n, $ds, $ca, $ti); $st->execute();
         }
         $st->close(); $db->commit(); self::$c = array();
+    }
+
+    /**
+     * 演武斗法图、四圣试真心的任务怪不在怪物表里。
+     * 点下去会提示没有这个编号，场景上也不当成可打的怪。
+     * 数值沿用已经在表里的副本首领，只换名字。
+     */
+    private static function dungeonStandin($id)
+    {
+        $id = (int)$id;
+        $names = array(
+            90207 => '【羊力国师】',
+            90208 => '【鹿力国师】',
+            90209 => '【虎力国师】',
+            90210 => '挑战【大小姐-真真】',
+            90211 => '挑战【二小姐-爱爱】',
+            90212 => '挑战【三小姐--怜怜】',
+            90213 => '【黎山老母--化身】',
+        );
+        if (!isset($names[$id])) return null;
+        $tpl = null;
+        foreach (array(90173, 90172, 90218, 90206, 90203, 90135) as $tid) {
+            $st = self::ku()->prepare('SELECT * FROM monster_def WHERE id=?');
+            if (!$st) continue;
+            $st->bind_param('i', $tid);
+            $st->execute();
+            $r = $st->get_result()->fetch_assoc();
+            $st->close();
+            if ($r) {
+                $tpl = self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS));
+                break;
+            }
+        }
+        if (!is_array($tpl)) {
+            $tpl = array(
+                'lv' => 160,
+                'hp' => 8000000, 'maxhp' => 8000000,
+                'mp' => 200000, 'maxmp' => 200000,
+                'atk' => 12000, 'matk' => 12000,
+                'def' => 6000, 'mdef' => 6000,
+                'ice_atk' => 0, 'fire_atk' => 0, 'thunder_atk' => 0,
+                'ice_def' => 0, 'fire_def' => 0, 'thunder_def' => 0,
+                'talk' => '', 'exp' => 0,
+                'self_heal' => 0, 'ind_atk' => 0, 'ind_def' => 0,
+            );
+        }
+        $tpl['name'] = $names[$id];
+        return $tpl;
     }
 
     private static function ku()
