@@ -62,6 +62,12 @@ class ItemDb
                 require_once __DIR__ . '/ItemUsePatch.php';
             }
             ItemUsePatch::ensure(self::$db);
+            if (!class_exists('SchoolBook', false)) {
+                class_exists('SchoolBook');
+            }
+            if (class_exists('SchoolBook', false)) {
+                SchoolBook::ensureItems(self::$db);
+            }
         }
         return self::$db;
     }

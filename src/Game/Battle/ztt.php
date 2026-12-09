@@ -366,9 +366,15 @@ if (!class_exists('CountrySystem', false)) {
     class_exists('CountrySystem');
 }
 CountrySystem::applyToStats($wjxx1, (int)$wjid);
+if (!class_exists('SchoolBook', false)) {
+    class_exists('SchoolBook');
+}
+if (class_exists('SchoolBook', false)) {
+    SchoolBook::applyToStats($wjxx1, (int)$wjid);
+}
 $GLOBALS['__ztt_item_ext'] = true;
 if (isset($iniFile) && is_object($iniFile)) {
-    foreach (array('等级','吸血','暴击','暴击伤害','命中','抗暴','闪避','独立攻击','独立防御','重伤') as $__extKey) {
+    foreach (array('等级','吸血','暴击','暴击伤害','命中','抗暴','闪避','独立攻击','独立防御','重伤','攻击','max攻击','防御','max防御','魔攻','max魔攻') as $__extKey) {
         if (isset($wjxx1[$__extKey])) {
             $iniFile->updItem('玩家信息', array($__extKey => $wjxx1[$__extKey]));
         }

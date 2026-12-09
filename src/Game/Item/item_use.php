@@ -52,6 +52,12 @@ if (!class_exists('PlayerBless', false)) {
 }
 }
 PlayerBless::ensureItems();
+if (!class_exists('SchoolBook', false)) {
+    class_exists('SchoolBook');
+}
+if (class_exists('SchoolBook', false)) {
+    SchoolBook::ensureItems();
+}
 class_exists('EmsyAbyss');
 if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'ensureLingshiPacks')) {
     EmsyAbyss::ensureLingshiPacks();
@@ -59,6 +65,11 @@ if (class_exists('EmsyAbyss', false) && method_exists('EmsyAbyss', 'ensureLingsh
 $__d = ItemDb::def($r['item_id']);
 if ($__d && PlayerBless::isBlessItemDef($__d) && (empty($__d['effect_type']) || $__d['effect_type'] === '')) {
     $__d['effect_type'] = 'player_bless';
+    $__d['usable'] = 1;
+    $__d['consume_on_use'] = 1;
+}
+if ($__d && class_exists('SchoolBook', false) && SchoolBook::specOf($__d)) {
+    $__d['effect_type'] = 'school_book';
     $__d['usable'] = 1;
     $__d['consume_on_use'] = 1;
 }
@@ -179,6 +190,8 @@ if (!$__d['usable'] || $__d['effect_type'] === '') {
     echo "你没有罪恶值，无需使用！<br/>";
 } elseif ($__d['effect_type'] === 'level_cap' && ($__capDeny = PlayerDb::levelCapPillDeny($wjid, (int)$__d['effect_x'])) !== '') {
     echo iv_h($__capDeny) . "<br/>";
+} elseif ($__d['effect_type'] === 'school_book' && ($__sbDeny = SchoolBook::usePrecheck($wjid, $__d)) !== '') {
+    echo iv_h($__sbDeny) . "<br/>";
 } elseif ($__d['effect_type'] === 'gift' && $__pickPool && $__pickId <= 0) {
     echo "请选择要召唤的物品：<br/>";
     foreach ($__pickPool as $__pid) {
@@ -650,6 +663,18 @@ if (!empty($__eff['daily_amount'])) {
             break;
         case 'pet_egg':
             echo "孵化没有完成，蛋会退回。<br/>";
+            break;
+        case 'school_book':
+            $__sbMsg = SchoolBook::apply($wjid, $__d);
+            if ($__sbMsg === '') {
+                echo "学习失败，请稍后再试！<br/>";
+                break;
+            }
+            foreach (explode("\n", $__sbMsg) as $__sbLine) {
+                echo iv_h($__sbLine) . "<br/>";
+            }
+            if (function_exists('iv_refresh_stats')) iv_refresh_stats($wjid);
+            $itemUseOk = true;
             break;
         case 'ywdt_bless':
             class_exists('FubenAlign');
