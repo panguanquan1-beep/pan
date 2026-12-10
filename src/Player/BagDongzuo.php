@@ -832,7 +832,7 @@ trait BagDongzuo
             return $sheng;
         }
         if (class_exists('Zhuanzhi109')) {
-            $zz109 = Zhuanzhi109::onUse($playerId, (string) ($hang['name'] ?? ''), (int) ($hang['item_id'] ?? 0));
+            $zz109 = \Zhuanzhi109::onUse($playerId, (string) ($hang['name'] ?? ''), (int) ($hang['item_id'] ?? 0));
             if ($zz109 !== null) {
                 return new UseJieguo($zz109);
             }
