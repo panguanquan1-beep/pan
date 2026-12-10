@@ -197,7 +197,7 @@ class TiangongReward
     public static function renderJulingStar($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
         TiangongItems::ensure();
-        echo '<font color=black>这里可以将仙魂套装升级为巨灵套装！</font><br/>';
+        echo '<font color=black>这里可以将仙魂套装升级为小巨灵套装！</font><br/>';
         echo '<font color=black>(升级后85级可装备)</font><br/>';
         foreach (self::julingFromTo() as $i => $row) {
             $lab = $row['from'] . '升级为' . $row['to'] . self::julingCostText();
@@ -572,11 +572,11 @@ class TiangongReward
         $markName = $markPick[1];
         $stoneName = self::julingStoneName();
         $stoneId = self::resolveItemId($stoneName);
-        if ($fromId <= 0 || $toId <= 0 || $markId <= 0 || $stoneId <= 0) {
+        if ($toId <= 0) {
+            $fail['msg'] = '本服还没有装备「' . $row['to'] . '」。';
             return $fail;
         }
-        if (self::qtyCmp(self::bagQty($pid, $fromId), 1) < 0) {
-            $fail['msg'] = $row['from'] . '不足';
+        if ($fromId <= 0 || $markId <= 0 || $stoneId <= 0) {
             return $fail;
         }
         if (self::qtyCmp(self::bagQty($pid, $markId), 1) < 0) {
@@ -587,33 +587,53 @@ class TiangongReward
             $fail['msg'] = $stoneName . '不足';
             return $fail;
         }
-        $snapFrom = self::bagQty($pid, $fromId);
-        $snapMark = self::bagQty($pid, $markId);
-        $snapStone = self::bagQty($pid, $stoneId);
-        if (!self::bagConsume($pid, $fromId, 1, 'tg', 'juling')) {
-            return $fail;
+        // 测试钩子没有装备行，仍按数量扣加。正式环境改原来那一件，失败不删装备。
+        if (is_array(self::$testInv)) {
+            if (self::qtyCmp(self::bagQty($pid, $fromId), 1) < 0) {
+                $fail['msg'] = $row['from'] . '不足';
+                return $fail;
+            }
+            if (!self::bagConsume($pid, $fromId, 1, 'tg', 'juling')
+                || !self::bagConsume($pid, $markId, 1, 'tg', 'juling')
+                || !self::bagConsume($pid, $stoneId, 88, 'tg', 'juling')
+                || !self::bagGive($pid, $toId, 1, 'tg', 'juling')) {
+                return $fail;
+            }
+        } else {
+            $piece = self::julingPiece($pid, $row['from']);
+            if (!$piece) {
+                $fail['msg'] = $row['from'] . '不足';
+                return $fail;
+            }
+            $equipId = self::julingEquipId($row['to']);
+            if ($equipId > 0) $toId = $equipId;
+            $toLv = self::julingEquipLevel($toId);
+            if ($toLv <= 0) {
+                $fail['msg'] = '本服还没有装备「' . $row['to'] . '」。';
+                return $fail;
+            }
+            $oldId = (int)$piece['item_id'];
+            $oldLv = (int)$piece['item_level'];
+            $rowId = (int)$piece['id'];
+            if (!self::julingSwitch($rowId, $pid, $oldId, $toId, $toLv)) {
+                $fail['msg'] = '升级失败，装备还在。';
+                return $fail;
+            }
+            if (!self::bagConsume($pid, $markId, 1, 'tg', 'juling')) {
+                self::julingSwitch($rowId, $pid, $toId, $oldId, $oldLv);
+                $fail['msg'] = self::julingMarkName() . '不足';
+                return $fail;
+            }
+            if (!self::bagConsume($pid, $stoneId, 88, 'tg', 'juling')) {
+                self::bagGive($pid, $markId, 1, 'tg', 'juling-rollback');
+                self::julingSwitch($rowId, $pid, $toId, $oldId, $oldLv);
+                $fail['msg'] = $stoneName . '不足';
+                return $fail;
+            }
         }
-        if (!self::bagConsume($pid, $markId, 1, 'tg', 'juling')) {
-            self::bagGive($pid, $fromId, 1, 'tg', 'juling-rollback');
-            return $fail;
-        }
-        if (!self::bagConsume($pid, $stoneId, 88, 'tg', 'juling')) {
-            self::bagGive($pid, $fromId, 1, 'tg', 'juling-rollback');
-            self::bagGive($pid, $markId, 1, 'tg', 'juling-rollback');
-            return $fail;
-        }
-        if (!self::bagGive($pid, $toId, 1, 'tg', 'juling')) {
-            self::bagGive($pid, $fromId, 1, 'tg', 'juling-rollback');
-            self::bagGive($pid, $markId, 1, 'tg', 'juling-rollback');
-            self::bagGive($pid, $stoneId, 88, 'tg', 'juling-rollback');
-            $fail['msg'] = '您的条件不符合！';
-            return $fail;
-        }
-        // silence unused snaps (kept for readability / future assert)
-        unset($snapFrom, $snapMark, $snapStone);
         return array(
             'ok' => 1,
-            'msg' => '得到' . $row['to'] . 'x1',
+            'msg' => '恭喜你！升级' . $row['to'] . '成功',
             'from' => $row['from'],
             'to' => $row['to'],
             'consumed' => array(
@@ -624,6 +644,51 @@ class TiangongReward
         );
     }
 
+    /** 背包里的那件优先，没有再找身上穿的。 */
+    private static function julingPiece($pid, $name)
+    {
+        $sql = 'SELECT pi.id, pi.item_id, pi.item_level FROM player_item pi JOIN item_def d ON d.id=pi.item_id WHERE pi.player_id=? AND pi.location=? AND d.name=? AND pi.qty>0 ORDER BY pi.id LIMIT 1';
+        foreach (array('bag', 'equip') as $loc) {
+            $row = ItemDb::one($sql, 'iss', array((int)$pid, $loc, (string)$name));
+            if ($row) return $row;
+        }
+        return null;
+    }
+
+    /** 同名时取能穿的那一件，不拿材料行。 */
+    private static function julingEquipId($name)
+    {
+        $row = ItemDb::one('SELECT id FROM item_def WHERE name=? AND enabled=1 AND slot_id>0 ORDER BY id ASC LIMIT 1', 's', array((string)$name));
+        return $row ? (int)$row['id'] : 0;
+    }
+
+    /** 目标必须是能穿的装备，不能是同名材料。 */
+    private static function julingEquipLevel($itemId)
+    {
+        $row = ItemDb::one('SELECT level_req, slot_id FROM item_def WHERE id=? AND enabled=1 LIMIT 1', 'i', array((int)$itemId));
+        if (!$row || (int)$row['slot_id'] <= 0) return 0;
+        return (int)$row['level_req'] > 0 ? (int)$row['level_req'] : 85;
+    }
+
+    private static function julingSwitch($rowId, $pid, $fromId, $toId, $toLv)
+    {
+        if (!class_exists('ItemDb', false)) return false;
+        $db = ItemDb::conn();
+        if (!$db) return false;
+        $st = $db->prepare('UPDATE player_item SET item_id=?, item_level=? WHERE id=? AND player_id=? AND item_id=?');
+        if (!$st) return false;
+        $rowId = (int)$rowId;
+        $pid = (int)$pid;
+        $fromId = (int)$fromId;
+        $toId = (int)$toId;
+        $toLv = (int)$toLv;
+        $st->bind_param('iiiii', $toId, $toLv, $rowId, $pid, $fromId);
+        $ok = $st->execute();
+        $n = $st->affected_rows;
+        $st->close();
+        return $ok && $n === 1;
+    }
+
     public static function doJulingStar($idx, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
         if (!is_array(self::$testIds) && class_exists('TiangongItems', false)) {
@@ -631,6 +696,12 @@ class TiangongReward
         }
         $res = self::tryJulingStar($wjid, $idx);
         echo '<font color=black>' . $res['msg'] . '</font><br/>';
+        if (!empty($res['ok']) && !empty($res['consumed'])) {
+            foreach ($res['consumed'] as $name => $qty) {
+                if ($name === $res['from']) continue;
+                echo '<font color=black>失去：' . $name . 'x' . (int)$qty . '</font><br/>';
+            }
+        }
         echo self::link('返回上一级', 'tg_xiaojuling', $wjid, $a1, $cmid, $cdid, $clj, $npc) . '<br/>';
         XianhunUpgrade::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc);
     }
