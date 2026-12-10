@@ -450,6 +450,10 @@ if($ohp<=1){
 
 $wjid=$wjid1;	
 echo "<font color=red>很遗憾！！你被".$nmz."打死掉了</font>"."<br>";
+if (class_exists('Zhuanzhi109')) {
+    $__zzTax = Zhuanzhi109::deathTax(isset($wjid) ? $wjid : 0);
+    if ($__zzTax !== '') echo $__zzTax;
+}
 //死亡
 include("./State/pksw_ini.php");
 

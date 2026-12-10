@@ -34,22 +34,27 @@ final class Gate
         1 => [
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '参将'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '小将军'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 3, 'cw' => '散仙'],
         ],
         2 => [
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '提督'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '小龙神'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 3, 'cw' => '散仙'],
         ],
         3 => [
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '玉女'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '仙女'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 3, 'cw' => '散仙'],
         ],
         4 => [
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '小天师'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '真人'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 3, 'cw' => '散仙'],
         ],
         5 => [
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 1, 'cw' => '行者'],
             ['min' => 1, 'max' => 9999, 'zhuanzhi' => 2, 'cw' => '尊者'],
+            ['min' => 1, 'max' => 9999, 'zhuanzhi' => 3, 'cw' => '散仙'],
         ],
     ];
 

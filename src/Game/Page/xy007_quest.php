@@ -260,6 +260,7 @@ if (empty($_GET['npcplain']) && (int)$__pos[0] === 1 && ((int)$__pos[1] === 51 |
 }
 // 动态挂上的仙泉/荒野任务 NPC：就算库里暂时没有 npc_def 行，点击编号 1601-1605 本身就是任务里的 NPC id
 if (!$__nid && empty($_GET['npcplain']) && (int)$npcc >= 1601 && (int)$npcc <= 1605) $__nid = (int)$npcc;
+if (!$__nid && empty($_GET['npcplain']) && (int)$npcc >= 91910 && (int)$npcc <= 91982) $__nid = (int)$npcc;
 // 方寸山（dtx 10）上的猎户就是 1265「和猎户说话」。旧点击号 210 / 30440 和格子对不上时也算这个人。
 if (empty($_GET['npcplain']) && (int)$__pos[0] === 10) {
     $__hunterClick = in_array((int)$npcc, array(210, 30440, 1585), true);
@@ -272,11 +273,15 @@ if ($__nid) {
     class_exists('Zhuanzhi79');
     class_exists('Zhuanzhi39');
     $__zz = null;
-    if (!empty($_GET['zz79'])) {
+    class_exists('Zhuanzhi109');
+    if (!empty($_GET['zz109'])) {
+        $__zz = Zhuanzhi109::handleTalk($wjid, $npcc, $__nid);
+    } elseif (!empty($_GET['zz79'])) {
         $__zz = Zhuanzhi79::handleTalk($wjid, $npcc, $__nid);
     } else {
         $__zz = Zhuanzhi79::handleNpc($wjid, $npcc, $__nid);
         if ($__zz === null) $__zz = Zhuanzhi39::handleNpc($wjid, $npcc, $__nid);
+        if ($__zz === null) $__zz = Zhuanzhi109::handleNpc($wjid, $npcc, $__nid);
     }
     if ($__zz === '__ZZ79_GO__') {
         $__qHandled = true;

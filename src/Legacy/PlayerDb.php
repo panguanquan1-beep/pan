@@ -538,7 +538,9 @@ class PlayerDb
         $level = max($dbLevel, $iniLevel);
         $cap = self::levelCap($pid);
         $up = 0;
-        if ($level < $cap) {
+        // 109 转生之后不再自动升级，改在状态或地图上点【升级】。
+        $manual = (int)self::get($pid, 'zhuanzhi', '0') >= 3;
+        if ($level < $cap && !$manual) {
             $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
             if (self::compareDecimalStrings($exp, $need) >= 0) {
                 $exp = self::subtractDecimalStrings($exp, $need);
@@ -555,14 +557,50 @@ class PlayerDb
     }
 
     /**
-     * 转职决定的等级上限：zhuanzhi<2 为 79，zhuanzhi>=2 为 99。
+     * 转生后的手动升级。一次只升 1 级，经验按原来的升级公式扣。
+     * 返回给页面显示的一句话。
+     */
+    public static function manualRankUp($pid)
+    {
+        $pid = (int)$pid;
+        if ((int)self::get($pid, 'zhuanzhi', '0') < 3) return '还没有转生，不能这样升级。<br/>';
+        if (!self::ensureCharRow($pid)) return '角色数据还没准备好。<br/>';
+        $st = self::q(
+            "SELECT z.dj AS dj,z.bbrl,pc.level,pc.exp
+             FROM all_zt z INNER JOIN player_char pc ON pc.player_id=z.wjid
+             WHERE z.wjid=? LIMIT 1",
+            'i', array($pid)
+        );
+        if (!$st) return '暂时读不到等级。<br/>';
+        $row = $st->get_result()->fetch_assoc();
+        $st->close();
+        if (!$row) return '暂时读不到等级。<br/>';
+        $level = max(1, (int)$row['dj'], (int)$row['level']);
+        $bag = (int)$row['bbrl'];
+        $exp = isset($row['exp']) ? (string)$row['exp'] : '0';
+        $cap = self::levelCap($pid);
+        if ($level >= $cap) return '已经到等级上限了。<br/>';
+        $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
+        if (self::compareDecimalStrings($exp, $need) < 0) return '经验还不够。升级需要' . $need . '点经验。<br/>';
+        $exp = self::subtractDecimalStrings($exp, $need);
+        $level++;
+        $bag += 50;
+        $minBag = 1000000 + 50 * ($level - 1);
+        if ($bag < $minBag) $bag = $minBag;
+        if (!self::writeLevelStores($pid, $level, $exp, $bag)) return '升级没有写成。<br/>';
+        self::fillHpMp($pid);
+        return '等级+1，当前' . $level . '级。<br/>';
+    }
+
+    /**
+     * 转职决定的等级上限：zhuanzhi<2 为 79，zhuanzhi>=2 为 99，转生（zhuanzhi>=3）为 119。
      * 天道飞升丹、渡厄丹写入 player_kv.level_cap 后，可以再把上限解到 109、119。
      */
     public static function levelCap($pid)
     {
         $pid = (int)$pid;
         $zz = (int)self::get($pid, 'zhuanzhi', '0');
-        $base = $zz >= 2 ? 99 : 79;
+        $base = $zz >= 3 ? 119 : ($zz >= 2 ? 99 : 79);
         $opened = (int)self::get($pid, 'level_cap', '0');
         return $opened > $base ? $opened : $base;
     }

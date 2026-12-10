@@ -294,6 +294,8 @@ if ($npcDialogueRow !== null) {
         $__zzPos = explode(',', pv_pos($wjid) . ',');
         $__zzNid = QuestDb::npcAt($npcc, (int)$__zzPos[0], (int)$__zzPos[1]);
         if ($__zzNid) Zhuanzhi79::renderNpcMenu($wjid, $npcc, $__zzNid);
+        class_exists('Zhuanzhi109');
+        Zhuanzhi109::renderNpcMenu($wjid, $npcc, $__zzNid);
     }
 
     if ($canAtk) {

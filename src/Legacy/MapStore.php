@@ -203,7 +203,9 @@ class MapStore
 
         // 79转职：冰晶塔改为数据库地图后补梦魇(冰)/筋斗云
         class_exists('Zhuanzhi79');
+        class_exists('Zhuanzhi109');
         $npcs = Zhuanzhi79::attachSceneNpcs(isset($loc['npcs']) ? $loc['npcs'] : array(), $dtx, $dty);
+        $npcs = Zhuanzhi109::attachSceneNpcs($npcs, $dtx, $dty);
         if ($npcs) $loc['npcs'] = $npcs;
         else unset($loc['npcs']);
 

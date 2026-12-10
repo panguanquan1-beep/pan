@@ -275,6 +275,7 @@ final class VictoryPage
             }
             \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi39::onKill($wjid, (int) $__gbKid));
             \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi79::onKill($wjid, (int) $__gbKid, (int) $__gbPos[0]));
+            \Hxxy\Module\Job\JobPage::xianHang(\Zhuanzhi109::onKill($wjid, (int) $__gbKid, (int) $__gbPos[0]));
         }
         echo $__dropOut;
 

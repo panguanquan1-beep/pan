@@ -238,6 +238,8 @@ class MapRenderer
                 $__zp = explode(',', pv_pos($wjid) . ',');
                 if (Zhuanzhi39::hidden($wjid, (int)$n['id'], (int)$__zp[0], (int)$__zp[1])) continue;
                 if (Zhuanzhi79::hidden($wjid, (int)$n['id'], (int)$__zp[0], (int)$__zp[1])) continue;
+                class_exists('Zhuanzhi109');
+                if (Zhuanzhi109::hidden($wjid, (int)$n['id'], (int)$__zp[0], (int)$__zp[1])) continue;
             }
             if (isset($n['min_lv']) && (int)$n['min_lv'] > 0) {
                 $plv = self::getPlayerLevel($wjid);
@@ -661,6 +663,8 @@ $promoBang = '';
         Zhuanzhi39::renderBanner($wjid, $a1, $cmid, $cdid, $clj, $npc, $playerLv);
         class_exists('Zhuanzhi79');
         Zhuanzhi79::renderBanner($wjid);
+        class_exists('Zhuanzhi109');
+        Zhuanzhi109::renderBanner($wjid);
 
         // 旧村长家/xsc0.php 特殊逻辑已废止（地图已清空，待按参考服重做 dtx=0）。
         $isVillageChiefMap = false;

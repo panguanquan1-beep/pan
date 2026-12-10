@@ -61,6 +61,30 @@ if ($zsspd == 1) {
             if ((int)$zzT[2] > 0) $travel = array('dtx' => $zzT[0], 'dty' => $zzT[1], 'fee' => (int)$zzT[2], 'zz' => 1);
             else { $zzFree = true; $ininame = 'ache/' . $wjid . '/user.ini'; $playerIni = new iniFile($ininame); $playerIni->updItem('地图坐标', array('x' => (int)$zzT[0], 'y' => (int)$zzT[1])); }
         }
+    } else if ($arg === 'zz109_lv') {
+        class_exists('Zhuanzhi109');
+        class_exists('PlayerDb');
+        echo PlayerDb::manualRankUp($wjid);
+        $zzFree = true;
+    } else if (preg_match('/^zz109_(\d+)_(\d+)_(\d+)$/', $arg)) {
+        class_exists('Zhuanzhi109');
+        if (!class_exists('QuestTravel', false)) {
+    (static function () {
+        $d = __DIR__;
+        for ($i = 0; $i < 8 && !is_file($d . '/src/autoload.php'); $i++) {
+            $p = dirname($d);
+            if ($p === $d) break;
+            $d = $p;
+        }
+        if (is_file($d . '/src/autoload.php')) require_once $d . '/src/autoload.php';
+    })();
+    class_exists('QuestTravel');
+}
+        $zzT = Zhuanzhi109::travel($wjid, $arg);
+        if ($zzT && QuestTravel::locationExists($zzT[0], $zzT[1])) {
+            if ((int)$zzT[2] > 0) $travel = array('dtx' => $zzT[0], 'dty' => $zzT[1], 'fee' => (int)$zzT[2], 'zz' => 1);
+            else { $zzFree = true; $ininame = 'ache/' . $wjid . '/user.ini'; $playerIni = new iniFile($ininame); $playerIni->updItem('地图坐标', array('x' => (int)$zzT[0], 'y' => (int)$zzT[1])); }
+        }
     } else  if (preg_match('/^q_([1-9][0-9]{0,8})$/', $arg, $match)) {
         $qid = (int)$match[1];
         class_exists('QuestDb');

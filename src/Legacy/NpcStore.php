@@ -21,6 +21,10 @@ class NpcStore
     public static function combat($id)
     {
         $k = 'm' . (int)$id; if (array_key_exists($k, self::$c)) return self::$c[$k];
+        if (class_exists('Zhuanzhi109')) {
+            $z = Zhuanzhi109::monster((int)$id);
+            if ($z !== null) return self::$c[$k] = $z;
+        }
         $st = self::ku()->prepare("SELECT * FROM monster_def WHERE id=?"); $id = (int)$id;
         $st->bind_param('i', $id); $st->execute(); $r = $st->get_result()->fetch_assoc(); $st->close();
         $row = $r ? self::strip($r, array_combine(self::$MON_COLS, self::$MON_COLS)) : null;
