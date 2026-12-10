@@ -790,7 +790,8 @@ class PlayerDb
         $exp = self::addDecimalStrings($curExp, $n);
         $up = 0; $levels = 0;
         $cap = self::levelCap($pid);
-        while ($level < $cap && ($maxLevelUps <= 0 || $levels < (int)$maxLevelUps)) {
+        $manual = (int)self::get($pid, 'zhuanzhi', '0') >= 3;
+        while (!$manual && $level < $cap && ($maxLevelUps <= 0 || $levels < (int)$maxLevelUps)) {
             $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
             if (self::compareDecimalStrings($exp, $need) < 0) break;
             $exp = self::subtractDecimalStrings($exp, $need);
@@ -850,9 +851,10 @@ class PlayerDb
 
         $cap = self::levelCap($pid);
         $up = 0;
+        $manual = (int)self::get($pid, 'zhuanzhi', '0') >= 3;
         for ($i = 0; $i < $uses; $i++) {
             $exp = self::addDecimalStrings($exp, $perUse);
-            if ($level >= $cap) continue; // 满级后经验照加，和单次使用一致
+            if ($manual || $level >= $cap) continue; // 转生后经验照加，等级只在状态页手动升
             $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
             if (self::compareDecimalStrings($exp, $need) >= 0) {
                 $level++;

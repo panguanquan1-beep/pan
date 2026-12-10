@@ -25,11 +25,7 @@ echo $lian->jiu('祝福状态', 60) . '<br/>' . $zhuang['tao'];
 if ((string) $zhuang['menTu'] !== '') {
     echo $zhuang['menTu'] . '<br/>';
 }
-echo '等级:' . (int) $zhuang['deng'];
-if (!empty($zhuang['sheng'])) {
-    echo ' ' . $lian->jiu('升级', 313, 'zz109_lv');
-}
-echo '<br/>';
+echo '等级:' . (int) $zhuang['deng'] . '<br/>';
 echo '杀戮:' . (!empty($zhuang['sha'])
     ? '开/' . $lian->jiu('关', 752, 'shalu_off')
     : '关/' . $lian->jiu('开', 752, 'shalu_on')) . '<br/>';
@@ -48,7 +44,11 @@ if ((string) $zhuang['duFang'] !== '') {
     echo '独立防御:' . $zhuang['duFang'] . '<br/>';
 }
 echo '手持:' . $zhuang['shou'] . '<br/>';
-echo '<font color="#FF0000">EXP:' . $zhuang['jing'] . '</font>点/<font color="#0000FF">' . $zhuang['xu'] . '点</font><br/>';
+echo '<font color="#FF0000">EXP:' . $zhuang['jing'] . '</font>点/<font color="#0000FF">' . $zhuang['xu'] . '点</font>';
+if (!empty($zhuang['sheng'])) {
+    echo ' ' . $lian->jiu('升级', 313, 'zz109_lv');
+}
+echo '<br/>';
 echo '攻击元素:冰+' . (int) $zhuang['bing'] . '&nbsp;火+' . (int) $zhuang['huo'] . '&nbsp;雷+' . (int) $zhuang['lei'] . '<br/>';
 echo '防御元素:冰+' . (int) $zhuang['bingF'] . '&nbsp;火+' . (int) $zhuang['huoF'] . '&nbsp;雷+' . (int) $zhuang['leiF'] . '<br/>';
 echo '说说:' . $zhuang['shuo'] . $lian->jiu('修改', 746, 11) . '<br/>';
