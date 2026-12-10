@@ -572,37 +572,29 @@ class TiangongReward
         $markName = $markPick[1];
         $stoneName = self::julingStoneName();
         $stoneId = self::resolveItemId($stoneName);
+        $lack = self::julingLack($pid, $row['from'], $fromId, $markId, $markName, $stoneId, $stoneName);
+        if ($lack !== '') {
+            $fail['msg'] = $lack;
+            return $fail;
+        }
         if ($toId <= 0) {
             $fail['msg'] = '本服还没有装备「' . $row['to'] . '」。';
             return $fail;
         }
-        if ($fromId <= 0 || $markId <= 0 || $stoneId <= 0) {
-            return $fail;
-        }
-        if (self::qtyCmp(self::bagQty($pid, $markId), 1) < 0) {
-            $fail['msg'] = self::julingMarkName() . '不足';
-            return $fail;
-        }
-        if (self::qtyCmp(self::bagQty($pid, $stoneId), 88) < 0) {
-            $fail['msg'] = $stoneName . '不足';
-            return $fail;
-        }
         // 测试钩子没有装备行，仍按数量扣加。正式环境改原来那一件，失败不删装备。
         if (is_array(self::$testInv)) {
-            if (self::qtyCmp(self::bagQty($pid, $fromId), 1) < 0) {
-                $fail['msg'] = $row['from'] . '不足';
-                return $fail;
-            }
             if (!self::bagConsume($pid, $fromId, 1, 'tg', 'juling')
                 || !self::bagConsume($pid, $markId, 1, 'tg', 'juling')
                 || !self::bagConsume($pid, $stoneId, 88, 'tg', 'juling')
                 || !self::bagGive($pid, $toId, 1, 'tg', 'juling')) {
+                $fail['msg'] = self::julingLack($pid, $row['from'], $fromId, $markId, $markName, $stoneId, $stoneName);
+                if ($fail['msg'] === '') $fail['msg'] = '您的条件不符合！';
                 return $fail;
             }
         } else {
             $piece = self::julingPiece($pid, $row['from']);
             if (!$piece) {
-                $fail['msg'] = $row['from'] . '不足';
+                $fail['msg'] = '缺少' . $row['from'];
                 return $fail;
             }
             $equipId = self::julingEquipId($row['to']);
@@ -621,13 +613,13 @@ class TiangongReward
             }
             if (!self::bagConsume($pid, $markId, 1, 'tg', 'juling')) {
                 self::julingSwitch($rowId, $pid, $toId, $oldId, $oldLv);
-                $fail['msg'] = self::julingMarkName() . '不足';
+                $fail['msg'] = '缺少' . $markName . 'x1';
                 return $fail;
             }
             if (!self::bagConsume($pid, $stoneId, 88, 'tg', 'juling')) {
                 self::bagGive($pid, $markId, 1, 'tg', 'juling-rollback');
                 self::julingSwitch($rowId, $pid, $toId, $oldId, $oldLv);
-                $fail['msg'] = $stoneName . '不足';
+                $fail['msg'] = '缺少' . $stoneName . 'x88';
                 return $fail;
             }
         }
@@ -642,6 +634,42 @@ class TiangongReward
                 $stoneName => 88,
             ),
         );
+    }
+
+    /**
+     * 缺什么就写什么。装备、印记、灵石一起列出来。
+     * 本服没有这件物品时单独说明，不和数量不够混在一句「条件不符合」里。
+     */
+    private static function julingLack($pid, $fromName, $fromId, $markId, $markName, $stoneId, $stoneName)
+    {
+        $short = array();
+        $missingDef = array();
+        if (is_array(self::$testInv)) {
+            if ((int)$fromId <= 0) $missingDef[] = $fromName;
+            elseif (self::qtyCmp(self::bagQty($pid, $fromId), 1) < 0) $short[] = $fromName;
+        } elseif (!class_exists('ItemDb', false) || !self::julingPiece($pid, $fromName)) {
+            $short[] = $fromName;
+        }
+        if ((int)$markId <= 0) $missingDef[] = $markName;
+        elseif (self::qtyCmp(self::bagQty($pid, $markId), 1) < 0) $short[] = $markName . 'x1';
+        if ((int)$stoneId <= 0) $missingDef[] = $stoneName;
+        elseif (self::qtyCmp(self::bagQty($pid, $stoneId), 88) < 0) {
+            $have = self::bagQty($pid, $stoneId);
+            $gap = '88';
+            if (class_exists('BigQty', false) && method_exists('BigQty', 'sub')) {
+                $gap = BigQty::sub('88', $have);
+            } else {
+                $gap = (string)(88 - (int)$have);
+            }
+            $short[] = $stoneName . 'x' . $gap;
+        }
+        $msg = '';
+        if ($short) $msg = '缺少' . implode('、', $short);
+        if ($missingDef) {
+            $tail = '本服还没有' . implode('、', $missingDef);
+            $msg = $msg === '' ? $tail : ($msg . '。' . $tail);
+        }
+        return $msg;
     }
 
     /** 背包里的那件优先，没有再找身上穿的。 */
