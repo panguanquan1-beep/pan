@@ -25,7 +25,11 @@ echo $lian->jiu('祝福状态', 60) . '<br/>' . $zhuang['tao'];
 if ((string) $zhuang['menTu'] !== '') {
     echo $zhuang['menTu'] . '<br/>';
 }
-echo '等级:' . (int) $zhuang['deng'] . '<br/>';
+echo '等级:' . (int) $zhuang['deng'];
+if (!empty($zhuang['sheng'])) {
+    echo ' ' . $lian->jiu('升级', 313, 'zz109_lv');
+}
+echo '<br/>';
 echo '杀戮:' . (!empty($zhuang['sha'])
     ? '开/' . $lian->jiu('关', 752, 'shalu_off')
     : '关/' . $lian->jiu('开', 752, 'shalu_on')) . '<br/>';

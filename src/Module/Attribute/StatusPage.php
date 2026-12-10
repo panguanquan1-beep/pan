@@ -178,6 +178,7 @@ final class StatusPage
             'tao' => $tao,
             'menTu' => $menTu,
             'deng' => $deng,
+            'sheng' => (int) \PlayerDb::get($playerId, 'zhuanzhi', '0') >= 3,
             'sha' => $sha,
             'xue' => $qu($wjxx, '红') . '/' . $qu($mian, '血'),
             'lan' => $qu($wjxx, '蓝') . '/' . $qu($mian, '蓝'),
@@ -274,7 +275,7 @@ final class StatusPage
         return [
             'vipWen' => '', 'vipTu' => '', 'ming' => '', 'xing' => '未知', 'guan' => '',
             'id' => $playerId, 'ying' => '', 'hui' => '', 'tu' => '', 'ban' => '', 'tou' => '',
-            'hao' => '', 'guo' => '无', 'fang' => [], 'tao' => '', 'menTu' => '', 'deng' => 0,
+            'hao' => '', 'guo' => '无', 'fang' => [], 'tao' => '', 'menTu' => '', 'deng' => 0, 'sheng' => false,
             'sha' => false, 'xue' => '0/0', 'lan' => '0/0', 'kuo' => [], 'gong' => '0-0(+0)',
             'fangShu' => '0-0(+0)', 'mo' => '0-0(+0)', 'duGong' => '', 'duFang' => '', 'shou' => '无',
             'jing' => '0', 'xu' => '0', 'bing' => 0, 'huo' => 0, 'lei' => 0, 'bingF' => 0, 'huoF' => 0,

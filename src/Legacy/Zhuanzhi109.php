@@ -156,12 +156,6 @@ class Zhuanzhi109
         if ($s > 0 && $s < 99) {
             echo '【转生】' . self::taskLine($s) . '<br/>';
         }
-        if ($s >= 99) {
-            $capLine = '转生后等级上限119级，吃【渡厄丹(119)】可以解封到139级。';
-            if (class_exists('PlayerDb', false) && PlayerDb::levelCap($pid) >= 139) $capLine = '等级上限139级。';
-            echo '【转生】你已转生为' . htmlspecialchars(self::mpName($pid), ENT_QUOTES, 'UTF-8') . '散仙。角色不再自动升级，经验够了就点这里手动升级。' . $capLine . '<br/>';
-            echo self::link('【升级】', 313, 'zz109_lv') . '<br/>';
-        }
     }
 
     public static function taskLine($s)
@@ -1123,7 +1117,7 @@ class Zhuanzhi109
                 . self::link('继续', 7, self::N_YUDI) . '<br/>';
         }
         self::finish($pid);
-        return '玉帝：恭喜小仙卿（转生后等级将为99级，基础属性大幅提升。经验栏原有经验清空。角色不再自动升级，请在地图上点【升级】进行手动升级）<br/>'
+        return '玉帝：恭喜小仙卿（转生后等级将为99级，基础属性大幅提升。经验栏原有经验清空。角色不再自动升级，请在状态页点【升级】进行手动升级）<br/>'
             . '同时请注意保护好自己仙人之体！每次阵亡都会损失你一定量的银两，该损失量为你的等级x你的等级x你的等级x2.5<br/>'
             . '转生后等级上限119级。吃【渡厄丹(119)】可以把上限解封到139级。<br/>'
             . self::foot();

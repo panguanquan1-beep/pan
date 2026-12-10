@@ -241,15 +241,20 @@ class LevelGift
                 echo "<a href='xy.php?uid=$pid&&cmd=$cmid&&sid=$a1'>领取</a><br/>";
             }
         }
-        self::renderSpiritLock($playerLv);
+        self::renderSpiritLock($pid, $playerLv);
         // 127：官方 1155 之后系统提示，直到患难之交（1156）完成
         self::renderMainlineHint((int)$pid);
     }
 
-    /** 九十九级灵气封锁。跟公告分开，每张图都在，领完礼包也不撤。 */
-    public static function renderSpiritLock($playerLv)
+    /** 九十九级灵气封锁。超过 99 级，或已经吃过天道飞升丹（上限已解开），就不再提示。 */
+    public static function renderSpiritLock($pid, $playerLv)
     {
-        if ((int)$playerLv < 99) {
+        $playerLv = (int)$playerLv;
+        if ($playerLv < 99 || $playerLv > 99) {
+            return;
+        }
+        class_exists('PlayerDb');
+        if (class_exists('PlayerDb', false) && PlayerDb::levelCap((int)$pid) > 99) {
             return;
         }
         echo '<font color="red">' . htmlspecialchars(self::SPIRIT_LOCK, ENT_QUOTES, 'UTF-8') . '</font><br/>';

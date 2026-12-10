@@ -538,7 +538,7 @@ class PlayerDb
         $level = max($dbLevel, $iniLevel);
         $cap = self::levelCap($pid);
         $up = 0;
-        // 109 转生之后不再自动升级，改在状态或地图上点【升级】。
+        // 109 转生之后不再自动升级，改在状态页点【升级】。
         $manual = (int)self::get($pid, 'zhuanzhi', '0') >= 3;
         if ($level < $cap && !$manual) {
             $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
