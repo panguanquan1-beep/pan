@@ -237,6 +237,8 @@ class Zhuanzhi109
     public static function hidden($pid, $legacy, $dtx, $dty)
     {
         $id = (int)$legacy;
+        // 十字街头的张果老是常驻传送，转生只在他的对话里加菜单，不能把他从地图上藏掉。
+        if ($id === self::N_ZGL) return false;
         if (!self::known($id) && !self::isMonster($id)) return false;
         $s = self::stage($pid);
         if ($s >= 99 || $s <= 0) return true;
