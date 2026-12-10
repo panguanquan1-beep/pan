@@ -339,7 +339,7 @@ class Zhuanzhi109
         }
         if ($dtx === 23 && $dty === 0) {
             $put(self::N_JIEXIN, '〖转生〗接引仙子', 7);
-            $put(self::N_SHOP_TG, '【天宫奖励兑换升级】', 7);
+            $put(self::N_SHOP_TG, '〖转生〗天宫兑换', 7);
         }
         if ($dtx === 23 && $dty === 3) {
             $put(self::N_YUDI, '〖转生〗玉帝', 7);

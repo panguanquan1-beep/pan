@@ -272,6 +272,12 @@ class FactionCamp
         if (!empty($loc['npcs']) && is_array($loc['npcs'])) {
             foreach ($loc['npcs'] as $n) {
                 $nm = isset($n['name']) ? $n['name'] : '';
+                $idNum = isset($n['id']) ? (int)$n['id'] : 0;
+                // 109 转生挂在接引殿的接引仙子、天宫兑换，不能跟常驻同名入口一起清掉。
+                if ($idNum >= 91910 && $idNum <= 91982) {
+                    $keep[] = $n;
+                    continue;
+                }
                 if (strpos($nm, '接引仙子') !== false) continue;
                 if (strpos($nm, '天宫奖励兑换升级') !== false) continue;
                 if (strpos($nm, '燕凌') !== false || strpos($nm, '雷耀') !== false) continue;
@@ -520,6 +526,12 @@ class FactionCamp
         if ($id === 'camp_join_do_jie') return self::handleJoin($pid, '截教', $wjid, $a1, $cmid, $cdid, $clj, $npc);
         if ($id === 'camp_join_do_chan') return self::handleJoin($pid, '阐教', $wjid, $a1, $cmid, $cdid, $clj, $npc);
         if ($id === 'camp_xianzi') return self::renderXianzi($pid, $wjid, $a1, $cmid, $cdid, $clj, $npc);
+        if ($id === 'camp_zz109_jie') {
+            class_exists('Zhuanzhi109');
+            if (!class_exists('Zhuanzhi109', false)) return self::backGame($wjid, $a1, $cmid, $cdid, $clj, $npc);
+            $html = Zhuanzhi109::handleNpc($pid, Zhuanzhi109::N_JIEXIN, Zhuanzhi109::N_JIEXIN);
+            return $html === null ? self::backGame($wjid, $a1, $cmid, $cdid, $clj, $npc) : $html;
+        }
         if ($id === 'camp_leave') return self::renderLeaveForm($wjid, $a1, $cmid, $cdid, $clj, $npc);
         if ($id === 'camp_leave_do') return self::handleLeave($pid, $wjid, $a1, $cmid, $cdid, $clj, $npc, false);
         if ($id === 'camp_leave_skip') return self::handleLeave($pid, $wjid, $a1, $cmid, $cdid, $clj, $npc, true);
@@ -621,6 +633,10 @@ class FactionCamp
     {
         $h = "接引殿<br/>";
         $h .= "接引仙女：来了天宫就要守规矩，不然巨灵神会对你不客气的！<br/>";
+        class_exists('Zhuanzhi109');
+        if (class_exists('Zhuanzhi109', false) && Zhuanzhi109::stage($pid) === 18) {
+            $h .= self::link('【转生】和接引仙子说话', 'camp_zz109_jie', $wjid, $a1, $cmid, $cdid, $clj, $npc) . '<br/>';
+        }
         $h .= self::link('【退出阵营】', 'camp_leave', $wjid, $a1, $cmid, $cdid, $clj, $npc) . '<br/>';
         $h .= "接引仙女:站在接引殿的仙女，接引过往的神佛~<br/>";
         $h .= "要移动到那个区域？<br/>";

@@ -354,6 +354,12 @@ class TiangongMap
         if (!empty($loc['npcs']) && is_array($loc['npcs'])) {
             foreach ($loc['npcs'] as $n) {
                 $nm = isset($n['name']) ? $n['name'] : '';
+                $idNum = isset($n['id']) ? (int)$n['id'] : 0;
+                // 109 转生 NPC 名字里带玉帝、太白金星、神瑛侍卫，不能当成官方同名入口清掉。
+                if ($idNum >= 91910 && $idNum <= 91982) {
+                    $keep[] = $n;
+                    continue;
+                }
                 if (self::isOfficialOverlayName($nm, $def['npcs'])) continue;
                 $keep[] = $n;
             }
