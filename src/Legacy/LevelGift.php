@@ -22,12 +22,20 @@
  *   70  横幅：等级达到70级即可领取【仙魔灵丹（攻）】x15和〖仙魂印记〗
  *       实际发放：得到【仙魔灵丹(攻)】x10、得到〖仙魂印记〗x1（官方页文 x15、实发 x10，照录）。
  *   80  领取 70 后横幅：等级达到80级即可领取【强化防具宝石箱】x2（无领取链接）。80 档未打开，不编造。
+ *       人已经到了后面确认过的档，这行就让开，不再挡住 90、99。
+ *   90  等级达到90级即可领取【加持的防具宝石箱】
+ *       领取页原文 / 得到【加持的防具宝石箱】x1（item 10092）。箱子不编开箱。
+ *   99  等级达到99级即可领取〖灵石〗x88、【加持的防具宝石箱】、【天宫仙丹（攻）】x30
+ *       得到【天宫仙丹(攻)】x30（半角括号，item 9450）、得到〖灵石〗x88（item 10116）、得到【加持的防具宝石箱】x2。
+ *       九十九级系统提示另起一行，领完礼包也不撤。
  *
- * 领取一次后写入 player_kv（lvgift_10 / lvgift_20 / lvgift_30 / lvgift_40 / lvgift_50 / lvgift_60 / lvgift_70）。
+ * 领取一次后写入 player_kv（lvgift_10 / lvgift_20 / … / lvgift_70 / lvgift_90 / lvgift_99）。
  */
 class LevelGift
 {
     const PAGE_CLAIM = 797;
+
+    const SPIRIT_LOCK = '系统:你已经达到99级，由于灵气封锁，你无法继续升级了，如果需要继续升级，请在【双龙桥】区域所属【阵营指挥部】兑换【天道飞升丹】突破等级的限制！（PS：天宫接引殿 接引仙子处兑换可传送至【双龙桥】区域）';
 
     public static function tiers()
     {
@@ -123,6 +131,35 @@ class LevelGift
                 'tips' => array(),
                 'no_claim' => true,
             ),
+            90 => array(
+                'need' => 90,
+                'banner' => '等级达到90级即可领取【加持的防具宝石箱】',
+                'items' => array(
+                    array('id' => 10092, 'qty' => 1, 'gain' => '【加持的防具宝石箱】x1'),
+                ),
+                'tips' => array(
+                    '这【加持的防具宝石箱】可是传说中的宝物，使用获得的全都是高级的防具宝石哟！更有几率得到传说中的源系列宝石，附加的属性更是无比强大!',
+                ),
+            ),
+            99 => array(
+                'need' => 99,
+                'banner' => '等级达到99级即可领取〖灵石〗x88、【加持的防具宝石箱】、【天宫仙丹（攻）】x30',
+                'items' => array(
+                    array('id' => 9450, 'qty' => 30, 'gain' => '【天宫仙丹(攻)】x30'),
+                    array('id' => 10116, 'qty' => 88, 'gain' => '〖灵石〗x88'),
+                    array('id' => 10092, 'qty' => 2, 'gain' => '【加持的防具宝石箱】x2'),
+                ),
+                'tips' => array(
+                    '小仙卿，你现在应该已经感受到了，想要继续突破，只有进入【阵营】参加【仙魔大战】了！',
+                    '你可以去【天宫】-【接引殿】，选择阵营参与战斗，获得法宝坐骑等等更多挑战！',
+                    '对了【仙魔大战征集令】可以在你背包中的【新手礼包】获得！',
+                    '小仙卿，开始全新的西游之旅吧！',
+                    '持神兵利器，降五爪金龙，携爱行走西游路！',
+                    '幻想西游！',
+                    'http://3gyx.cn',
+                    'http://3gqq.net.cn',
+                ),
+            ),
         );
     }
 
@@ -137,14 +174,26 @@ class LevelGift
         return PlayerDb::get((int)$pid, self::kvKey($lv), '') === '1';
     }
 
-    /** 下一档已有确认公告、且尚未领取的档位；没有则 null。 */
-    public static function nextTier($pid)
+    /**
+     * 下一档已有确认公告、且尚未领取的档位；没有则 null。
+     * 80 这种不能领的档会挡住后面。人已经到了后面某一档的等级，这道墙就让开。
+     */
+    public static function nextTier($pid, $playerLv = 0)
     {
-        foreach (self::tiers() as $lv => $t) {
+        $tiers = self::tiers();
+        $order = array_keys($tiers);
+        $count = count($order);
+        $playerLv = (int)$playerLv;
+        for ($i = 0; $i < $count; $i++) {
+            $lv = $order[$i];
+            $t = $tiers[$lv];
             if ($t['banner'] === '') {
                 continue;
             }
             if (self::claimed($pid, $lv)) {
+                continue;
+            }
+            if (!empty($t['no_claim']) && self::laterTierReached($tiers, $order, $i, $playerLv)) {
                 continue;
             }
             $t['lv'] = (int)$lv;
@@ -153,13 +202,28 @@ class LevelGift
         return null;
     }
 
+    private static function laterTierReached($tiers, $order, $index, $playerLv)
+    {
+        $count = count($order);
+        for ($j = $index + 1; $j < $count; $j++) {
+            $later = $tiers[$order[$j]];
+            if ($later['banner'] === '' || !empty($later['no_claim'])) {
+                continue;
+            }
+            if ($playerLv >= (int)$later['need']) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * 画在场景最顶部（地名 / 系统主线提示之前）。
      * 不到等级只显示红字；到了且未领再追加「领取」链接。
      */
     public static function renderBanner($pid, $a1, &$cmid, &$cdid, &$clj, &$npc, $playerLv)
     {
-        $t = self::nextTier($pid);
+        $t = self::nextTier($pid, $playerLv);
         if ($t !== null) {
             class_exists('RefImg');
             $img = RefImg::tag('g1570_gth', '感叹号');
@@ -177,8 +241,18 @@ class LevelGift
                 echo "<a href='xy.php?uid=$pid&&cmd=$cmid&&sid=$a1'>领取</a><br/>";
             }
         }
+        self::renderSpiritLock($playerLv);
         // 127：官方 1155 之后系统提示，直到患难之交（1156）完成
         self::renderMainlineHint((int)$pid);
+    }
+
+    /** 九十九级灵气封锁。跟公告分开，每张图都在，领完礼包也不撤。 */
+    public static function renderSpiritLock($playerLv)
+    {
+        if ((int)$playerLv < 99) {
+            return;
+        }
+        echo '<font color="red">' . htmlspecialchars(self::SPIRIT_LOCK, ENT_QUOTES, 'UTF-8') . '</font><br/>';
     }
 
     /** 系统：[主线]等级达到35级后在白虎大街跟被打书生说话！ */

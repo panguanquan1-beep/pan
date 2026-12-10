@@ -71,7 +71,7 @@ $route = PageRouter::resolve(797);
 check($route['action'] === 'template' && str_ends_with((string) $route['template'], 'xy797.php'), '等级奖励领取页已经挂上');
 $morning = PageRouter::resolve(814);
 check($morning['action'] === 'template' && str_ends_with((string) $morning['template'], 'xy814.php'), '8点在线礼包领取页已经挂上');
-check(array_keys(LevelGift::tiers()) === [10, 12, 20, 29, 30, 40, 50, 60, 70, 80], '等级公告顺序含12和29');
+check(array_keys(LevelGift::tiers()) === [10, 12, 20, 29, 30, 40, 50, 60, 70, 80, 90, 99], '等级公告顺序含12、29、90、99');
 
 chdir(AppConfig::playRoot());
 $players = [];
@@ -181,3 +181,39 @@ $setLevel($mao, 29);
 $hair = LevelGift::claim($mao, 29);
 check($hair['ok'] === true && $hair['gains'] === ['得到〖如意毫毛〗x1'] && $qty($mao, 10140) === 1 && $mark($mao, 29) === '1', '29级发放如意毫毛');
 check(LevelGift::claim($mao, 29)['ok'] === false && $qty($mao, 10140) === 1, '29级重复领取不再发放');
+
+$wall = $player();
+$setLevel($wall, 75);
+foreach ([10, 12, 20, 29, 30, 40, 50, 60, 70] as $done) {
+    $pdo->prepare('INSERT INTO player_kv (player_id, k, v) VALUES (?, ?, ?)')->execute([$wall, LevelGift::kvKey($done), '1']);
+}
+check(LevelGift::nextTier($wall, 75)['lv'] === 80 && LevelGift::claim($wall, 80)['ok'] === false, '七十五级停在八十级红字，不能领');
+$setLevel($wall, 99);
+check(LevelGift::nextTier($wall, 99)['lv'] === 90, '九十九级、七十以前领过后露出九十级');
+ob_start();
+LevelGift::renderSpiritLock(98);
+$silent = (string) ob_get_clean();
+ob_start();
+LevelGift::renderSpiritLock(99);
+$locked = (string) ob_get_clean();
+check($silent === '' && str_contains($locked, '系统:你已经达到99级') && str_contains($locked, '灵气封锁'), '九十九级系统提示到了才出现');
+
+$pdo->exec("INSERT INTO item_def (id, name, stackable, max_stack, bind_type, base_holes, enabled) VALUES
+    (10092, '【加持的防具宝石箱】', 1, '999999', 0, 0, 1),
+    (10116, '〖灵石〗', 1, '999999', 0, 0, 1),
+    (9450, '【天宫仙丹(攻)】', 1, '999999', 0, 0, 1)");
+$box = LevelGift::claim($wall, 90);
+check($box['ok'] === true
+    && $box['gains'] === ['得到【加持的防具宝石箱】x1']
+    && str_contains($box['tips'][0], '传说中的宝物')
+    && $qty($wall, 10092) === 1
+    && $mark($wall, 90) === '1', '90级发放加持的防具宝石箱');
+$cap = LevelGift::claim($wall, 99);
+check($cap['ok'] === true
+    && $cap['gains'] === ['得到【天宫仙丹(攻)】x30', '得到〖灵石〗x88', '得到【加持的防具宝石箱】x2']
+    && $qty($wall, 9450) === 30
+    && $qty($wall, 10116) === 88
+    && $qty($wall, 10092) === 3
+    && $mark($wall, 99) === '1'
+    && LevelGift::nextTier($wall, 99) === null, '99级三件一起到账，公告撤掉');
+check(LevelGift::claim($wall, 99)['ok'] === false && $qty($wall, 10116) === 88, '99级重复领取不再发放');
