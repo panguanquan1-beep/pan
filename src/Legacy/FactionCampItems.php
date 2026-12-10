@@ -381,13 +381,13 @@ class FactionCampItems
             'kind' => 'consumable',
             'type_text' => '消耗品',
             'slot_id' => 0,
-            'desc' => '使用可以突破119级等级限制！',
+            'desc' => '转生后等级上限119。使用可以把上限解封到139级！',
             'extra_desc' => '',
             'holes' => 0,
             'level' => 1,
             'weight' => 1,
             'effect_type' => 'level_cap',
-            'effect_x' => 119,
+            'effect_x' => 139,
             'attrs' => array(),
         );
         return $list;

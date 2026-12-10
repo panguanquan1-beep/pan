@@ -96,7 +96,7 @@ if ($__capName !== '' && (strpos($__capName, '天道飞升丹') !== false || str
     $__d['effect_type'] = 'level_cap';
     $__d['usable'] = 1;
     $__d['consume_on_use'] = 1;
-    $__d['effect_x'] = (strpos($__capName, '渡厄丹') !== false) ? 119 : 109;
+    $__d['effect_x'] = (strpos($__capName, '渡厄丹') !== false) ? 139 : 109;
 }
 $__eff = $__d['use_effect'] ? json_decode($__d['use_effect'], true) : array();
 if (!is_array($__eff)) $__eff = array();

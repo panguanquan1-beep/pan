@@ -60,7 +60,7 @@ class FactionCampShop
         $h .= "【五级防御强化玉】兑换五级防御强化玉<br/>";
         $h .= "等级解封道具兑换处---------------<br/>";
         $h .= FactionCamp::link("兑换【天道飞升丹】", 'camp_ex_tiandao', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "(〖灵石〗x488,99级解封道具)<br/>";
-        $h .= FactionCamp::link("兑换【渡厄丹(119)】", 'camp_ex_due', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "(兑换需要〖灵石〗x5388，119级解封道具)<br/>";
+        $h .= FactionCamp::link("兑换【渡厄丹(119)】", 'camp_ex_due', $wjid, $a1, $cmid, $cdid, $clj, $npc) . "(兑换需要〖灵石〗x5388，转生119级封顶后解封到139级)<br/>";
         $h .= "<br/>装备宝石兑换---------<br/>";
         foreach (self::gemLines() as $row) {
             $h .= $row['left'] . ' ' . FactionCamp::link($row['link'], $row['id'], $wjid, $a1, $cmid, $cdid, $clj, $npc) . "<br/>";

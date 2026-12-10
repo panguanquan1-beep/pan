@@ -579,7 +579,12 @@ class PlayerDb
         $bag = (int)$row['bbrl'];
         $exp = isset($row['exp']) ? (string)$row['exp'] : '0';
         $cap = self::levelCap($pid);
-        if ($level >= $cap) return '已经到等级上限了。<br/>';
+        if ($level >= $cap) {
+            if ($cap < 139 && (int)self::get($pid, 'zhuanzhi', '0') >= 3) {
+                return '已经到119级封顶。吃【渡厄丹(119)】可以把上限解封到139级。<br/>';
+            }
+            return '已经到' . $cap . '级封顶了。<br/>';
+        }
         $need = (string)(($level + 1) * ($level + 1) * ($level + 1) * ($level + 2) + 200);
         if (self::compareDecimalStrings($exp, $need) < 0) return '经验还不够。升级需要' . $need . '点经验。<br/>';
         $exp = self::subtractDecimalStrings($exp, $need);
@@ -594,7 +599,7 @@ class PlayerDb
 
     /**
      * 转职决定的等级上限：zhuanzhi<2 为 79，zhuanzhi>=2 为 99，转生（zhuanzhi>=3）为 119。
-     * 天道飞升丹、渡厄丹写入 player_kv.level_cap 后，可以再把上限解到 109、119。
+     * 天道飞升丹解到 109。转生封顶 119 后，渡厄丹再解到 139。
      */
     public static function levelCap($pid)
     {
@@ -607,17 +612,19 @@ class PlayerDb
 
     /**
      * 飞升丹能不能用。空字符串表示可以。拒绝时不消耗丹药。
-     * 109：上限或人物等级已经到 99。119：上限已经到 109。
+     * 109：上限或人物等级已经到 99。119：上限已经到 109。139：已经转生，上限到了 119。
      */
     public static function levelCapPillDeny($pid, $to)
     {
         $pid = (int)$pid;
         $to = (int)$to;
-        if ($to !== 109 && $to !== 119) return '这颗丹药暂时不能使用！';
+        if ($to !== 109 && $to !== 119 && $to !== 139) return '这颗丹药暂时不能使用！';
         $cap = self::levelCap($pid);
         if ($cap >= $to) return '你的等级上限已经解开到' . $cap . '级，不必再用这颗丹药！';
         if ($to === 109 && $cap < 99 && self::shownLevel($pid) < 99) return '等级上限还没到99级，现在用不了天道飞升丹！';
         if ($to === 119 && $cap < 109) return '需要先把等级上限解开到109级，才能使用渡厄丹！';
+        if ($to === 139 && (int)self::get($pid, 'zhuanzhi', '0') < 3) return '需要先完成转生。转生后等级上限是119，再到119级才能吃渡厄丹解封到139级！';
+        if ($to === 139 && $cap < 119) return '等级上限还没到119级，现在用不了渡厄丹！';
         return '';
     }
 
@@ -655,7 +662,7 @@ class PlayerDb
         return $lv;
     }
 
-    /** 战斗页读的解封档。丹药解开后写成 109 或 119，不再留着默认的 159。 */
+    /** 战斗页读的解封档。丹药解开后写成 109、119 或 139，不再留着默认的 159。 */
     private static function writeOpenedCap($pid, $to)
     {
         if (!class_exists('iniFile', false)) class_exists('iniFile');
