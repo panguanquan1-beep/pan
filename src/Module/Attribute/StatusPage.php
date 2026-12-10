@@ -73,6 +73,9 @@ final class StatusPage
         $ying = '';
         if (class_exists(\FactionCamp::class, false)) {
             $ying = (string) \FactionCamp::idCampSuffix(\FactionCamp::campOf($playerId));
+            if ($ying !== '') {
+                $ying = '<font color="red">' . $e($ying) . '</font>';
+            }
         }
         $hui = '';
         if (class_exists(\ConditionalBadgeDb::class, false)) {
@@ -87,10 +90,22 @@ final class StatusPage
             }
         }
         $ban = $qu($wjxx, '配偶名字', '');
+        $zhuan = (int) ($wjxx['转职'] ?? 0);
+        $kvZhuan = (int) \PlayerDb::get($playerId, 'zhuanzhi', '0');
+        if ($kvZhuan < 3 && (int) \PlayerDb::get($playerId, 'zz109', '0') >= 99) {
+            $kvZhuan = 3;
+            \PlayerDb::set($playerId, 'zhuanzhi', '3');
+        }
+        if ($kvZhuan > $zhuan) {
+            $zhuan = $kvZhuan;
+            if (isset($iniFile) && is_object($iniFile)) {
+                $iniFile->updItem('玩家信息', ['转职' => $zhuan]);
+            }
+        }
         $tou = \Hxxy\Module\Menpai\Gate::touxian(
             (int) ($wjxx['门派'] ?? 0),
             (int) ($wjxx['等级'] ?? 1),
-            (int) ($wjxx['转职'] ?? 0)
+            $zhuan
         );
         $hao = self::chengHao($playerId, $e);
         $bang = $qu($wjxx, '帮派id');

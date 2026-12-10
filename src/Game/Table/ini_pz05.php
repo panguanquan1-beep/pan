@@ -31,10 +31,25 @@ if (!class_exists('DbIniStore', false)) {
 //调用zt.ini是否存在
 include("./State/zt_ini.php");
 if($jykg ==0){
-$jy2=$jy+$jy1;	
+$jy2=$jy+$jy1;
+$__zzShou = false;
+if (isset($wjid)) {
+    class_exists('PlayerDb');
+    if (class_exists('PlayerDb', false)) {
+        $__zzShou = (int)PlayerDb::get($wjid, 'zhuanzhi', '0') >= 3 || (int)PlayerDb::get($wjid, 'zz109', '0') >= 99;
+    }
+}
 if($lvl>=$jfdj&&$jy2 >=$lvl1){
 echo "<font color=red>当前等级已达到目前未解封等级".$jfdj."级（无法获得经验）</font><br>";	
 $iniFile->updItem('玩家信息', ['经验' => $lvl1]);
+} elseif($__zzShou){
+$iniFile->updItem('玩家信息', ['经验' => $jy2]);
+class_exists('PlayerDb');
+$__bag = $iniFile->getItem('玩家信息','背包容量');
+PlayerDb::writeLevelStores($wjid, $lvl, $jy2, $__bag);
+$yl=$jy;
+include("./Table/ylts.php");
+echo "<font color=black>获得：".$ylxx."经验</font><br>";
 } else{
 	
 	if($jy2 >=$lvl1){

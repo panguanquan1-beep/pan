@@ -1379,7 +1379,8 @@ trait BagDongzuo
         $ci = 0;
         $ding = $this->dengjiDing($playerId);
         if ($jieDuan !== null) $ding = min($ding, $jieDuan['max']);
-        $shouDong = class_exists('PlayerDb') && (int) \PlayerDb::get($playerId, 'zhuanzhi', '0') >= 3;
+        $shouDong = class_exists('\\PlayerDb', false) || class_exists('PlayerDb');
+        $shouDong = $shouDong && ((int) \PlayerDb::get($playerId, 'zhuanzhi', '0') >= 3 || (int) \PlayerDb::get($playerId, 'zz109', '0') >= 99);
         while (!$shouDong && $level < $ding && ($zuiDuo <= 0 || $ci < $zuiDuo)) {
             $xu = (string) self::shengJiXuYao($level);
             if ($this->bi($exp, $xu) < 0) {

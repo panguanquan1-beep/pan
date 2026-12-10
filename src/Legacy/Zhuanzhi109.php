@@ -1128,6 +1128,13 @@ class Zhuanzhi109
         if (self::stage($pid) >= 99) return;
         self::setStage($pid, 99);
         PlayerDb::set($pid, 'zhuanzhi', '3');
+        if (class_exists('iniFile', false) && class_exists('DbIniStore', false)) {
+            $wen = 'ache/' . (int)$pid . '/zt.ini';
+            if (DbIniStore::fileExists($wen)) {
+                $ini = new iniFile($wen);
+                $ini->updItem('玩家信息', array('转职' => 3));
+            }
+        }
         $bag = 0;
         $st = ItemDb::conn()->prepare('SELECT bbrl FROM all_zt WHERE wjid=? LIMIT 1');
         if ($st) {
