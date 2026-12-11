@@ -32,6 +32,10 @@ final class DungeonStore
 
     public function kaiQi(int $playerId, string $id): DungeonJieguo
     {
+        if (class_exists('FubenRewardItems')) {
+            \FubenRewardItems::ensure();
+        }
+
         return $this->suo($playerId, function () use ($playerId, $id): DungeonJieguo {
             $row = $this->hang($id);
             if ($row === null) {
@@ -69,6 +73,10 @@ final class DungeonStore
     /** 只在已经打完时领奖。没打完不改状态。 */
     public function lingJiang(int $playerId, string $id): DungeonJieguo
     {
+        if (class_exists('FubenRewardItems')) {
+            \FubenRewardItems::ensure();
+        }
+
         return $this->suo($playerId, function () use ($playerId, $id): DungeonJieguo {
             $row = $this->hang($id);
             if ($row === null) {
@@ -98,6 +106,10 @@ final class DungeonStore
     /** 老君炉：打完就领；进行中不扣证；否则扣一张通行证再打开。 */
     public function yongZheng(int $playerId, string $id, string $ming, int $shu): DungeonJieguo
     {
+        if (class_exists('FubenRewardItems')) {
+            \FubenRewardItems::ensure();
+        }
+
         return $this->suo($playerId, function () use ($playerId, $id, $ming, $shu): DungeonJieguo {
             $row = $this->hang($id);
             if ($row === null) {
@@ -693,6 +705,9 @@ final class DungeonStore
     /** @param array<string,mixed> $row */
     private function faJiang(int $playerId, string $id, array $row): DungeonJieguo
     {
+        if (class_exists('FubenRewardItems')) {
+            \FubenRewardItems::ensure();
+        }
         $hou = $this->faShu($playerId, $row);
         if (!$hou->ok) {
             return $hou;
@@ -1024,7 +1039,14 @@ final class DungeonStore
         $cha = $this->dai->lianJie()->prepare('SELECT id FROM item_def WHERE name = ? ORDER BY id ASC LIMIT 1');
         $cha->execute([$ming]);
         $id = $cha->fetchColumn();
-        $this->wuHao[$ming] = $id === false ? 0 : (int) $id;
+        $hao = $id === false ? 0 : (int) $id;
+        if ($hao <= 0 && class_exists('FubenRewardItems')) {
+            \FubenRewardItems::ensure();
+            $cha->execute([$ming]);
+            $id = $cha->fetchColumn();
+            $hao = $id === false ? 0 : (int) $id;
+        }
+        $this->wuHao[$ming] = $hao;
 
         return $this->wuHao[$ming];
     }
