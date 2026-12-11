@@ -103,9 +103,6 @@ class TiangongMap
         $add(3, '凌霄宝殿', array(
             'up' => self::ex('后宫', 4),
             'down' => self::ex('朝会殿', 2),
-        ), array(
-            $npc('tg_zhuansheng_yudi', "『转生』玉帝"),
-            $npc('tg_zhuansheng_taibai', "『转生』太白金星"),
         ));
         $add(4, '后宫', array(
             'up' => self::ex('后花园', 44),
@@ -135,8 +132,6 @@ class TiangongMap
         $add(22, '御花园', array(
             'up' => self::ex('瑶池', 23),
             'down' => self::ex('披香宫', 5),
-        ), array(
-            $npc('tg_zhuansheng_baihua', "『转生』百花仙子"),
         ));
         $add(23, '瑶池', array(
             'down' => self::ex('御花园', 22),
@@ -227,8 +222,6 @@ class TiangongMap
             'down' => self::ex('护国街', 26),
             'left' => self::ex('瞳卢宫', 13),
             'right' => self::ex('灵虚殿', 15),
-        ), array(
-            $npc('tg_zhuansheng_shenying', "『转生』神瑛侍卫"),
         ));
         $add(15, '灵虚殿', array(
             'left' => self::ex('紫微宫', 14),

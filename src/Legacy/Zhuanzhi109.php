@@ -299,7 +299,25 @@ class Zhuanzhi109
         $dtx = (int)$dtx;
         $dty = (int)$dty;
         $add = array();
-        $put = function ($id, $name, $cmd) use (&$add) {
+        $put = function ($id, $name, $cmd) use (&$add, &$npcs) {
+            if (strpos($name, '转生') !== false) {
+                $plain = str_replace(array('〖转生〗', '【转生】', '『转生』'), '', $name);
+                $also = array($plain);
+                if ($plain === '玉帝') $also[] = '玉皇大帝';
+                if ($plain === '地藏王菩萨') $also[] = '地藏王';
+                foreach ($npcs as $i => $n) {
+                    $nm = isset($n['name']) ? (string)$n['name'] : '';
+                    $nm = str_replace(array('〖转生〗', '【转生】', '『转生』'), '', $nm);
+                    if ($nm === '') continue;
+                    foreach ($also as $a) {
+                        if ($a !== '' && ($nm === $a || strpos($nm, $a) !== false)) {
+                            unset($npcs[$i]);
+                            break;
+                        }
+                    }
+                }
+                $npcs = array_values($npcs);
+            }
             $add[] = array('id' => $id, 'name' => $name, 'cmd' => $cmd, 'color' => 'blue', 'pos' => 'below_img');
         };
         if ($dtx === 22 && $dty === 6) $put(self::N_LUN, '〖转生〗轮转王', 7);
@@ -811,7 +829,7 @@ class Zhuanzhi109
             $lack = self::need($pid, array('〖火眼〗' => 2, '〖金睛〗' => 2));
             if ($lack) {
                 return '宋帝王：勾玉碎片被九尾狐骗走了。要〖火眼〗x2、〖金睛〗x2。对话里写的金精，交上来的是金睛。蒸笼地狱的蒸笼鬼、扇气鬼会掉，鬼门关也能用金豆买。还缺'
-                    . implode('、', $lack) . '。<br/>' . self::go('前往蒸汽地狱', 425, 0, 0) . self::go('前往鬼门关兑换', 22, 2, 0) . self::foot();
+                    . implode('、', $lack) . '。<br/>' . self::go('前往蒸笼地狱', 425, 0, 0) . self::go('前往鬼门关兑换', 22, 2, 0) . self::foot();
             }
             self::setStage($pid, 8);
             return '宋帝王：让我来变个戏法给你看看！有了这镜子，就不怕它不出来。九尾狐爱美，镜子能把它引出来。<br/>'

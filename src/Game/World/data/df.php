@@ -143,9 +143,13 @@ return array(
         'exits' => array(
             'up' => array(
                 'name' => '剪刀地狱',
+                'dtx' => 423,
+                'dty' => 0,
             ),
             'down' => array(
                 'name' => '拔舌地狱',
+                'dtx' => 422,
+                'dty' => 0,
                 'seq' => 1,
             ),
             'left' => array(
@@ -169,6 +173,8 @@ return array(
             ),
             'down' => array(
                 'name' => '铁树地狱(1,6)',
+                'dtx' => 424,
+                'dty' => 0,
                 'seq' => 1,
             ),
             'left' => array(
@@ -192,6 +198,8 @@ return array(
             ),
             'down' => array(
                 'name' => '蒸笼地狱(1,6)',
+                'dtx' => 425,
+                'dty' => 0,
                 'seq' => 1,
             ),
             'left' => array(

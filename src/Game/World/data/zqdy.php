@@ -2,8 +2,8 @@
 /** 由 GM 地图编辑管理保存 */
 return array(
     array(
-        'name' => '【蒸汽地狱】',
-        'desc' => '【蒸汽地狱】
+        'name' => '【蒸笼地狱】',
+        'desc' => '【蒸笼地狱】
 （本区域尚未建设内容，点上方返回可离开）',
         'exits' => array(
             'up' => array(

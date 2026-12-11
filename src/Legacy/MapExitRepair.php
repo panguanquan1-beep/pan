@@ -29,6 +29,7 @@ class MapExitRepair
         // 海底莽林地图连通修复：独立版本标记，不受旧补丁标记影响。
         self::ensureHdmlConnectivity($db);
         self::ensureBmyGate($db);
+        self::ensureDiyuHell($db);
         if (class_exists('PatchFlag', false) && (PatchFlag::known($k) || PatchFlag::has($db, $k))) {
             return;
         }
@@ -240,6 +241,54 @@ class MapExitRepair
             }
         }
         if ($ok && class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
+    }
+
+    /**
+     * 地府四扇地狱门按名字对准：剪刀 423、拔舌 422、铁树 424、蒸笼 425。
+     * 宋帝王在剪刀地狱，蒸笼鬼在蒸笼地狱。
+     */
+    private static function ensureDiyuHell($db)
+    {
+        $flag = 'diyu_hell_door_20261211';
+        class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+
+        $doors = array(
+            array('剪刀地狱', 423),
+            array('拔舌地狱', 422),
+            array('铁树地狱(1,6)', 424),
+            array('蒸笼地狱(1,6)', 425),
+        );
+        $st = @$db->prepare('UPDATE map_exit SET to_dtx=?, to_dty=0 WHERE dtx=22 AND name=?');
+        if (!$st) return;
+        $ok = true;
+        foreach ($doors as $d) {
+            $to = (int)$d[1];
+            $name = $d[0];
+            $st->bind_param('is', $to, $name);
+            if (!$st->execute()) $ok = false;
+        }
+        $st->close();
+
+        $titles = array(422 => '【拔舌地狱】', 423 => '【剪刀地狱】', 424 => '【铁树地狱】', 425 => '【蒸笼地狱】');
+        $st2 = @$db->prepare('UPDATE map_loc SET name=? WHERE dtx=? AND dty=0');
+        if ($st2) {
+            foreach ($titles as $dtx => $nm) {
+                $st2->bind_param('si', $nm, $dtx);
+                if (!$st2->execute()) $ok = false;
+            }
+            $st2->close();
+        }
+        if ($ok && class_exists('PatchFlag', false)) {
+            PatchFlag::set($db, $flag);
+            if (class_exists('MapStore', false)) {
+                MapStore::forgetZone(22);
+                MapStore::forgetZone(422);
+                MapStore::forgetZone(423);
+                MapStore::forgetZone(424);
+                MapStore::forgetZone(425);
+            }
+        }
     }
 
     private static function upsertOfficialDirs($db, $dtx, $key)
