@@ -40,7 +40,7 @@ class PlayerBless
                     'def_ice' => 200, 'def_fire' => 200, 'def_thunder' => 200,
                 ),
                 'claim_msg' => '【皇者如意精灵】加持已生效',
-                'line' => '{name}★★已经获得了【超级如意精灵】得加持★★',
+                'line' => '{name}★★已经获得了【皇者如意精灵】得加持★★',
             ),
             'dwjl' => array(
                 'type' => 'spirit',
@@ -56,7 +56,7 @@ class PlayerBless
                     'def_ice' => 200, 'def_fire' => 200, 'def_thunder' => 200,
                 ),
                 'claim_msg' => '【帝王如意精灵】加持已生效',
-                'line' => '{name}★★已经获得了【超级如意精灵】得加持★★',
+                'line' => '{name}★★已经获得了【帝王如意精灵】得加持★★',
             ),
             'xuanwu' => array(
                 'type' => 'guard',
@@ -148,10 +148,10 @@ class PlayerBless
         );
     }
 
-    /** 他人资料页展示顺序：先护法；精灵只显示一条超级如意精灵加持 */
+    /** 他人资料页展示顺序：先护法，再按超级、皇者、帝王显示如意精灵加持 */
     public static function displayOrder()
     {
-        return array('xuanwu', 'baihu', 'zhuque', 'ahyr');
+        return array('xuanwu', 'baihu', 'zhuque', 'ahyr', 'cjry', 'hzjl', 'dwjl');
     }
 
     public static function spiritKeys()
@@ -538,17 +538,6 @@ ON DUPLICATE KEY UPDATE
             } else {
                 $html .= $colored . "<br/>";
             }
-        }
-        $hasSpirit = false;
-        $sk = self::spiritKeys();
-        for ($i = 0; $i < count($sk); $i++) {
-            if (self::has($pid, $sk[$i])) {
-                $hasSpirit = true;
-                break;
-            }
-        }
-        if ($hasSpirit) {
-            $html .= self::colorText($name . '★★已经获得了【超级如意精灵】得加持★★') . "<br/>";
         }
         return $html;
     }
