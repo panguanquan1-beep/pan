@@ -74,7 +74,31 @@ class GmOffice
             return null;
         }
         $row['penalties'] = self::rows($db, 'SELECT fl, wjtime, utime, yj FROM all_user WHERE wjid=? AND fl IN (1,2)', 'i', array($id));
+        $row['silver'] = self::silverOf($db, $id);
+        $row['coin'] = self::coinOf($id);
+        $row['where'] = self::whereAt($id);
         return $row;
+    }
+
+    public static function recent($db, $limit)
+    {
+        GmDesk::ensure($db);
+        $limit = (int)$limit;
+        if ($limit < 1) {
+            $limit = 8;
+        }
+        if ($limit > 20) {
+            $limit = 20;
+        }
+        $res = $db->query('SELECT kind, title, created_at FROM gm_desk_log ORDER BY id DESC LIMIT ' . $limit);
+        $out = array();
+        if ($res) {
+            while ($row = $res->fetch_assoc()) {
+                $out[] = $row;
+            }
+            $res->free();
+        }
+        return $out;
     }
 
     public static function give($db, $id, $in)
@@ -86,13 +110,14 @@ class GmOffice
         $pid = (int)$who['wjid'];
         $name = (string)$who['username'];
         $what = isset($in['what']) ? (string)$in['what'] : 'item';
+        $shu = isset($in['amount']) && trim((string)$in['amount']) !== '' ? $in['amount'] : (isset($in['qty']) ? $in['qty'] : '');
         if ($what === 'item') {
             $itemName = GmDesk::wen(isset($in['item_name']) ? $in['item_name'] : '', 40);
             if ($itemName === '') {
                 return '请填物品名字。';
             }
             $cuo = '';
-            $qty = GmDesk::qian(isset($in['qty']) ? $in['qty'] : '', 1, 1000000, $cuo, '数量');
+            $qty = GmDesk::qian($shu, 1, 1000000, $cuo, '数量');
             if ($cuo !== '') {
                 return $cuo;
             }
@@ -117,8 +142,12 @@ class GmOffice
             self::audit($db, 'give', $pid, (int)$item['id'], $name . ' 得到' . $item['name'] . 'x' . $qty);
             return '已发给' . $name . '：' . $item['name'] . 'x' . $qty . '。';
         }
+        $biao = array('exp' => '经验', 'silver' => '银两', 'coin' => '西游币');
+        if (!isset($biao[$what])) {
+            return '请选择要发的种类。';
+        }
         $cuo = '';
-        $n = GmDesk::qian(isset($in['amount']) ? $in['amount'] : '', 0, 2000000000, $cuo, $what === 'exp' ? '经验' : '银两');
+        $n = GmDesk::qian($shu, 0, 2000000000, $cuo, $biao[$what]);
         if ($cuo !== '') {
             return $cuo;
         }
@@ -126,6 +155,15 @@ class GmOffice
             return '请填写要增加的数量。';
         }
         class_exists('PlayerDb');
+        if ($what === 'coin') {
+            class_exists('RuyiDb');
+            if (!class_exists('RuyiDb', false)) {
+                return '西游币没加上。';
+            }
+            $hou = (int)RuyiDb::addXiyouCoin($pid, $n);
+            self::audit($db, 'give', $pid, 0, $name . ' 西游币+' . $n);
+            return '已给' . $name . '增加西游币 ' . $n . '，现在是 ' . $hou . '。';
+        }
         if ($what === 'exp') {
             $up = PlayerDb::addExp($pid, $n, 0, false);
             if ($up === false) {
@@ -182,6 +220,67 @@ class GmOffice
         self::clearPenaltyCache($pid);
         self::audit($db, $fl === 1 ? 'mute' : 'ban', $pid, 0, $name . ' ' . $label);
         return '已对' . $name . $label . '。对方重新进入游戏后生效。';
+    }
+
+    public static function sendHome($db, $pid)
+    {
+        $pid = (int)$pid;
+        $who = self::player($db, $pid);
+        if (!$who) {
+            return '没有这个玩家。';
+        }
+        class_exists('TianlaoLock');
+        class_exists('iniFile');
+        class_exists('DbIniStore');
+        if (class_exists('TianlaoLock', false) && TianlaoLock::inJail($pid)) {
+            return '此人在天牢，没有送走。';
+        }
+        $path = 'ache/' . $pid . '/user.ini';
+        if (!class_exists('DbIniStore', false) || !DbIniStore::fileExists($path) || !class_exists('iniFile', false)) {
+            return '找不到这个人的位置，对方可能还没进过游戏。';
+        }
+        $ini = new iniFile($path);
+        $ini->updItem('地图坐标', array('x' => 1, 'y' => 0));
+        self::audit($db, 'move', $pid, 0, $who['username'] . ' 送到长安十字街头');
+        return '已送到长安十字街头。对方重新进入场景后生效。';
+    }
+
+    private static function silverOf($db, $pid)
+    {
+        $row = self::one($db, 'SELECT bbyl FROM all_yl WHERE wjid=? LIMIT 1', 'i', array((int)$pid));
+        if (!$row || !isset($row['bbyl']) || $row['bbyl'] === '') {
+            return '0';
+        }
+        return (string)$row['bbyl'];
+    }
+
+    private static function coinOf($pid)
+    {
+        class_exists('RuyiDb');
+        if (!class_exists('RuyiDb', false)) {
+            return '0';
+        }
+        return (string)(int)RuyiDb::getXiyouCoin((int)$pid);
+    }
+
+    private static function whereAt($pid)
+    {
+        class_exists('iniFile');
+        class_exists('DbIniStore');
+        $path = 'ache/' . (int)$pid . '/user.ini';
+        if (!class_exists('DbIniStore', false) || !DbIniStore::fileExists($path) || !class_exists('iniFile', false)) {
+            return '还没进过游戏';
+        }
+        $ini = new iniFile($path);
+        $x = (int)$ini->getItem('地图坐标', 'x');
+        $y = (int)$ini->getItem('地图坐标', 'y');
+        if ($x === 1 && $y === 0) {
+            return '长安十字街头';
+        }
+        if ($x === 1 && ($y === 46 || $y === 47)) {
+            return '天牢';
+        }
+        return '地图 ' . $x . ',' . $y;
     }
 
     public static function penaltyText($row)

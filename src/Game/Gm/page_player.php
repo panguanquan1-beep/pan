@@ -22,6 +22,14 @@ if ($gmPost && isset($_POST['act']) && $gmDb) {
             gm_token_spend();
         }
         $pid = $target;
+    } elseif ($act === 'home') {
+        $wen = GmOffice::sendHome($gmDb, $target);
+        $good = strpos($wen, '已送到') === 0;
+        echo '<p class="' . ($good ? 'ok' : 'bad') . '">' . gm_h($wen) . '</p>';
+        if ($good) {
+            gm_token_spend();
+        }
+        $pid = $target;
     }
 }
 ?>
@@ -58,6 +66,8 @@ if ($pid > 0 && $gmDb) {
         $sex = (int)$who['sex'] === 1 ? '男' : ((int)$who['sex'] === 2 ? '女' : '未填');
         echo '<div class="card"><h2 style="margin:0;font-size:18px">' . gm_h($who['username']) . '</h2>';
         echo '<p class="muted">编号 ' . (int)$who['wjid'] . ' · ' . (int)$who['dj'] . '级 · ' . $sex . '</p>';
+        echo '<p>银两 ' . gm_h($who['silver']) . ' · 西游币 ' . gm_h($who['coin']) . '</p>';
+        echo '<p class="muted">现在在' . gm_h($who['where']) . '</p>';
         if (!empty($who['penalties'])) {
             foreach ($who['penalties'] as $pen) {
                 echo '<p>' . gm_h(GmOffice::penaltyText($pen)) . '</p>';
@@ -69,15 +79,21 @@ if ($pid > 0 && $gmDb) {
         $token = gm_h(gm_token());
         $action = gm_h(gm_url('player', 'id=' . (int)$who['wjid']));
         echo '<div class="card"><h2 style="margin:0;font-size:18px">发放</h2>';
-        echo '<p class="muted">物品按全名发，例如〖金豆〗。数量可以写 10 或 5万。银两和经验只增加，不扣。</p>';
+        echo '<p class="muted">物品按全名发，例如〖金豆〗。银两、经验、西游币只增加，不扣。数量可以写 10 或 5万。</p>';
         echo '<form method="post" action="' . $action . '">';
         echo '<input type="hidden" name="desk_token" value="' . $token . '"><input type="hidden" name="id" value="' . (int)$who['wjid'] . '">';
-        echo '<label>发什么</label><select name="what"><option value="item">物品</option><option value="silver">银两</option><option value="exp">经验</option></select>';
-        echo '<label>物品名字（发银两或经验时不用填）</label><input type="text" name="item_name">';
-        echo '<label>数量</label><input type="text" name="qty" value="1">';
-        echo '<label>银两或经验</label><input type="text" name="amount" placeholder="例如 5万">';
+        echo '<label>发什么</label><select name="what"><option value="item">物品</option><option value="silver">银两</option><option value="exp">经验</option><option value="coin">西游币</option></select>';
+        echo '<label>物品名字（发银两、经验、西游币时不用填）</label><input type="text" name="item_name">';
+        echo '<label>数量</label><input type="text" name="amount" value="1" placeholder="例如 5万">';
         echo '<label><input type="checkbox" name="yes" value="1"> 确定发给这个玩家</label>';
         echo '<button type="submit" name="act" value="give">发放</button></form></div>';
+
+        echo '<div class="card"><h2 style="margin:0;font-size:18px">人卡在地图里</h2>';
+        echo '<p class="muted">送到长安十字街头。天牢里的人不送，避免把关着的人放出来。</p>';
+        echo '<form method="post" action="' . $action . '">';
+        echo '<input type="hidden" name="desk_token" value="' . $token . '"><input type="hidden" name="id" value="' . (int)$who['wjid'] . '">';
+        echo '<label><input type="checkbox" name="yes" value="1"> 确定送到长安十字街头</label>';
+        echo '<button type="submit" name="act" value="home">送过去</button></form></div>';
 
         echo '<div class="card"><h2 style="margin:0;font-size:18px">禁言和封号</h2>';
         echo '<p class="muted">对方重新进入游戏后生效。再选一次新的时长，会换掉原来的处罚。</p>';
