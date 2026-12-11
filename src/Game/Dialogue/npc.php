@@ -7469,7 +7469,7 @@ $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=245;
 $npc[]=0;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>打造婚饰</font></a>"."<br>";
+echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>升级婚饰</font></a>"."<br>";
 
 
 echo "<br>";
@@ -7480,34 +7480,14 @@ echo "<br>";
 
 $npcname="招亲大使";
 echo "<font color=red>$npcname</font>"."<br>";
-
-
-
-$npctake="女儿国公主正在长安乐坊招选驸马。只要花费9金豆，就可以申请成为女儿国驸马，并激活已婚状态。已婚之后婚戒、婚链装备格会开放；若想恢复单身，可以单方面解除婚约。";
-
-echo "<font color=black>这里是长安乐坊的招亲使，专门为女儿国公主物色驸马。</font>"."<br>";
-echo "<font color=black>$npctake</font>"."<br>";
-
-//cmd及超链接值
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=212;
-$npc[]=0;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>求婚登记（向异性玩家求婚）</font></a>"."<br/>";
-
-//cmd及超链接值
-$cmid=$cmid+1;
-$cdid[]=$cmid;
-$clj[]=216;
-$npc[]=0;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>离婚登记</font></a>"."<br/>";
+echo "<font color=black>40级以上未婚男性玩家可以在此与NPC结婚，结婚〖金豆〗×5！</font>"."<br>";
 
 //cmd及超链接值
 $cmid=$cmid+1;
 $cdid[]=$cmid;
 $clj[]=217;
 $npc[]=0;
-echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>申请成为女儿国驸马（9金豆）</font></a>"."<br>";
+echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1&&confirm=1'><font color=blue>与NPC结婚（〖金豆〗×5）</font></a>"."<br>";
 
 echo "<br>";
 

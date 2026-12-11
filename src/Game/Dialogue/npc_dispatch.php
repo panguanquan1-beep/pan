@@ -232,39 +232,59 @@ if (hxxy_kaifeng_driver($npcc)) {
     return;
 }
 
-// 金不换：出售初始夫妻装备。打造走原来的婚戒、婚链配方。
+// 金不换：珠宝店，出售结婚戒指、结婚项链。
 if ($npcc === 30116) {
+    class_exists('HunshiShop');
+    HunshiShop::ensure();
     echo "<font color=red>金不换</font><br>";
-    echo "<font color=black>这里出售初始夫妻装备。</font><br>";
-    echo "<font color=black>【心心相印】（婚戒）1000万+1万夫妻声望</font>";
+    echo "<font color=black>一位肥头大耳，红光满面的中年人</font><br>";
     $cmid = $cmid + 1;
     $cdid[] = $cmid;
-    $clj[] = 91;
-    $npc[] = 47;
-    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>购买</font></a><br>";
-    echo "<font color=black>【心心相印】（婚链）1000万+1万夫妻声望</font>";
+    $clj[] = 736;
+    $npc[] = '30116';
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>买东西</font></a><br>";
     $cmid = $cmid + 1;
     $cdid[] = $cmid;
-    $clj[] = 91;
-    $npc[] = 48;
-    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>购买</font></a><br>";
+    $clj[] = 736;
+    $npc[] = 'mai_30116';
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>卖东西</font></a><br>";
+    echo "<font color=black>金不换：不瞒你说！这京城富家子弟个个戴的都是本店的首饰！</font><br>";
     return;
 }
 
-// 月下老人：打造婚饰，并打开后续婚饰升级。
+// 月下老人：升级婚饰。水晶之后到天宫接引殿。
 if ($npcc === 30168) {
+    class_exists('HunshiShop');
+    HunshiShop::ensure();
     echo "<font color=red>【夫妻】月下老人</font><br>";
-    echo "<font color=black>月下老人：千里姻缘一线牵~愿天下有情人终成眷属！</font><br>";
+    echo "<font color=black>一个和蔼可亲的老人家，手中拿着把红线正忙着什么。</font><br>";
+    echo "<font color=black>月下老人:完成我这儿的任务可以获得夫妻声望奖励哟~</font><br>";
     $cmid = $cmid + 1;
     $cdid[] = $cmid;
     $clj[] = 245;
-    $npc[] = 0;
-    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>打造婚饰</font></a><br>";
+    $npc[] = 'hun_list';
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>【升级婚饰】</font></a>";
     $cmid = $cmid + 1;
     $cdid[] = $cmid;
-    $clj[] = 809;
-    $npc[] = 'tg_hunshi';
-    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>婚饰升级</font></a><br>";
+    $clj[] = 7;
+    $npc[] = 90035;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>【爱情大考验】</font></a>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 216;
+    $npc[] = 0;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>【我要离婚】</font></a>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 7;
+    $npc[] = 90036;
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>【爱情再考验】</font></a><br>";
+    echo "<font color=black>月下老人：千里姻缘一线牵～愿天下有情人，都成眷属~可以在长安城珠宝店购买基础的婚饰哦~</font><br>";
+    $cmid = $cmid + 1;
+    $cdid[] = $cmid;
+    $clj[] = 245;
+    $npc[] = 'hun_go';
+    echo "<a href='xy.php?uid=$wjid&&cmd=$cmid&&sid=$a1'><font color=blue>珠宝店（免费）</font></a><br>";
     return;
 }
 

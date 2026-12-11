@@ -88,7 +88,8 @@ if (page_lock()) {
             $npcNoFooter = true;
         } else {
             $ziYou = \Hxxy\Module\Npc\NpcShop::kai()->owns((int) $npcc);
-            $zhong = (\Hxxy\Module\Npc\NpcDesk::kai()->renderIntro((int) $wjid, (int) $npcc) === 'mid');
+            $hunShi = class_exists('HunshiShop') && HunshiShop::isMenu((int) $npcc);
+            $zhong = !$hunShi && (\Hxxy\Module\Npc\NpcDesk::kai()->renderIntro((int) $wjid, (int) $npcc) === 'mid');
             if (!$zhong) {
                 if (!$ziYou) {
                     include $gen . '/Dialogue/npc_dispatch.php';
@@ -116,6 +117,7 @@ if (page_lock()) {
                         echo '=====================<br/>';
                     }
                 }
+                if (empty($hunShi)) {
                 \Hxxy\Module\Npc\NpcDesk::kai()->renderActions((int) $wjid, (int) $npcc);
                 \Hxxy\Module\Npc\NpcShop::kai()->renderActions((int) $wjid, (int) $npcc);
                 if (!$ziYou) {
@@ -124,6 +126,7 @@ if (page_lock()) {
                     if (class_exists('XianhunUpgrade')) {
                         XianhunUpgrade::renderNpcMenu($npcc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
                     }
+                }
                 }
             }
         }

@@ -1136,7 +1136,7 @@ return array(
         'npcs' => array(
             array(
                 'id' => 1333,
-                'name' => '招亲大使(与NPC结婚)',
+                'name' => '招亲大使',
                 'cmd' => 7,
                 'color' => 'blue',
                 'pos' => 'below_img',
@@ -4947,7 +4947,7 @@ return array(
         'npcs' => array(
             array(
                 'id' => 30116,
-                'name' => '金不换(购买初始夫妻装备)',
+                'name' => '金不换',
                 'cmd' => 7,
                 'color' => 'blue',
                 'pos' => 'below_img',

@@ -18,7 +18,7 @@ final class MarriageStore
 {
     public const JIN_DOU = 9322;
 
-    public const FU_MA_DOU = 9;
+    public const FU_MA_DOU = 5;
 
     public const GONG_ZHU = 1333;
 
@@ -287,19 +287,22 @@ final class MarriageStore
                 return $this->jie(false, 'wu', '角色不存在。');
             }
             if ((int) $a['spouse_id'] > 0) {
-                return $this->jie(false, 'yi', '你已经有配偶了，不能再次申请成为驸马。金豆没有扣除。');
+                return $this->jie(false, 'yi', '你已经结婚了。');
+            }
+            if ((int) $a['sex'] !== 1 || $this->dengJi($playerId) < 40) {
+                return $this->jie(false, 'men', '40级以上未婚男性玩家才可以在此与NPC结婚。金豆没有扣除。');
             }
             if (!$dai->kouWuPin($playerId, self::JIN_DOU, (string) self::FU_MA_DOU, 'princess_marriage')) {
-                return $this->jie(false, 'shao', '金豆不足，申请成为女儿国驸马需要9金豆。金豆没有扣除。');
+                return $this->jie(false, 'shao', '金豆不足，结婚需要〖金豆〗×5。金豆没有扣除。');
             }
             if (!$this->xiePeiOu($db, $playerId, self::GONG_ZHU, self::GONG_ZHU_MING)) {
-                return $this->jie(false, 'mang', '驸马身份没有写成，金豆没有扣除。');
+                return $this->jie(false, 'mang', '结婚没有写成，金豆没有扣除。');
             }
             $this->quXiao($db, [$playerId], 0);
             $dai->tiJiaoWu();
             $this->shuaPei($playerId, self::GONG_ZHU_MING, self::GONG_ZHU);
 
-            return $this->jie(true, 'ok', '你花费9金豆，成功申请成为女儿国驸马，已激活已婚状态。');
+            return $this->jie(true, 'ok', '恭喜你成为女儿国驸马。失去〖金豆〗x5。你成功结婚了！结婚了，可以穿戴【婚饰】了！可以在月宫【月下老人】处升级婚饰。');
         });
     }
 
@@ -336,6 +339,27 @@ final class MarriageStore
                 $this->dai->jieWan($id);
             }
         }
+    }
+
+    private function dengJi(int $playerId): int
+    {
+        $lv = 0;
+        $db = $this->dai->lianJie();
+        $cha = $db->prepare('SELECT level FROM player_char WHERE player_id = ? LIMIT 1');
+        $cha->execute([$playerId]);
+        $lv = (int) $cha->fetchColumn();
+        if (class_exists('iniFile')) {
+            try {
+                $ini = new \iniFile('ache/' . $playerId . '/zt.ini');
+                $z = (int) $ini->getItem('玩家信息', '等级');
+                if ($z > $lv) {
+                    $lv = $z;
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return $lv;
     }
 
     /** @return array<string,mixed>|null */
