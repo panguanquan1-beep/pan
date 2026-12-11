@@ -1,190 +1,217 @@
 <?php
-header("Content-type: text/html; charset=utf-8");
-?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" /> 
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<title>小轩GM管理平台</title>
-<style> 
-#search{ width:235px; height:32px; border-radius:10px; margin-top:5px; margin-bottom:5px; border:1px solid#ccc; background-color:transparent; transition:border-color ease-in-out .15s,box-shadow ease-in-out .15s; }
-#search1{ width:82px; height:38px; background:#0086DB; border:0; border-radius:10px; margin-top:5px; color:white; font-size:16px; cursor:pointer; }
-input:focus{ border-color:#66AFE9!important; outline:0; box-shadow:inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,0.6); }
-::-webkit-input-placeholder{ text-indent:20px; font-size:16px; }
-::-moz-input-placeholder{ text-indent:20px; font-size:16px; }
-</style>
-</head>
-<body>
-<div style='width: device-width;display:block;word-break: break-all;word-wrap: break-word;'>
-
-<?php
-ini_set("error_reporting","E_ALL & ~E_NOTICE");//防止报错代码
-ini_set("date.timezone","PRC");//时间效准代码
-
-// 安全接收所有 GET 参数，防止报错
-$wjiddd = isset($_GET['wjid']) ? $_GET['wjid'] : '';
-$password = isset($_GET['pass']) ? $_GET['pass'] : '';
-$gid = isset($_GET['gid']) ? $_GET['gid'] : '';
-$wjid = isset($_GET['user']) ? $_GET['user'] : '';
-$wpid = isset($_GET['wpid']) ? $_GET['wpid'] : '';
-$wpsl = isset($_GET['wpsl']) ? $_GET['wpsl'] : '';
-$wpmz = isset($_GET['wpmz']) ? $_GET['wpmz'] : '';
-$wpfl = isset($_GET['wpfl']) ? $_GET['wpfl'] : '';
-$wjname = isset($_GET['wjname']) ? $_GET['wjname'] : '';
-$hbid = isset($_GET['hbid']) ? $_GET['hbid'] : '';
-
-// 【核心修改】放弃读取 ini 文件，直接判断 URL 中是否携带了密码
-require_once dirname(__DIR__, 2) . '/src/Legacy/gm_auth.php';
-$gmAuthId = gm_check();
-if ($gmAuthId) { // 服务器端校验 GM 身份
-    if (!defined('XY_GM_ROUTER_AUTH')) define('XY_GM_ROUTER_AUTH', true);
-    include_once("./Runtime/iniclass.php"); // 加载 ini 操作类，修复找不到类的报错
-    
-    echo "<h3>当前GM页面ID：".$gid."</h3>";
-    
-    // 根据 gid 引入对应的 admin 文件
-    if ($gid == 1) {
-        include("Gm/gm01.php");
-    } elseif ($gid == 2) {   
-        include("Gm/gm02.php");
-    } elseif ($gid == 3) {   
-        include("Gm/gm03.php");
-    } elseif ($gid == 4) {   
-        include("Gm/gm04.php");
-    } elseif ($gid == 5) {   
-        include("Gm/gm05.php");
-    } elseif ($gid == 6) {   
-        include("Gm/gm06.php");
-    } elseif ($gid == 7) {   
-        include("Gm/gm07.php");
-    } elseif ($gid == 8) {   
-        include("Gm/gm08.php");
-    } elseif ($gid == 9) {   
-        include("Gm/gm09.php");
-    } elseif ($gid == 10) {   
-        include("Gm/gm10.php");
-    } elseif ($gid == 11) {   
-        include("Gm/gm11.php");
-    } elseif ($gid == 12) {   
-        include("Gm/gm12.php");
-    } elseif ($gid == 13) {   
-        include("Gm/gm13.php");
-    } elseif ($gid == 14) {   
-        include("Gm/gm14.php");
-    } elseif ($gid == 15) {   
-        include("Gm/gm15.php");
-    } elseif ($gid == 16) {   
-        include("Gm/gm16.php");
-    } elseif ($gid == 17) {   
-        include("Gm/gm17.php");
-    } elseif ($gid == 18) {   
-        include("Gm/gm18.php");
-    } elseif ($gid == 19) {   
-        include("Gm/gm19.php");
-    } elseif ($gid == 20) {   
-        include("Gm/gm20.php");
-    } elseif ($gid == 21) {   
-        include("Gm/gm21.php");
-    } elseif ($gid == 22) {   
-        include("Gm/gm22.php");
-    } elseif ($gid == 23) {   
-        include("Gm/gm23.php");
-    } elseif ($gid == 24) {   
-        include("Gm/gm24.php");
-    } elseif ($gid == 26) {   
-        include("Gm/gm26.php");
-    } elseif ($gid == 27) {   
-        include("Gm/gm27.php");
-    } elseif ($gid == 28) {   
-        include("Gm/gm28.php");
-    } elseif ($gid == 29) {   
-        include("Gm/gm29.php");
-    } elseif ($gid == 30) {   
-        include("Gm/gm30.php");
-    } elseif ($gid == 31) {   
-        include("Gm/gm31.php");
-    } elseif ($gid == 32) {   
-        include("Gm/gm32.php");
-    } elseif ($gid == 33) {   
-        include("Gm/gm33.php");
-    } elseif ($gid == 34) {   
-        include("Gm/gm34.php");
-    } elseif ($gid == 35) {   
-        include("Gm/gm35.php");
-    } elseif ($gid == 36) {   
-        include("Gm/gm36.php");
-    } elseif ($gid == 37) {   
-        include("Gm/gm37.php");
-    } elseif ($gid == 38) {   
-        include("Gm/gm38.php");
-    } elseif ($gid == 39) {   
-        include("Gm/gm39.php");
-    } elseif ($gid == 40) {   
-        include("Gm/gm40.php");
-    } elseif ($gid == 41) {   
-        include("Gm/gm41.php");
-    } elseif ($gid == 42) {   
-        include("Gm/gm42.php");
-    } elseif ($gid == 43) {   
-        include("Gm/gm43.php");
-    } elseif ($gid == 44) {   
-        include("Gm/gm44.php");
-    } elseif ($gid == 45) {   
-        include("Gm/gm45.php");
-    } elseif ($gid == 46) {   
-        include("Gm/gm46.php");
-    } elseif ($gid == 47) {   
-        include("Gm/gm47.php");
-    } elseif ($gid == 48) {   
-        include("Gm/gm48.php");
-    } elseif ($gid == 49) {   
-        include("Gm/gm49.php");
-    } elseif ($gid == 50) {   
-        include("Gm/gm50.php");
-    } elseif ($gid == 51) {   
-        include("Gm/gm51.php");
-    } elseif ($gid == 52) {   
-        include("Gm/gm52.php");
-    } elseif ($gid == 53) {   
-        include("Gm/gm53.php");
-    } elseif ($gid == 54) {   
-        include("Gm/gm54.php");
-    } elseif ($gid == 55) {   
-        include("Gm/gm55.php");
-    } elseif ($gid == 56) {   
-        include("Gm/gm56.php");
-    } elseif ($gid == 57) {   
-        include("Gm/gm57.php");
-    } elseif ($gid == 58) {   
-        include("Gm/gm58.php");
-    } elseif ($gid == 59) {   
-        include("Gm/gm59.php");
-    } elseif ($gid == 60) {   
-        include("Gm/gm60.php");
-    } elseif ($gid == 61) {   
-        include("Gm/gm61.php");
-    } elseif ($gid == 62) {   
-        include("Gm/gm62.php");
-    } elseif ($gid == 63) {   
-        include("Gm/gm63.php");
-    } elseif ($gid == 64) {   
-        include("Gm/gm64.php");
-    } elseif ($gid == 65) {
-        include("Gm/gm65.php");
-    } else {
-        // 如果没有传 gid，默认显示主页
-        if($gid == ""){
-            include("Gm/gm01.php");
-        }
-    } 
-
-} else {
-    // 验证失效
-    echo "<font color=red>当前验证信息失效,请重新登录</font><br>";
-    echo "<a href='../Gm/login.php'><font color=blue>返回GM登录</font></a><br>";
+header('Content-type: text/html; charset=utf-8');
+require_once dirname(__DIR__) . '/autoload.php';
+if (!class_exists('GmOffice', false)) {
+    class_exists('GmOffice');
 }
-?>
-</div>
-</body>
-</html>
+if (!class_exists('GmDesk', false)) {
+    class_exists('GmDesk');
+}
+if (!class_exists('ItemDb', false)) {
+    class_exists('ItemDb');
+}
+require_once dirname(__DIR__) . '/Legacy/gm_auth.php';
+if (session_id() === '') {
+    @session_start();
+}
+
+function gm_h($value)
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
+function gm_same_site()
+{
+    if (empty($_SERVER['HTTP_SEC_FETCH_SITE'])) {
+        return true;
+    }
+    $site = (string)$_SERVER['HTTP_SEC_FETCH_SITE'];
+    return $site === 'same-origin' || $site === 'none';
+}
+function gm_token()
+{
+    if (empty($_SESSION['gm_office_token'])) {
+        if (function_exists('openssl_random_pseudo_bytes')) {
+            $_SESSION['gm_office_token'] = bin2hex(openssl_random_pseudo_bytes(16));
+        } else {
+            $_SESSION['gm_office_token'] = md5(uniqid((string)mt_rand(), true));
+        }
+    }
+    return $_SESSION['gm_office_token'];
+}
+function gm_token_state()
+{
+    $posted = isset($_POST['desk_token']) ? (string)$_POST['desk_token'] : '';
+    $now = isset($_SESSION['gm_office_token']) ? (string)$_SESSION['gm_office_token'] : '';
+    if ($posted !== '' && $now !== '' && $posted === $now) {
+        return 'ok';
+    }
+    $used = isset($_SESSION['gm_office_used']) ? (string)$_SESSION['gm_office_used'] : '';
+    if ($posted !== '' && $used !== '' && $posted === $used) {
+        return 'used';
+    }
+    return 'bad';
+}
+function gm_token_spend()
+{
+    $_SESSION['gm_office_used'] = isset($_SESSION['gm_office_token']) ? $_SESSION['gm_office_token'] : '';
+    $_SESSION['gm_office_token'] = '';
+}
+function gm_url($page, $extra)
+{
+    $url = 'gm.php?page=' . rawurlencode($page);
+    if ($extra !== '') {
+        $url .= '&' . $extra;
+    }
+    return $url;
+}
+function gm_css()
+{
+    echo '<style>
+    body{margin:0;background:#f3efe6;color:#1c1915;font:16px/1.5 "Songti SC","Noto Serif SC",Georgia,serif}
+    a{color:#8c3a2f}
+    .wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px}
+    header{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;border-bottom:1px solid #e4dccb;padding-bottom:10px}
+    header b{font-size:22px}
+    nav a{display:inline-block;margin:8px 14px 0 0}
+    .card{background:#fffdf8;border:1px solid #e4dccb;border-radius:14px;padding:16px 16px 18px;margin-top:14px}
+    label{display:block;margin-top:12px;font-size:14px}
+    input[type=text],input[type=password],input[type=number],select,textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d9d0c1;border-radius:8px;background:#fff;font:16px/1.4 inherit}
+    textarea{min-height:88px}
+    button{font:16px/1.2 inherit;background:#8c3a2f;color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:12px 8px 0 0}
+    button.ghost{background:#efe8dc;color:#1c1915}
+    .ok{color:#0d6b32}
+    .bad{color:#a40000}
+    .muted{color:#675d52;font-size:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row a,.hit{display:block;padding:8px 0;border-bottom:1px solid #f0e8da}
+    </style>';
+}
+function gm_head($title)
+{
+    echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+    echo '<title>' . gm_h($title) . '</title>';
+    gm_css();
+    echo '</head><body><div class="wrap">';
+}
+function gm_foot()
+{
+    echo '</div></body></html>';
+}
+function gm_nav($page)
+{
+    $items = array('home' => '首页', 'player' => '玩家', 'desk' => '任务掉落', 'notice' => '公告', 'house' => '房屋');
+    echo '<header><div><b>GM 后台</b><div class="muted">登录之后再操作，链接里不再带密码。</div></div><nav>';
+    foreach ($items as $key => $label) {
+        $mark = $page === $key ? ' style="font-weight:700"' : '';
+        echo '<a href="' . gm_h(gm_url($key, '')) . '"' . $mark . '>' . gm_h($label) . '</a>';
+    }
+    echo '<a href="' . gm_h(gm_url('home', 'out=1')) . '">退出</a></nav></header>';
+}
+
+if (isset($_GET['out'])) {
+    $_SESSION = array();
+    if (session_id() !== '') {
+        @session_destroy();
+    }
+    header('Location: gm.php');
+    exit;
+}
+
+$gmLoginError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['gm_login'])) {
+    if (!gm_same_site()) {
+        $gmLoginError = '请从本页重新登录。';
+    } else {
+        $gmLoginError = GmOffice::login(isset($_POST['username']) ? $_POST['username'] : '', isset($_POST['password']) ? $_POST['password'] : '');
+        if ($gmLoginError === '') {
+            header('Location: gm.php?page=home');
+            exit;
+        }
+    }
+}
+
+$gmId = gm_check();
+if (!$gmId) {
+    gm_head('GM 登录');
+    echo '<header><b>GM 后台</b></header>';
+    echo '<div class="card"><p>用原来的管理员账号登录。密码只留在这一页，不会写进网址。</p>';
+    if ($gmLoginError !== '') {
+        echo '<p class="bad">' . gm_h($gmLoginError) . '</p>';
+    }
+    echo '<form method="post" action="gm.php">';
+    echo '<label>账号</label><input type="text" name="username" autocomplete="username">';
+    echo '<label>密码</label><input type="password" name="password" autocomplete="current-password">';
+    echo '<button type="submit" name="gm_login" value="1">登录</button></form></div>';
+    gm_foot();
+    exit;
+}
+
+if (isset($_GET['pass']) || isset($_GET['wjid'])) {
+    $keep = isset($_GET['page']) ? (string)$_GET['page'] : 'home';
+    if (isset($_GET['gid']) && (string)$_GET['gid'] === '64') {
+        $keep = 'house';
+    }
+    header('Location: ' . gm_url($keep, ''));
+    exit;
+}
+
+$page = isset($_GET['page']) ? (string)$_GET['page'] : 'home';
+if (isset($_GET['gid']) && (string)$_GET['gid'] === '64') {
+    $page = 'house';
+}
+$pages = array('home' => 1, 'player' => 1, 'desk' => 1, 'notice' => 1, 'house' => 1);
+if (!isset($pages[$page])) {
+    $page = 'home';
+}
+
+$gmDb = class_exists('ItemDb', false) ? ItemDb::conn() : null;
+if ($gmDb) {
+    $gmDb->set_charset('utf8mb4');
+}
+$gmPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+$gmBad = '';
+$gmOk = array();
+if ($gmPost && $page !== 'house') {
+    if (!gm_same_site()) {
+        $gmBad = '这次提交被拦下了，请从本页重新操作。';
+        $gmPost = false;
+    } else {
+        $state = gm_token_state();
+        if ($state === 'used') {
+            $gmBad = '刚才已经保存过了，没有重复执行。';
+            $gmPost = false;
+        } elseif ($state !== 'ok') {
+            $gmBad = '页面已过期，请再点一次。';
+            $gmPost = false;
+        }
+    }
+}
+
+gm_head('GM 后台');
+gm_nav($page);
+if ($gmBad !== '') {
+    echo '<p class="bad">' . gm_h($gmBad) . '</p>';
+}
+
+if ($page === 'player') {
+    include __DIR__ . '/Gm/page_player.php';
+} elseif ($page === 'desk') {
+    include __DIR__ . '/Gm/page_desk.php';
+} elseif ($page === 'notice') {
+    include __DIR__ . '/Gm/page_notice.php';
+} elseif ($page === 'house') {
+    echo '<div class="card">';
+    $houseFile = dirname(dirname(__DIR__)) . '/public/admin/gm64.php';
+    if (!is_file($houseFile)) {
+        echo '<p class="bad">房屋管理文件不在。</p>';
+    } else {
+        if (!defined('XY_GM_ROUTER_AUTH')) {
+            define('XY_GM_ROUTER_AUTH', true);
+        }
+        include $houseFile;
+    }
+    echo '</div>';
+} else {
+    include __DIR__ . '/Gm/page_home.php';
+}
+gm_foot();

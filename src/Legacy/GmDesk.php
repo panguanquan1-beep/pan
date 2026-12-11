@@ -322,6 +322,7 @@ class GmDesk
             FROM gm_desk_log l
             LEFT JOIN quest_def q ON l.kind='quest' AND q.id=l.ref_a
             LEFT JOIN monster_drop d ON l.kind='drop' AND d.npc_id=l.ref_a AND d.item_id=l.ref_b
+            WHERE l.kind IN ('item','drop','quest')
             ORDER BY l.id DESC LIMIT 20";
         $res = $db->query($sql);
         $out = array();

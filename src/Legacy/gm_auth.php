@@ -42,7 +42,7 @@ function gm_require() {
     $gm = gm_check();
     if (!$gm) {
         header('HTTP/1.1 403 Forbidden');
-        echo "<font color=red>GM 验证失败，请重新登录</font><br><a href='/admin/login.php'>返回GM登录</a>";
+        echo "<font color=red>GM 验证失败，请重新登录</font><br><a href='gm.php'>返回GM登录</a>";
         exit;
     }
     return $gm;
