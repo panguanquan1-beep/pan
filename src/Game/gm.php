@@ -170,6 +170,8 @@ if ($gmAuthId) { // 服务器端校验 GM 身份
         include("Gm/gm63.php");
     } elseif ($gid == 64) {   
         include("Gm/gm64.php");
+    } elseif ($gid == 65) {
+        include("Gm/gm65.php");
     } else {
         // 如果没有传 gid，默认显示主页
         if($gid == ""){

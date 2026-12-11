@@ -2,8 +2,7 @@
 
 echo "<font color=red>【请选择你需要要操作项目】</font>"."<br>";
 
-
-
+echo "<a href='gm.php?wjid=$wjiddd&&pass=$password&&gid=65'><font color=red>【新增任务物品掉落】</font></a>"."<br>";
 echo "<a href='gm.php?wjid=$wjiddd&&pass=$password&&gid=2'><font color=blue>【玩家管理】</font></a>"."<br>";
 echo "<a href='gm.php?wjid=$wjiddd&&pass=$password&&gid=3'><font color=blue>【系统管理】</font></a>"."<br>";
 echo "<a href='gm.php?wjid=$wjiddd&&pass=$password&&gid=24'><font color=blue>【小轩GM代码】</font></a>"."<br>";
