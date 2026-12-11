@@ -98,6 +98,10 @@ class TiangongReward
             self::doChaixi($npcc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
             return true;
         }
+        if (strpos($npcc, 'tghs_') === 0) {
+            self::doHunshi($npcc, $wjid, $a1, $cmid, $cdid, $clj, $npc);
+            return true;
+        }
         return false;
     }
 
@@ -168,20 +172,155 @@ class TiangongReward
         XianhunUpgrade::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc);
     }
 
+    public static function hunshiSteps()
+    {
+        $lines = self::hunshiLines();
+        $pair = array(
+            array('【银婚婚戒】', '【银婚项链】', '【珊瑚婚戒】', '【珊瑚婚链】'),
+            array('【珊瑚婚戒】', '【珊瑚婚链】', '【金婚戒指】', '【金婚项链】'),
+            array('【金婚戒指】', '【金婚项链】', '【钻石婚戒】', '【钻石婚链】'),
+            array('【钻石婚戒】', '【钻石婚链】', '【心心】', '【相印】'),
+            array('【心心】', '【相印】', '【心心戒指】', '【相印项链】'),
+            array('【心心戒指】', '【相印项链】', '', ''),
+        );
+        $out = array();
+        foreach ($lines as $i => $row) {
+            $row['fromL'] = $pair[$i][0];
+            $row['fromR'] = $pair[$i][1];
+            $row['toL'] = $pair[$i][2];
+            $row['toR'] = $pair[$i][3];
+            $out[] = $row;
+        }
+        return $out;
+    }
+
     public static function renderHunshi($wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
     {
+        class_exists('HunshiShop');
+        if (class_exists('HunshiShop', false)) HunshiShop::ensure();
         echo '<font color=black>这里可以进行婚饰升级！</font><br/>';
-        foreach (self::hunshiLines() as $i => $row) {
+        foreach (self::hunshiSteps() as $i => $row) {
             $cost = self::hunshiCostText($row);
-            echo self::link($row['left'], 'tg_hunshi', $wjid, $a1, $cmid, $cdid, $clj, $npc);
+            echo self::link('升级' . $row['fromL'], 'tghs_' . $i . '_0', $wjid, $a1, $cmid, $cdid, $clj, $npc);
             echo '|';
-            echo self::link($row['right'], 'tg_hunshi', $wjid, $a1, $cmid, $cdid, $clj, $npc);
+            echo self::link('升级' . $row['fromR'], 'tghs_' . $i . '_1', $wjid, $a1, $cmid, $cdid, $clj, $npc);
             echo '（' . $cost . '）<br/>';
         }
         echo '==================<br/>';
-        echo '<font color=black>可以在天宫【披香殿】【金童】处进行下一步升级</font><br/>';
+        echo '<font color=black>穿在身上的请先卸下来。心心戒指、相印项链已是最高。</font><br/>';
         echo '==================<br/>';
         XianhunUpgrade::echoBack($wjid, $a1, $cmid, $cdid, $clj, $npc);
+    }
+
+    public static function doHunshi($code, $wjid, $a1, &$cmid, &$cdid, &$clj, &$npc)
+    {
+        class_exists('HunshiShop');
+        class_exists('TiangongItems');
+        class_exists('CouplePrestige');
+        if (class_exists('HunshiShop', false)) HunshiShop::ensure();
+        if (class_exists('TiangongItems', false)) TiangongItems::ensure();
+        $code = (string)$code;
+        $confirm = (strpos($code, 'tghs_ok_') === 0);
+        $body = $confirm ? substr($code, 8) : substr($code, 5);
+        $bits = explode('_', $body);
+        $i = isset($bits[0]) ? (int)$bits[0] : -1;
+        $side = isset($bits[1]) ? (int)$bits[1] : 0;
+        $steps = self::hunshiSteps();
+        if (!isset($steps[$i])) {
+            self::renderHunshi($wjid, $a1, $cmid, $cdid, $clj, $npc);
+            return;
+        }
+        $row = $steps[$i];
+        $from = $side === 1 ? $row['fromR'] : $row['fromL'];
+        $to = $side === 1 ? $row['toR'] : $row['toL'];
+        $back = self::link('返回升级', 'tg_hunshi', $wjid, $a1, $cmid, $cdid, $clj, $npc);
+        if ($to === '') {
+            echo '<font color=black>' . $from . '已经是最高的婚饰。</font><br/>';
+            echo $back . '<br/>';
+            return;
+        }
+        $ids = class_exists('HunshiShop', false) ? HunshiShop::ids() : array();
+        $fromId = isset($ids[$from]) ? (int)$ids[$from] : 0;
+        $toId = isset($ids[$to]) ? (int)$ids[$to] : 0;
+        $heartNeed = (int)$row['heart'];
+        $heartId = $heartNeed > 0 ? self::itemIdByName('【永恒之心】') : 0;
+        $cost = self::hunshiCostText($row);
+        if (!$confirm) {
+            echo '<font color=black>升级需要' . $from . '，' . $cost . '。穿在身上的请先卸下来。</font><br/>';
+            echo self::link('确定升级', 'tghs_ok_' . $i . '_' . $side, $wjid, $a1, $cmid, $cdid, $clj, $npc);
+            echo '<br/>' . $back . '<br/>';
+            return;
+        }
+        $pid = (int)$wjid;
+        if ($fromId <= 0 || $toId <= 0) {
+            echo '<font color=black>升级目标还没准备好。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if ($heartNeed > 0 && $heartId <= 0) {
+            echo '<font color=black>还没有【永恒之心】这件东西。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if (ItemDb::qty($pid, $fromId) < 1) {
+            echo '<font color=black>背包里没有' . $from . '。穿在身上的请先卸下来。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if (class_exists('CouplePrestige', false) && CouplePrestige::get($pid) < (int)$row['sw']) {
+            echo '<font color=black>夫妻声望不足。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if ($heartNeed > 0 && ItemDb::qty($pid, $heartId) < $heartNeed) {
+            echo '<font color=black>【永恒之心】不足。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        $bag = \Hxxy\Player\BagService::kai();
+        if (!$bag->kouWuPin($pid, $fromId, '1', 'hunshi_tg')) {
+            echo '<font color=black>背包里没有' . $from . '。穿在身上的请先卸下来。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if ((int)$row['silver'] > 0 && !PlayerDb::addSilver($pid, -1 * (int)$row['silver'])) {
+            $bag->faDaoJu($pid, $fromId, '1', 'hunshi_tg_back');
+            echo '<font color=black>银两不足，婚饰已经退回背包。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if (!CouplePrestige::add($pid, -1 * (int)$row['sw'])) {
+            if ((int)$row['silver'] > 0) PlayerDb::addSilver($pid, (int)$row['silver']);
+            $bag->faDaoJu($pid, $fromId, '1', 'hunshi_tg_back');
+            echo '<font color=black>夫妻声望不足，材料已经退回。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if ($heartNeed > 0 && !$bag->kouWuPin($pid, $heartId, (string)$heartNeed, 'hunshi_tg')) {
+            CouplePrestige::add($pid, (int)$row['sw']);
+            if ((int)$row['silver'] > 0) PlayerDb::addSilver($pid, (int)$row['silver']);
+            $bag->faDaoJu($pid, $fromId, '1', 'hunshi_tg_back');
+            echo '<font color=black>【永恒之心】不足，材料已经退回。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        if ($bag->faDaoJu($pid, $toId, '1', 'hunshi_tg') !== 'ok') {
+            if ($heartNeed > 0) $bag->faDaoJu($pid, $heartId, (string)$heartNeed, 'hunshi_tg_back');
+            CouplePrestige::add($pid, (int)$row['sw']);
+            if ((int)$row['silver'] > 0) PlayerDb::addSilver($pid, (int)$row['silver']);
+            $bag->faDaoJu($pid, $fromId, '1', 'hunshi_tg_back');
+            echo '<font color=black>升级没有完成，材料已经退回。</font><br/>' . $back . '<br/>';
+            return;
+        }
+        echo '<font color=black>失去' . $from . 'x1</font><br/>';
+        echo '<font color=black>' . $cost . '</font><br/>';
+        echo '<font color=black>得到' . $to . 'x1</font><br/>';
+        echo $back . '<br/>';
+    }
+
+    private static function itemIdByName($name)
+    {
+        $db = ItemDb::conn();
+        if (!$db) return 0;
+        $st = $db->prepare('SELECT id FROM item_def WHERE name=? ORDER BY id ASC LIMIT 1');
+        if (!$st) return 0;
+        $st->bind_param('s', $name);
+        $st->execute();
+        $res = $st->get_result();
+        $hit = $res ? $res->fetch_assoc() : null;
+        $st->close();
+        return $hit ? (int)$hit['id'] : 0;
     }
 
     public static function hunshiCostText($row)

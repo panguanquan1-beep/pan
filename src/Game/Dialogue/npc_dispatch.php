@@ -252,7 +252,7 @@ if ($npcc === 30116) {
     return;
 }
 
-// 月下老人：升级婚饰。水晶之后到天宫接引殿。
+// 月下老人：升级婚饰。银婚之后到天宫披香殿金童。
 if ($npcc === 30168) {
     class_exists('HunshiShop');
     HunshiShop::ensure();
@@ -330,6 +330,16 @@ if ($npcDialogueRow !== null) {
         include $d['task_include'];
     }
     return;
+}
+
+// 老页面没有数据库对白时，79 转职菜单也要挂上，否则师傅在也点不出转职。
+if (isset($wjid) && function_exists('iv_link')) {
+    class_exists('Zhuanzhi79');
+    class_exists('QuestDb');
+    include_once __DIR__ . '/../Item/player_view.php';
+    $__zzPos = explode(',', pv_pos($wjid) . ',');
+    $__zzNid = QuestDb::npcAt($npcc, (int)$__zzPos[0], (int)$__zzPos[1]);
+    if ($__zzNid && class_exists('Zhuanzhi79', false)) Zhuanzhi79::renderNpcMenu($wjid, $npcc, $__zzNid);
 }
 
 // 老逻辑

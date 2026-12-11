@@ -96,8 +96,9 @@ return array(
                 'dty' => 1,
             ),
             'right' => array(
-                'name' => '龙宫前厅',
-                'dty' => 3,
+                'name' => '龙宫正厅',
+                'dty' => 0,
+                'dtx' => 324,
                 'seq' => 1,
             ),
         ),

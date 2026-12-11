@@ -30,6 +30,8 @@ class MapExitRepair
         self::ensureHdmlConnectivity($db);
         self::ensureBmyGate($db);
         self::ensureDiyuHell($db);
+        class_exists('SectMasterFix');
+        if (class_exists('SectMasterFix', false)) SectMasterFix::ensure();
         if (class_exists('PatchFlag', false) && (PatchFlag::known($k) || PatchFlag::has($db, $k))) {
             return;
         }

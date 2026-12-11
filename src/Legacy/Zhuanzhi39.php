@@ -66,9 +66,15 @@ class Zhuanzhi39
     public static function ensureExtra()
     {
         if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
-        if (!class_exists('PatchFlag', false) || PatchFlag::known('zzmp35a')) return;
+        if (!class_exists('PatchFlag', false) || PatchFlag::known('zzmp35a')) {
+            self::bindSectMasters();
+            return;
+        }
         $db = ItemDb::conn();
-        if (!$db || PatchFlag::has($db, 'zzmp35a')) return;
+        if (!$db || PatchFlag::has($db, 'zzmp35a')) {
+            self::bindSectMasters();
+            return;
+        }
         $rows = array(
             array(3, 1, 39, 1231, 301, 16, '去长思馆', '嫦娥', '玉女', 936, 381, 97, 270,
                 '【到长安城天监台与袁天罡说话】嫦娥：{name}近来可有偷懒？{name}：弟子不敢，习武锻炼徒儿时刻也不曾松懈！嫦娥:你现如今也修行这么久了，也该是看看你修行成果的时候了！我已经请了袁天罡先生来考验，你去找他吧！{name}：徒儿领命！',
@@ -105,6 +111,13 @@ class Zhuanzhi39
         $ins->close();
         $upd->close();
         PatchFlag::set($db, 'zzmp35a');
+        self::bindSectMasters();
+    }
+
+    private static function bindSectMasters()
+    {
+        class_exists('SectMasterFix');
+        if (class_exists('SectMasterFix', false)) SectMasterFix::ensure();
     }
     public static function allDefs()
     {
