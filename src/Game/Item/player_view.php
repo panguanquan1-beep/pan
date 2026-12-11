@@ -50,6 +50,49 @@ if (!function_exists('pv_info')) {
         return isset($m[(int)$n]) ? $m[(int)$n] : '无门派';
     }
 
+    /** 他人资料头衔：门派、等级、转职与本人状态页同一套，不使用入门称谓写死。 */
+    function pv_touxian($p)
+    {
+        if (!is_array($p)) {
+            return '';
+        }
+        $id = isset($p['_id']) ? (int)$p['_id'] : 0;
+        $mp = isset($p['门派']) ? (int)$p['门派'] : 0;
+        $lv = isset($p['等级']) ? (int)$p['等级'] : 1;
+        $zz = isset($p['转职']) ? (int)$p['转职'] : 0;
+        if ($id > 0 && class_exists('DbIniStore', false) && DbIniStore::fileExists('ache/' . $id . '/zt.ini')) {
+            $ini = new iniFile('ache/' . $id . '/zt.ini');
+            $imp = (int)$ini->getItem('玩家信息', '门派');
+            $ilv = (int)$ini->getItem('玩家信息', '等级');
+            $izz = (int)$ini->getItem('玩家信息', '转职');
+            if ($imp > 0) {
+                $mp = $imp;
+            }
+            if ($ilv > $lv) {
+                $lv = $ilv;
+            }
+            if ($izz > $zz) {
+                $zz = $izz;
+            }
+        }
+        if ($id > 0 && class_exists('PlayerDb', false)) {
+            $kv = (int)PlayerDb::get($id, 'zhuanzhi', '0');
+            if ($kv < 3 && (int)PlayerDb::get($id, 'zz109', '0') >= 99) {
+                $kv = 3;
+            }
+            if ($kv > $zz) {
+                $zz = $kv;
+            }
+        }
+        if ($lv < 1) {
+            $lv = 1;
+        }
+        if (class_exists('\\Hxxy\\Module\\Menpai\\Gate', true)) {
+            return \Hxxy\Module\Menpai\Gate::touxian($mp, $lv, $zz);
+        }
+        return pv_menpai($mp);
+    }
+
     function pv_all_ids()
     {
         $ids = PlayerDb::allIds();
