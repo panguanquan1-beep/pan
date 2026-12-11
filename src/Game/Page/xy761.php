@@ -1,24 +1,52 @@
 <?php
-// 获取玩家当前状态
+// 获取玩家当前状态。VIP 用如意回馈等级，头衔与状态页同一套，不写死凡人。
 include("./State/zt_ini.php");
 $jcmz = $iniFile->getItem('玩家信息','玩家名字');
-$jcdj = $iniFile->getItem('玩家信息','等级');
-$jcvip = $iniFile->getItem('玩家信息','vip等级');
-$jcmp = $iniFile->getItem('玩家信息','门派');
+$jcdj = (int)$iniFile->getItem('玩家信息','等级');
+$jcmp = (int)$iniFile->getItem('玩家信息','门派');
 $jcpp = $iniFile->getItem('玩家信息','配偶名字');
+$jczz = (int)$iniFile->getItem('玩家信息','转职');
 
-// 如果数据为空，给默认值，防止页面显示不全
-if($jcdj=="") $jcdj = 1;
-if($jcvip=="") $jcvip = 0;
-if($jcmp=="") $jcmp = 0;
+if (!class_exists('PlayerDb', false)) {
+    class_exists('PlayerDb');
+}
+if (class_exists('PlayerDb', false)) {
+    $lv = (int)PlayerDb::reconcileLevel((int)$wjid);
+    if ($lv > $jcdj) {
+        $jcdj = $lv;
+    }
+    $kvZhuan = (int)PlayerDb::get((int)$wjid, 'zhuanzhi', '0');
+    if ($kvZhuan < 3 && (int)PlayerDb::get((int)$wjid, 'zz109', '0') >= 99) {
+        $kvZhuan = 3;
+    }
+    if ($kvZhuan > $jczz) {
+        $jczz = $kvZhuan;
+    }
+}
+if ($jcdj < 1) {
+    $jcdj = 1;
+}
 
-$menpArr = array(1=>'将军府', 2=>'龙宫', 3=>'月宫', 4=>'方寸山', 5=>'普陀山');
-$menpName = isset($menpArr[$jcmp]) ? $menpArr[$jcmp] : '无门派';
-$title = $jcdj > 100 ? '上仙' : '凡人'; 
+$jcvip = 0;
+if (!class_exists('RuyiDb', false)) {
+    class_exists('RuyiDb');
+}
+if (class_exists('RuyiDb', false)) {
+    $jcvip = (int)RuyiDb::getVipLevel((int)$wjid);
+}
+
+$cheng = '';
+if (class_exists('\\Hxxy\\Module\\Menpai\\Gate', true)) {
+    $cheng = \Hxxy\Module\Menpai\Gate::touxian($jcmp, $jcdj, $jczz);
+}
+if ($cheng === '') {
+    $menpArr = array(1=>'将军府', 2=>'龙宫', 3=>'月宫', 4=>'方寸山', 5=>'普陀山');
+    $cheng = (isset($menpArr[$jcmp]) ? $menpArr[$jcmp] : '无门派') . ($jcdj > 100 ? '上仙' : '凡人');
+}
 
 echo "<font color=black>欢迎来到幻想西游 3gyx.cn ！</font><br/>";
 echo "<font color=#ff00ff>您当前是VIP".$jcvip."用户</font><br/>";
-echo "<font color=#ff00ff>".$jcdj."级".$menpName.$title."</font><br/>";
+echo "<font color=#ff00ff>".$jcdj."级".$cheng."</font><br/>";
 if($jcpp != ""){
     echo "<font color=#ff00ff>(".$jcpp."的伴侣)</font><br/>";
 }

@@ -20,13 +20,13 @@ final class LinkBook
         $npcs = [];
         if ($minId >= 1) {
             $i = -1;
-            $q3 = $cdid[$i + 1] ?? null;
+            $q3 = self::key($cdid[$i + 1] ?? null);
             $links[$q3] = $clj[$i + 1] ?? null;
             $npcs[$q3] = $npc[$i + 1] ?? null;
             $count = $maxId - $minId + 1;
             $i = 1;
             for ($x = 0; $x < $count - 1; $x++) {
-                $q3 = $cdid[$i + 1] ?? null;
+                $q3 = self::key($cdid[$i + 1] ?? null);
                 $links[$q3] = $clj[$i + 1] ?? null;
                 $npcs[$q3] = $npc[$i + 1] ?? null;
                 $i++;
@@ -35,7 +35,7 @@ final class LinkBook
             $count = $maxId - $minId + 1;
             $i = -1;
             for ($x = 0; $x < $count; $x++) {
-                $q3 = $cdid[$i + 1] ?? null;
+                $q3 = self::key($cdid[$i + 1] ?? null);
                 $links[$q3] = $clj[$i + 1] ?? null;
                 $npcs[$q3] = $npc[$i + 1] ?? null;
                 $i++;
@@ -52,5 +52,21 @@ final class LinkBook
         $iniFile->delCategory('超链接npc值');
         $iniFile->addCategory('超链接值', $links);
         $iniFile->addCategory('超链接npc值', $npcs);
+    }
+
+    /** 空编号按空字符串下标写入，避免 PHP 8 把 null 当数组下标。 */
+    private static function key(mixed $id): int|string
+    {
+        if ($id === null || $id === '') {
+            return '';
+        }
+        if (is_int($id)) {
+            return $id;
+        }
+        if (is_string($id) && preg_match('/^-?\d+$/', $id) === 1) {
+            return (int) $id;
+        }
+
+        return (string) $id;
     }
 }
