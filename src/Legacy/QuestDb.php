@@ -52,7 +52,7 @@ class QuestDb
             $vals = array();
             foreach ($cols as $c) {
                 $raw = isset($row[$c]) ? (string)$row[$c] : '';
-                if ($raw === '' || preg_match('//u', $raw) === 1) continue;
+                if ($raw === '' || self::utf8Ok($raw)) continue;
                 $fixed = self::repairText($raw);
                 if ($fixed === '' || $fixed === $raw) continue;
                 $sets[] = '`' . $c . '`=?';
@@ -73,32 +73,70 @@ class QuestDb
         if ($ok && class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
     }
 
+    /** 与 iv_utf8_seq 同一套。不用 preg 的 u 模式，避免把合法 UTF-8 再按 GBK 拆开。 */
+    private static function utf8Seq($s, $i)
+    {
+        $len = strlen($s);
+        if ($i >= $len) return 0;
+        $b = ord($s[$i]);
+        if ($b < 0x80) return 1;
+        if ($b < 0xC2 || $b > 0xF4) return 0;
+        $need = $b < 0xE0 ? 2 : ($b < 0xF0 ? 3 : 4);
+        if ($i + $need > $len) return 0;
+        $cp = $b & ((1 << (7 - $need)) - 1);
+        for ($j = 1; $j < $need; $j++) {
+            $c = ord($s[$i + $j]);
+            if (($c & 0xC0) !== 0x80) return 0;
+            $cp = ($cp << 6) | ($c & 0x3F);
+        }
+        if ($need === 3 && $cp < 0x800) return 0;
+        if ($need === 4 && $cp < 0x10000) return 0;
+        if ($cp > 0x10FFFF || ($cp >= 0xD800 && $cp <= 0xDFFF)) return 0;
+        return $need;
+    }
+
+    private static function utf8Ok($s)
+    {
+        $len = strlen($s);
+        for ($i = 0; $i < $len; ) {
+            $n = self::utf8Seq($s, $i);
+            if ($n < 1) return false;
+            $i += $n;
+        }
+        return true;
+    }
+
     private static function repairText($s)
     {
         $s = (string)$s;
-        if ($s === '' || preg_match('//u', $s) === 1 || !function_exists('iconv')) return $s;
+        if ($s === '' || !function_exists('iconv') || self::utf8Ok($s)) return $s;
         $out = '';
         $len = strlen($s);
         $i = 0;
         while ($i < $len) {
             $b = ord($s[$i]);
             if ($b < 0x80) { $out .= $s[$i]; $i++; continue; }
-            $need = 0;
-            if (($b & 0xE0) === 0xC0) $need = 2;
-            elseif (($b & 0xF0) === 0xE0) $need = 3;
-            elseif (($b & 0xF8) === 0xF0) $need = 4;
-            if ($need > 0 && $i + $need <= $len && preg_match('//u', substr($s, $i, $need)) === 1) {
-                $out .= substr($s, $i, $need);
-                $i += $need;
+            $n = self::utf8Seq($s, $i);
+            if ($n >= 3) {
+                $out .= substr($s, $i, $n);
+                $i += $n;
                 continue;
             }
-            if ($i + 1 < $len) {
-                $c = @iconv('GBK', 'UTF-8//IGNORE', substr($s, $i, 2));
-                if (is_string($c) && $c !== '' && preg_match('//u', $c) === 1) {
-                    $out .= $c;
-                    $i += 2;
-                    continue;
+            if ($i + 1 < $len && $b >= 0x81 && $b <= 0xFE) {
+                $t = ord($s[$i + 1]);
+                if ($t >= 0x40 && $t !== 0x7F && $t <= 0xFE) {
+                    $c = @iconv('GBK', 'UTF-8//IGNORE', substr($s, $i, 2));
+                    if (is_string($c) && $c !== '' && self::utf8Ok($c)) {
+                        $out .= $c;
+                        $i += 2;
+                        continue;
+                    }
                 }
+            }
+            if ($n >= 1) {
+                $out .= substr($s, $i, $n);
+                $i += $n;
+                continue;
             }
             $i++;
         }

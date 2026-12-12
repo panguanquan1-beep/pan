@@ -996,21 +996,22 @@ final class DungeonStore
         if ($name === '') {
             return;
         }
-        class_exists('DbIniStore');
-        $file = 'ache/' . $playerId . '/sw.ini';
-        if (!class_exists('DbIniStore', false) || !DbIniStore::isFile($file)) {
-            return;
-        }
-        if (!class_exists('iniFile', false)) {
-            $p = dirname(__DIR__, 2) . '/Game/Runtime/iniclass.php';
-            if (is_file($p)) {
-                require_once $p;
-            }
-        }
-        if (!class_exists('iniFile', false)) {
-            return;
-        }
         try {
+            class_exists('DbIniStore');
+            $file = 'ache/' . $playerId . '/sw.ini';
+            // 本文件在 Hxxy\Module\Dungeon 里。不写前导反斜杠会去找本命名空间的类，领奖事务被回滚。
+            if (!class_exists('DbIniStore', false) || !\DbIniStore::isFile($file)) {
+                return;
+            }
+            if (!class_exists('iniFile', false)) {
+                $p = dirname(__DIR__, 2) . '/Game/Runtime/iniclass.php';
+                if (is_file($p)) {
+                    require_once $p;
+                }
+            }
+            if (!class_exists('iniFile', false)) {
+                return;
+            }
             $f = new \iniFile($file);
             $old = $f->getItem('声望值', $name);
             $old = ($old === null || $old === '') ? 0 : (int) $old;
