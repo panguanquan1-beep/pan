@@ -555,12 +555,17 @@ final class DungeonStore
         try {
             $jie = $ban();
             if ($jie->ok && $jie->hou !== null) {
-                $this->xieDeng($playerId, $jie->hou);
+                try {
+                    $this->xieDeng($playerId, $jie->hou);
+                } catch (Throwable $e) {
+                    error_log('dungeon mirror: ' . $e->getMessage());
+                }
             }
 
             return $jie;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
             $this->dai->cheHuiWu();
+            error_log('dungeon: ' . $e->getMessage());
 
             return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
         } finally {
@@ -582,8 +587,9 @@ final class DungeonStore
             $this->dai->tiJiaoWu();
 
             return $jie;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
             $this->dai->cheHuiWu();
+            error_log('dungeon: ' . $e->getMessage());
 
             return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
         }

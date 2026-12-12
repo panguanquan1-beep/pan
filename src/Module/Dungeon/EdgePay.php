@@ -48,8 +48,9 @@ final class EdgePay
                     return new DungeonJieguo(false, $jie->ma, $jie->hang);
                 }
                 $this->dai->tiJiaoWu();
-            } catch (Throwable) {
+            } catch (Throwable $e) {
                 $this->dai->cheHuiWu();
+                error_log('dungeon: ' . $e->getMessage());
 
                 return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
             }
@@ -62,8 +63,9 @@ final class EdgePay
             }
 
             return $hou === $jie->hou ? $jie : new DungeonJieguo(true, $jie->ma, $jie->hang, $hou);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
             $this->dai->cheHuiWu();
+            error_log('dungeon: ' . $e->getMessage());
 
             return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
         } finally {

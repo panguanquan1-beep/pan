@@ -1318,6 +1318,9 @@ trait BagDongzuo
     {
         $n = $this->shu($n);
         $kong = ['ok' => false, 'up' => 0, 'level' => 0, 'exp' => '0', 'bag' => 0];
+        if (!$this->youxi->inTransaction()) {
+            $this->kuanShu();
+        }
         if ($n === '0' && $jieDuan === null) {
             return ['ok' => true, 'up' => 0, 'level' => 0, 'exp' => '0', 'bag' => 0];
         }
@@ -1379,8 +1382,9 @@ trait BagDongzuo
         $ci = 0;
         $ding = $this->dengjiDing($playerId);
         if ($jieDuan !== null) $ding = min($ding, $jieDuan['max']);
-        $shouDong = class_exists('\\PlayerDb', false) || class_exists('PlayerDb');
-        $shouDong = $shouDong && ((int) \PlayerDb::get($playerId, 'zhuanzhi', '0') >= 3 || (int) \PlayerDb::get($playerId, 'zz109', '0') >= 99);
+        // 同一条连接读上限。事务里再去角色库会另开连接改 player_kv，和这里已经锁住的行互相等，领奖就变成系统繁忙。
+        $zz = (int) $this->kvZhi($playerId, 'zhuanzhi');
+        $shouDong = $zz >= 3 || (int) $this->kvZhi($playerId, 'zz109') >= 99;
         while (!$shouDong && $level < $ding && ($zuiDuo <= 0 || $ci < $zuiDuo)) {
             $xu = (string) self::shengJiXuYao($level);
             if ($this->bi($exp, $xu) < 0) {
@@ -1681,14 +1685,114 @@ trait BagDongzuo
 
     private function dengjiDing(int $playerId): int
     {
-        if (class_exists('PlayerDb')) {
-            return (int) \PlayerDb::levelCap($playerId);
-        }
-        $cha = $this->youxi->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ?');
-        $cha->execute([$playerId, 'zhuanzhi']);
+        $zz = (int) $this->kvZhi($playerId, 'zhuanzhi');
+        $base = $zz >= 3 ? 119 : ($zz >= 2 ? 99 : 79);
+        $opened = (int) $this->kvZhi($playerId, 'level_cap');
+
+        return $opened > $base ? $opened : $base;
+    }
+
+    private function kvZhi(int $playerId, string $k): string
+    {
+        $cha = $this->youxi->prepare('SELECT v FROM player_kv WHERE player_id = ? AND k = ? LIMIT 1');
+        $cha->execute([$playerId, $k]);
         $v = $cha->fetchColumn();
 
-        return (int) $v >= 2 ? 99 : 79;
+        return ($v === false || $v === null || $v === '') ? '0' : (string) $v;
+    }
+
+    /**
+     * 经验和银两按整数字符串入账。列如果还是普通整数，副本通关那一笔会超出范围，事务里一抛错页面就只剩系统繁忙。
+     * 角色库还会把 player_kv.v 改成 TEXT；放在已经锁住这些行的事务里改，两头会一直互相等。锁之前改完。
+     */
+    private function kuanShu(): void
+    {
+        static $hao = false;
+        if ($hao || $this->youxi->inTransaction()) {
+            return;
+        }
+        $ok = $this->kuanShuLie('player_char', 'exp', 'DECIMAL(30,0) NULL');
+        $ok = $this->kuanShuLie('player_char', 'silver_bag', 'DECIMAL(30,0) NULL') && $ok;
+        $ok = $this->kuanShuLie('all_yl', 'bbyl', 'DECIMAL(30,0) NULL') && $ok;
+        $ok = $this->kuanWenBen('player_kv', 'v') && $ok;
+        if ($ok) {
+            $hao = true;
+        }
+    }
+
+    private function kuanShuLie(string $biao, string $lie, string $dingYi): bool
+    {
+        if (preg_match('/^[a-z0-9_]+$/', $biao) !== 1 || preg_match('/^[a-z0-9_]+$/', $lie) !== 1) {
+            return false;
+        }
+        $type = $this->lieXing($biao, $lie);
+        if ($type === '' || !$this->yaoKuanShu($type)) {
+            return $type !== '';
+        }
+        try {
+            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
+        } catch (Throwable $e) {
+            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private function kuanWenBen(string $biao, string $lie): bool
+    {
+        if (preg_match('/^[a-z0-9_]+$/', $biao) !== 1 || preg_match('/^[a-z0-9_]+$/', $lie) !== 1) {
+            return false;
+        }
+        $type = $this->lieXing($biao, $lie);
+        if ($type === '' || str_contains($type, 'text') || str_contains($type, 'blob')) {
+            return $type !== '';
+        }
+        try {
+            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` TEXT NULL');
+        } catch (Throwable $e) {
+            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private function lieXing(string $biao, string $lie): string
+    {
+        if (preg_match('/^[a-z0-9_]+$/', $biao) !== 1 || preg_match('/^[a-z0-9_]+$/', $lie) !== 1) {
+            return '';
+        }
+        try {
+            $cha = $this->youxi->query('SHOW COLUMNS FROM `' . $biao . '` LIKE ' . $this->youxi->quote($lie));
+        } catch (Throwable $e) {
+            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+
+            return '';
+        }
+        if ($cha === false) {
+            return '';
+        }
+        $hang = $cha->fetch();
+
+        return is_array($hang) ? strtolower((string) ($hang['Type'] ?? '')) : '';
+    }
+
+    private function yaoKuanShu(string $type): bool
+    {
+        if (str_contains($type, 'bigint') || str_contains($type, 'text') || str_contains($type, 'blob')) {
+            return false;
+        }
+        if (preg_match('/decimal\((\d+)/', $type, $m) === 1) {
+            return (int) $m[1] < 30;
+        }
+        if (preg_match('/(?:var)?char\((\d+)\)/', $type, $m) === 1) {
+            return (int) $m[1] < 40;
+        }
+
+        return str_contains($type, 'int');
     }
 
     /** @return array<string,mixed>|null */
@@ -2208,6 +2312,7 @@ trait BagDongzuo
 
     protected function suo(int $playerId): bool
     {
+        $this->kuanShu();
         $cha = $this->youxi->prepare('SELECT GET_LOCK(?, 5)');
         $cha->execute(['hxbag' . $playerId]);
 
