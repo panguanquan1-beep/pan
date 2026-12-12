@@ -11,12 +11,12 @@ UPDATE quest_def SET next_id=1264 WHERE id=1263 AND (next_id IS NULL OR next_id=
 INSERT INTO quest_def (id,kind,tag,area,name,min_level,giver_npc,turnin_npc,descr,goal_type,goal_ref,goal_qty,accept_exp,accept_silver,accept_items,done_text,done_level,reward_exp,reward_silver,reward_items,talk_text,talk_items,in_menu,menu_loc,menu_goto,next_id) VALUES
 (1264,'关键','新','长安城','恢复药方',1,1541,1541,'【高家庄村口和霜儿说话】<br/>吴文∶你先在我这里养好身子，这些日子里再好好想想吧！<br/>吴文∶老夫看人是不会错的～{name}～不会是个薄情之人','talk','1541',1,0,0,'','',0,100000,0,'','','',0,'','',1265),
 (1265,'关键','新','长安城','恢复药方',1,1585,1585,'【在方寸山下和猎户说话】<br/>霜儿∶方寸山下的松树林里，有一棵银杏果树～摘一颗果子便够了！<br/>霜儿∶鹿茸和鲤鱼就需要你自己想想办法了！ {name}～不会是个薄情之人','talk','1585',1,0,0,'','',0,100000,0,'','','',0,'','',1266),
-(1266,'关键','新','长安城','恢复药方',1,1565,1565,'【去方寸山下松树林里捡起捕兽夹】<br/>猎户∶这位兄弟，我在前面的林子里放了捕兽夹，你走这条路可要留神点，别踩着了。这次我一定要逮到那头雄鹿～捕兽夹位置松林(4,1)','talk','1565',1,0,0,'','',0,0,0,'','','',0,'','',1267),
-(1267,'关键','新','松林','恢复药方',1,1565,1565,'【松树林找地方放捕兽夹】<br/>{name}∶嘿嘿～先借猎人兄弟的捕兽夹用用～（你收起捕兽夹）这里不好～换个地方试试！(去2.2)','talk','1565',1,0,0,'','',0,100000,0,'','','',0,'','',1268),
-(1268,'关键','新','松林','恢复药方',1,1561,1561,'【在方寸山下松树林里找到雄鹿】<br/>{name}∶咦？有鹿的脚印～哈哈～就把夹子放这里吧！<br/>{name}∶现在去附近找找看，把鹿赶到这里来就成了！(去3.2)','talk','1561',1,0,0,'','',0,0,0,'','','',0,'','',1269),
-(1269,'关键','新','松林','恢复药方',1,1560,1560,'【在方寸山下松树林里往下边追鹿】<br/>{name}∶哈～果然在这里！（雄鹿一看到你，就往下边林子里跑掉了）','talk','1560',1,0,0,'','',0,0,0,'','','',0,'','',1270),
-(1270,'关键','新','松林','恢复药方',1,1564,1564,'【在方寸山下松树林里往左边松树林里追鹿】<br/>{name}∶跑的还真快！嘿嘿～继续赶（雄鹿一看到你，就往左边林子里跑掉了）','talk','1564',1,0,0,'','',0,100000,0,'','','',0,'','',1271),
-(1271,'关键','新','松林','恢复药方',1,1563,1563,'【在方寸山下松树林里往上边追鹿】<br/>{name}∶好～就差一步咯！看你往哪里跑！（雄鹿一看到你，就往上边林子里跑掉了）','talk','1563',1,0,0,'','',0,0,0,'','','',0,'','',1272),
+(1266,'关键','新','长安城','恢复药方',1,1565,1565,'【去方寸山下松树林里捡起捕兽夹】<br/>猎户∶这位兄弟，我在前面的林子里放了捕兽夹，你走这条路可要留神点，别踩着了。这次我一定要逮到那头雄鹿～捕兽夹就在你进来的松树林(2，3)','talk','1565',1,0,0,'','',0,0,0,'','','',0,'','',1267),
+(1267,'关键','新','松林','恢复药方',1,1565,1565,'【松树林找地方放捕兽夹】<br/>{name}∶嘿嘿～先借猎人兄弟的捕兽夹用用～（你收起捕兽夹）这里不好～换个地方试试！(往左到松树林(1，3))','talk','1565',1,0,0,'','',0,100000,0,'','','',0,'','',1268),
+(1268,'关键','新','松林','恢复药方',1,1561,1561,'【在方寸山下松树林里找到雄鹿】<br/>{name}∶咦？有鹿的脚印～哈哈～就把夹子放这里吧！<br/>{name}∶现在去附近找找看，把鹿赶到这里来就成了！(往下到松树林(1，2))','talk','1561',1,0,0,'','',0,0,0,'','','',0,'','',1269),
+(1269,'关键','新','松林','恢复药方',1,1560,1560,'【在方寸山下松树林里往右边追鹿】<br/>{name}∶哈～果然在这里！（雄鹿一看到你，就往右边林子里跑掉了）','talk','1560',1,0,0,'','',0,0,0,'','','',0,'','',1270),
+(1270,'关键','新','松林','恢复药方',1,1564,1564,'【在方寸山下松树林里往上边松树林里追鹿】<br/>{name}∶跑的还真快！嘿嘿～继续赶（雄鹿一看到你，就往上边林子里跑掉了）','talk','1564',1,0,0,'','',0,100000,0,'','','',0,'','',1271),
+(1271,'关键','新','松林','恢复药方',1,1563,1563,'【在方寸山下松树林里往左边追鹿】<br/>{name}∶好～就差一步咯！看你往哪里跑！（雄鹿一看到你，就往左边林子里跑掉了）','talk','1563',1,0,0,'','',0,0,0,'','','',0,'','',1272),
 (1272,'关键','新','松林','恢复药方',1,1562,1562,'【高家庄街道和小乞丐说话】<br/>{name}∶鹿兄啊～鹿兄！对不起啦～我朋友生病，要借你头上的角来入药，不会伤你性命。（取得鹿茸后，放鹿逃走）','talk','1562',1,0,0,'','',0,200000,100000,'9428:1','','',0,'','',1273),
 (1273,'关键','新','松林','恢复药方',1,1587,1587,'【高家庄街道和小乞丐说话】<br/>小乞丐：大侠～找到你朋友了吗？<br/>{name}∶说来还得谢谢你呢～不过我朋友生病了，需要活鲤鱼入药～我正发愁呢！','talk','1587',1,0,0,'','',0,0,0,'','','',0,'','',1274),
 (1274,'关键','新','长安城','恢复药方',1,1587,1587,'【去泾水滨找渔夫李定】<br/>小乞丐：村里有个渔夫叫李定～常在泾水河钓鱼～你可以去问问他！<br/>{name}∶好！等我朋友病好了～我再好好谢你！','talk','1587',1,0,0,'','',0,0,0,'','','',0,'','',1275),
@@ -63,13 +63,13 @@ ON DUPLICATE KEY UPDATE kind=VALUES(kind), tag=VALUES(tag), area=VALUES(area), n
 
 UPDATE quest_def SET quick_dtx=1, quick_dty=114, quick_fee=100 WHERE id=1264;
 UPDATE quest_def SET quick_dtx=10, quick_dty=14, quick_fee=100 WHERE id=1265;
-UPDATE quest_def SET quick_dtx=11, quick_dty=15, quick_fee=100 WHERE id=1266;
-UPDATE quest_def SET quick_dtx=11, quick_dty=15, quick_fee=100 WHERE id=1267;
-UPDATE quest_def SET quick_dtx=11, quick_dty=10, quick_fee=100 WHERE id=1268;
-UPDATE quest_def SET quick_dtx=11, quick_dty=9, quick_fee=100 WHERE id=1269;
-UPDATE quest_def SET quick_dtx=11, quick_dty=14, quick_fee=100 WHERE id=1270;
-UPDATE quest_def SET quick_dtx=11, quick_dty=13, quick_fee=100 WHERE id=1271;
-UPDATE quest_def SET quick_dtx=11, quick_dty=10, quick_fee=100 WHERE id=1272;
+UPDATE quest_def SET quick_dtx=11, quick_dty=5, quick_fee=100 WHERE id=1266;
+UPDATE quest_def SET quick_dtx=11, quick_dty=5, quick_fee=100 WHERE id=1267;
+UPDATE quest_def SET quick_dtx=11, quick_dty=4, quick_fee=100 WHERE id=1268;
+UPDATE quest_def SET quick_dtx=11, quick_dty=11, quick_fee=100 WHERE id=1269;
+UPDATE quest_def SET quick_dtx=11, quick_dty=10, quick_fee=100 WHERE id=1270;
+UPDATE quest_def SET quick_dtx=11, quick_dty=5, quick_fee=100 WHERE id=1271;
+UPDATE quest_def SET quick_dtx=11, quick_dty=4, quick_fee=100 WHERE id=1272;
 UPDATE quest_def SET quick_dtx=21, quick_dty=22, quick_fee=100 WHERE id=1273;
 UPDATE quest_def SET quick_dtx=21, quick_dty=22, quick_fee=100 WHERE id=1274;
 UPDATE quest_def SET quick_dtx=1, quick_dty=116, quick_fee=100 WHERE id=1275;

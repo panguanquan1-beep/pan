@@ -22,6 +22,48 @@ class QuestDb
         self::ensureTrainerReopen($db);
         self::ensureTrapMainline($db);
         self::ensureHunter1265($db);
+        self::ensurePineRoute($db);
+    }
+
+    /**
+     * 恢复药方追鹿：人是从方寸山下走进松树林(2，3)的。
+     * 捕兽夹、蹄印和鹿都顺着左边这一路出现。旧库还写着林子另一头，点入口对不上。
+     */
+    private static function ensurePineRoute($db)
+    {
+        $flag = 'quest_pine_23_route';
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+        $col = @$db->query("SHOW COLUMNS FROM quest_def LIKE 'descr'");
+        $has = $col && $col->num_rows > 0;
+        if ($col) $col->free();
+        if (!$has) return;
+        @$db->query("UPDATE npc_def SET name='被夹住的雄鹿' WHERE id=1562");
+        @$db->query("INSERT INTO npc_def (id,legacy_id,name,page,color) VALUES (1586,30441,'？捡起银杏果',7,'blue')
+            ON DUPLICATE KEY UPDATE legacy_id=VALUES(legacy_id), name=VALUES(name), page=VALUES(page)");
+        $moves = array(1560 => 11, 1561 => 4, 1562 => 4, 1563 => 5, 1564 => 10, 1565 => 5);
+        foreach ($moves as $nid => $dty) {
+            @$db->query('UPDATE map_npc SET dty=' . (int)$dty . ' WHERE dtx=11 AND npc_id=' . (int)$nid);
+        }
+        @$db->query('DELETE FROM map_npc WHERE dtx=11 AND npc_id IN (30421,30422,30423,30424,30425,30426)');
+        $quick = array(1266 => 5, 1267 => 5, 1268 => 4, 1269 => 11, 1270 => 10, 1271 => 5, 1272 => 4);
+        foreach ($quick as $qid => $dty) {
+            if (!$db->query('UPDATE quest_def SET quick_dtx=11, quick_dty=' . (int)$dty . ', quick_fee=100 WHERE id=' . (int)$qid)) return;
+        }
+        $repls = array(
+            1266 => array('捕兽夹位置松林(4,1)', '捕兽夹就在你进来的松树林(2，3)'),
+            1267 => array('(去2.2)', '(往左到松树林(1，3))'),
+            1268 => array('(去3.2)', '(往下到松树林(1，2))'),
+            1269 => array('往下边', '往右边'),
+            1270 => array('往左边', '往上边'),
+            1271 => array('往上边', '往左边'),
+        );
+        foreach ($repls as $qid => $pair) {
+            $from = $db->real_escape_string($pair[0]);
+            $to = $db->real_escape_string($pair[1]);
+            if (!$db->query("UPDATE quest_def SET descr=REPLACE(descr,'" . $from . "','" . $to . "') WHERE id=" . (int)$qid)) return;
+        }
+        if (class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
     }
 
     /**
@@ -49,7 +91,7 @@ class QuestDb
 
     /**
      * 恢复药方捕兽夹这一段：对话里的人和快速传送对不上，点了不交任务。
-     * 1265 去猎户，1266 去松林(4,1)的捕兽夹，1272 仍在被夹住的鹿那里，1273/1274 才是小乞丐。
+     * 1265 去猎户，1266 去松林入口的捕兽夹，1272 仍在被夹住的鹿那里，1273/1274 才是小乞丐。
      */
     private static function ensureTrapMainline($db)
     {

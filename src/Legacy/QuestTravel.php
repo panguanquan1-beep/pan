@@ -32,8 +32,17 @@ class QuestTravel
 
         // 必须检查 mapid.php 实际 include 的旧地图文件，不能用 map/data/*.php
         // 代替：部分区域的 data 文件与当前运行的旧地图布局并不一致。
-        $mapPath = $mapRoot . '/' . basename((string)$mapFileMap[$dtx]) . '.php';
-        if (!DbIniStore::isFile($mapPath)) return false;
+        $mapKey = basename((string)$mapFileMap[$dtx]);
+        $mapPath = $mapRoot . '/' . $mapKey . '.php';
+        if (!DbIniStore::isFile($mapPath)) {
+            // 松树林这类区域没有旧的 if/case 地图，格子在 data 里按编号排好。
+            $dataPath = $mapRoot . '/data/' . $mapKey . '.php';
+            if (!DbIniStore::isFile($dataPath)) return false;
+            $rooms = include $dataPath;
+            if (!is_array($rooms) || !array_key_exists($dty, $rooms)) return false;
+            $room = $rooms[$dty];
+            return is_array($room) && isset($room['name']);
+        }
         $source = @DbIniStore::fileGetContents($mapPath);
         if (!is_string($source) || $source === '') return false;
 
