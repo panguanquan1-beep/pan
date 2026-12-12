@@ -589,6 +589,17 @@ class EmsyAbyss
         return $npcs;
     }
 
+    /** 黄宝石三不在实测编号里。没有这一行时，击杀掉落会按名字找不到。 */
+    private static function ensureYellowGem3()
+    {
+        if (!class_exists('TiangongItems', false)) class_exists('TiangongItems');
+        if (!class_exists('TiangongItems', false) || !method_exists('TiangongItems', 'ensureName')) return;
+        if (!class_exists('ItemDb', false)) class_exists('ItemDb');
+        if (!class_exists('ItemDb', false) || !method_exists('ItemDb', 'conn')) return;
+        $db = ItemDb::conn();
+        if ($db) TiangongItems::ensureName($db, '黄宝石三');
+    }
+
     public static function onKill($pid, $monsterId, $dtx, $dty)
     {
         unset($dtx, $dty);
@@ -598,6 +609,7 @@ class EmsyAbyss
         $row = self::row($n);
         if (!$row) return $out;
         self::bindItemIds();
+        self::ensureYellowGem3();
         $jie = \Hxxy\Module\Dungeon\EdgePay::kai()->zhiXing((int)$pid, function ($p) use ($pid, $n, $row) {
             $raw = $p->zhi((int)$pid, 'fb_emsy_cleared');
             $have = $raw === '' ? array() : explode(',', $raw);
@@ -648,7 +660,8 @@ class EmsyAbyss
                 foreach (array('红', '黄', '蓝') as $c) {
                     foreach (array('水晶', '宝石') as $t) {
                         $name = $c . $t . $lv;
-                        if (!isset($dropMap[$name]) && isset($ids[$name])) $dropMap[$name] = 1;
+                        // 实测表没有黄宝石三，编号表里也没有。同级宝石补全时单独补上。
+                        if (!isset($dropMap[$name]) && (isset($ids[$name]) || $name === '黄宝石三')) $dropMap[$name] = 1;
                     }
                 }
                 foreach (array('金刚石', '佛印石', '玄武石') as $st) {

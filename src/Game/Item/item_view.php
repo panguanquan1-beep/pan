@@ -51,7 +51,43 @@ if (!function_exists('iv_link')) {
         return "<a href='xy.php?uid={$wjid}&&cmd={$id}&&sid={$a1}{$extra}'{$ak}>{$text}</a>";
     }
 
-    function iv_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+    /**
+     * 旧任务名有的还是 GBK。整串交给 htmlspecialchars 会得到空字符串，列表就只剩序号。
+     * 已经是 UTF-8 的原样返回。夹在中间的 GBK 按两个字节转回来。
+     */
+    function iv_repair($s)
+    {
+        $s = (string)$s;
+        if ($s === '' || preg_match('//u', $s) === 1 || !function_exists('iconv')) return $s;
+        $out = '';
+        $len = strlen($s);
+        $i = 0;
+        while ($i < $len) {
+            $b = ord($s[$i]);
+            if ($b < 0x80) { $out .= $s[$i]; $i++; continue; }
+            $need = 0;
+            if (($b & 0xE0) === 0xC0) $need = 2;
+            elseif (($b & 0xF0) === 0xE0) $need = 3;
+            elseif (($b & 0xF8) === 0xF0) $need = 4;
+            if ($need > 0 && $i + $need <= $len && preg_match('//u', substr($s, $i, $need)) === 1) {
+                $out .= substr($s, $i, $need);
+                $i += $need;
+                continue;
+            }
+            if ($i + 1 < $len) {
+                $c = @iconv('GBK', 'UTF-8//IGNORE', substr($s, $i, 2));
+                if (is_string($c) && $c !== '' && preg_match('//u', $c) === 1) {
+                    $out .= $c;
+                    $i += 2;
+                    continue;
+                }
+            }
+            $i++;
+        }
+        return $out === '' ? $s : $out;
+    }
+
+    function iv_h($s) { return htmlspecialchars(iv_repair($s), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
     function iv_qty($v) {
         class_exists('BigQty');
         return class_exists('BigQty', false) ? BigQty::show($v) : preg_replace('/[^0-9\-]/', '', (string)$v);

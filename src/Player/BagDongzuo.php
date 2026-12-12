@@ -1339,12 +1339,16 @@ trait BagDongzuo
         $iniExp = null;
         $iniBag = 0;
         $wenjian = 'ache/' . $playerId . '/zt.ini';
-        if (class_exists('iniFile', false) && class_exists('DbIniStore', false) && \DbIniStore::fileExists($wenjian)) {
-            $ini = new \iniFile($wenjian);
-            $iniLevel = (int) $ini->getItem('玩家信息', '等级');
-            $expWen = $ini->getItem('玩家信息', '经验');
-            $iniExp = $expWen === null ? null : (string) $expWen;
-            $iniBag = (int) $ini->getItem('玩家信息', '背包容量');
+        try {
+            if (class_exists('iniFile', false) && class_exists('DbIniStore', false) && \DbIniStore::fileExists($wenjian)) {
+                $ini = new \iniFile($wenjian);
+                $iniLevel = (int) $ini->getItem('玩家信息', '等级');
+                $expWen = $ini->getItem('玩家信息', '经验');
+                $iniExp = $expWen === null ? null : (string) $expWen;
+                $iniBag = (int) $ini->getItem('玩家信息', '背包容量');
+            }
+        } catch (Throwable $e) {
+            error_log('exp ini: ' . $e->getMessage());
         }
         $level = max(1, (int) $hang['legacy_level'], (int) $hang['level'], $iniLevel);
         $bag = (int) $hang['bbrl'];
@@ -1716,6 +1720,11 @@ trait BagDongzuo
         $ok = $this->kuanShuLie('player_char', 'silver_bag', 'DECIMAL(30,0) NULL') && $ok;
         $ok = $this->kuanShuLie('all_yl', 'bbyl', 'DECIMAL(30,0) NULL') && $ok;
         $ok = $this->kuanWenBen('player_kv', 'v') && $ok;
+        // 领奖会把等级写成当前级，并把背包容量抬到至少一百万。这两列若还是小整数，经验已经加宽后仍会抛错。
+        $ok = $this->kuanXiaoZheng('player_char', 'level', 'INT NULL') && $ok;
+        $ok = $this->kuanXiaoZheng('all_zt', 'dj', 'INT NULL') && $ok;
+        $ok = $this->kuanDaZheng('all_zt', 'bbrl', 'BIGINT NULL') && $ok;
+        $ok = $this->kuanDaZheng('xy_player_sw', 'swzz', 'BIGINT NULL') && $ok;
         if ($ok) {
             $hao = true;
         }
@@ -1794,6 +1803,50 @@ trait BagDongzuo
         }
 
         return str_contains($type, 'int');
+    }
+
+    /** 等级列。普通 INT 已经够用，只放大小整数。缺表时不挡后面的列。 */
+    private function kuanXiaoZheng(string $biao, string $lie, string $dingYi): bool
+    {
+        $type = $this->lieXing($biao, $lie);
+        if ($type === '' || !$this->shiXiaoZheng($type)) {
+            return true;
+        }
+        try {
+            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
+        } catch (Throwable $e) {
+            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** 背包容量和声望。INT 装不下领奖后的新数时，改成 BIGINT。 */
+    private function kuanDaZheng(string $biao, string $lie, string $dingYi): bool
+    {
+        $type = $this->lieXing($biao, $lie);
+        if ($type === '' || str_contains($type, 'bigint') || str_contains($type, 'decimal') || str_contains($type, 'text')) {
+            return true;
+        }
+        if (!str_contains($type, 'int')) {
+            return true;
+        }
+        try {
+            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
+        } catch (Throwable $e) {
+            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private function shiXiaoZheng(string $type): bool
+    {
+        return str_contains($type, 'tinyint') || str_contains($type, 'smallint') || str_contains($type, 'mediumint');
     }
 
     /** @return array<string,mixed>|null */

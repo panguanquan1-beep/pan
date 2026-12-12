@@ -23,6 +23,86 @@ class QuestDb
         self::ensureTrapMainline($db);
         self::ensureHunter1265($db);
         self::ensurePineRoute($db);
+        self::ensureUtf8Text($db);
+    }
+
+    /**
+     * 已接任务名若还是 GBK，详情页按 UTF-8 转义后整行变空，列表只剩序号。
+     * 转成 UTF-8 再写回。已经是 UTF-8 的不改。
+     */
+    private static function ensureUtf8Text($db)
+    {
+        $flag = 'quest_text_utf8_1';
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (class_exists('PatchFlag', false) && (PatchFlag::known($flag) || PatchFlag::has($db, $flag))) return;
+        $want = array('name', 'tag', 'area', 'descr', 'done_text', 'talk_text', 'menu_loc');
+        $cols = array();
+        $show = @$db->query('SHOW COLUMNS FROM quest_def');
+        if (!$show) return;
+        while ($c = $show->fetch_assoc()) {
+            if (in_array($c['Field'], $want, true)) $cols[] = $c['Field'];
+        }
+        $show->free();
+        if (!$cols) return;
+        $res = @$db->query('SELECT id, `' . implode('`, `', $cols) . '` FROM quest_def');
+        if (!$res) return;
+        $ok = true;
+        while ($row = $res->fetch_assoc()) {
+            $sets = array();
+            $vals = array();
+            foreach ($cols as $c) {
+                $raw = isset($row[$c]) ? (string)$row[$c] : '';
+                if ($raw === '' || preg_match('//u', $raw) === 1) continue;
+                $fixed = self::repairText($raw);
+                if ($fixed === '' || $fixed === $raw) continue;
+                $sets[] = '`' . $c . '`=?';
+                $vals[] = $fixed;
+            }
+            if (!$sets) continue;
+            $vals[] = (int)$row['id'];
+            $st = @$db->prepare('UPDATE quest_def SET ' . implode(',', $sets) . ' WHERE id=?');
+            if (!$st) { $ok = false; continue; }
+            $types = str_repeat('s', count($vals) - 1) . 'i';
+            $refs = array($types);
+            foreach ($vals as $k => $v) $refs[] = &$vals[$k];
+            $bound = call_user_func_array(array($st, 'bind_param'), $refs);
+            if (!$bound || !$st->execute()) $ok = false;
+            $st->close();
+        }
+        $res->free();
+        if ($ok && class_exists('PatchFlag', false)) PatchFlag::set($db, $flag);
+    }
+
+    private static function repairText($s)
+    {
+        $s = (string)$s;
+        if ($s === '' || preg_match('//u', $s) === 1 || !function_exists('iconv')) return $s;
+        $out = '';
+        $len = strlen($s);
+        $i = 0;
+        while ($i < $len) {
+            $b = ord($s[$i]);
+            if ($b < 0x80) { $out .= $s[$i]; $i++; continue; }
+            $need = 0;
+            if (($b & 0xE0) === 0xC0) $need = 2;
+            elseif (($b & 0xF0) === 0xE0) $need = 3;
+            elseif (($b & 0xF8) === 0xF0) $need = 4;
+            if ($need > 0 && $i + $need <= $len && preg_match('//u', substr($s, $i, $need)) === 1) {
+                $out .= substr($s, $i, $need);
+                $i += $need;
+                continue;
+            }
+            if ($i + 1 < $len) {
+                $c = @iconv('GBK', 'UTF-8//IGNORE', substr($s, $i, 2));
+                if (is_string($c) && $c !== '' && preg_match('//u', $c) === 1) {
+                    $out .= $c;
+                    $i += 2;
+                    continue;
+                }
+            }
+            $i++;
+        }
+        return $out === '' ? $s : $out;
     }
 
     /**

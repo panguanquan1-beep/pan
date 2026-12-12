@@ -558,14 +558,14 @@ final class DungeonStore
                 try {
                     $this->xieDeng($playerId, $jie->hou);
                 } catch (Throwable $e) {
-                    error_log('dungeon mirror: ' . $e->getMessage());
+                    error_log('dungeon mirror: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
                 }
             }
 
             return $jie;
         } catch (Throwable $e) {
             $this->dai->cheHuiWu();
-            error_log('dungeon: ' . $e->getMessage());
+            error_log('dungeon: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
 
             return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
         } finally {
@@ -589,7 +589,7 @@ final class DungeonStore
             return $jie;
         } catch (Throwable $e) {
             $this->dai->cheHuiWu();
-            error_log('dungeon: ' . $e->getMessage());
+            error_log('dungeon: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
 
             return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
         }
@@ -992,18 +992,21 @@ final class DungeonStore
         if (!class_exists('iniFile', false)) {
             return;
         }
-        $f = new \iniFile($file);
-        $old = $f->getItem('声望值', $name);
-        $old = ($old === null || $old === '') ? 0 : (int) $old;
-        $show = $sqlNow;
-        $raised = $old + $delta;
-        if ($raised > $show) {
-            $show = $raised;
+        try {
+            $f = new \iniFile($file);
+            $old = $f->getItem('声望值', $name);
+            $old = ($old === null || $old === '') ? 0 : (int) $old;
+            $show = $sqlNow;
+            $raised = $old + $delta;
+            if ($raised > $show) {
+                $show = $raised;
+            }
+            if ($show !== $old) {
+                $f->updItem('声望值', [$name => $show]);
+            }
+        } catch (Throwable $e) {
+            error_log('dungeon prestige: ' . $e->getMessage());
         }
-        if ($show === $old) {
-            return;
-        }
-        $f->updItem('声望值', [$name => $show]);
     }
 
     private function faMing(int $playerId, string $ming, int $shu): DungeonJieguo

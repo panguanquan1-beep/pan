@@ -579,8 +579,12 @@ trait ShopDongzuo
     {
         $iniBag = 0;
         $wenjian = 'ache/' . $playerId . '/zt.ini';
-        if (class_exists('iniFile', false) && class_exists('DbIniStore', false) && \DbIniStore::fileExists($wenjian)) {
-            $iniBag = (int) (new \iniFile($wenjian))->getItem('玩家信息', '背包容量');
+        try {
+            if (class_exists('iniFile', false) && class_exists('DbIniStore', false) && \DbIniStore::fileExists($wenjian)) {
+                $iniBag = (int) (new \iniFile($wenjian))->getItem('玩家信息', '背包容量');
+            }
+        } catch (Throwable $e) {
+            error_log('bag ini: ' . $e->getMessage());
         }
         if ($iniBag > 0) {
             $bag = $iniBag;
