@@ -19,6 +19,38 @@ trait BagDongzuo
 {
     private bool $quXiao = false;
 
+    /** 上次把列改宽失败时的数据库原文，领奖页要能看见。 */
+    private string $kuanCuo = '';
+
+    /**
+     * 领奖写到的列。报错里点了名，就改成装得下的类型再试一次。
+     * 第三项为真时，缺这列就补上。
+     *
+     * @var array<string,array{0:string,1:string,2:bool}>
+     */
+    private const LIE_XIU = [
+        'exp' => ['player_char', 'DECIMAL(30,0) NOT NULL DEFAULT 0', true],
+        'silver_bag' => ['player_char', 'DECIMAL(30,0) NOT NULL DEFAULT 0', true],
+        'silver_wh' => ['player_char', 'DECIMAL(30,0) NOT NULL DEFAULT 0', true],
+        'level' => ['player_char', 'INT NOT NULL DEFAULT 1', false],
+        'dj' => ['all_zt', 'INT NOT NULL DEFAULT 1', false],
+        'bbrl' => ['all_zt', 'BIGINT NOT NULL DEFAULT 0', false],
+        'bbyl' => ['all_yl', 'DECIMAL(30,0) NOT NULL DEFAULT 0', false],
+        'ckyl' => ['all_yl', 'DECIMAL(30,0) NOT NULL DEFAULT 0', false],
+        'swzz' => ['xy_player_sw', 'BIGINT NOT NULL DEFAULT 0', true],
+        'k' => ['player_kv', 'VARCHAR(64) NOT NULL', false],
+        'v' => ['player_kv', 'TEXT NULL', false],
+        'qty' => ['player_item', 'BIGINT UNSIGNED NOT NULL DEFAULT 1', false],
+        'delta' => ['item_log', 'BIGINT NOT NULL DEFAULT 0', true],
+        'qty_after' => ['item_log', 'BIGINT NOT NULL DEFAULT 0', true],
+        'operator' => ['item_log', "VARCHAR(64) NOT NULL DEFAULT ''", true],
+        'reason' => ['item_log', "VARCHAR(255) NOT NULL DEFAULT ''", true],
+        'player_item_id' => ['item_log', 'INT NOT NULL DEFAULT 0', true],
+        'holes' => ['player_item', 'INT NOT NULL DEFAULT 0', true],
+        'max_holes' => ['player_item', 'INT NOT NULL DEFAULT 0', true],
+        'bound' => ['player_item', 'TINYINT NOT NULL DEFAULT 0', true],
+    ];
+
     /** @var array<string,mixed> */
     private array $hou = [];
 
@@ -1328,7 +1360,7 @@ trait BagDongzuo
         $cha = $this->youxi->prepare(
             'SELECT z.dj AS legacy_level, z.bbrl, pc.level, pc.exp
              FROM all_zt z INNER JOIN player_char pc ON pc.player_id = z.wjid
-             WHERE z.wjid = ? LIMIT 1 FOR UPDATE'
+             WHERE z.wjid = ? LIMIT 1'
         );
         $cha->execute([$playerId]);
         $hang = $cha->fetch();
@@ -1417,7 +1449,14 @@ trait BagDongzuo
 
     private static function shengJiXuYao(int $level): int
     {
-        return ($level + 1) ** 3 * ($level + 2) + 200;
+        $a = (float) ($level + 1);
+        $b = (float) ($level + 2);
+        $n = $a * $a * $a * $b + 200.0;
+        if (!is_finite($n) || $n >= (float) PHP_INT_MAX) {
+            return PHP_INT_MAX;
+        }
+
+        return (int) $n;
     }
 
     /** @param array<string,mixed> $hang @param array<string,mixed> $eff */
@@ -1716,15 +1755,17 @@ trait BagDongzuo
         if ($hao || $this->youxi->inTransaction()) {
             return;
         }
-        $ok = $this->kuanShuLie('player_char', 'exp', 'DECIMAL(30,0) NULL');
-        $ok = $this->kuanShuLie('player_char', 'silver_bag', 'DECIMAL(30,0) NULL') && $ok;
-        $ok = $this->kuanShuLie('all_yl', 'bbyl', 'DECIMAL(30,0) NULL') && $ok;
+        $ok = $this->kuanShuLie('player_char', 'exp', 'DECIMAL(30,0) NOT NULL DEFAULT 0');
+        $ok = $this->kuanShuLie('player_char', 'silver_bag', 'DECIMAL(30,0) NOT NULL DEFAULT 0') && $ok;
+        $ok = $this->kuanShuLie('all_yl', 'bbyl', 'DECIMAL(30,0) NOT NULL DEFAULT 0') && $ok;
         $ok = $this->kuanWenBen('player_kv', 'v') && $ok;
+        $ok = $this->kuanJian('player_kv', 'k', 64) && $ok;
         // 领奖会把等级写成当前级，并把背包容量抬到至少一百万。这两列若还是小整数，经验已经加宽后仍会抛错。
-        $ok = $this->kuanXiaoZheng('player_char', 'level', 'INT NULL') && $ok;
-        $ok = $this->kuanXiaoZheng('all_zt', 'dj', 'INT NULL') && $ok;
-        $ok = $this->kuanDaZheng('all_zt', 'bbrl', 'BIGINT NULL') && $ok;
-        $ok = $this->kuanDaZheng('xy_player_sw', 'swzz', 'BIGINT NULL') && $ok;
+        $ok = $this->kuanXiaoZheng('player_char', 'level', 'INT NOT NULL DEFAULT 1') && $ok;
+        $ok = $this->kuanXiaoZheng('all_zt', 'dj', 'INT NOT NULL DEFAULT 1') && $ok;
+        $ok = $this->kuanDaZheng('all_zt', 'bbrl', 'BIGINT NOT NULL DEFAULT 0') && $ok;
+        $ok = $this->jianShengBiao() && $ok;
+        $ok = $this->kuanDaZheng('xy_player_sw', 'swzz', 'BIGINT NOT NULL DEFAULT 0') && $ok;
         if ($ok) {
             $hao = true;
         }
@@ -1739,15 +1780,7 @@ trait BagDongzuo
         if ($type === '' || !$this->yaoKuanShu($type)) {
             return $type !== '';
         }
-        try {
-            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
-        } catch (Throwable $e) {
-            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
-
-            return false;
-        }
-
-        return true;
+        return $this->gaiLie($biao, $lie, $dingYi);
     }
 
     private function kuanWenBen(string $biao, string $lie): bool
@@ -1795,7 +1828,7 @@ trait BagDongzuo
         if (str_contains($type, 'bigint') || str_contains($type, 'text') || str_contains($type, 'blob')) {
             return false;
         }
-        if (preg_match('/decimal\((\d+)/', $type, $m) === 1) {
+        if (preg_match('/(?:decimal|numeric)\((\d+)/', $type, $m) === 1) {
             return (int) $m[1] < 30;
         }
         if (preg_match('/(?:var)?char\((\d+)\)/', $type, $m) === 1) {
@@ -1812,15 +1845,7 @@ trait BagDongzuo
         if ($type === '' || !$this->shiXiaoZheng($type)) {
             return true;
         }
-        try {
-            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
-        } catch (Throwable $e) {
-            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
-
-            return false;
-        }
-
-        return true;
+        return $this->gaiLie($biao, $lie, $dingYi);
     }
 
     /** 背包容量和声望。INT 装不下领奖后的新数时，改成 BIGINT。 */
@@ -1833,10 +1858,47 @@ trait BagDongzuo
         if (!str_contains($type, 'int')) {
             return true;
         }
+        return $this->gaiLie($biao, $lie, $dingYi);
+    }
+
+    private function shiXiaoZheng(string $type): bool
+    {
+        return str_contains($type, 'tinyint') || str_contains($type, 'smallint') || str_contains($type, 'mediumint');
+    }
+
+    /** 键名装不下副本标记时加长。已经够长、或不是字符串列时不动。 */
+    private function kuanJian(string $biao, string $lie, int $zuiDuan): bool
+    {
+        $type = $this->lieXing($biao, $lie);
+        if ($type === '' || str_contains($type, 'text') || str_contains($type, 'blob')) {
+            return $type !== '';
+        }
+        if (preg_match('/(?:var)?char\((\d+)\)/', $type, $m) !== 1 || (int) $m[1] >= $zuiDuan) {
+            return true;
+        }
+
+        return $this->gaiLie($biao, $lie, 'VARCHAR(' . $zuiDuan . ') NOT NULL');
+    }
+
+    /** 声望表是后来加上的。旧库没有这张表时，带声望的副本领奖会直接抛错。 */
+    private function jianShengBiao(): bool
+    {
         try {
-            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
+            $cha = $this->youxi->query("SHOW TABLES LIKE 'xy_player_sw'");
+            if ($cha !== false && $cha->fetch() !== false) {
+                return true;
+            }
+            $this->youxi->exec(
+                'CREATE TABLE IF NOT EXISTS xy_player_sw (
+                    wjid INT NOT NULL,
+                    swid INT NOT NULL,
+                    swzz BIGINT NOT NULL DEFAULT 0,
+                    PRIMARY KEY (wjid, swid)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+            );
         } catch (Throwable $e) {
-            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+            error_log('kuanShu xy_player_sw: ' . $e->getMessage());
+            $this->kuanCuo = $e->getMessage();
 
             return false;
         }
@@ -1844,9 +1906,84 @@ trait BagDongzuo
         return true;
     }
 
-    private function shiXiaoZheng(string $type): bool
+    private function gaiLie(string $biao, string $lie, string $dingYi): bool
     {
-        return str_contains($type, 'tinyint') || str_contains($type, 'smallint') || str_contains($type, 'mediumint');
+        if (preg_match('/^[a-z0-9_]+$/', $biao) !== 1 || preg_match('/^[a-z0-9_]+$/', $lie) !== 1) {
+            return false;
+        }
+        if (preg_match('/^[A-Z0-9_(), \']+$/i', $dingYi) !== 1) {
+            return false;
+        }
+        try {
+            $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $dingYi);
+
+            return true;
+        } catch (Throwable $e) {
+            $er = preg_replace('/\s+NOT NULL(?:\s+DEFAULT\s+\S+)?/', ' NULL', $dingYi);
+            if (is_string($er) && $er !== $dingYi) {
+                try {
+                    $this->youxi->exec('ALTER TABLE `' . $biao . '` MODIFY `' . $lie . '` ' . $er);
+
+                    return true;
+                } catch (Throwable $e2) {
+                    $e = $e2;
+                }
+            }
+            error_log('kuanShu ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+            $this->kuanCuo = $e->getMessage();
+
+            return false;
+        }
+    }
+
+    public function kuanCuo(): string
+    {
+        return $this->kuanCuo;
+    }
+
+    /**
+     * 领奖事务已经回滚之后调用。按报错把点名的列改宽或补上，调用方再发一次奖。
+     * 还在事务里时不改表。
+     */
+    public function xiuLie(string $cuo): bool
+    {
+        if ($this->youxi->inTransaction()) {
+            return false;
+        }
+        $this->kuanCuo = '';
+        if (stripos($cuo, 'xy_player_sw') !== false && (stripos($cuo, 'exist') !== false || str_contains($cuo, '不存在'))) {
+            return $this->jianShengBiao();
+        }
+        if (preg_match("/(?:column|列|字段)\\s*['`]([a-z0-9_]+)['`]/iu", $cuo, $m) !== 1) {
+            return false;
+        }
+        $lie = strtolower($m[1]);
+        $ding = self::LIE_XIU[$lie] ?? null;
+        if ($ding === null) {
+            return false;
+        }
+        [$biao, $sql, $jia] = $ding;
+        $weiZhi = stripos($cuo, 'unknown column') !== false || str_contains($cuo, '未知');
+        if ($weiZhi) {
+            if (!$jia || $this->lieXing($biao, $lie) !== '') {
+                return $this->lieXing($biao, $lie) !== '' && $this->gaiLie($biao, $lie, $sql);
+            }
+            try {
+                $this->youxi->exec('ALTER TABLE `' . $biao . '` ADD COLUMN `' . $lie . '` ' . $sql);
+
+                return true;
+            } catch (Throwable $e) {
+                error_log('xiuLie ' . $biao . '.' . $lie . ': ' . $e->getMessage());
+                $this->kuanCuo = $e->getMessage();
+
+                return false;
+            }
+        }
+        if ($this->lieXing($biao, $lie) === '') {
+            return false;
+        }
+
+        return $this->gaiLie($biao, $lie, $sql);
     }
 
     /** @return array<string,mixed>|null */

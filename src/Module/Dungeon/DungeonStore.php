@@ -550,7 +550,7 @@ final class DungeonStore
             return $this->cuo('wu', ['玩家不正确。']);
         }
         if (!$this->dai->suoWan($playerId)) {
-            return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
+            return $this->cuo('mang', ['系统繁忙，请稍后再试。（背包锁没拿到）']);
         }
         try {
             $jie = $ban();
@@ -566,8 +566,9 @@ final class DungeonStore
         } catch (Throwable $e) {
             $this->dai->cheHuiWu();
             error_log('dungeon: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+            $wen = $this->dai->kuanCuo();
 
-            return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
+            return $this->cuo('mang', [$this->duan($wen !== '' ? $wen : $e->getMessage())]);
         } finally {
             $this->dai->jieWan($playerId);
         }
@@ -576,23 +577,36 @@ final class DungeonStore
     /** @param callable():DungeonJieguo $ban */
     private function wu(callable $ban): DungeonJieguo
     {
-        $this->dai->kaiShiWu();
-        try {
-            $jie = $ban();
-            if (!$jie->ok) {
+        $cuo = '系统繁忙，请稍后再试。';
+        $shang = '';
+        for ($i = 0; $i < 4; $i++) {
+            try {
+                $this->dai->kaiShiWu();
+                $jie = $ban();
+                if (!$jie->ok) {
+                    $this->dai->cheHuiWu();
+
+                    return new DungeonJieguo(false, $jie->ma, $jie->hang);
+                }
+                $this->dai->tiJiaoWu();
+
+                return $jie;
+            } catch (Throwable $e) {
                 $this->dai->cheHuiWu();
-
-                return new DungeonJieguo(false, $jie->ma, $jie->hang);
+                error_log('dungeon: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+                $cuo = $e->getMessage();
+                if ($cuo === $shang || !$this->dai->xiuLie($cuo)) {
+                    $xiu = $this->dai->kuanCuo();
+                    if ($xiu !== '') {
+                        $cuo = $xiu;
+                    }
+                    break;
+                }
+                $shang = $cuo;
             }
-            $this->dai->tiJiaoWu();
-
-            return $jie;
-        } catch (Throwable $e) {
-            $this->dai->cheHuiWu();
-            error_log('dungeon: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-
-            return $this->cuo('mang', ['系统繁忙，请稍后再试。']);
         }
+
+        return $this->cuo('mang', [$this->duan($cuo)]);
     }
 
     /** @param list<string> $ids */
@@ -601,7 +615,7 @@ final class DungeonStore
         if ($ids === []) {
             return;
         }
-        $this->wu(function () use ($playerId, $ids): DungeonJieguo {
+        $jie = $this->wu(function () use ($playerId, $ids): DungeonJieguo {
             foreach ($ids as $id) {
                 if ($this->hang($id) !== null) {
                     $this->tongBu($playerId, $id);
@@ -610,6 +624,10 @@ final class DungeonStore
 
             return $this->cheng('tong', []);
         });
+        if (!$jie->ok) {
+            $wen = isset($jie->hang[0]) ? (string) $jie->hang[0] : '系统繁忙，请稍后再试。';
+            throw new \RuntimeException($wen);
+        }
     }
 
     private function tongBu(int $playerId, string $id): void
@@ -1289,5 +1307,25 @@ final class DungeonStore
     private function cuo(string $ma, array $hang): DungeonJieguo
     {
         return new DungeonJieguo(false, $ma, $hang);
+    }
+
+    /** 页面上带上数据库原文。已经是给玩家看的那句就不再包一层。 */
+    private function duan(string $wen): string
+    {
+        $wen = trim(preg_replace('/\s+/', ' ', $wen) ?? '');
+        if ($wen === '' || preg_match('//u', $wen) !== 1) {
+            return '系统繁忙，请稍后再试。';
+        }
+        if (strlen($wen) > 180) {
+            $wen = substr($wen, 0, 180);
+            if (preg_match('//u', $wen) !== 1) {
+                $wen = substr($wen, 0, 120);
+            }
+        }
+        if (str_starts_with($wen, '系统繁忙')) {
+            return $wen;
+        }
+
+        return '系统繁忙，请稍后再试。（' . $wen . '）';
     }
 }
