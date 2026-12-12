@@ -113,7 +113,7 @@ class ItemDb
 
     /**
      * 把库存数量列升到 BIGINT，避免〖灵石〗十几位数量溢出。
-     * 共用列升级，不改其它道具玩法；〖灵石〗单独把 max_stack 撑到 unsigned BIGINT 上限。
+     * 共用列升级，不改其它道具玩法；〖灵石〗单独把 max_stack 撑到 unsigned BIGINT 上限，重量改为 0。
      * 运行时 AUTO-ALTER，用户不用手工跑 SQL，只加宽列类型，不截断已有数据。
      */
     public static function ensureBigQtyColumns()
@@ -186,7 +186,7 @@ class ItemDb
         if (!$db) return false;
         $name = '〖灵石〗';
         $cap = BigQty::UINT64_MAX;
-        $st = $db->prepare('SELECT id, max_stack FROM item_def WHERE name=?');
+        $st = $db->prepare('SELECT id, max_stack, weight FROM item_def WHERE name=?');
         if (!$st) return false;
         $st->bind_param('s', $name);
         if (!$st->execute()) { $st->close(); return false; }
@@ -198,14 +198,25 @@ class ItemDb
         $st->close();
         $allOk = true;
         foreach ($rows as $row) {
-            if (BigQty::gte($row['max_stack'], $cap)) continue;
             $id = (int)$row['id'];
-            $up = $db->prepare('UPDATE item_def SET max_stack=? WHERE id=? AND name=?');
-            if (!$up) { $allOk = false; continue; }
-            $up->bind_param('sis', $cap, $id, $name);
-            if (!$up->execute()) $allOk = false;
-            $up->close();
-            self::clearDef($id);
+            $changed = false;
+            if (!BigQty::gte($row['max_stack'], $cap)) {
+                $up = $db->prepare('UPDATE item_def SET max_stack=? WHERE id=? AND name=?');
+                if (!$up) { $allOk = false; continue; }
+                $up->bind_param('sis', $cap, $id, $name);
+                if (!$up->execute()) $allOk = false;
+                else $changed = true;
+                $up->close();
+            }
+            if ((int)$row['weight'] !== 0) {
+                $up = $db->prepare('UPDATE item_def SET weight=0 WHERE id=? AND name=?');
+                if (!$up) { $allOk = false; continue; }
+                $up->bind_param('is', $id, $name);
+                if (!$up->execute()) $allOk = false;
+                else $changed = true;
+                $up->close();
+            }
+            if ($changed) self::clearDef($id);
         }
         if ($allOk) $done = true;
         return $allOk;
