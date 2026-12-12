@@ -46,7 +46,7 @@ CALL feat0351_item(10117,'〖2000仓库扩容卷〗',1,'书卷','人脉值兑换
 CALL feat0351_item(10118,'【易容丹】',5,'其它','人脉值兑换。',1,8,0);
 CALL feat0351_item(10119,'〖75师门武器兑换券〗',1,'书卷','人脉值兑换。',0,1,1);
 CALL feat0351_item(10120,'〖三级水晶礼包〗',5,'宝箱','人脉值兑换。',0,1,1);
-CALL feat0351_item(10121,'〖三级宝石礼包〗',5,'宝箱','人脉值兑换。',0,1,1);
+CALL feat0351_item(10121,'〖三级宝石礼包〗',5,'宝箱','随机获得各色三级宝石！',0,1,1);
 CALL feat0351_item(10122,'〖仙魂印记〗',5,'其它','人脉值兑换。',0,1,1);
 CALL feat0351_item(10123,'【永恒之心】',5,'其它','人脉值兑换。',1,8,0);
 CALL feat0351_item(10124,'〖99师门武器兑换卷〗',1,'书卷','人脉值兑换。',0,1,1);
@@ -55,6 +55,12 @@ CALL feat0351_item(246,'云南白药',3,'药品','使用恢复HP。',0,1,1);
 CALL feat0351_item(661,'〖银锭〗',5,'其它','可回收为7亿银两。',0,1,1);
 
 DROP PROCEDURE IF EXISTS feat0351_item;
+
+-- 已入库的〖三级宝石礼包〗不会再走上面的插入。打开效果由 ItemUsePatch 按宝石全名补上。
+UPDATE item_def
+SET description = '随机获得各色三级宝石！'
+WHERE name = '〖三级宝石礼包〗'
+  AND (description IS NULL OR description = '' OR description = '人脉值兑换。');
 
 -- NPC（npc_def.id 与 legacy 对齐便于维护，冲突则只更新 legacy/name）
 DROP PROCEDURE IF EXISTS feat0351_npc;

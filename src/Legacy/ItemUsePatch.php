@@ -16,6 +16,88 @@ class ItemUsePatch
         self::fuhao($db);
         self::coupleScroll($db);
         self::pills($db);
+        self::gem3Pack($db);
+    }
+
+    /**
+     * 〖三级宝石礼包〗详情与打开效果。
+     * 黄宝石三、红宝石三、蓝宝石三各随机 14～27 个。编号按物品全名现查，不写死。
+     * 礼包行还不存在时不记标志，下次再补。
+     */
+    public static function gem3PackEffect(array $ids)
+    {
+        if (count($ids) !== 3) return '';
+        $parts = array();
+        foreach ($ids as $id) {
+            $id = (int)$id;
+            if ($id <= 0) return '';
+            $parts[] = $id . ':14-27';
+        }
+        return '{"items":"' . implode(',', $parts) . '"}';
+    }
+
+    private static function gem3Pack($db)
+    {
+        $cols = self::cols($db);
+        foreach (array('description', 'usable', 'consume_on_use', 'effect_type', 'use_effect') as $c) {
+            if (empty($cols[$c])) return;
+        }
+        $names = array('黄宝石三', '红宝石三', '蓝宝石三');
+        $ids = array();
+        foreach ($names as $name) {
+            $id = self::itemIdByName($db, $name, !empty($cols['enabled']));
+            if ($id <= 0) return;
+            $ids[] = $id;
+        }
+        $effect = self::gem3PackEffect($ids);
+        if ($effect === '') return;
+        $desc = '随机获得各色三级宝石！';
+        $pack = '〖三级宝石礼包〗';
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (!class_exists('PatchFlag', false)) return;
+        $flag = PatchFlag::key('gem3pack_', array($desc, $effect));
+        if (PatchFlag::has($db, $flag)) return;
+        $chk = @$db->prepare('SELECT id FROM item_def WHERE name=? LIMIT 1');
+        if (!$chk) return;
+        $chk->bind_param('s', $pack);
+        $chk->execute();
+        $got = $chk->get_result();
+        $row = $got ? $got->fetch_assoc() : null;
+        $chk->close();
+        if (!$row) return;
+        $st = @$db->prepare("UPDATE item_def SET description=?, usable=1, consume_on_use=1, effect_type='gift', use_effect=? WHERE name=?");
+        if (!$st) return;
+        $st->bind_param('sss', $desc, $effect, $pack);
+        if (!$st->execute()) {
+            $st->close();
+            return;
+        }
+        $st->close();
+        if (class_exists('ItemDb', false) && method_exists('ItemDb', 'clearDef')) ItemDb::clearDef();
+        PatchFlag::set($db, $flag);
+    }
+
+    /** 启用中的最小编号；没有启用列或没有启用行时，用全名里最小的编号。 */
+    private static function itemIdByName($db, $name, $hasEnabled)
+    {
+        $sql = $hasEnabled
+            ? 'SELECT id FROM item_def WHERE name=? AND enabled=1 ORDER BY id ASC LIMIT 1'
+            : 'SELECT id FROM item_def WHERE name=? ORDER BY id ASC LIMIT 1';
+        $id = self::firstId($db, $sql, $name);
+        if ($id > 0 || !$hasEnabled) return $id;
+        return self::firstId($db, 'SELECT id FROM item_def WHERE name=? ORDER BY id ASC LIMIT 1', $name);
+    }
+
+    private static function firstId($db, $sql, $name)
+    {
+        $st = @$db->prepare($sql);
+        if (!$st) return 0;
+        $st->bind_param('s', $name);
+        $st->execute();
+        $res = $st->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $st->close();
+        return $row ? (int)$row['id'] : 0;
     }
 
     /**

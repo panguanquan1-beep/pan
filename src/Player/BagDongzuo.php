@@ -256,6 +256,7 @@ trait BagDongzuo
 
     private function yongNei(int $playerId, int $rowId, int $pickId, int $category): UseJieguo
     {
+        \ItemDb::ensureTianGongBatch();
         $hang = $this->hang($playerId, $rowId, false);
         if ($hang === null || (string) $hang['location'] !== 'bag') {
             return new UseJieguo('物品不存在！<br/>', 701, $category);
