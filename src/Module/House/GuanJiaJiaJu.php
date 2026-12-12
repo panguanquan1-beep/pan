@@ -98,9 +98,10 @@ final class GuanJiaJiaJu
         if ((int) $dang['beans'] > 0) {
             $cai[] = array('name' => '〖金豆〗', 'qty' => (int) $dang['beans']);
         }
+        $que = array('对不起！' . ($ji > 0 ? '升级' : '购买') . $dang['name'] . '需要：' . implode('，', self::xuYaoHang($dang)));
         if (self::bi($yin, '0') > 0 && !self::kouYin($db, $playerId, $yin)) {
             $db->rollback();
-            $shi['tip'] = array('银两不足');
+            $shi['tip'] = $que;
             return $shi;
         }
         if ($cai !== array()) {
@@ -111,13 +112,13 @@ final class GuanJiaJiaJu
             foreach ($fei as $yi) {
                 if ((int) $yi['item_id'] <= 0) {
                     $db->rollback();
-                    $shi['tip'] = array('材料不足');
+                    $shi['tip'] = $que;
                     return $shi;
                 }
             }
             if (!HouseKeeper::deductCosts($playerId, $fei, 'guanjia_jiaju', false)) {
                 $db->rollback();
-                $shi['tip'] = array('材料不足');
+                $shi['tip'] = $que;
                 return $shi;
             }
         }
@@ -137,6 +138,56 @@ final class GuanJiaJiaJu
             $tip[] = '失去' . $yi['name'] . 'x' . (int) $yi['qty'];
         }
         return array('ok' => true, 'tip' => $tip);
+    }
+
+    /** @return array{yang:string,ming:string,biao:string,hang:list<string>,an:string,que:int,tip:list<string>} */
+    public static function yuLan(int $playerId, int $caoId): array
+    {
+        $kong = array(
+            'yang' => 'sheng', 'ming' => '', 'biao' => '', 'hang' => array('未获取到家具信息请联系gm进行解决'),
+            'an' => '', 'que' => 0, 'tip' => array(),
+        );
+        $cao = self::zhao($caoId);
+        if ($cao === null) {
+            return $kong;
+        }
+        $deng = self::dengJi($playerId);
+        $ji = (int) ($deng[$caoId] ?? 0);
+        if ($ji >= count($cao['tiers'])) {
+            $kong['hang'] = array('这件家具已经满级');
+            return $kong;
+        }
+        $dang = $cao['tiers'][$ji];
+
+        return array(
+            'yang' => 'sheng',
+            'ming' => (string) $dang['name'],
+            'biao' => $ji > 0 ? '升级需要：' : '购买需要：',
+            'hang' => self::xuYaoHang($dang),
+            'an' => $ji > 0 ? '升级' : '购买',
+            'que' => 89000 + $caoId,
+            'tip' => array(),
+        );
+    }
+
+    /** @param array<string,mixed> $dang @return list<string> */
+    private static function xuYaoHang(array $dang): array
+    {
+        $hang = array();
+        $yin = self::shu((string) $dang['silver']);
+        if (self::bi($yin, '0') > 0) {
+            $hang[] = '银两x' . $yin;
+        }
+        foreach ($dang['items'] as $yi) {
+            $hang[] = (string) $yi['name'] . 'x' . (int) $yi['qty'];
+        }
+        if ((int) $dang['beans'] > 0) {
+            $hang[] = '〖金豆〗x' . (int) $dang['beans'];
+        }
+        if ($hang === array()) {
+            $hang[] = '无';
+        }
+        return $hang;
     }
 
     /** @return list<array{code:string,name:string}> */

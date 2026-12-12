@@ -111,6 +111,29 @@ if ($yang === 'kong' || $yang === 'cuo' || $yang === 'guan') {
     }
     echo $lan('返回游戏', 2) . '<br>';
     echo '<font color=black>----------------------</font><br>';
+} elseif ($yang === 'sheng') {
+    foreach ((array) ($mian['tip'] ?? []) as $hang) {
+        if ((string) $hang === '') {
+            echo '<br>';
+            continue;
+        }
+        echo '<font color=red>' . $zhuan((string) $hang) . '</font><br>';
+    }
+    if ((string) ($mian['ming'] ?? '') !== '') {
+        echo '<font color=red>' . $zhuan((string) $mian['ming']) . '</font><br>';
+    }
+    if ((string) ($mian['biao'] ?? '') !== '') {
+        echo '<font color=black>' . $zhuan((string) $mian['biao']) . '</font><br>';
+    }
+    foreach ((array) ($mian['hang'] ?? []) as $hang) {
+        echo '<font color=black>' . $zhuan((string) $hang) . '</font><br>';
+    }
+    if ((string) ($mian['an'] ?? '') !== '' && (int) ($mian['que'] ?? 0) > 0) {
+        echo $lan((string) $mian['an'], 158, (int) $mian['que']) . '<br>';
+    }
+    echo $lan('返回上级', 156) . '<br>';
+    echo $lan('返回游戏', 2) . '<br>';
+    echo '<font color=black>----------------------</font><br>';
 } elseif ($yang === 'fang') {
     if ((string) ($mian['ming'] ?? '') !== '') {
         echo '<font color=red>' . $zhuan((string) $mian['ming']) . '</font><br>';

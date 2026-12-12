@@ -58,10 +58,19 @@ final class HouseStore
         if ($ye === 157) {
             return ['yang' => 'dian', 'biao' => $this->dianBiao($playerId, $fang)];
         }
-        if ($ye === 158 && $hao >= 88001 && $hao <= 88999) {
-            $jie = \Hxxy\Module\House\GuanJiaJiaJu::mai($playerId, $hao - 88000);
+        if ($ye === 158 && $hao >= 89001 && $hao <= 89015) {
+            $caoId = $hao - 89000;
+            $jie = \Hxxy\Module\House\GuanJiaJiaJu::mai($playerId, $caoId);
+            if ($jie['ok']) {
+                return ['yang' => 'guanJia', 'tip' => $jie['tip'], 'mai' => true];
+            }
+            $yeMian = \Hxxy\Module\House\GuanJiaJiaJu::yuLan($playerId, $caoId);
+            $yeMian['tip'] = $jie['tip'];
 
-            return ['yang' => 'guanJia', 'tip' => $jie['tip'], 'mai' => $jie['ok']];
+            return $yeMian;
+        }
+        if ($ye === 158 && $hao >= 88001 && $hao <= 88015) {
+            return \Hxxy\Module\House\GuanJiaJiaJu::yuLan($playerId, $hao - 88000);
         }
         if ($ye === 158) {
             $wu = \Hxxy\Module\House\FurnitureBook::item($hao);
