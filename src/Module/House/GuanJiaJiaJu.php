@@ -52,6 +52,7 @@ final class GuanJiaJiaJu
         echo '<font color=black>----------------------</font><br>';
         echo '<font color=black>目前住宅已经为你提升属性如下:</font><br>';
         $zong = self::heJi($deng);
+        self::jia($zong, self::quanZhangYuan($playerId));
         echo '<font color=black>生命上限:' . $zong['hp'] . ' 内力上限:' . $zong['mp'] . '</font><br>';
         echo '<font color=black>物理攻击:' . $zong['atk'] . ' 魔法攻击:' . $zong['matk'] . '</font><br>';
         echo '<font color=black>防御上限:' . $zong['def'] . '</font><br>';
@@ -152,10 +153,46 @@ final class GuanJiaJiaJu
                 continue;
             }
             $dang = $cao['tiers'][$ji - 1];
+            if (!empty($dang['hide'])) {
+                continue;
+            }
             $ming = (string) ($dang['scene'] !== '' ? $dang['scene'] : $dang['name']);
-            $lie[] = array('code' => 'gj_' . (int) $cao['id'], 'name' => $ming);
+            $lie[] = array('code' => 'gj_' . (int) $cao['id'], 'name' => $ming, 'xu' => (int) $cao['id']);
         }
+        $shun = array(2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+        usort($lie, static function ($a, $b) use ($shun) {
+            $ia = array_search((int) $a['xu'], $shun, true);
+            $ib = array_search((int) $b['xu'], $shun, true);
+            $ia = $ia === false ? 99 : $ia;
+            $ib = $ib === false ? 99 : $ib;
+            return $ia <=> $ib;
+        });
         return $lie;
+    }
+
+    /** @return array{ming:string,hang:list<string>} */
+    public static function xiangQing(int $viewerId, string $code): array
+    {
+        $kong = array('ming' => '', 'hang' => array('未获取到家具信息请联系gm进行解决'));
+        $fang = HouseKeeper::currentHouse($viewerId);
+        $zhu = is_array($fang) && isset($fang['owner_player_id']) ? (int) $fang['owner_player_id'] : $viewerId;
+        $id = (int) substr($code, 3);
+        $cao = self::zhao($id);
+        if ($cao === null) {
+            return $kong;
+        }
+        $deng = self::dengJi($zhu);
+        $ji = (int) ($deng[$id] ?? 0);
+        if ($ji <= 0) {
+            return $kong;
+        }
+        $dang = $cao['tiers'][$ji - 1];
+        $ming = (string) ($dang['scene'] !== '' ? $dang['scene'] : $dang['name']);
+        $he = self::kong();
+        for ($i = 0; $i < $ji; $i++) {
+            self::jia($he, $cao['tiers'][$i]['gain']);
+        }
+        return array('ming' => $ming, 'hang' => self::shuXingHang($he));
     }
 
     public static function dian(int $viewerId, string $code): string
@@ -172,10 +209,16 @@ final class GuanJiaJiaJu
         if ($ji <= 0) {
             return '未获取到家具信息请联系gm进行解决';
         }
-        $he = self::kong();
-        for ($i = 0; $i < $ji; $i++) {
-            self::jia($he, $cao['tiers'][$i]['gain']);
+        $ye = self::xiangQing($viewerId, $code);
+        if ($ye['hang'] === array()) {
+            return $ye['ming'];
         }
+        return $ye['ming'] . "\n" . implode("\n", $ye['hang']);
+    }
+
+    /** @param array<string,int> $he @return list<string> */
+    private static function shuXingHang(array $he): array
+    {
         $hang = array();
         if ($he['hp'] > 0) {
             $hang[] = '你已经领取了本属性祝福，生命上限提升' . $he['hp'] . '点！';
@@ -199,10 +242,28 @@ final class GuanJiaJiaJu
         if ($he['ind_def'] > 0) {
             $hang[] = '独立防御+' . $he['ind_def'];
         }
-        if ($hang === array()) {
-            $hang[] = '你已经获得了这件家具。';
+        return $hang;
+    }
+
+    /** @return array<string,int> */
+    private static function quanZhangYuan(int $playerId): array
+    {
+        $kong = array(
+            'atk_ice' => 0, 'atk_fire' => 0, 'atk_thunder' => 0,
+            'def_ice' => 0, 'def_fire' => 0, 'def_thunder' => 0,
+        );
+        if ($playerId <= 0 || !class_exists('HouseFurniture')) {
+            return $kong;
         }
-        return implode("\n", $hang);
+        $hang = \HouseFurniture::playerScepterRow($playerId);
+        if (!is_array($hang) || empty($hang['is_placed'])) {
+            return $kong;
+        }
+        $ji = (int) $hang['furniture_level'];
+        if ($ji < 1) {
+            return $kong;
+        }
+        return FurnitureBook::scepterAttrs($ji);
     }
 
     /** @param array<string,int|float> $bonus */
@@ -373,7 +434,7 @@ final class GuanJiaJiaJu
                 self::dang('超级强化炉', array('购买成功!'), array(), '0', array(), 200),
             )),
             self::caoYi(15, 'study', array(
-                self::dang('扩建（〖金豆〗x500）', array('书房扩建成功!'), array(), '0', array(), 500),
+                self::dang('扩建（〖金豆〗x500）', array('书房扩建成功!'), array(), '0', array(), 500, '', true),
                 self::dang('红木书桌', array('购买成功!'), array('ind_def' => 10000), '5000000000', array(), 2),
                 self::dang('紫檀木书桌', array('购买成功!'), array('ind_def' => 30000), '25000000000', array(), 12),
                 self::dang('金丝楠木书桌', array('购买成功!'), array('ind_def' => 90000), '125000000000', array(), 72),
@@ -396,7 +457,7 @@ final class GuanJiaJiaJu
      * @param list<array{name:string,qty:int}> $items
      * @return array<string,mixed>
      */
-    private static function dang(string $name, array $banner, array $gain, string $silver, array $items = array(), int $beans = 0, string $scene = ''): array
+    private static function dang(string $name, array $banner, array $gain, string $silver, array $items = array(), int $beans = 0, string $scene = '', bool $hide = false): array
     {
         return array(
             'name' => $name,
@@ -406,6 +467,7 @@ final class GuanJiaJiaJu
             'items' => $items,
             'beans' => $beans,
             'scene' => $scene,
+            'hide' => $hide,
         );
     }
 

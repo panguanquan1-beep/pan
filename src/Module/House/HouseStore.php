@@ -163,9 +163,9 @@ final class HouseStore
     {
         $dai = preg_replace('/[^A-Za-z0-9_-]/', '', $dai) ?? '';
         if (strpos($dai, 'gj_') === 0) {
-            $wen = \Hxxy\Module\House\GuanJiaJiaJu::dian($playerId, $dai);
+            $xiang = \Hxxy\Module\House\GuanJiaJiaJu::xiangQing($playerId, $dai);
 
-            return ['yang' => 'fang', 'ming' => '', 'hang' => explode("\n", $wen)];
+            return ['yang' => 'fang', 'ming' => $xiang['ming'], 'hang' => $xiang['hang']];
         }
         $mu = \Hxxy\Module\House\FurnitureBook::itemByCode($dai);
         if (!is_array($mu)) {

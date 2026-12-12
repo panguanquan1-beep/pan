@@ -685,6 +685,10 @@ $promoBang = '';
         if (!empty($loc['prefix'])) echo $loc['prefix'];
         echo $loc['name'] . "<a href='xy.php?uid=$wjid&&cmd=$wj&&sid=$a1'>未接</a>|<a href='xy.php?uid=$wjid&&cmd=$rw&&sid=$a1'>任务</a>|<a href='xy.php?uid=$wjid&&cmd=$rf&&sid=$a1' accesskey='5'>刷新</a><br/>";
 
+        if ((int) $mapDtx === 92 && class_exists('HouseFurniture')) {
+            HouseFurniture::renderRoomFurniture($wjid, $a1, $cmid, $cdid, $clj, $npc, $mapDtx, $mapDty);
+        }
+
         // 官宅入口紧跟地点标题显示，位置与普通 NPC 名称入口一致。
         self::renderOfficialHouseLinks($mapDtx, $mapDty, $wjid, $a1, $cmid, $cdid, $clj, $npc);
         // 79 转职：东营房付费筋斗云（打完三只梦魇后的交任阶段）
