@@ -34,7 +34,11 @@ final class HouseStore
                 return ['yang' => 'kong', 'wen' => '住宅访问状态已失效，请返回住宅入口重新进入。'];
             }
 
-            return ['yang' => 'tan', 'zhuRen' => \Hxxy\Module\House\HouseKeeper::isOwner($fang, $playerId)];
+            if (!\Hxxy\Module\House\HouseKeeper::isOwner($fang, $playerId)) {
+                return ['yang' => 'tan', 'zhuRen' => false];
+            }
+
+            return ['yang' => 'guanJia', 'tip' => [], 'mai' => false];
         }
         if ($ye === 165) {
             return ['yang' => 'guan', 'wen' => '未启用'];
@@ -53,6 +57,11 @@ final class HouseStore
         }
         if ($ye === 157) {
             return ['yang' => 'dian', 'biao' => $this->dianBiao($playerId, $fang)];
+        }
+        if ($ye === 158 && $hao >= 88001 && $hao <= 88999) {
+            $jie = \Hxxy\Module\House\GuanJiaJiaJu::mai($playerId, $hao - 88000);
+
+            return ['yang' => 'guanJia', 'tip' => $jie['tip'], 'mai' => $jie['ok']];
         }
         if ($ye === 158) {
             $wu = \Hxxy\Module\House\FurnitureBook::item($hao);
@@ -153,6 +162,11 @@ final class HouseStore
     private function fangZhe(int $playerId, string $dai): array
     {
         $dai = preg_replace('/[^A-Za-z0-9_-]/', '', $dai) ?? '';
+        if (strpos($dai, 'gj_') === 0) {
+            $wen = \Hxxy\Module\House\GuanJiaJiaJu::dian($playerId, $dai);
+
+            return ['yang' => 'fang', 'ming' => '', 'hang' => explode("\n", $wen)];
+        }
         $mu = \Hxxy\Module\House\FurnitureBook::itemByCode($dai);
         if (!is_array($mu)) {
             return ['yang' => 'fang', 'ming' => '', 'hang' => [\HouseFurniture::clickText($dai)]];

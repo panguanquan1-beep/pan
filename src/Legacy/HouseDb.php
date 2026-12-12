@@ -223,7 +223,7 @@ class HouseDb
             'crit_rate'=>0,'crit_dmg'=>0,'dodge_rate'=>0,'hit_rate'=>0,'crit_resist'=>0,
             'lifesteal'=>0,'atk_ice'=>0,'atk_fire'=>0,'atk_thunder'=>0,
             'def_ice'=>0,'def_fire'=>0,'def_thunder'=>0,'ind_atk'=>0,'ind_def'=>0);
-        if ($playerId <= 0 || !self::schemaReady()) return $bonus;
+        if ($playerId <= 0 || !self::schemaReady()) return self::jiaGuanJia($playerId, $bonus);
         if (class_exists('HouseFurniture')) {
             class_exists('HouseFurniture');
             $house = self::activeHouse($playerId);
@@ -245,9 +245,9 @@ class HouseDb
                 WHERE hf.player_id=? AND hf.is_placed=1
                 GROUP BY a.attr_key,a.value_type";
         $st=self::db()->prepare($sql);
-        if (!$st) return $bonus;
+        if (!$st) return self::jiaGuanJia($playerId, $bonus);
         $st->bind_param('i',$playerId);
-        if (!$st->execute()) { $st->close(); return $bonus; }
+        if (!$st->execute()) { $st->close(); return self::jiaGuanJia($playerId, $bonus); }
         $res=$st->get_result();
         while ($res && ($row=$res->fetch_assoc())) {
             $key=$row['attr_key'];
@@ -258,6 +258,15 @@ class HouseDb
             }
         }
         $st->close();
+        return self::jiaGuanJia($playerId, $bonus);
+    }
+
+    private static function jiaGuanJia($playerId, $bonus)
+    {
+        if (!is_array($bonus)) $bonus = array();
+        if (class_exists('Hxxy\\Module\\House\\GuanJiaJiaJu')) {
+            \Hxxy\Module\House\GuanJiaJiaJu::heRu((int)$playerId, $bonus);
+        }
         return $bonus;
     }
 

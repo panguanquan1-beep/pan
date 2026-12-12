@@ -24,6 +24,9 @@ $yang = (string) ($mian['yang'] ?? '');
 if ($yang === 'kong' || $yang === 'cuo' || $yang === 'guan') {
     echo '<font color=black>' . $zhuan((string) ($mian['wen'] ?? '')) . '</font><br>';
     $jiao($yang !== 'kong');
+} elseif ($yang === 'guanJia') {
+    $tip = is_array($mian['tip'] ?? null) ? $mian['tip'] : [];
+    \Hxxy\Module\House\GuanJiaJiaJu::hua((int) $wjid, $lan, $tip, !empty($mian['mai']));
 } elseif ($yang === 'tan') {
     echo '<font color=red>管家</font><br>';
     if (!empty($mian['zhuRen'])) {

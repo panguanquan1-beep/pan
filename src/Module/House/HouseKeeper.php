@@ -591,15 +591,10 @@ final class HouseKeeper
 
     public static function renderTalk($wjid, $sid, &$cmid, &$cdid, &$clj, &$npc, $house)
     {
-        echo "<font color=red>管家</font>" . "<br>";
         if (self::isOwner($house, $wjid)) {
-            echo "<font color=black>主人,有什么我能帮助你的吗？</font>" . "<br>";
-            echo self::link('房屋改名', 165, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
-            echo self::link('打造家具', 157, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
-            echo self::link('查看家具及摆放情况', 160, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
-            echo self::link('邀请好友', 166, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
-            echo self::link('踢出玩家', 169, 0, $cmid, $cdid, $clj, $npc, $wjid, $sid, 'blue') . "<br>";
+            GuanJiaJiaJu::echoTalk($wjid, $sid, $cmid, $cdid, $clj, $npc);
         } else {
+            echo "<font color=red>管家</font>" . "<br>";
             echo "<font color=black>亲爱的客人！欢迎参观可不要惹主人生气哦</font>" . "<br>";
         }
     }
@@ -726,7 +721,7 @@ final class HouseKeeper
         include AppConfig::playRoot() . '/Page/fhgame.php';
     }
 
-    private static function ku()
+    public static function ku()
     {
         if (class_exists('DbIniStore', false) && method_exists('DbIniStore', 'conn')) {
             $db = \DbIniStore::conn();

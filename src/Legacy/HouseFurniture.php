@@ -354,6 +354,20 @@ class HouseFurniture
         $playerHouseId = isset($house['player_house_id']) ? (int)$house['player_house_id'] : 0;
         if ($playerHouseId <= 0) return;
         self::ensurePalaceScepter($house);
+        $ownerId = isset($house['owner_player_id']) ? (int)$house['owner_player_id'] : 0;
+        if ($ownerId > 0 && class_exists('Hxxy\\Module\\House\\GuanJiaJiaJu')) {
+            foreach (\Hxxy\Module\House\GuanJiaJiaJu::roomPieces($ownerId, $room) as $piece) {
+                $code = isset($piece['code']) ? (string)$piece['code'] : '';
+                $name = isset($piece['name']) ? (string)$piece['name'] : '';
+                if ($code === '' || $name === '') continue;
+                $cmid++;
+                $cdid[] = $cmid;
+                $clj[] = 765;
+                $npc[] = $code;
+                $url = 'xy.php?uid=' . (int)$wjid . '&&cmd=' . (int)$cmid . '&&sid=' . rawurlencode((string)$a1);
+                echo "<a href='" . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . "'><font color='blue'>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</font></a><br/>";
+            }
+        }
         $placed = self::placedInRoom($playerHouseId, $room);
         foreach ($placed as $row) {
             $code = isset($row['code']) ? (string)$row['code'] : '';
