@@ -87,7 +87,7 @@ class FuliActive
     }
 
     /**
-     * 领取档位奖励。奖励内容参考号未录到，用普通经验/银两/【小蟠桃】，禁止金豆。
+     * 旧入口。福利中心的领取已经改走 SignInService，按参考号七档实发。
      * 返回文案数组或错误字符串。
      */
     public static function claimTier($pid, $tier)

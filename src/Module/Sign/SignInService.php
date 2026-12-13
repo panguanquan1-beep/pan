@@ -23,8 +23,111 @@ final class SignInService
     public const HUO_DIAN = [20, 50, 100, 200, 300, 500, 700];
 
     /**
+     * 每日活跃档位。经验和银两写数字，物品写库里的名字和数量。
+     * 300 和 500 在参考领取记录里是同一份。
+     *
+     * @var array<int, array{jing:int, yin:int, wu:list<array{0:string,1:int}>}>
+     */
+    public const HUO_JIANG = [
+        20 => ['jing' => 0, 'yin' => 0, 'wu' => [
+            ['【仓库扩容卷500】', 3],
+            ['猕猴桃干', 50],
+            ['【宝物碎片】', 3],
+            ['【宠物经验卷（小）】', 30],
+            ['【万能果】', 8],
+        ]],
+        50 => ['jing' => 0, 'yin' => 0, 'wu' => [
+            ['【仓库扩容卷1500】', 2],
+            ['红苹果', 50],
+            ['【神秘蟠桃】', 15],
+            ['【宝物碎片】', 5],
+            ['【宠物经验卷（大）】', 20],
+            ['【活跃金丹(血)】', 3],
+            ['【活跃达人(碎片)】', 3],
+            ['【万能果】', 18],
+        ]],
+        100 => ['jing' => 58888888, 'yin' => 0, 'wu' => [
+            ['【妖气石】', 5],
+            ['【活跃金丹(血)】', 13],
+            ['【宝物碎片】', 15],
+            ['【仓库扩容卷1500】', 10],
+            ['【活跃达人(碎片)】', 20],
+            ['【幸运奖券】', 1],
+            ['【保命丹】', 1],
+            ['【万能果】', 38],
+            ['【灵石】', 15],
+            ['【游乐券】', 2],
+        ]],
+        200 => ['jing' => 158888888, 'yin' => 8888888, 'wu' => [
+            ['【活跃金丹(血)】', 55],
+            ['【宝物碎片】', 55],
+            ['【仓库扩容卷1500】', 15],
+            ['【活跃达人(碎片)】', 55],
+            ['【幸运奖券】', 3],
+            ['【活跃大金丹(血)】', 1],
+            ['【永恒之心】', 1],
+            ['【保命丹】', 1],
+            ['【万能果】', 58],
+            ['【游乐券】', 3],
+        ]],
+        300 => ['jing' => 258888888, 'yin' => 18888888, 'wu' => [
+            ['【宝物碎片】', 105],
+            ['【活跃大金丹(血)】', 1],
+            ['【永恒之心】', 1],
+            ['【保命丹】', 2],
+            ['【万能果】', 78],
+            ['【混元灵符】', 1],
+            ['【休战符】', 1],
+            ['【强化精魄】', 1],
+            ['【游乐券】', 5],
+        ]],
+        500 => ['jing' => 258888888, 'yin' => 18888888, 'wu' => [
+            ['【宝物碎片】', 105],
+            ['【活跃大金丹(血)】', 1],
+            ['【永恒之心】', 1],
+            ['【保命丹】', 2],
+            ['【万能果】', 78],
+            ['【混元灵符】', 1],
+            ['【休战符】', 1],
+            ['【强化精魄】', 1],
+            ['【游乐券】', 5],
+        ]],
+        700 => ['jing' => 258888888, 'yin' => 18888888, 'wu' => [
+            ['【活跃大金丹(血)】', 1],
+            ['【永恒之心】', 1],
+            ['【保命丹】', 2],
+            ['【万能果】', 78],
+            ['【混元灵符】', 1],
+            ['【休战符】', 1],
+            ['【强化精魄】', 1],
+            ['【金刚石之心】', 1],
+            ['【佛印石之心】', 1],
+            ['【玄武石之心】', 1],
+            ['【蓝色印记】', 10],
+            ['【蓝色符文】', 10],
+            ['【蓝色精华】', 10],
+            ['【蓝色精魄】', 10],
+            ['【红色印记】', 10],
+            ['【红色符文】', 10],
+            ['【红色精华】', 10],
+            ['【红色精魄】', 10],
+            ['【白色印记】', 10],
+            ['【白色符文】', 10],
+            ['【白色精华】', 10],
+            ['【白色精魄】', 10],
+            ['【游乐券】', 10],
+        ]],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const HUO_BIE = [
+        '【妖气石】' => ['〖妖气石〗'],
+        '【灵石】' => ['〖灵石〗'],
+    ];
+
+    /**
      * 铁魂、打孔器、蟠桃、智慧果、练级卷已经没有了，签到只发经验和银两。
-     * 比例与活跃度档位相同：1 点活跃是经验 100、银两 500。每日按签到门槛 35 点。
+     * 每日按签到门槛 35 点，经验和银两仍按 1 点活跃对应经验 100、银两 500。
      */
     public const MEI_JING = 3500;
 
@@ -173,34 +276,48 @@ final class SignInService
 
                 return new SignJieguo(false, 'cha', [['se' => 'red', 'wen' => '你的活跃度不足！']]);
             }
-            $jing = $this->bao->faJingYan($playerId, (string) ($dian * 100));
-            if (!($jing['ok'] ?? false)) {
-                $this->bao->cheHuiWu();
+            $jiang = self::HUO_JIANG[$dian];
+            $hang = [];
+            $jing = null;
+            if ((int) $jiang['jing'] > 0) {
+                $jing = $this->bao->faJingYan($playerId, (string) $jiang['jing']);
+                if (!($jing['ok'] ?? false)) {
+                    $this->bao->cheHuiWu();
 
-                return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '奖励发放失败，尚未领取']]);
+                    return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '奖励发放失败，尚未领取']]);
+                }
+                $hang[] = ['se' => 'black', 'wen' => '经验+' . $jiang['jing']];
+                if ((int) $jing['up'] > 0) {
+                    $hang[] = ['se' => 'red', 'wen' => '恭喜你！升级了（目前等级：' . (int) $jing['up'] . '级）'];
+                }
             }
-            if (!$this->bao->faYinLiang($playerId, (string) ($dian * 500))) {
-                $this->bao->cheHuiWu();
+            if ((int) $jiang['yin'] > 0) {
+                if (!$this->bao->faYinLiang($playerId, (string) $jiang['yin'])) {
+                    $this->bao->cheHuiWu();
 
-                return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '奖励发放失败，尚未领取']]);
+                    return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '奖励发放失败，尚未领取']]);
+                }
+                $hang[] = ['se' => 'black', 'wen' => '银两+' . $jiang['yin']];
             }
-            $hang = [['se' => 'black', 'wen' => '经验+' . ($dian * 100)]];
-            if ((int) $jing['up'] > 0) {
-                $hang[] = ['se' => 'red', 'wen' => '恭喜你！升级了（目前等级：' . (int) $jing['up'] . '级）'];
-            }
-            $hang[] = ['se' => 'black', 'wen' => '银两+' . ($dian * 500)];
-            $tao = $dian >= 100 ? intdiv($dian, 50) : 0;
-            $taoId = $tao > 0 ? $this->zhao('【小蟠桃】') : 0;
-            if ($taoId > 0 && $this->bao->faDaoJu($playerId, $taoId, (string) $tao, 'fuli') === 'ok') {
-                $hang[] = ['se' => 'black', 'wen' => '得到【小蟠桃】x' . $tao];
+            foreach ($jiang['wu'] as $wu) {
+                $zhao = $this->zhaoHuo((string) $wu[0]);
+                $shu = (int) $wu[1];
+                if ($zhao[0] <= 0 || $this->bao->faDaoJu($playerId, $zhao[0], (string) $shu, 'fuli') !== 'ok') {
+                    $this->bao->cheHuiWu();
+
+                    return new SignJieguo(false, 'man', [['se' => 'red', 'wen' => '奖励发放失败，尚未领取']]);
+                }
+                $hang[] = ['se' => 'black', 'wen' => '得到' . $zhao[1] . 'x' . $shu];
             }
             $yi[] = $dian;
             $tai['huoLing'] = $yi;
             $this->xieHuo($playerId, $tai);
             $this->bao->tiJiaoWu();
-            try {
-                $this->bao->xieJingYan($playerId, (int) $jing['level'], (string) $jing['exp'], (int) $jing['bag']);
-            } catch (Throwable) {
+            if (is_array($jing)) {
+                try {
+                    $this->bao->xieJingYan($playerId, (int) $jing['level'], (string) $jing['exp'], (int) $jing['bag']);
+                } catch (Throwable) {
+                }
             }
 
             return new SignJieguo(true, 'ok', $hang);
@@ -453,6 +570,42 @@ final class SignInService
         $id = $cha->fetchColumn();
 
         return $id === false ? 0 : (int) $id;
+    }
+
+    /** @return array{0:int,1:string} 图上的名字优先，库里只有另一种括号时改用那一条。都没有就补一条可堆叠的。 */
+    private function zhaoHuo(string $ming): array
+    {
+        $id = $this->zhao($ming);
+        if ($id > 0) {
+            return [$id, $ming];
+        }
+        foreach (self::HUO_BIE[$ming] ?? [] as $bie) {
+            $id = $this->zhao($bie);
+            if ($id > 0) {
+                return [$id, $bie];
+            }
+        }
+        $xin = $this->buWu($ming);
+
+        return [$xin, $ming];
+    }
+
+    private function buWu(string $ming): int
+    {
+        $db = $this->bao->lianJie();
+        $cha = $db->prepare('SELECT id, enabled FROM item_def WHERE name = ? ORDER BY id ASC LIMIT 1');
+        $cha->execute([$ming]);
+        $you = $cha->fetch();
+        if (is_array($you)) {
+            return (int) $you['enabled'] === 1 ? (int) $you['id'] : 0;
+        }
+        $bang = str_starts_with($ming, '【') ? 1 : 0;
+        $jiao = $bang === 1 ? 8 : 1;
+        $mai = $bang === 1 ? 0 : 1;
+        $db->prepare('INSERT INTO item_def (name,category_id,type_text,description,bind,bind_type,trade_type,weight,stackable,max_stack,usable,consume_on_use,effect_type,use_effect,can_sell,enabled) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$ming, 5, '其它', '每日活跃奖励。', $bang, $bang, $jiao, 1, 1, 999999, 0, 0, '', '', $mai, 1]);
+
+        return (int) $db->lastInsertId();
     }
 
     private function xie(PDO $db, int $playerId, string $k, string $v): void
