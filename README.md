@@ -114,7 +114,7 @@ cp .env.example .env
 | `DB_GAME` | 游戏库，默认 `hxxy` |
 | `DB_ACCOUNT` | 账号库，默认 `xxjyuser` |
 | `ZONE2_URL` | 选区页二区地址 |
-| `GM_SECRET` | 旧 GM 配置若还来读，只从这里拿 |
+| `GM_SECRET` | 新 GM 后台不读这项。登录密码在账号库的 `gmuser` 里，说明见 `GM后台说明.md` |
 
 旧页面若 `include config/app.php`，读到的也是这几项环境变量。
 
