@@ -49,6 +49,19 @@ final class GuanJiaJiaJu
             }
             echo '<br>';
         }
+        $quan = HouseKeeper::ownedRow($playerId, FurnitureBook::scepterOrigId());
+        if (is_array($quan)) {
+            $qJi = (int) ($quan['furniture_level'] ?? 1);
+            $qDing = FurnitureBook::scepterSafetyLevelCap();
+            $qMing = FurnitureBook::scepterDisplayName($qJi);
+            echo '<font color=black>神兵|</font>';
+            echo '<font color=black>' . self::zhuan($qMing) . '</font>';
+            echo '<font color=black>|</font>' . $lian('查看', 161, FurnitureBook::scepterOrigId());
+            if ($qJi < $qDing) {
+                echo '<font color=black>|</font>' . $lian('升级', 164, FurnitureBook::scepterOrigId());
+            }
+            echo '<br>';
+        }
         echo '<font color=black>----------------------</font><br>';
         echo '<font color=black>目前住宅已经为你提升属性如下:</font><br>';
         $zong = self::heJi($deng);
