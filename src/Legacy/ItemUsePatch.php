@@ -12,6 +12,7 @@ class ItemUsePatch
     {
         if (!$db) return;
         self::silver($db);
+        self::silverStack($db);
         self::ruyi($db);
         self::fuhao($db);
         self::coupleScroll($db);
@@ -292,6 +293,37 @@ class ItemUsePatch
         $low = self::cnUnderYi($body === '' ? '0' : $body);
         if ($low === '') return '';
         return self::mulAdd($yi, '100000000', $low);
+    }
+
+    /**
+     * 银两包一次会发几千上万个，单堆 999999 的旧上限会把整笔发放挡成失败。
+     * 这里只把银两包偏小的上限拉到 999999999；0 或 NULL 仍按不封顶处理。
+     */
+    private static function silverStack($db)
+    {
+        $cols = self::cols($db);
+        if (empty($cols['max_stack'])) return;
+        $res = @$db->query("SELECT id, name, max_stack FROM item_def WHERE name LIKE '%银两包%' AND max_stack > 0 AND max_stack < 999999999");
+        if (!$res) return;
+        $plan = array();
+        while ($row = $res->fetch_assoc()) {
+            if (self::amountFromName((string)$row['name']) === '') continue;
+            $plan[(int)$row['id']] = (string)$row['max_stack'];
+        }
+        if (!$plan) return;
+        ksort($plan);
+        if (!class_exists('PatchFlag', false)) class_exists('PatchFlag');
+        if (!class_exists('PatchFlag', false)) return;
+        $flag = PatchFlag::key('ylpackmax1_', array('999999999', $plan));
+        if (PatchFlag::has($db, $flag)) return;
+        $st = @$db->prepare('UPDATE item_def SET max_stack = 999999999 WHERE id = ? AND max_stack > 0 AND max_stack < 999999999');
+        if (!$st) return;
+        foreach (array_keys($plan) as $id) {
+            $st->bind_param('i', $id);
+            if (!$st->execute()) { $st->close(); return; }
+        }
+        $st->close();
+        PatchFlag::set($db, $flag);
     }
 
     private static function silver($db)

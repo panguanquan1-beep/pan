@@ -48,17 +48,17 @@ $db->query('DROP TABLE IF EXISTS item_def, map_patch_flag');
 $db->query("CREATE TABLE item_def (
     id INT PRIMARY KEY, name VARCHAR(80), category_id INT, description VARCHAR(255),
     usable TINYINT, consume_on_use TINYINT, batch_use TINYINT, stackable TINYINT,
-    effect_type VARCHAR(32), effect_x INT, use_effect VARCHAR(255)
+    effect_type VARCHAR(32), effect_x INT, use_effect VARCHAR(255), max_stack BIGINT UNSIGNED
 )");
 $db->query("CREATE TABLE map_patch_flag (k varchar(64) NOT NULL, applied_at datetime NOT NULL, PRIMARY KEY (k))");
-$db->query("INSERT INTO item_def (id,name,category_id,description,usable,consume_on_use,batch_use,stackable,effect_type,effect_x,use_effect) VALUES
-    (9307,'〖一亿银两包〗',5,'',0,0,0,1,'',0,''),
-    (10057,'〖十亿银两包〗',5,'使用获得十亿银两。（效果待补充）',1,0,0,1,'',0,''),
-    (10089,'〖十万亿银两包〗',8,'',1,0,0,1,'',0,''),
-    (10100,'〖5亿银两包〗',8,'',1,0,0,1,'',0,''),
-    (10140,'〖如意毫毛〗',1,'',0,0,0,1,'',0,''),
-    (10141,'〖如意毫毛礼盒〗',3,'内含如意毫毛',0,0,0,1,'',0,''),
-    (10004,'〖魔王宝箱〗',3,'使用获得〖一亿银两包〗',1,1,0,1,'gift',0,'{\"items\":\"9307:1\"}')
+$db->query("INSERT INTO item_def (id,name,category_id,description,usable,consume_on_use,batch_use,stackable,effect_type,effect_x,use_effect,max_stack) VALUES
+    (9307,'〖一亿银两包〗',5,'',0,0,0,1,'',0,'',999),
+    (10057,'〖十亿银两包〗',5,'使用获得十亿银两。（效果待补充）',1,0,0,1,'',0,'',999999),
+    (10089,'〖十万亿银两包〗',8,'',1,0,0,1,'',0,'',0),
+    (10100,'〖5亿银两包〗',8,'',1,0,0,1,'',0,'',999999999),
+    (10140,'〖如意毫毛〗',1,'',0,0,0,1,'',0,'',999),
+    (10141,'〖如意毫毛礼盒〗',3,'内含如意毫毛',0,0,0,1,'',0,'',999),
+    (10004,'〖魔王宝箱〗',3,'使用获得〖一亿银两包〗',1,1,0,1,'gift',0,'{\"items\":\"9307:1\"}',999)
 ");
 
 ItemUsePatch::ensure($db);
@@ -81,6 +81,11 @@ foreach ([9307 => '100000000', 10057 => '1000000000', 10089 => '10000000000000',
     }
     if (!is_array($eff) || (string) ($eff['silver'] ?? '') !== $amt) {
         throw new RuntimeException($id . ' 银两不对：' . $row['use_effect']);
+    }
+}
+foreach ([9307 => '999999999', 10057 => '999999999', 10089 => '0', 10100 => '999999999', 10140 => '999', 10004 => '999'] as $id => $cap) {
+    if ((string) row($db, $id)['max_stack'] !== $cap) {
+        throw new RuntimeException($id . ' 堆叠上限不对：' . (string) row($db, $id)['max_stack']);
     }
 }
 $hair = row($db, 10140);
